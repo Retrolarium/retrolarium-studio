@@ -361,6 +361,19 @@ add_executable(retrolarium-studio WIN32
 )
 # The one place the version is set: project(VERSION) above.
 target_compile_definitions(retrolarium-studio PRIVATE RETROLARIUM_STUDIO_VERSION="${PROJECT_VERSION}")
+if(APPLE)
+    set_target_properties(retrolarium-studio PROPERTIES
+        MACOSX_BUNDLE TRUE
+        MACOSX_BUNDLE_BUNDLE_NAME "Retrolarium Studio"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "org.retrolarium.studio"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+        MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/Info.plist.in"
+        MACOSX_BUNDLE_ICON_FILE "retrolarium.icns"
+    )
+    set_source_files_properties(resources/brand/macos/retrolarium.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    target_sources(retrolarium-studio PRIVATE resources/brand/macos/retrolarium.icns)
+endif()
 if(WIN32)
     enable_language(RC)
     # The executable icon Explorer shows: the accent tile.
@@ -396,7 +409,7 @@ qt5_add_resources(i18n_sources ${i18n_qrc})
 target_sources(retrolarium-studio PRIVATE ${studio_qm} ${i18n_sources})
 target_link_libraries(retrolarium-studio PRIVATE studio_shell studio_builtin_plugins)
 studio_enable_warnings(retrolarium-studio)
-install(TARGETS retrolarium-studio RUNTIME DESTINATION .)
+install(TARGETS retrolarium-studio RUNTIME DESTINATION . BUNDLE DESTINATION .)
 
 # A private, opt-in GUI regression. It is neither installed nor registered
 # with CTest: the scenario needs a local ROM and shows real widget windows.
@@ -409,6 +422,28 @@ if(RETROLARIUM_BUILD_GUI_REGRESSION)
         ${i18n_sources}
     )
     target_compile_definitions(retrolarium-gui-regression PRIVATE RETROLARIUM_STUDIO_VERSION="${PROJECT_VERSION}")
+    if(APPLE)
+        set_target_properties(retrolarium-gui-regression PROPERTIES
+            MACOSX_BUNDLE TRUE
+            MACOSX_BUNDLE_BUNDLE_NAME "Retrolarium GUI Regression"
+            MACOSX_BUNDLE_GUI_IDENTIFIER "org.retrolarium.gui-regression"
+            MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+            MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+            MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/resources/macos/Info.plist.in"
+            MACOSX_BUNDLE_ICON_FILE "retrolarium.icns"
+        )
+        if(NOT CMAKE_OBJCXX_COMPILER)
+            set(CMAKE_OBJCXX_COMPILER "${CMAKE_CXX_COMPILER}")
+        endif()
+        enable_language(OBJCXX)
+        set_target_properties(retrolarium-gui-regression PROPERTIES OBJCXX_STANDARD 17 OBJCXX_STANDARD_REQUIRED ON)
+        target_sources(retrolarium-gui-regression PRIVATE
+            resources/brand/macos/retrolarium.icns
+            tests/gui_clipboard_macos.mm
+        )
+        find_library(studio_gui_appkit AppKit REQUIRED)
+        target_link_libraries(retrolarium-gui-regression PRIVATE "${studio_gui_appkit}")
+    endif()
     target_include_directories(retrolarium-gui-regression PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}/src
         ${CMAKE_CURRENT_SOURCE_DIR}/plugins

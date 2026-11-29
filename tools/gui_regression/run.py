@@ -22,6 +22,7 @@ import hashlib
 import html
 import json
 import os
+import platform
 from pathlib import Path
 import re
 import signal
@@ -29,6 +30,13 @@ import subprocess
 import sys
 import time
 import uuid
+import importlib.util
+
+_display_spec = importlib.util.spec_from_file_location(
+    "retrolarium_gui_display_profiles", Path(__file__).with_name("display_profiles.py")
+)
+display_profiles = importlib.util.module_from_spec(_display_spec)
+_display_spec.loader.exec_module(display_profiles)
 
 STUDIO_ROOT = Path(__file__).resolve().parents[2]
 KIT_ROOT = STUDIO_ROOT.parent / "retrolarium-kit"
@@ -779,7 +787,17 @@ def effective_kit(studio: Path, selected_kit: Path) -> Path:
 def studio_executable(studio: Path) -> Path:
     name = "retrolarium-gui-regression.exe" if os.name == "nt" else "retrolarium-gui-regression"
     primary = studio / name
-    candidates = [primary, studio / ".cmake-build" / name]
+    candidates = []
+    if sys.platform == "darwin":
+        # Prefer the current bundle over a stale pre-bundle build executable.
+        candidates.extend(
+            (
+                studio / f"{name}.app" / "Contents/MacOS" / name,
+                studio / "Contents/MacOS" / name,
+                studio / ".cmake-build" / f"{name}.app" / "Contents/MacOS" / name,
+            )
+        )
+    candidates.extend((primary, studio / ".cmake-build" / name))
     for configuration in ("Release", "RelWithDebInfo", "MinSizeRel", "Debug"):
         candidates.extend(
             (
@@ -975,7 +993,14 @@ def toolchain_evidence(kit: Path) -> dict:
     base = kit / "src/retrolarium_kit/core/toolchains"
     manifest_path = base / "manifest.json"
     manifest = read_json(manifest_path)
-    host = "windows-x86_64" if os.name == "nt" else "linux-x86_64"
+    system = {"Windows": "windows", "Linux": "linux", "Darwin": "macos"}.get(
+        platform.system(), platform.system().lower()
+    )
+    machine = platform.machine().lower()
+    architecture = {"amd64": "x86_64", "x64": "x86_64", "arm64": "aarch64", "i386": "x86", "i686": "x86"}.get(
+        machine, machine
+    )
+    host = f"{system}-{architecture}"
     evidence = {"manifest": file_evidence(manifest_path), "release": None, "host": host, "suites": {}}
     if isinstance(manifest, dict):
         evidence["release"] = manifest.get("release")
@@ -1070,6 +1095,7 @@ def write_reports(run_dir: Path, report: dict) -> None:
         ("Executables after process exit", report.get("executables_after_process", {})),
         ("Provenance and toolchains", report.get("provenance", {})),
         ("Game source", report.get("game_source", {})),
+        ("Display acceptance", report.get("display_acceptance", {})),
     ):
         text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=2)
         sections.append(f"<details><summary>{html.escape(title)}</summary><pre>{html.escape(text)}</pre></details>")
@@ -1347,6 +1373,7 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="explicit local source ZIP; Kit still verifies its complete unpacked content",
     )
+    parser.add_argument("--display-profile", type=Path, help="Explicit local display acceptance profile JSON")
     parser.add_argument("--timeout", type=int, default=2400, help="whole GUI process timeout in seconds")
     parser.add_argument(
         "--inspect", action="store_true", help="Read-only tab/document inventory; exit 4, never a regression PASS"
@@ -1359,6 +1386,7 @@ def main(argv: list[str] | None = None) -> int:
     run_dir = None
     try:
         scenario = load_scenario(args.scenario)
+        display_profile = display_profiles.load_profile(args.display_profile) if args.display_profile else None
         if args.inspect != (scenario["edit"].get("operation") == "inspect"):
             raise ValueError("--inspect must be supplied exactly for an inspection scenario")
         if args.inspect and scenario["expected_sha256"] is not None:
@@ -1416,6 +1444,9 @@ def main(argv: list[str] | None = None) -> int:
         effective = dict(scenario)
         effective["rom_path"] = str(rom)
         effective["output"] = str(run_dir)
+        if display_profile is not None:
+            effective["display_profile"] = display_profile
+            report["display_profile_requested"] = display_profile
         effective_path = run_dir / "scenario.effective.json"
         effective_path.write_text(
             json.dumps(effective, ensure_ascii=False, indent=2) + "\n",
@@ -1423,6 +1454,8 @@ def main(argv: list[str] | None = None) -> int:
             newline="\n",
         )
         env = environment(studio, home, scratch, kit, source_archive)
+        if display_profile is not None:
+            env = display_profiles.profile_environment(env, display_profile)
         report["environment"] = environment_report(env)
         if env.get("RETROLARIUM_CORE"):
             report["configured_core_tool"] = file_evidence(Path(env["RETROLARIUM_CORE"]))
@@ -1482,6 +1515,8 @@ def main(argv: list[str] | None = None) -> int:
             scenario.get("artifact_size"),
             scenario=scenario,
         )
+        if display_profile is not None and report["status"] in ("PASS", "BASELINE_PENDING"):
+            display_profiles.verify_result(report, display_profile)
         if report["status"] in ("PASS", "BASELINE_PENDING", "INSPECTED"):
             report["last_step"] = "verify the prepared source with the selected Kit"
             repository = report["game_source"].get("repository_path")

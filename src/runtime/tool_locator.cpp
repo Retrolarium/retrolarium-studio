@@ -49,7 +49,14 @@ QString python() {
     }
     // Host Python discovery is an explicit source-development capability.
     if (qEnvironmentVariable("RETROLARIUM_DEV") != QLatin1String("1")) return {};
-    for (const char* name : {"python", "python3", "py"}) {
+#ifdef Q_OS_WIN
+    const char* const pythonNames[] = {"python", "python3", "py"};
+#else
+    // macOS may still ship Python 2 as /usr/bin/python. Source builds need
+    // the installed Python 3 before considering the legacy command name.
+    const char* const pythonNames[] = {"python3", "python", "py"};
+#endif
+    for (const char* name : pythonNames) {
         const QString found = ToolLocator::findOnPath(QString::fromLatin1(name));
         if (!found.isEmpty()) {
             return found;

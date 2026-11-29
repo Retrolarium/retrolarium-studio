@@ -59,6 +59,7 @@
 #include <QToolButton>
 #include <QTranslator>
 #include <QtTest/QtTest>
+#include <QtMath>
 
 #ifdef Q_OS_WIN
 #include <QtCore/qt_windows.h>
@@ -70,6 +71,9 @@
 #include <stdexcept>
 
 namespace rl::shell {
+#ifdef Q_OS_MACOS
+qint64 guiClipboardChangeCount();
+#endif
 namespace {
 
 constexpr int kPollMs = 25;
@@ -84,23 +88,42 @@ public:
             if (mime->hasImage()) previous_->setImageData(mime->imageData());
             if (mime->hasColor()) previous_->setColorData(mime->colorData());
         }
+#ifdef Q_OS_MACOS
+        originalSerial_ = guiClipboardChangeCount();
+#endif
         connection_ = QObject::connect(clipboard_, &QClipboard::dataChanged, qApp, [this] { ++changes_; });
     }
     ~ClipboardSnapshot() {
         restore();
         QObject::disconnect(connection_);
     }
-    bool copied() const { return changes_ > 0 && clipboard_->ownsClipboard(); }
+    bool copied() const {
+#ifdef Q_OS_MACOS
+        // Qt Cocoa deliberately reports ownsClipboard() as false. The native
+        // pasteboard serial still identifies a new copy and later replacements.
+        return changes_ > 0 && guiClipboardChangeCount() != originalSerial_;
+#else
+        return changes_ > 0 && clipboard_->ownsClipboard();
+#endif
+    }
     void rememberTestCopy() {
         if (!copied()) throw std::runtime_error("The real Copy shortcut did not own new clipboard content");
         owned_ = clipboard_->mimeData();
         generation_ = changes_;
+#ifdef Q_OS_MACOS
+        copiedSerial_ = guiClipboardChangeCount();
+#endif
     }
     QJsonObject restore() {
         if (restored_) return outcome_;
         restored_ = true;
-        const bool ours =
-            owned_ && generation_ == changes_ && clipboard_->mimeData() == owned_ && clipboard_->ownsClipboard();
+        const QMimeData* current = clipboard_->mimeData();
+#ifdef Q_OS_MACOS
+        const bool ownershipUnchanged = guiClipboardChangeCount() == copiedSerial_;
+#else
+        const bool ownershipUnchanged = clipboard_->ownsClipboard();
+#endif
+        const bool ours = owned_ && generation_ == changes_ && current == owned_ && ownershipUnchanged;
         if (ours) clipboard_->setMimeData(previous_.release());
         outcome_ = {{QStringLiteral("snapshot_saved"), true},
                     {QStringLiteral("restored"), ours},
@@ -115,6 +138,10 @@ private:
     const QMimeData* owned_ = nullptr;
     int changes_ = 0;
     int generation_ = -1;
+#ifdef Q_OS_MACOS
+    qint64 originalSerial_ = -1;
+    qint64 copiedSerial_ = -1;
+#endif
     bool restored_ = false;
     QJsonObject outcome_;
 };
@@ -288,7 +315,73 @@ private:
         results_.insert(QStringLiteral("library_layout_contract"), 2);
     }
 
+    void verifyDisplay(const QString& stage, QWidget* shown = nullptr) {
+        const QJsonObject profile = scenario_.value(QStringLiteral("display_profile")).toObject();
+        if (profile.isEmpty()) return;
+        if (!shown) shown = window_;
+        QScreen* screen = shown->windowHandle() ? shown->windowHandle()->screen() : nullptr;
+        if (!screen) throw std::runtime_error("The visible window has no actual QScreen");
+        const auto rectJson = [](const QRect& r) { return QJsonArray{r.x(), r.y(), r.width(), r.height()}; };
+        const qreal dpr = screen->devicePixelRatio();
+        const QSize pixels(qRound(screen->geometry().width() * dpr), qRound(screen->geometry().height() * dpr));
+        const QRect work = screen->availableGeometry();
+        const bool fits = work.adjusted(-1, -1, 1, 1).contains(shown->frameGeometry());
+        bool accessible = true;
+        QJsonArray controls;
+        if (shown == window_) {
+            const QList<QPair<QString, QAbstractButton*>> required{
+                {QStringLiteral("build"), window_->buildButton_}, {QStringLiteral("play"), window_->playButton_},
+                {QStringLiteral("undo"), window_->undoButton_},   {QStringLiteral("redo"), window_->redoButton_},
+                {QStringLiteral("save"), window_->saveButton_},   {QStringLiteral("revert"), window_->revertButton_},
+                {QStringLiteral("pause"), window_->pauseButton_}, {QStringLiteral("stop"), window_->stopButton_}};
+            for (const auto& control : required) {
+                auto* button = control.second;
+                if (!button || !button->isVisibleTo(window_)) continue;
+                const QRect global(button->mapToGlobal(QPoint()), button->size());
+                const bool visible = work.contains(global) && !button->visibleRegion().isEmpty();
+                controls.append(QJsonObject{{QStringLiteral("name"), control.first},
+                                            {QStringLiteral("rect"), rectJson(global)},
+                                            {QStringLiteral("accessible"), visible}});
+                accessible = accessible && visible;
+            }
+            accessible = accessible && !controls.isEmpty();
+        }
+        QJsonObject item{{QStringLiteral("stage"), stage},
+                         {QStringLiteral("platform"), QGuiApplication::platformName()},
+                         {QStringLiteral("screen_name"), screen->name()},
+                         {QStringLiteral("device_pixel_ratio"), double(dpr)},
+                         {QStringLiteral("logical_dpi"), screen->logicalDotsPerInch()},
+                         {QStringLiteral("screen_geometry"), rectJson(screen->geometry())},
+                         {QStringLiteral("available_geometry"), rectJson(work)},
+                         {QStringLiteral("window_geometry"), rectJson(shown->geometry())},
+                         {QStringLiteral("frame_geometry"), rectJson(shown->frameGeometry())},
+                         {QStringLiteral("framebuffer"), QJsonArray{pixels.width(), pixels.height()}},
+                         {QStringLiteral("fits_work_area"), fits},
+                         {QStringLiteral("required_controls_accessible"), accessible},
+                         {QStringLiteral("controls"), controls}};
+        QJsonObject evidence = results_.value(QStringLiteral("display_acceptance")).toObject();
+        QJsonArray checks = evidence.value(QStringLiteral("checks")).toArray();
+        checks.append(item);
+        evidence.insert(QStringLiteral("profile"), profile);
+        evidence.insert(QStringLiteral("checks"), checks);
+        evidence.insert(QStringLiteral("verified"), false);
+        results_.insert(QStringLiteral("display_acceptance"), evidence);
+        const QJsonArray wanted = profile.value(QStringLiteral("framebuffer")).toArray();
+        if (QGuiApplication::platformName() != profile.value(QStringLiteral("platform")).toString() ||
+            qAbs(dpr - profile.value(QStringLiteral("scale")).toDouble()) > 0.02 || wanted.size() != 2 ||
+            qAbs(pixels.width() - wanted.at(0).toInt()) > qCeil(dpr) ||
+            qAbs(pixels.height() - wanted.at(1).toInt()) > qCeil(dpr))
+            throw std::runtime_error(
+                "Actual Qt platform, framebuffer or device pixel ratio differs from the display profile");
+        if (!fits || !accessible)
+            throw std::runtime_error(
+                "The actual window or a required control does not fit the available screen work area");
+        evidence.insert(QStringLiteral("verified"), true);
+        results_.insert(QStringLiteral("display_acceptance"), evidence);
+    }
+
     QString screenshot(const QString& name, QWidget* widget = nullptr) {
+        if (name != QLatin1String("failure")) verifyDisplay(name, widget);
         if (name != QLatin1String("failure") && !widget && !QApplication::activeModalWidget())
             verifyLibraryLayout(name);
         const QString file = QStringLiteral("%1-%2.png").arg(shot_++, 3, 10, QLatin1Char('0')).arg(name);
@@ -319,6 +412,27 @@ private:
                 return;
             }
             if (modal == window_ || modal == handledModal_) return;
+            if (scenario_.contains(QStringLiteral("display_profile"))) {
+                // Let the native window manager expose and place a new dialog
+                // before checking its work-area bounds or sending input.
+                if (pendingModal_ != modal) {
+                    pendingModal_ = modal;
+                    pendingModalFrame_ = modal->frameGeometry();
+                    pendingModalSince_ = clock_.elapsed();
+                    pendingModalStableSince_ = pendingModalSince_;
+                    return;
+                }
+                if (pendingModalFrame_ != modal->frameGeometry()) {
+                    pendingModalFrame_ = modal->frameGeometry();
+                    pendingModalStableSince_ = clock_.elapsed();
+                }
+                if (clock_.elapsed() - pendingModalSince_ >= 5000)
+                    throw std::runtime_error("The native modal window did not become exposed and stable");
+                if (!modal->windowHandle() || !modal->windowHandle()->isExposed() ||
+                    clock_.elapsed() - pendingModalStableSince_ < 75)
+                    return;
+            }
+            verifyDisplay(QStringLiteral("modal-dialog"), modal);
             if (auto* dialog = qobject_cast<QFileDialog*>(modal)) {
                 if (nextFilePath_.isEmpty()) {
                     rejectDialog(modal, QStringLiteral("Unexpected file dialog: %1").arg(dialogText(modal)));
@@ -818,18 +932,37 @@ private:
         if (auto* palette = dynamic_cast<sdk::PaletteModel*>(window_->model_.get())) {
             const QPoint entry = palette->currentEntry();
             const QString name = QStringLiteral("palette.entry.%1.%2").arg(entry.y()).arg(entry.x());
+            results_.remove(QStringLiteral("palette_presentation_pixels"));
             waitFor(QStringLiteral("the selected palette swatch is visibly painted with its current color"), 10,
                     [this, palette, entry, name] {
                         const auto rows = palette->rows();
                         const QColor expected = rows.at(entry.y()).colors.at(entry.x());
                         for (auto* widget : window_->findChildren<QWidget*>(name)) {
-                            if (!widget->isVisibleTo(window_) || widget->visibleRegion().isEmpty() ||
-                                widget->width() < 20 || widget->height() < 20)
+                            if (!widget->isVisibleTo(window_) || widget->width() < 20 || widget->height() < 20)
                                 continue;
+                            // Undo/Redo rebuilds these widgets on a later event
+                            // pass. Reveal the current instance on every poll;
+                            // a one-time scroll may target its retired predecessor.
+                            for (QWidget* parent = widget->parentWidget(); parent; parent = parent->parentWidget()) {
+                                if (auto* scroll = qobject_cast<QScrollArea*>(parent)) {
+                                    scroll->ensureWidgetVisible(widget, 4, 4);
+                                    break;
+                                }
+                            }
+                            const bool visible = widget->visibleRegion().contains(QPoint(8, 8));
+                            results_.insert(QStringLiteral("palette_selection_visible"), visible);
+                            if (!visible) continue;
                             const QImage frame = widget->grab().toImage();
                             const qreal ratio = frame.devicePixelRatio();
                             const QColor body = frame.pixelColor(qRound(8 * ratio), qRound(8 * ratio));
                             const QColor selection = frame.pixelColor(0, 0);
+                            results_.insert(
+                                QStringLiteral("palette_presentation_pixels"),
+                                QJsonObject{{QStringLiteral("expected_body"), expected.name(QColor::HexArgb)},
+                                            {QStringLiteral("observed_body"), body.name(QColor::HexArgb)},
+                                            {QStringLiteral("observed_selection"), selection.name(QColor::HexArgb)},
+                                            {QStringLiteral("expected_selection"),
+                                             rl::theme::current().accent.name(QColor::HexArgb)}});
                             if (body == expected && selection == rl::theme::current().accent) return true;
                         }
                         return false;
@@ -969,7 +1102,7 @@ private:
         } else if (auto* line = qobject_cast<QLineEdit*>(widget)) {
             if (line->isReadOnly()) throw std::runtime_error("The pinned field is read-only");
             QTest::mouseClick(line, Qt::LeftButton, Qt::NoModifier, line->rect().center());
-            QTest::keyClick(line, Qt::Key_A, Qt::ControlModifier);
+            QTest::keySequence(line, QKeySequence(QKeySequence::SelectAll));
             QTest::keyClicks(line, value);
             QTest::keyClick(line, Qt::Key_Return);
         } else throw std::runtime_error("Unsupported inspector control");
@@ -1024,7 +1157,8 @@ private:
             results_.insert(QStringLiteral("paste_pointer"),
                             QJsonObject{{QStringLiteral("qt_platform"), QGuiApplication::platformName()},
                                         {QStringLiteral("windows_cursor_read_ok"), false},
-                                        {QStringLiteral("windows_cursor_read_error"), int(initialPointerError)}});
+                                        { QStringLiteral("windows_cursor_read_error"),
+                                          int(initialPointerError) }});
             throw std::runtime_error(QStringLiteral("Windows cannot read the input desktop cursor (error %1); "
                                                     "unlock the interactive desktop before Copy/Paste")
                                          .arg(initialPointerError)
@@ -1528,14 +1662,18 @@ private:
             if (!(index.flags() & Qt::ItemIsEditable)) throw std::runtime_error("Pinned table cell is not editable");
             view->scrollTo(index);
             QTest::mouseClick(view->viewport(), Qt::LeftButton, Qt::NoModifier, view->visualRect(index).center());
+#ifdef Q_OS_MACOS
+            QTest::keyClick(view, Qt::Key_Return);
+#else
             QTest::keyClick(view, Qt::Key_F2);
+#endif
             QPointer<QLineEdit> line;
             waitFor(QStringLiteral("table cell editor"), 10, [&] {
                 for (auto* candidate : view->findChildren<QLineEdit*>())
                     if (candidate->isVisible()) line = candidate;
                 return bool(line);
             });
-            QTest::keyClick(line, Qt::Key_A, Qt::ControlModifier);
+            QTest::keySequence(line, QKeySequence(QKeySequence::SelectAll));
             QTest::keyClicks(line, desired.toString());
             QTest::keyClick(line, Qt::Key_Return);
         } else if (op == QLatin1String("inspector-field") || op == QLatin1String("composition-inspector"))
@@ -1833,13 +1971,9 @@ private:
             waitFor(QStringLiteral("Select tool"), 10,
                     [editor] { return editor->currentTool() == QLatin1String("select"); });
         }
-        for (QWidget* parent = canvas->parentWidget(); parent; parent = parent->parentWidget()) {
-            if (auto* area = qobject_cast<QScrollArea*>(parent)) {
-                const QPoint center = canvasCellCenter(canvas, from);
-                area->ensureVisible(center.x(), center.y(), 40, 60);
-                break;
-            }
-        }
+        QTest::qWait(0);
+        revealPoint(canvas, canvasCellCenter(canvas, from));
+        revealPoint(canvas, canvasCellCenter(canvas, to));
         QTest::qWait(0);
         const QPoint begin = canvasCellCenter(canvas, from);
         const QPoint end = canvasCellCenter(canvas, to);
@@ -2326,6 +2460,7 @@ private:
                 throw std::runtime_error("The Studio window was not exposed");
             if (!QTest::qWaitForWindowActive(window_, 10000))
                 throw std::runtime_error("The Studio window did not become active on the input desktop");
+            verifyDisplay(QStringLiteral("initial-window"));
 
             begin(QStringLiteral("File > Open ROM and choose the hash-matched ROM"));
             chooseFileInNextDialog(scenario_.value(QStringLiteral("rom_path")).toString());
@@ -2482,6 +2617,10 @@ private:
     QString dialogError_;
     QTimer* dialogTimer_ = nullptr;
     QPointer<QWidget> handledModal_;
+    QPointer<QWidget> pendingModal_;
+    QRect pendingModalFrame_;
+    qint64 pendingModalSince_ = 0;
+    qint64 pendingModalStableSince_ = 0;
     QString nextFilePath_;
     bool sourceChoiceHandled_ = false;
     bool consentHandled_ = false;
@@ -2570,7 +2709,9 @@ int main(int argc, char* argv[]) {
         const QRect room = screen->availableGeometry();
         window.move(room.center() - window.rect().center());
     }
-    window.show();
+    if (scenario.contains(QStringLiteral("display_profile"))) window.showMaximized();
+    else window.show();
+    window.activateWindow();
     rl::shell::GuiRegression test(&window, scenario);
     test.start();
     app.exec();

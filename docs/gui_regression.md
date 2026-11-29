@@ -13,6 +13,10 @@ without replacing or weakening that suite. The older driver may call
 `openRomFile`, model methods and `QAction::trigger`. This driver deliberately
 does not: edits and navigation go through the widgets a person uses.
 
+The separate [display acceptance suite](gui_displays.md) runs ten existing SMB1
+JU cases across resolution/scale profiles, with native geometry evidence and
+unchanged ROM hashes.
+
 ## Whole-catalog coverage
 
 `tools/gui_regression/coverage.json` declares every game/revision from the
