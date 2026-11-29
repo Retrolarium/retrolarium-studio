@@ -149,15 +149,21 @@ QFont font(TextRole role, double cssPixels) {
     } else {
         result.setStyleHint(QFont::SansSerif);
     }
-    // The prototype is specified in CSS pixels at 96 dpi; points keep the
-    // fractional sizes and scale with the display like the rest of the UI.
+    // Keep fractional CSS sizes in points, using the platform's logical
+    // baseline. Qt Cocoa uses 72 dpi, while Windows/X11 use 96 dpi; applying
+    // the latter conversion on Cocoa makes every label 25% too small.
+#ifdef Q_OS_MACOS
+    constexpr double pointsPerPixel = 1.0;
+#else
+    constexpr double pointsPerPixel = 0.75;
+#endif
     const bool mono = role == TextRole::Mono || role == TextRole::MonoMedium || role == TextRole::MonoSemiBold;
     if (!mono && !gSystemFamily.isEmpty()) {
         // Ideographs read small at Barlow's sizes; the system face keeps them.
         result.setFamily(gSystemFamily);
         result.setLetterSpacing(QFont::PercentageSpacing, 100.0);
     }
-    result.setPointSizeF(cssPixels * 0.75 * (plex ? kPlexScale : 1.0));
+    result.setPointSizeF(cssPixels * pointsPerPixel * (plex ? kPlexScale : 1.0));
     result.setHintingPreference(QFont::PreferVerticalHinting);
     return result;
 }

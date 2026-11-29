@@ -26,6 +26,8 @@ class DisplayProfileTests(unittest.TestCase):
             device_pixel_ratio=1.5,
             framebuffer=[1920, 1080],
             required_controls_accessible=True,
+            typography=dict(body_css_pixels=13.0, body_resolved_pixels=13),
+            kind_rail_controls_fit=True,
         )
         self.report = dict(
             display_acceptance=dict(
@@ -96,11 +98,17 @@ class DisplayProfileTests(unittest.TestCase):
             ("device_pixel_ratio", float("nan")),
             ("fits_work_area", False),
             ("required_controls_accessible", False),
+            ("kind_rail_controls_fit", False),
         ):
             report = copy.deepcopy(self.report)
             report["display_acceptance"]["checks"][1][key] = value
             with self.subTest(key=key), self.assertRaises(ValueError):
                 profiles.verify_result(report, self.profile)
+
+    def test_old_cocoa_font_size_fails_even_when_the_window_fits(self):
+        self.report["display_acceptance"]["checks"][1]["typography"]["body_resolved_pixels"] = 10
+        with self.assertRaisesRegex(ValueError, "body font"):
+            profiles.verify_result(self.report, self.profile)
 
     def test_initial_window_alone_does_not_cover_a_loaded_editor(self):
         self.report["display_acceptance"]["checks"] = self.report["display_acceptance"]["checks"][:1]

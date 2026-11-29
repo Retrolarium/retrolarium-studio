@@ -16,6 +16,7 @@
 #include "theme/theme.hpp"
 #include "theme/typography.hpp"
 #include "widgets/document_list.hpp"
+#include "widgets/primary_button.hpp"
 
 #include <QAbstractButton>
 #include <QAbstractItemModel>
@@ -39,6 +40,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeySequence>
+#include <QFontInfo>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -330,10 +332,16 @@ private:
         QJsonArray controls;
         if (shown == window_) {
             const QList<QPair<QString, QAbstractButton*>> required{
-                {QStringLiteral("build"), window_->buildButton_}, {QStringLiteral("play"), window_->playButton_},
-                {QStringLiteral("undo"), window_->undoButton_},   {QStringLiteral("redo"), window_->redoButton_},
-                {QStringLiteral("save"), window_->saveButton_},   {QStringLiteral("revert"), window_->revertButton_},
-                {QStringLiteral("pause"), window_->pauseButton_}, {QStringLiteral("stop"), window_->stopButton_}};
+                {QStringLiteral("project"), window_->projectButton_},
+                {QStringLiteral("play-selected"), window_->playSelectedButton_},
+                {QStringLiteral("build"), window_->buildButton_},
+                {QStringLiteral("play"), window_->playButton_},
+                {QStringLiteral("undo"), window_->undoButton_},
+                {QStringLiteral("redo"), window_->redoButton_},
+                {QStringLiteral("save"), window_->saveButton_},
+                {QStringLiteral("revert"), window_->revertButton_},
+                {QStringLiteral("pause"), window_->pauseButton_},
+                {QStringLiteral("stop"), window_->stopButton_}};
             for (const auto& control : required) {
                 auto* button = control.second;
                 if (!button || !button->isVisibleTo(window_)) continue;
@@ -346,11 +354,37 @@ private:
             }
             accessible = accessible && !controls.isEmpty();
         }
+        bool railFits = true;
+        QJsonArray railControls;
+        if (shown == window_) {
+            for (auto* button : window_->findChildren<QAbstractButton*>()) {
+                if (!button->objectName().startsWith(QLatin1String("kind.")) || !button->isVisibleTo(window_)) continue;
+                const QSize needed = button->minimumSizeHint();
+                const bool sized = button->width() >= needed.width() && button->height() >= needed.height();
+                const bool selectedVisible =
+                    !button->isChecked() || button->visibleRegion().contains(button->rect().center());
+                railFits = railFits && sized && selectedVisible;
+                railControls.append(
+                    QJsonObject{{QStringLiteral("name"), button->objectName()},
+                                {QStringLiteral("size"), QJsonArray{button->width(), button->height()}},
+                                {QStringLiteral("minimum"), QJsonArray{needed.width(), needed.height()}},
+                                {QStringLiteral("selected_visible"), selectedVisible}});
+            }
+        }
+        const QFont bodyFont = theme::font(theme::TextRole::Body, theme::size::kBody);
+        const int bodyPixels = QFontInfo(bodyFont).pixelSize();
+        const QJsonObject typography{{QStringLiteral("body_css_pixels"), theme::size::kBody},
+                                     {QStringLiteral("body_resolved_pixels"), bodyPixels},
+                                     {QStringLiteral("body_point_size"), bodyFont.pointSizeF()},
+                                     {QStringLiteral("body_family"), QFontInfo(bodyFont).family()}};
         QJsonObject item{{QStringLiteral("stage"), stage},
                          {QStringLiteral("platform"), QGuiApplication::platformName()},
                          {QStringLiteral("screen_name"), screen->name()},
                          {QStringLiteral("device_pixel_ratio"), double(dpr)},
                          {QStringLiteral("logical_dpi"), screen->logicalDotsPerInch()},
+                         {QStringLiteral("typography"), typography},
+                         {QStringLiteral("kind_rail_controls_fit"), railFits},
+                         {QStringLiteral("kind_rail_controls"), railControls},
                          {QStringLiteral("screen_geometry"), rectJson(screen->geometry())},
                          {QStringLiteral("available_geometry"), rectJson(work)},
                          {QStringLiteral("window_geometry"), rectJson(shown->geometry())},
@@ -373,6 +407,11 @@ private:
             qAbs(pixels.height() - wanted.at(1).toInt()) > qCeil(dpr))
             throw std::runtime_error(
                 "Actual Qt platform, framebuffer or device pixel ratio differs from the display profile");
+        if (!railFits)
+            throw std::runtime_error(
+                "A kind button label is clipped or the selected kind is outside the rail viewport");
+        if (qAbs(bodyPixels - theme::size::kBody) > 1.0)
+            throw std::runtime_error("Resolved body font differs from its logical CSS pixel size");
         if (!fits || !accessible)
             throw std::runtime_error(
                 "The actual window or a required control does not fit the available screen work area");
@@ -656,6 +695,7 @@ private:
             window_->findChild<QAbstractButton*>(QStringLiteral("kind.%1").arg(kind));
         waitFor(QStringLiteral("kind button %1").arg(kind), 30,
                 [kindButton] { return kindButton && kindButton->isVisible() && kindButton->isEnabled(); });
+        revealPoint(kindButton, kindButton->rect().center());
         clickButton(kindButton, QStringLiteral("kind %1").arg(kind));
         waitFor(QStringLiteral("kind %1").arg(kind), 30, [this, kind] { return window_->kind_ == kind; });
         auto* list = window_->findChild<ui::DocumentList*>(QStringLiteral("documentList"));
@@ -930,6 +970,25 @@ private:
             return false;
         });
         if (auto* palette = dynamic_cast<sdk::PaletteModel*>(window_->model_.get())) {
+            waitFor(QStringLiteral("all palette row labels fit their actual font size"), 10, [this, palette] {
+                QJsonArray labels;
+                bool fit = true;
+                for (auto* label : window_->findChildren<QLabel*>()) {
+                    if (!label->objectName().startsWith(QLatin1String("palette.row-label.")) ||
+                        !label->isVisibleTo(window_))
+                        continue;
+                    const int textWidth = QFontMetrics(label->font()).horizontalAdvance(label->text());
+                    const int available = label->contentsRect().width();
+                    labels.append(QJsonObject{{QStringLiteral("id"), label->objectName()},
+                                              {QStringLiteral("text"), label->text()},
+                                              {QStringLiteral("text_width"), textWidth},
+                                              {QStringLiteral("available_width"), available}});
+                    fit = fit && textWidth <= available;
+                }
+                results_.insert(QStringLiteral("palette_row_labels"), labels);
+                return labels.size() == palette->rows().size() && fit;
+            });
+            results_.insert(QStringLiteral("palette_row_labels_fit"), true);
             const QPoint entry = palette->currentEntry();
             const QString name = QStringLiteral("palette.entry.%1.%2").arg(entry.y()).arg(entry.x());
             results_.remove(QStringLiteral("palette_presentation_pixels"));

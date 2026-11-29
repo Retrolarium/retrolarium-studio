@@ -248,7 +248,9 @@ MainWindow::MainWindow(QWidget* parent) : StudioWindow(parent) {
             });
     setWindowTitle(tr("Retrolarium"));
     titleBar()->setTitle(tr("Retrolarium Studio"));
-    setMinimumSize(1280, 780);
+    // Leave room for window decorations on a Full HD display at 175%.
+    // The editor, inspector and kind rail scroll within this logical size.
+    setMinimumSize(960, 540);
     // A ROM or a project dropped on the window opens (see dropEvent).
     setAcceptDrops(true);
     buildMenus();

@@ -9,6 +9,7 @@
 #include "widgets/view_chip.hpp"
 
 #include <QGridLayout>
+#include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QPainter>
@@ -310,6 +311,10 @@ void PaletteEditor::rebuild() {
         widest = std::max(widest, int(row.colors.size()));
     }
     const int size = widest <= 4 ? 46 : widest <= 10 ? 38 : 30;
+    const QFont rowFont = theme::font(theme::TextRole::Mono, 11.5);
+    int rowLabelWidth = 64;
+    for (const auto& row : rows)
+        rowLabelWidth = std::max(rowLabelWidth, QFontMetrics(rowFont).horizontalAdvance(row.label) + 4);
     for (int r = 0; r < rows.size(); ++r) {
         if (!rows.at(r).group.isEmpty() && (r == 0 || rows.at(r - 1).group != rows.at(r).group)) {
             auto* heading = new ui::Label(rows.at(r).group, ui::Label::Role::Small, rowsBox);
@@ -322,9 +327,10 @@ void PaletteEditor::rebuild() {
         lineLayout->setContentsMargins(0, 0, 0, 0);
         lineLayout->setSpacing(1);
         auto* name = new ui::Label(rows.at(r).label, ui::Label::Role::Mono, line);
-        name->setFont(theme::font(theme::TextRole::Mono, 11.0));
+        name->setObjectName(QStringLiteral("palette.row-label.%1").arg(r));
+        name->setFont(rowFont);
         name->setTone(QStringLiteral("muted"));
-        name->setFixedWidth(64);
+        name->setFixedWidth(rowLabelWidth);
         lineLayout->addWidget(name);
         for (int e = 0; e < rows.at(r).colors.size(); ++e) {
             auto* swatch = new Swatch(rows.at(r).colors.at(e), rows.at(r).labels.value(e), current == QPoint(e, r),

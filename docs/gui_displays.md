@@ -87,6 +87,17 @@ acceptance. Fractional Qt scaling on that desktop is useful layout coverage, but
 is not proof of physical mixed-DPI monitor transitions. Check those transitions
 separately on available real hardware.
 
-A first Linux acceptance run exposed the existing hard minimum of 1280 x 780
-logical pixels: SXGA 125%, Full HD 150/175% and QHD 200% do not fit. The test
-keeps these failures visible; adding a display profile does not fix layout.
+The shell has a minimum client size of 960 x 540 logical pixels, leaving room
+for window decorations on the smallest declared work areas. The kind rail keeps
+each icon and label at its full size and scrolls when the available height is
+short. The selected kind stays visible when the viewport changes. The driver
+reveals a kind button through the scroll area before clicking it.
+
+Typography is part of display acceptance: the native report records the body
+font's CSS size, fractional point size and resolved logical pixel size. Qt Cocoa
+uses a 72-dpi logical baseline, so its CSS-to-point conversion differs from the
+96-dpi Windows/X11 baseline. A 13-pixel body font must resolve within one
+logical pixel of its requested size; the previous 10-pixel Mac rendering fails
+this contract. Kind buttons must also keep their minimum size and the selected
+kind must remain visible. Ordinary display/font overrides outside these
+controlled profiles are not reset globally.

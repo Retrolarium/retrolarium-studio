@@ -8,6 +8,7 @@
 
 class QButtonGroup;
 class QLineEdit;
+class QScrollArea;
 class QVBoxLayout;
 
 namespace rl::ui {
@@ -33,6 +34,7 @@ signals:
 
 private:
     QVBoxLayout* layout_;
+    QScrollArea* scroll_;
     QButtonGroup* group_;
     QVector<ui::RailButton*> buttons_;
     QVector<QString> ids_;

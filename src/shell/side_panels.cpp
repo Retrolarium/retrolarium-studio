@@ -10,13 +10,33 @@
 #include <QButtonGroup>
 #include <QHBoxLayout>
 #include <QLineEdit>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QVBoxLayout>
 
 namespace rl::shell {
 
-KindRail::KindRail(QWidget* parent) : QFrame(parent), layout_(new QVBoxLayout(this)), group_(new QButtonGroup(this)) {
+KindRail::KindRail(QWidget* parent) : QFrame(parent), scroll_(new QScrollArea(this)), group_(new QButtonGroup(this)) {
     setProperty("surface", QStringLiteral("chrome"));
     setFixedWidth(62);
+    auto* outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    outer->setSpacing(0);
+    scroll_->setObjectName(QStringLiteral("kindRailScroll"));
+    scroll_->setWidgetResizable(true);
+    scroll_->setFrameShape(QFrame::NoFrame);
+    scroll_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto* content = new QWidget(scroll_);
+    layout_ = new QVBoxLayout(content);
+    layout_->setSizeConstraint(QLayout::SetMinAndMaxSize);
+    scroll_->setWidget(content);
+    outer->addWidget(scroll_);
+    connect(scroll_->verticalScrollBar(), &QScrollBar::rangeChanged, this, [this](int minimum, int maximum) {
+        // Reserve the scrollbar separately, keeping every glyph and label at
+        // its normal width rather than squeezing eleven buttons into a short rail.
+        setFixedWidth(62 + (maximum > minimum ? scroll_->verticalScrollBar()->sizeHint().width() : 0));
+        if (auto* selected = group_->checkedButton()) scroll_->ensureWidgetVisible(selected, 0, 4);
+    });
     layout_->setContentsMargins(0, 6, 0, 6);
     layout_->setSpacing(2);
     layout_->addStretch(1);
@@ -36,7 +56,7 @@ void KindRail::setKinds(const QVector<sdk::Kind>& kinds) {
     buttons_.clear();
     ids_.clear();
     for (const sdk::Kind& kind : kinds) {
-        auto* button = new ui::RailButton(kind.icon, rlValue(kind.label), this);
+        auto* button = new ui::RailButton(kind.icon, rlValue(kind.label), scroll_->widget());
         button->setObjectName(QStringLiteral("kind.%1").arg(kind.id));
         button->setAutoExclusive(false);
         group_->addButton(button, buttons_.size());
@@ -50,6 +70,7 @@ void KindRail::setCurrentKind(const QString& id) {
     const int index = ids_.indexOf(id);
     if (index >= 0) {
         buttons_.at(index)->setChecked(true);
+        scroll_->ensureWidgetVisible(buttons_.at(index), 0, 4);
     }
 }
 

@@ -83,6 +83,20 @@ def verify_result(report: dict, profile: dict) -> None:
             raise ValueError("Observed framebuffer differs from the display contract")
         if check.get("required_controls_accessible") is not True:
             raise ValueError("Required controls were outside the visible client area")
+        if check.get("kind_rail_controls_fit") is not True:
+            raise ValueError("Kind controls are clipped or the selected kind is inaccessible")
+        typography = check.get("typography", {})
+        expected = typography.get("body_css_pixels")
+        actual = typography.get("body_resolved_pixels")
+        if (
+            type(expected) not in (int, float)
+            or not math.isfinite(expected)
+            or abs(expected - 13.0) > 0.01
+            or type(actual) not in (int, float)
+            or not math.isfinite(actual)
+            or abs(actual - expected) > 1.0
+        ):
+            raise ValueError("Observed body font is missing or differs from its logical CSS pixel size")
 
 
 def default_profiles(platform: str = "xcb") -> list[dict]:
