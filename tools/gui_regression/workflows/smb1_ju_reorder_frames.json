@@ -1,0 +1,81 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_ju_reorder_frames",
+  "game": "smb1",
+  "revision": "ju",
+  "revision_name": "Super Mario Bros. (Japan, USA)",
+  "input_sha256": "f61548fdf1670cffefcc4f0b7bdcdd9eaba0c226e3b74f8666071496988248de",
+  "expected_sha256": "639edcf3fc7f2f5d33a614e3a8d891fc31b2704313f552f3040e6476cdea0dbb",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "JU",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "animations",
+    "document": "big_walk",
+    "editor": "CompositionEditor"
+  },
+  "edit": {
+    "operation": "reorder-animation-frames",
+    "frame_count": 3,
+    "from": 0,
+    "to": 1,
+    "frame_identity": "slot"
+  },
+  "artifact": "build/smb1-ju-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "capture_every_original_frame_through_frame_buttons",
+    "move_frame_zero_later_through_toolbar",
+    "verify_exact_swap_and_all_other_frames",
+    "verify_undo_redo",
+    "save_close_reopen_and_verify_all_frames",
+    "build_fresh_and_compare_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["small_walk", "big_walk"],
+  "workflow": {
+    "kind": "editor",
+    "tool": "reorder-frames"
+  },
+  "coverage_check": "editor_reorder_animation_frames",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Big player Walk: before shows Big walk 1 with patterns 00-07; all three reopened projects show the same selected slot and inspector Big walk 1 with patterns 08-0F and the former second walking pose. Full snapshots prove first two frame contents swapped, third unchanged, slot labels and timing preserved. Independent sixteen-byte table swap matches the full ROM; every other workspace resource remains unchanged.",
+    "rom_size": 40976,
+    "rom_changed_byte_count": 16,
+    "rom_affected_range": {
+      "start": 28199,
+      "end": 28215,
+      "before_sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+      "after_sha256": "64610d406dfa90d7f11727cca7b712cdeaff5e0fd5f74a97583297f865671a6c"
+    }
+  }
+}

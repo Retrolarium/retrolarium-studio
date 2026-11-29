@@ -1,0 +1,154 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castle_excellent_japan_hsp_05_combined",
+  "game": "castle-excellent",
+  "revision": "castle-excellent-japan-hsp-05",
+  "revision_name": "Castle Excellent (Japan), HSP-05",
+  "input_sha256": "fd6214cdc441070b9edab74b9c31ad16007bd0873e32c0c883de4544ca69f261",
+  "expected_sha256": "87be1cedf24903d2abe63eaf50b324a64dac106e7f34c850bbf195b4aa462ac1",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castle Excellent",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 0,
+    "y": 2,
+    "old": 0,
+    "new": 1,
+    "library_item": "cell:1"
+  },
+  "artifact": "build/castle-excellent-castle-excellent-japan-hsp-05-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_three_fixed_edits_through_widgets",
+    "verify_all_edited_documents_after_navigation",
+    "save_close_reopen_and_verify_all_edits",
+    "build_fresh_and_require_reviewed_combined_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "castle_excellent_castle_excellent_japan_hsp_05_room_cell",
+        "project": {
+          "codec": "castle-excellent.prefix-rooms@1",
+          "name": "Castle Excellent",
+          "platform": "NES",
+          "revision": "J",
+          "kind": "rooms",
+          "document": "1",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "map-brush-cell",
+          "x": 0,
+          "y": 2,
+          "old": 0,
+          "new": 1,
+          "library_item": "cell:1"
+        },
+        "switch_documents": ["2", "1"]
+      },
+      {
+        "case": "castle_excellent_castle_excellent_japan_hsp_05_tile_pixel",
+        "project": {
+          "codec": "castle-excellent.prefix-rooms@1",
+          "name": "Castle Excellent",
+          "platform": "NES",
+          "revision": "J",
+          "kind": "graphics",
+          "document": "chr-bank-0/0",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 1
+        },
+        "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"]
+      },
+      {
+        "case": "castle_excellent_castle_excellent_japan_hsp_05_opening_note",
+        "project": {
+          "codec": "castle-excellent.prefix-rooms@1",
+          "name": "Castle Excellent",
+          "platform": "NES",
+          "revision": "J",
+          "kind": "sound",
+          "document": "track:0",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "pulse1",
+          "note": "0:1",
+          "old": 64,
+          "new": 65,
+          "state_changes": [
+            {
+              "path": ["channels", "0", "notes", "65", "pitch"],
+              "old": 64,
+              "new": 65
+            },
+            {
+              "path": ["channels", "0", "notes", "129", "pitch"],
+              "old": 64,
+              "new": 65
+            }
+          ]
+        },
+        "switch_documents": ["track:1", "track:0"]
+      }
+    ]
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Castle Excellent Japan: all three reopened projects show Room 1 with the fixed cell (0,2) painted as cell 1 and all eight objects retained; CHR bank 0 tile zero has only its top-left pixel changed from black pen zero to purple pen one; Room music Pulse 1 shows the selected E5 changed to F5 at frame 20 with length 20 unchanged. The two additional loop occurrences change exactly as declared. Dirty indicators clear after reopening. All four saved workspace documents equal the independent composition of reviewed single edits, and the complete predicted ROM matches.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 3,
+    "rom_affected_range": {
+      "start": 15360,
+      "end": 49196,
+      "before_sha256": "f25df6445f4e163f28bc2b5a74182c59a7dd3f9aa7baaac8bf83b83342909585",
+      "after_sha256": "ecfb9bcf138b71f90240defd4a58cadf073221b3d50ff878bec6f38e6609bacf"
+    }
+  }
+}

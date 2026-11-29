@@ -1,5 +1,9 @@
 # Private real-widget GUI regression
 
+The catalog-wide [workflow matrix](gui_workflows.md) adds build/Undo, combined
+edits, IPS, editor tools, unsaved-close choices and ordinary recovery checks.
+Its runtime acceptance is audited separately from the per-tab suites.
+
 These are opt-in, ROM-dependent acceptance scenarios: **156 fixed scenarios
 across all 18 supported revisions and seven game families**, each with an
 explicitly reviewed output hash. A reviewed hash alone does not establish

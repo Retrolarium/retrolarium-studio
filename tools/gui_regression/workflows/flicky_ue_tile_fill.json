@@ -1,0 +1,72 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "flicky_ue_tile_fill",
+  "game": "flicky",
+  "revision": "ue",
+  "revision_name": "Flicky (USA, Europe)",
+  "input_sha256": "4df1a91e08376ae773a6eb8e5abe310f94ca39d8f81583b91a9477fedcb68c11",
+  "expected_sha256": "6d766bd1cc30a7a85139bfb5b587e57fdbce6779d899ee88d533c5adfd73ec81",
+  "source": {
+    "repository": "flicky_src",
+    "descriptor": "flicky.rlj",
+    "ref": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "commit": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "content_sha256": "af43c78947e645fe5e5e3fda853762a53c88bfa031a9a931f43ca4f4f582c79b"
+  },
+  "project": {
+    "codec": "flicky-content",
+    "name": "Flicky",
+    "platform": "Mega Drive",
+    "revision": "UE",
+    "kind": "tiles",
+    "document": "sega_tiles",
+    "editor": "TileEditor"
+  },
+  "edit": {
+    "operation": "tile-fill",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "old": 0,
+    "new": 1,
+    "region_count": 20,
+    "region_sha256": "d17d3cf08671aad3b70f3ef1d7d60b1151c61eedd26c279227db78dafca2402c"
+  },
+  "artifact": "build/flicky-edited.bin",
+  "flow": [
+    "import_exact_rom_and_open_fixed_graphics_document",
+    "select_fixed_tile_and_pen_through_gui",
+    "select_actual_fill_tool_and_click_fixed_cell",
+    "verify_pinned_region_and_all_other_pixels_unchanged",
+    "verify_exact_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["levels", "tiles", "palettes", "sprites", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["level_tiles", "sega_tiles"],
+  "artifact_size": 131072,
+  "coverage_check": "editor_fill",
+  "workflow": {
+    "kind": "editor",
+    "tool": "fill"
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "sega_tiles tile 000: before has the connected black pen-zero region from (0,0); all three reopened screenshots show the actual Fill tool selected and exactly this 20-pixel region changed to white pen one, while the blue letter pixels and remaining atlas retain their appearance. Exact resource comparison checks all tiles and content files; the independently decoded Nemesis stream preserves every other tile and fits the original allocation, and the full predicted ROM including checksum matches.",
+    "rom_size": 131072,
+    "rom_changed_byte_count": 726,
+    "rom_affected_range": {
+      "start": 398,
+      "end": 2134,
+      "before_sha256": "cb86acb9949a5701bce7ec83d660cdc3140daea4294deb8dfe594bdfd773a484",
+      "after_sha256": "7b56d32cfb9995fe968efa29bd37a40a571c338a7c978b0681aa10c2dc1b72b0"
+    }
+  }
+}

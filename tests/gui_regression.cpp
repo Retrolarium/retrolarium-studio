@@ -1,6 +1,7 @@
 #include "library_layout_checks.hpp"
 #include "builtin_plugins.hpp"
 #include "editors/library_sheet.hpp"
+#include "editors/mime.hpp"
 #include "editors/tilemap_editor.hpp"
 #include "editors/tile_editor.hpp"
 #include "editors/composition_editor.hpp"
@@ -8,6 +9,7 @@
 #include "frame/dll_search.hpp"
 #include "sdk/editor_model.hpp"
 #include "sdk/kit_session.hpp"
+#include "runtime/process_runner.hpp"
 #include "shell/main_window.hpp"
 #include "shell/settings_dialog.hpp"
 #include "theme/brand.hpp"
@@ -20,9 +22,12 @@
 #include <QAction>
 #include <QApplication>
 #include <QComboBox>
+#include <QClipboard>
+#include <QMimeData>
 #include <QTableView>
 #include <QCommandLineParser>
 #include <QCryptographicHash>
+#include <QCursor>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
@@ -33,6 +38,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QKeySequence>
 #include <QLabel>
 #include <QLineEdit>
 #include <QMenu>
@@ -54,14 +60,64 @@
 #include <QTranslator>
 #include <QtTest/QtTest>
 
+#ifdef Q_OS_WIN
+#include <QtCore/qt_windows.h>
+#endif
+
 #include <algorithm>
 #include <functional>
+#include <memory>
 #include <stdexcept>
 
 namespace rl::shell {
 namespace {
 
 constexpr int kPollMs = 25;
+
+// Preserve advertised clipboard formats in memory only. If another application
+// copies while this test runs, its newer clipboard takes precedence.
+class ClipboardSnapshot final {
+public:
+    ClipboardSnapshot() : clipboard_(QApplication::clipboard()), previous_(std::make_unique<QMimeData>()) {
+        if (const QMimeData* mime = clipboard_->mimeData()) {
+            for (const auto& format : mime->formats()) previous_->setData(format, mime->data(format));
+            if (mime->hasImage()) previous_->setImageData(mime->imageData());
+            if (mime->hasColor()) previous_->setColorData(mime->colorData());
+        }
+        connection_ = QObject::connect(clipboard_, &QClipboard::dataChanged, qApp, [this] { ++changes_; });
+    }
+    ~ClipboardSnapshot() {
+        restore();
+        QObject::disconnect(connection_);
+    }
+    bool copied() const { return changes_ > 0 && clipboard_->ownsClipboard(); }
+    void rememberTestCopy() {
+        if (!copied()) throw std::runtime_error("The real Copy shortcut did not own new clipboard content");
+        owned_ = clipboard_->mimeData();
+        generation_ = changes_;
+    }
+    QJsonObject restore() {
+        if (restored_) return outcome_;
+        restored_ = true;
+        const bool ours =
+            owned_ && generation_ == changes_ && clipboard_->mimeData() == owned_ && clipboard_->ownsClipboard();
+        if (ours) clipboard_->setMimeData(previous_.release());
+        outcome_ = {{QStringLiteral("snapshot_saved"), true},
+                    {QStringLiteral("restored"), ours},
+                    {QStringLiteral("newer_content_preserved"), !ours}};
+        return outcome_;
+    }
+
+private:
+    QClipboard* clipboard_;
+    std::unique_ptr<QMimeData> previous_;
+    QMetaObject::Connection connection_;
+    const QMimeData* owned_ = nullptr;
+    int changes_ = 0;
+    int generation_ = -1;
+    bool restored_ = false;
+    QJsonObject outcome_;
+};
 
 QString severityName(sdk::Severity severity) {
     switch (severity) {
@@ -130,6 +186,20 @@ public:
         connect(dialogTimer_, &QTimer::timeout, this, &GuiRegression::handleDialog);
         clock_.start();
         window_->installEventFilter(this);
+        connect(window_->processes_, &runtime::ProcessRunner::finished, this,
+                [this](const QString& label, const sdk::ProcessResult& result) {
+                    ++processCompletions_;
+                    if (workflowKind() == QLatin1String("source-cancel") && preparationCancelClicked_ &&
+                        !preparationCancelCompleted_ && result.cancelled) {
+                        preparationCancelCompleted_ = true;
+                        results_.insert(QStringLiteral("source_cancel_process"),
+                                        QJsonObject{{QStringLiteral("label"), label},
+                                                    {QStringLiteral("started"), result.started},
+                                                    {QStringLiteral("cancelled"), result.cancelled},
+                                                    {QStringLiteral("exit_code"), result.exitCode}});
+                        note(QStringLiteral("preparation-cancelled"), label);
+                    }
+                });
         for (auto* action : window_->findChildren<QAction*>()) {
             connect(action, &QAction::triggered, this, [this, action] {
                 note(QStringLiteral("menu-activated"), action->objectName() + QLatin1String(" | ") + action->text());
@@ -243,8 +313,12 @@ private:
 
     void handleDialog() {
         QWidget* modal = QApplication::activeModalWidget();
-        if (!modal || modal == window_ || modal == handledModal_) return;
         try {
+            if (!modal) {
+                maybeCancelSourcePreparation();
+                return;
+            }
+            if (modal == window_ || modal == handledModal_) return;
             if (auto* dialog = qobject_cast<QFileDialog*>(modal)) {
                 if (nextFilePath_.isEmpty()) {
                     rejectDialog(modal, QStringLiteral("Unexpected file dialog: %1").arg(dialogText(modal)));
@@ -256,13 +330,55 @@ private:
                 auto* name = dialog->findChild<QLineEdit*>(QStringLiteral("fileNameEdit"));
                 if (!name) throw std::runtime_error("The Qt file dialog has no filename field");
                 QTest::mouseClick(name, Qt::LeftButton, Qt::NoModifier, name->rect().center());
-                QTest::keyClick(name, Qt::Key_A, Qt::ControlModifier);
-                QTest::keyClicks(name, QDir::toNativeSeparators(path));
+                const QString nativePath = QDir::toNativeSeparators(path);
+                {
+                    ClipboardSnapshot clipboard;
+                    QApplication::clipboard()->setText(nativePath);
+                    clipboard.rememberTestCopy();
+                    QTest::keySequence(name, QKeySequence(QKeySequence::SelectAll));
+                    QTest::keySequence(name, QKeySequence(QKeySequence::Paste));
+                    clipboard.restore();
+                }
+                // A filename completer can own the next mouse click on X11.
+                // Dismiss its popup before clicking the dialog's accept button.
+                if (QWidget* popup = QApplication::activePopupWidget()) QTest::keyClick(popup, Qt::Key_Escape);
+                const QStringList selected = dialog->selectedFiles();
+                note(QStringLiteral("file-dialog-input"), selected.join(QLatin1Char('|')));
+                writeResults(QStringLiteral("RUNNING"), QString());
+                // Qt may move the directory part into its location control.
+                if (selected.size() != 1 ||
+                    QFileInfo(selected.front()).absoluteFilePath() != QFileInfo(path).absoluteFilePath())
+                    throw std::runtime_error("The file dialog did not retain the exact requested filename");
                 auto* box = dialog->findChild<QDialogButtonBox*>();
-                QAbstractButton* open = box ? box->button(QDialogButtonBox::Open) : nullptr;
-                if (!open) open = findButton(dialog, QString(), QStringLiteral("Open"));
-                if (!open) throw std::runtime_error("The Qt file dialog has no Open button");
+                const bool saving = dialog->acceptMode() == QFileDialog::AcceptSave;
+                QAbstractButton* open =
+                    box ? box->button(saving ? QDialogButtonBox::Save : QDialogButtonBox::Open) : nullptr;
+                if (!open)
+                    open = findButton(dialog, QString(), saving ? QStringLiteral("Save") : QStringLiteral("Open"));
+                if (!open) throw std::runtime_error("The Qt file dialog has no appropriate accept button");
                 QTest::mouseClick(open, Qt::LeftButton, Qt::NoModifier, open->rect().center());
+                return;
+            }
+            if (patchConfirmationExpected_ && modal->windowTitle() == QLatin1String("Create IPS patch") &&
+                dialogText(modal).contains(QLatin1String("Patch created"))) {
+                handledModal_ = modal;
+                note(QStringLiteral("dialog"), dialogText(modal));
+                clickButton(findButton(modal, QString(), QStringLiteral("OK")), QStringLiteral("IPS confirmation OK"));
+                patchConfirmationExpected_ = false;
+                patchConfirmationHandled_ = true;
+                return;
+            }
+            if (!unsavedChoice_.isEmpty() && modal->windowTitle() == QLatin1String("Unsaved changes")) {
+                handledModal_ = modal;
+                const QString choice = unsavedChoice_;
+                unsavedChoice_.clear();
+                const QString label = choice == QLatin1String("save")      ? QStringLiteral("Save")
+                                      : choice == QLatin1String("discard") ? QStringLiteral("Don't save")
+                                                                           : QStringLiteral("Cancel");
+                note(QStringLiteral("unsaved-choice"), choice + QLatin1String(" | ") + dialogText(modal));
+                screenshot(QStringLiteral("unsaved-") + choice, modal);
+                clickButton(findButton(modal, QString(), label), QStringLiteral("Unsaved changes: ") + label);
+                ++unsavedDialogCount_;
                 return;
             }
             QAbstractButton* source =
@@ -291,6 +407,46 @@ private:
         } catch (...) {
             rejectDialog(modal, QStringLiteral("Unknown modal dialog failure"));
         }
+    }
+
+    void maybeCancelSourcePreparation() {
+        if (workflowKind() != QLatin1String("source-cancel") || preparationRecoveryRequested_ ||
+            preparationCancelClicked_ || !sourceChoiceHandled_ || window_->session_ || !window_->isBusy())
+            return;
+        auto* button = window_->buildButton_;
+        if (!button || !button->isVisible() || !button->isEnabled() || buttonText(button) != QLatin1String("Cancel"))
+            return;
+        begin(QStringLiteral("Cancel the active source preparation through the toolbar"));
+        screenshot(QStringLiteral("source-preparation-cancel"));
+        preparationCancelClicked_ = true;
+        clickButton(button, QStringLiteral("Cancel source preparation"));
+    }
+
+    void recoverCancelledPreparation() {
+        begin(QStringLiteral("Wait for actual process cancellation and no opened project"));
+        waitFor(QStringLiteral("the preparation cancellation"), timeout("open_s", 900), [this] {
+            return preparationCancelCompleted_ && !window_->isBusy() && !QApplication::activeModalWidget();
+        });
+        if (window_->session_ || !window_->projectPath_.isEmpty())
+            throw std::runtime_error("Cancelled preparation unexpectedly opened a project");
+        const QString key =
+            QStringLiteral("sourceProjects/") + scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (!QSettings().value(key).toString().isEmpty())
+            throw std::runtime_error("Cancelled preparation remembered a source project");
+        screenshot(QStringLiteral("source-preparation-cancelled"));
+        preparationRecoveryRequested_ = true;
+        sourceChoiceHandled_ = false;
+        begin(QStringLiteral("Reopen the exact ROM and prepare its source normally after Cancel"));
+        chooseFileInNextDialog(scenario_.value(QStringLiteral("rom_path")).toString());
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openRom"));
+        waitFor(QStringLiteral("the recovery source choice"), timeout("open_s", 900),
+                [this] { return sourceChoiceHandled_; });
+        results_.insert(QStringLiteral("source_cancellation"),
+                        QJsonObject{{QStringLiteral("cancel_button_clicked"), preparationCancelClicked_},
+                                    {QStringLiteral("cancelled_while_busy"), true},
+                                    {QStringLiteral("process_cancelled"), preparationCancelCompleted_},
+                                    {QStringLiteral("no_project_after_cancel"), true},
+                                    {QStringLiteral("recovery_requested"), true}});
     }
 
     bool waitFor(const QString& what, int timeoutSeconds, const std::function<bool()>& ready) {
@@ -580,12 +736,16 @@ private:
             const auto list = sequencer->channels();
             for (int c = 0; c < list.size(); ++c) {
                 QJsonArray notes;
-                for (const auto& note : sequencer->notes(c))
-                    notes.append(QJsonObject{{QStringLiteral("id"), note.id},
-                                             {QStringLiteral("start"), note.start},
-                                             {QStringLiteral("length"), note.length},
-                                             {QStringLiteral("pitch"), note.pitch},
-                                             {QStringLiteral("pitch_editable"), note.pitchEditable}});
+                for (const auto& note : sequencer->notes(c)) {
+                    QJsonObject value{{QStringLiteral("id"), note.id},
+                                      {QStringLiteral("start"), note.start},
+                                      {QStringLiteral("length"), note.length},
+                                      {QStringLiteral("pitch"), note.pitch},
+                                      {QStringLiteral("pitch_editable"), note.pitchEditable}};
+                    if (operation() == QLatin1String("sequence-length"))
+                        value.insert(QStringLiteral("length_editable"), note.lengthEditable);
+                    notes.append(value);
+                }
                 channels.append(QJsonObject{{QStringLiteral("id"), list.at(c).id}, {QStringLiteral("notes"), notes}});
             }
             state.insert(QStringLiteral("channels"), channels);
@@ -708,7 +868,7 @@ private:
             const QString layer = edit.value(QStringLiteral("layer")).toString();
             if (map->currentLayer() != layer) clickSegment(QStringLiteral("mapLayers"), layer);
             waitFor(QStringLiteral("pinned map layer"), 10, [map, layer] { return map->currentLayer() == layer; });
-        } else if (op == QLatin1String("tile-pixel")) {
+        } else if (op == QLatin1String("tile-pixel") || op == QLatin1String("tile-fill")) {
             auto* model = dynamic_cast<sdk::TileModel*>(window_->model_.get());
             auto* atlas = qobject_cast<editors::TileAtlas*>(visibleWidget(QStringLiteral("tileAtlas")));
             if (!model || !atlas || model->tileSize() != QSize(8, 8))
@@ -755,7 +915,7 @@ private:
             }
             if (!found) throw std::runtime_error("Missing pinned sprite piece");
             waitFor(QStringLiteral("sprite piece"), 10, [model, pieceId] { return model->selectedPiece() == pieceId; });
-        } else if (op == QLatin1String("sequence-note")) {
+        } else if ((op == QLatin1String("sequence-note") || op == QLatin1String("sequence-length"))) {
             auto* model = dynamic_cast<sdk::SequencerModel*>(window_->model_.get());
             if (!model) throw std::runtime_error("Expected music editor");
             const QString channel = edit.value(QStringLiteral("channel")).toString();
@@ -771,8 +931,12 @@ private:
             bool found = false;
             for (const auto& note : model->notes(model->currentChannel())) {
                 if (note.id != id) continue;
-                if (!note.pitchEditable || note.pitch < 0)
+                if (op == QLatin1String("sequence-note") && (!note.pitchEditable || note.pitch < 0))
                     throw std::runtime_error("The pinned note cannot change pitch");
+                if (op == QLatin1String("sequence-length") &&
+                    (!note.lengthEditable || note.pitch < 0 ||
+                     note.pitch != edit.value(QStringLiteral("pitch")).toInt(-1)))
+                    throw std::runtime_error("The pinned note cannot change duration");
                 const QPoint point(editors::PianoRoll::kKeyWidth + note.start * roll->pixelsPerTick() +
                                        std::max(1, note.length * roll->pixelsPerTick() / 2),
                                    (model->pitchMaximum() - note.pitch) * editors::PianoRoll::kRowHeight + 5);
@@ -811,7 +975,412 @@ private:
         } else throw std::runtime_error("Unsupported inspector control");
     }
 
+    QJsonArray expectedFillRegion(const QJsonObject& before, const QJsonObject& edit) {
+        const auto tiles = before.value(QStringLiteral("tiles")).toArray();
+        const int tile = edit.value(QStringLiteral("tile")).toInt(-1);
+        const int x = edit.value(QStringLiteral("x")).toInt(-1), y = edit.value(QStringLiteral("y")).toInt(-1);
+        if (tile < 0 || tile >= tiles.size() || x < 0 || x >= 8 || y < 0 || y >= 8)
+            throw std::runtime_error("The fixed fill point is outside its 8x8 tile");
+        const auto pixels = tiles.at(tile).toArray();
+        const int old = edit.value(QStringLiteral("old")).toInt(-1);
+        if (pixels.size() != 64 || pixels.at(y * 8 + x).toInt(-2) != old)
+            throw std::runtime_error("The fill's pinned original pixel differs");
+        QSet<int> region;
+        QVector<int> pending{y * 8 + x};
+        while (!pending.isEmpty()) {
+            const int at = pending.takeLast();
+            if (region.contains(at) || pixels.at(at).toInt(-2) != old) continue;
+            region.insert(at);
+            const int px = at % 8, py = at / 8;
+            if (px > 0) pending.append(at - 1);
+            if (px < 7) pending.append(at + 1);
+            if (py > 0) pending.append(at - 8);
+            if (py < 7) pending.append(at + 8);
+        }
+        auto sorted = region.values();
+        std::sort(sorted.begin(), sorted.end());
+        QJsonArray indices;
+        for (int at : sorted) indices.append(at);
+        const QString sha = QString::fromLatin1(
+            QCryptographicHash::hash(QJsonDocument(indices).toJson(QJsonDocument::Compact), QCryptographicHash::Sha256)
+                .toHex());
+        if (indices.size() <= 1 || indices.size() != edit.value(QStringLiteral("region_count")).toInt() ||
+            sha != edit.value(QStringLiteral("region_sha256")).toString())
+            throw std::runtime_error("The connected fill region differs from its predeclared size or hash");
+        results_.insert(QStringLiteral("tile_fill_region"),
+                        QJsonObject{{QStringLiteral("count"), indices.size()}, {QStringLiteral("sha256"), sha}});
+        return indices;
+    }
+
+    void copyPasteMapObjectThroughGui() {
+#ifdef Q_OS_WIN
+        // Qt 5 may return an undefined position when the input desktop cannot
+        // be read. Reject that environment before any preparatory document edit.
+        POINT initialPointer{};
+        SetLastError(ERROR_SUCCESS);
+        const bool initialPointerAvailable = GetCursorPos(&initialPointer) != FALSE;
+        const DWORD initialPointerError = GetLastError();
+        if (!initialPointerAvailable) {
+            results_.insert(QStringLiteral("paste_pointer"),
+                            QJsonObject{{QStringLiteral("qt_platform"), QGuiApplication::platformName()},
+                                        {QStringLiteral("windows_cursor_read_ok"), false},
+                                        {QStringLiteral("windows_cursor_read_error"), int(initialPointerError)}});
+            throw std::runtime_error(QStringLiteral("Windows cannot read the input desktop cursor (error %1); "
+                                                    "unlock the interactive desktop before Copy/Paste")
+                                         .arg(initialPointerError)
+                                         .toStdString());
+        }
+#endif
+        const auto edit = scenario_.value(QStringLiteral("edit")).toObject();
+        if (edit.contains(QStringLiteral("delete_before_paste"))) {
+            const auto preparation = edit.value(QStringLiteral("delete_before_paste")).toObject();
+            scenario_.insert(QStringLiteral("edit"), preparation);
+            try {
+                deleteMapObjectThroughGui();
+            } catch (...) {
+                scenario_.insert(QStringLiteral("edit"), edit);
+                throw;
+            }
+            results_.insert(
+                QStringLiteral("paste_preparation"),
+                QJsonObject{
+                    {QStringLiteral("edit"), preparation},
+                    {QStringLiteral("original"), results_.value(QStringLiteral("semantic_before"))},
+                    {QStringLiteral("expected"), results_.value(QStringLiteral("semantic_expected"))},
+                    {QStringLiteral("after"), results_.value(QStringLiteral("semantic_after"))},
+                    {QStringLiteral("undo_redo_verified"), results_.value(QStringLiteral("undo_redo_verified"))}});
+            scenario_.insert(QStringLiteral("edit"), edit);
+        }
+        const auto source = edit.value(QStringLiteral("object")).toObject();
+        const auto pasted = edit.value(QStringLiteral("pasted")).toObject();
+        const QString id = source.value(QStringLiteral("id")).toString();
+        auto* map = mapModel();
+        auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
+        const QString layer = edit.value(QStringLiteral("layer")).toString();
+        if (!layer.isEmpty() && map->currentLayer() != layer) clickSegment(QStringLiteral("mapLayers"), layer);
+        clickSegment(QStringLiteral("mapTools"), QStringLiteral("select"));
+        const QPoint cell(
+            source.value(QStringLiteral("x")).toInt() + (source.value(QStringLiteral("width")).toInt() - 1) / 2,
+            source.value(QStringLiteral("y")).toInt() + (source.value(QStringLiteral("height")).toInt() - 1) / 2);
+        const QPoint point = canvasCellCenter(canvas, cell);
+        revealPoint(canvas, point);
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, point);
+        waitFor(QStringLiteral("the fixed clipboard source is selected"), 10,
+                [map, id] { return map->selectedObject() == id; });
+        waitForSelectionPresentation();
+        const QJsonObject before = semanticState();
+        QMap<QString, QJsonObject> objects;
+        int found = 0;
+        for (const auto& value : before.value(QStringLiteral("objects")).toArray()) {
+            const auto object = value.toObject();
+            const QString key = object.value(QStringLiteral("id")).toString();
+            if (key == id) {
+                if (object != source) throw std::runtime_error("The fixed clipboard source differs");
+                ++found;
+            }
+            objects.insert(key, object);
+        }
+        const QString pastedId = pasted.value(QStringLiteral("id")).toString();
+        if (found != 1 || objects.contains(pastedId))
+            throw std::runtime_error("Missing source or reused pasted identity");
+        objects.insert(pastedId, pasted);
+        QJsonArray expectedObjects;
+        for (const auto& object : objects) expectedObjects.append(object);
+        expectedState_ = before;
+        expectedState_.insert(QStringLiteral("objects"), expectedObjects);
+        results_.insert(QStringLiteral("semantic_before"), before);
+        results_.insert(QStringLiteral("semantic_expected"), expectedState_);
+        screenshot(QStringLiteral("before-copy-paste"));
+        editHostMessages_ = window_->hostMessages_.size();
+        editSessionMessages_ = window_->session_->diagnostics().size();
+        monitorEdit_ = true;
+        {
+            // A closed source dialog or rebuilt inspector can leave X11 focus
+            // on another widget. Activate the test window and click the same
+            // already-selected object before sending a WindowShortcut.
+            window_->activateWindow();
+            if (!QTest::qWaitForWindowActive(window_, 10000))
+                throw std::runtime_error("The Studio window is not active before Copy");
+            QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, point);
+            waitFor(QStringLiteral("the active Studio window and canvas keyboard focus before Copy"), 10,
+                    [this, canvas] { return window_->isActiveWindow() && canvas->hasFocus(); });
+            if (semanticState() != before || map->selectedObject() != id)
+                throw std::runtime_error("Focusing Copy changed the fixed selected object or document");
+            results_.insert(QStringLiteral("copy_keyboard_focus_verified"), true);
+            ClipboardSnapshot clipboard;
+            QTest::keySequence(canvas, QKeySequence(QKeySequence::Copy));
+            waitFor(QStringLiteral("the Copy shortcut creates fresh clipboard content"), 10,
+                    [&clipboard] { return clipboard.copied(); });
+            QTest::qWait(0);
+            clipboard.rememberTestCopy();
+            const QMimeData* mime = QApplication::clipboard()->mimeData();
+            if (!mime || !mime->hasFormat(editors::kMapObjectMime))
+                throw std::runtime_error("The test clipboard copy was replaced before paste");
+            const auto payload = QJsonDocument::fromJson(mime->data(editors::kMapObjectMime)).object();
+            if (payload != edit.value(QStringLiteral("payload")).toObject())
+                throw std::runtime_error("The actual clipboard payload differs from the fixed source");
+            results_.insert(QStringLiteral("copied_payload"), payload);
+            const auto preferred = edit.value(QStringLiteral("destination")).toObject();
+            const QPoint destination = canvasCellCenter(canvas, QPoint(preferred.value(QStringLiteral("x")).toInt(),
+                                                                       preferred.value(QStringLiteral("y")).toInt()));
+            revealPoint(canvas, destination);
+            // QPA mouse simulation sends Qt events but need not move the OS
+            // cursor. The real Paste shortcut reads QCursor::pos(), so move
+            // that visible pointer as well and verify it before pressing Paste.
+            QCursor::setPos(canvas->mapToGlobal(destination));
+            const QPoint cursorAfterSet = QCursor::pos();
+            QTest::mouseMove(canvas, destination, 25);
+            const auto cursorCell = [this, canvas] {
+                const QPoint cursor = canvas->mapFromGlobal(QCursor::pos());
+                const QRect area = canvas->mapRect();
+                const QSize cell = mapModel()->cellSize() * canvas->zoom() / 4;
+                if (!area.contains(cursor) || !canvas->visibleRegion().contains(cursor)) return QPoint(-1, -1);
+                return QPoint((cursor.x() - area.left()) / cell.width(), (cursor.y() - area.top()) / cell.height());
+            };
+            const QPoint requestedCell(preferred.value(QStringLiteral("x")).toInt(),
+                                       preferred.value(QStringLiteral("y")).toInt());
+            const QPoint actualGlobal = QCursor::pos();
+            const QPoint expectedGlobal = canvas->mapToGlobal(destination);
+            const QPoint observedCell = cursorCell();
+            results_.insert(QStringLiteral("paste_pointer"),
+                            QJsonObject{{QStringLiteral("expected_global_x"), expectedGlobal.x()},
+                                        {QStringLiteral("expected_global_y"), expectedGlobal.y()},
+                                        {QStringLiteral("actual_global_x"), actualGlobal.x()},
+                                        {QStringLiteral("actual_global_y"), actualGlobal.y()},
+                                        {QStringLiteral("actual_cell_x"), observedCell.x()},
+                                        {QStringLiteral("actual_cell_y"), observedCell.y()},
+                                        {QStringLiteral("device_pixel_ratio"), canvas->devicePixelRatioF()}});
+            QJsonObject pointerEvidence = results_.value(QStringLiteral("paste_pointer")).toObject();
+            pointerEvidence.insert(QStringLiteral("qt_platform"), QGuiApplication::platformName());
+            pointerEvidence.insert(QStringLiteral("qt_x_after_set"), cursorAfterSet.x());
+            pointerEvidence.insert(QStringLiteral("qt_y_after_set"), cursorAfterSet.y());
+#ifdef Q_OS_WIN
+            POINT systemPointer{};
+            SetLastError(ERROR_SUCCESS);
+            const bool systemPointerRead = GetCursorPos(&systemPointer) != FALSE;
+            const DWORD systemPointerError = GetLastError();
+            pointerEvidence.insert(QStringLiteral("windows_cursor_read_ok"), systemPointerRead);
+            pointerEvidence.insert(QStringLiteral("windows_cursor_read_error"), int(systemPointerError));
+            if (systemPointerRead) {
+                pointerEvidence.insert(QStringLiteral("windows_global_x"), int(systemPointer.x));
+                pointerEvidence.insert(QStringLiteral("windows_global_y"), int(systemPointer.y));
+            }
+#endif
+            results_.insert(QStringLiteral("paste_pointer"), pointerEvidence);
+            waitFor(QStringLiteral("the OS pointer reaches the fixed paste cell"), 10,
+                    [cursorCell, requestedCell] { return cursorCell() == requestedCell; });
+            results_.insert(QStringLiteral("paste_cursor_verified"), true);
+            if (!canvas->visibleRegion().contains(destination))
+                throw std::runtime_error("The fixed paste destination is not visible");
+            QTest::keySequence(canvas, QKeySequence(QKeySequence::Paste));
+            results_.insert(QStringLiteral("editor_tool_selected"), QStringLiteral("map.copy-paste-keys"));
+            waitFor(QStringLiteral("one exact pasted object and all other records unchanged"), 15,
+                    [this] { return semanticState() == expectedState_; });
+            results_.insert(QStringLiteral("clipboard_guard"), clipboard.restore());
+        }
+        monitorEdit_ = false;
+        results_.insert(QStringLiteral("semantic_after"), semanticState());
+        results_.insert(QStringLiteral("semantic_before_sha256"), stateHash(before));
+        results_.insert(QStringLiteral("semantic_after_sha256"), stateHash(expectedState_));
+        waitFor(QStringLiteral("Undo paste button becomes enabled"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo paste"));
+        waitFor(QStringLiteral("Undo removes only the pasted object"), 10,
+                [this, before] { return semanticState() == before; });
+        waitFor(QStringLiteral("Redo paste button becomes enabled"), 10,
+                [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo paste"));
+        waitFor(QStringLiteral("Redo restores only the exact pasted object"), 10,
+                [this] { return semanticState() == expectedState_; });
+        results_.insert(QStringLiteral("undo_redo_verified"), true);
+    }
+
+    QJsonObject allAnimationFrames() {
+        auto* composition = dynamic_cast<sdk::CompositionModel*>(window_->model_.get());
+        const auto edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int count = edit.value(QStringLiteral("frame_count")).toInt();
+        if (!composition || count < 2 || composition->frames().size() != count)
+            throw std::runtime_error("The pinned animation frame count differs");
+        QJsonArray frames;
+        for (int frame = 0; frame < count; ++frame) {
+            chooseFrame(frame);
+            waitForSelectionPresentation();
+            QJsonObject state = semanticState();
+            const auto identity = composition->frames().at(frame);
+            const QImage image = composition->render().convertToFormat(QImage::Format_RGBA8888);
+            if (image.isNull() || image.sizeInBytes() > 16 * 1024 * 1024)
+                throw std::runtime_error("A frame has no bounded rendered image");
+            const QByteArray pixels(reinterpret_cast<const char*>(image.constBits()), int(image.sizeInBytes()));
+            state.insert(QStringLiteral("render_sha256"),
+                         QString::fromLatin1(QCryptographicHash::hash(pixels, QCryptographicHash::Sha256).toHex()));
+            state.insert(QStringLiteral("render_width"), image.width());
+            state.insert(QStringLiteral("render_height"), image.height());
+            state.insert(QStringLiteral("frame_id"), identity.id);
+            state.insert(QStringLiteral("frame_label"), identity.label);
+            state.insert(QStringLiteral("frame_detail"), identity.detail);
+            state.insert(QStringLiteral("duration_ms"), composition->frameDurationMs(frame));
+            state.insert(QStringLiteral("play_steps"), composition->playSteps(frame));
+            frames.append(state);
+        }
+        chooseFrame(edit.value(QStringLiteral("from")).toInt());
+        waitForSelectionPresentation();
+        return {{QStringLiteral("frames"), frames}};
+    }
+
+    void reorderAnimationThroughGui() {
+        const auto edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int from = edit.value(QStringLiteral("from")).toInt(-1), to = edit.value(QStringLiteral("to")).toInt(-1);
+        const QJsonObject before = allAnimationFrames();
+        QJsonArray frames = before.value(QStringLiteral("frames")).toArray();
+        if (from < 0 || to < 0 || from >= frames.size() || to >= frames.size() || std::abs(from - to) != 1)
+            throw std::runtime_error("The pinned reorder must move one adjacent frame");
+        QJsonObject first = frames.at(from).toObject(), second = frames.at(to).toObject();
+        first.remove(QStringLiteral("frame"));
+        second.remove(QStringLiteral("frame"));
+        const QString behavior = edit.value(QStringLiteral("frame_identity")).toString();
+        if (behavior != QLatin1String("slot") && behavior != QLatin1String("content"))
+            throw std::runtime_error("Missing fixed frame identity behavior");
+        const QStringList slotFields{QStringLiteral("frame_id"), QStringLiteral("frame_label"),
+                                     QStringLiteral("frame_detail")};
+        QJsonObject firstContent = first, secondContent = second;
+        if (behavior == QLatin1String("slot")) {
+            for (const auto& key : slotFields) {
+                firstContent.remove(key);
+                secondContent.remove(key);
+                first.insert(key, frames.at(to).toObject().value(key));
+                second.insert(key, frames.at(from).toObject().value(key));
+            }
+        }
+        if (firstContent == secondContent) throw std::runtime_error("Identical frames cannot prove a reorder");
+        first.insert(QStringLiteral("frame"), to);
+        second.insert(QStringLiteral("frame"), from);
+        frames.replace(from, second);
+        frames.replace(to, first);
+        expectedState_ = {{QStringLiteral("frames"), frames}};
+        results_.insert(QStringLiteral("semantic_before"), before);
+        results_.insert(QStringLiteral("semantic_expected"), expectedState_);
+        screenshot(QStringLiteral("before-reorder"));
+        editHostMessages_ = window_->hostMessages_.size();
+        editSessionMessages_ = window_->session_->diagnostics().size();
+        monitorEdit_ = true;
+        clickNamed(to > from ? QStringLiteral("composition.reorder.later")
+                             : QStringLiteral("composition.reorder.earlier"));
+        results_.insert(QStringLiteral("editor_tool_selected"), QStringLiteral("composition.reorder"));
+        waitFor(QStringLiteral("reorder Undo becomes enabled"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        const QJsonObject after = allAnimationFrames();
+        if (after != expectedState_) throw std::runtime_error("Reorder changed another frame or lost frame content");
+        monitorEdit_ = false;
+        results_.insert(QStringLiteral("semantic_after"), after);
+        results_.insert(QStringLiteral("semantic_before_sha256"), stateHash(before));
+        results_.insert(QStringLiteral("semantic_after_sha256"), stateHash(expectedState_));
+        waitFor(QStringLiteral("Undo frame reorder button becomes enabled"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo frame reorder"));
+        if (allAnimationFrames() != before) throw std::runtime_error("Undo failed to restore all animation frames");
+        waitFor(QStringLiteral("Redo frame reorder button becomes enabled"), 10,
+                [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo frame reorder"));
+        if (allAnimationFrames() != expectedState_)
+            throw std::runtime_error("Redo failed to restore the exact frame order");
+        results_.insert(QStringLiteral("undo_redo_verified"), true);
+    }
+
+    QJsonObject expectedDeletion(const QJsonObject& before, const QJsonObject& edit) {
+        const QJsonObject target = edit.value(QStringLiteral("object")).toObject();
+        const QString id = target.value(QStringLiteral("id")).toString();
+        const QString prefix = edit.value(QStringLiteral("renumber_prefix")).toString();
+        QMap<QString, QJsonObject> remaining;
+        int found = 0;
+        for (const auto& value : before.value(QStringLiteral("objects")).toArray()) {
+            QJsonObject object = value.toObject();
+            const QString key = object.value(QStringLiteral("id")).toString();
+            if (key == id) {
+                if (object != target) throw std::runtime_error("The fixed deletion target differs");
+                ++found;
+                continue;
+            }
+            if (!prefix.isEmpty() && key.startsWith(prefix)) {
+                bool numeric = false;
+                const int index = key.mid(prefix.size()).toInt(&numeric);
+                if (numeric && index > id.mid(prefix.size()).toInt())
+                    object.insert(QStringLiteral("id"), prefix + QString::number(index - 1));
+            }
+            remaining.insert(object.value(QStringLiteral("id")).toString(), object);
+        }
+        if (found != 1) throw std::runtime_error("Missing or ambiguous fixed deletion target");
+        QJsonArray objects;
+        for (const auto& object : remaining) objects.append(object);
+        QJsonObject expected = before;
+        expected.insert(QStringLiteral("objects"), objects);
+        for (const auto& value : edit.value(QStringLiteral("state_changes")).toArray()) {
+            const auto change = value.toObject();
+            QStringList address;
+            for (const auto& part : change.value(QStringLiteral("path")).toArray()) address.append(part.toString());
+            if (address.size() != 3 || address.first() != QLatin1String("cells"))
+                throw std::runtime_error("Unsupported coupled deletion state change");
+            const auto old = before.value(QStringLiteral("cells"))
+                                 .toArray()
+                                 .at(address.at(1).toInt())
+                                 .toArray()
+                                 .at(address.at(2).toInt());
+            if (old != change.value(QStringLiteral("old"))) throw std::runtime_error("The fixed deletion cell differs");
+            expected = patched(expected, address, 0, change.value(QStringLiteral("new"))).toObject();
+        }
+        return expected;
+    }
+
+    void deleteMapObjectThroughGui() {
+        const auto edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const auto target = edit.value(QStringLiteral("object")).toObject();
+        const QString id = target.value(QStringLiteral("id")).toString();
+        auto* map = mapModel();
+        auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
+        const QString layer = edit.value(QStringLiteral("layer")).toString();
+        if (!layer.isEmpty() && map->currentLayer() != layer) clickSegment(QStringLiteral("mapLayers"), layer);
+        clickSegment(QStringLiteral("mapTools"), QStringLiteral("select"));
+        const QPoint cell(
+            target.value(QStringLiteral("x")).toInt() + (target.value(QStringLiteral("width")).toInt() - 1) / 2,
+            target.value(QStringLiteral("y")).toInt() + (target.value(QStringLiteral("height")).toInt() - 1) / 2);
+        const QPoint point = canvasCellCenter(canvas, cell);
+        revealPoint(canvas, point);
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, point);
+        waitFor(QStringLiteral("the exact object selected for deletion"), 10,
+                [map, id] { return map->selectedObject() == id; });
+        waitForSelectionPresentation();
+        const auto before = semanticState();
+        expectedState_ = expectedDeletion(before, edit);
+        results_.insert(QStringLiteral("semantic_before"), before);
+        results_.insert(QStringLiteral("semantic_expected"), expectedState_);
+        screenshot(QStringLiteral("before-delete"));
+        editHostMessages_ = window_->hostMessages_.size();
+        editSessionMessages_ = window_->session_->diagnostics().size();
+        monitorEdit_ = true;
+        QTest::keyClick(canvas, Qt::Key_Delete);
+        results_.insert(QStringLiteral("editor_tool_selected"), QStringLiteral("map.delete-key"));
+        waitFor(QStringLiteral("one exact deletion, every remaining object and map cell unchanged"), 15,
+                [this] { return semanticState() == expectedState_; });
+        monitorEdit_ = false;
+        results_.insert(QStringLiteral("semantic_after"), semanticState());
+        results_.insert(QStringLiteral("semantic_before_sha256"), stateHash(before));
+        results_.insert(QStringLiteral("semantic_after_sha256"), stateHash(expectedState_));
+        waitFor(QStringLiteral("deletion Undo becomes enabled"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo deletion"));
+        waitFor(QStringLiteral("Undo restores the exact deleted record and all cells"), 10,
+                [this, before] { return semanticState() == before; });
+        waitFor(QStringLiteral("Redo deletion button becomes enabled"), 10,
+                [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo deletion"));
+        waitFor(QStringLiteral("Redo deletes only the pinned record"), 10,
+                [this] { return semanticState() == expectedState_; });
+        results_.insert(QStringLiteral("undo_redo_verified"), true);
+    }
+
     void applyTabEdit() {
+        if (operation() == QLatin1String("copy-paste-map-object")) return copyPasteMapObjectThroughGui();
+        if (operation() == QLatin1String("reorder-animation-frames")) return reorderAnimationThroughGui();
+        if (operation() == QLatin1String("delete-map-object")) return deleteMapObjectThroughGui();
         results_.insert(QStringLiteral("initial_editor_state"), semanticState());
         prepareEdit();
         const QJsonObject before = semanticState();
@@ -824,7 +1393,7 @@ private:
         if (op == QLatin1String("table-cell")) {
             path = QStringList{QStringLiteral("cells"), QString::number(edit.value(QStringLiteral("row")).toInt()),
                                QString::number(edit.value(QStringLiteral("column")).toInt())};
-        } else if (op == QLatin1String("tile-pixel")) {
+        } else if (op == QLatin1String("tile-pixel") || op == QLatin1String("tile-fill")) {
             path = QStringList{
                 QStringLiteral("tiles"), QString::number(edit.value(QStringLiteral("tile")).toInt()),
                 QString::number(edit.value(QStringLiteral("y")).toInt() * 8 + edit.value(QStringLiteral("x")).toInt())};
@@ -844,14 +1413,16 @@ private:
             for (int i = 0; i < pieces.size(); ++i)
                 if (pieces.at(i).toObject().value(QStringLiteral("id")) == edit.value(QStringLiteral("piece")))
                     path = QStringList{QStringLiteral("pieces"), QString::number(i), QStringLiteral("label")};
-        } else if (op == QLatin1String("sequence-note")) {
+        } else if ((op == QLatin1String("sequence-note") || op == QLatin1String("sequence-length"))) {
             const auto channels = before.value(QStringLiteral("channels")).toArray();
             for (int c = 0; c < channels.size(); ++c) {
                 const auto notes = channels.at(c).toObject().value(QStringLiteral("notes")).toArray();
                 for (int n = 0; n < notes.size(); ++n)
                     if (notes.at(n).toObject().value(QStringLiteral("id")) == edit.value(QStringLiteral("note")))
                         path = QStringList{QStringLiteral("channels"), QString::number(c), QStringLiteral("notes"),
-                                           QString::number(n), QStringLiteral("pitch")};
+                                           QString::number(n),
+                                           op == QLatin1String("sequence-length") ? QStringLiteral("length")
+                                                                                  : QStringLiteral("pitch")};
             }
         }
         if (path.isEmpty()) throw std::runtime_error("Unsupported or missing pinned edit target");
@@ -865,6 +1436,16 @@ private:
                     .toStdString());
         if (oldValue == desired) throw std::runtime_error("The scenario edit must change ROM content");
         expectedState_ = patched(before, path, 0, desired).toObject();
+        if (op == QLatin1String("tile-fill")) {
+            const auto region = expectedFillRegion(before, edit);
+            for (const auto& at : region)
+                expectedState_ =
+                    patched(expectedState_,
+                            {QStringLiteral("tiles"), QString::number(edit.value(QStringLiteral("tile")).toInt()),
+                             QString::number(at.toInt())},
+                            0, desired)
+                        .toObject();
+        }
         if (op == QLatin1String("palette-color")) {
             const int color = edit.value(QStringLiteral("gamut")).toInt(-1);
             auto* palette = dynamic_cast<sdk::PaletteModel*>(window_->model_.get());
@@ -967,7 +1548,7 @@ private:
                            .arg(desired.toInt()));
         else if (op == QLatin1String("palette-color"))
             clickNamed(QStringLiteral("palette.gamut.%1").arg(edit.value(QStringLiteral("gamut")).toInt()));
-        else if (op == QLatin1String("tile-pixel")) {
+        else if (op == QLatin1String("tile-pixel") || op == QLatin1String("tile-fill")) {
             auto* pens = qobject_cast<editors::PenRow*>(visibleWidget(QStringLiteral("tilePens")));
             auto* tiles = dynamic_cast<sdk::TileModel*>(window_->model_.get());
             const int pen = desired.toInt();
@@ -975,6 +1556,14 @@ private:
                 throw std::runtime_error("Pinned pixel pen is not available");
             QTest::mouseClick(pens, Qt::LeftButton, Qt::NoModifier, pens->penRect(pen).center());
             waitFor(QStringLiteral("pinned pixel pen"), 10, [tiles, pen] { return tiles->currentPen() == pen; });
+            if (op == QLatin1String("tile-fill")) {
+                auto* editor = dynamic_cast<editors::TileEditor*>(window_->editor_.get());
+                if (!editor) throw std::runtime_error("The fill scenario has no tile editor");
+                clickNamed(QStringLiteral("segment.fill"));
+                waitFor(QStringLiteral("the actual Fill toolbar tool"), 10,
+                        [editor] { return editor->currentTool() == QLatin1String("fill"); });
+                results_.insert(QStringLiteral("editor_tool_selected"), editor->currentTool());
+            }
             auto* canvas = visibleWidget(QStringLiteral("pixelCanvas"));
             const QPoint at(8 + edit.value(QStringLiteral("x")).toInt() * 41 + 20,
                             8 + edit.value(QStringLiteral("y")).toInt() * 41 + 20);
@@ -1023,6 +1612,32 @@ private:
                 canvas, QPoint(edit.value(QStringLiteral("x")).toInt(), edit.value(QStringLiteral("y")).toInt()));
             revealPoint(canvas, at);
             QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, at);
+        } else if (op == QLatin1String("sequence-length")) {
+            auto* roll = qobject_cast<editors::PianoRoll*>(visibleWidget(QStringLiteral("pianoRoll")));
+            auto* model = dynamic_cast<sdk::SequencerModel*>(window_->model_.get());
+            bool found = false;
+            for (const auto& note : model->notes(model->currentChannel())) {
+                if (note.id != edit.value(QStringLiteral("note")).toString()) continue;
+                if (!note.lengthEditable || note.pitch < 0 || note.length != oldValue.toInt())
+                    throw std::runtime_error("The fixed note duration is not editable");
+                const QPoint press(editors::PianoRoll::kKeyWidth + note.start * roll->pixelsPerTick() +
+                                       std::max(1, note.length * roll->pixelsPerTick() / 2),
+                                   (model->pitchMaximum() - note.pitch) * editors::PianoRoll::kRowHeight + 5);
+                const QPoint release = press + QPoint((desired.toInt() - oldValue.toInt()) * roll->pixelsPerTick(), 0);
+                revealPoint(roll, (press + release) / 2);
+                if (!roll->visibleRegion().contains(press) || !roll->visibleRegion().contains(release))
+                    throw std::runtime_error("Both fixed duration drag endpoints must be visible");
+                QWindow* surface = window_->windowHandle();
+                QTest::mousePress(surface, Qt::LeftButton, Qt::ShiftModifier, roll->mapTo(window_, press));
+                // QTest::mouseMove drops modifiers; mouseEvent preserves the user's Shift drag.
+                QTest::mouseEvent(QTest::MouseMove, surface, Qt::NoButton, Qt::ShiftModifier,
+                                  roll->mapTo(window_, release), 25);
+                QTest::mouseRelease(surface, Qt::LeftButton, Qt::ShiftModifier, roll->mapTo(window_, release));
+                results_.insert(QStringLiteral("editor_tool_selected"), QStringLiteral("sequencer.shift-drag"));
+                found = true;
+                break;
+            }
+            if (!found) throw std::runtime_error("Missing fixed note for duration drag");
         } else if (op == QLatin1String("sequence-note")) {
             auto* roll = visibleWidget(QStringLiteral("pianoRoll"));
             const int delta = desired.toInt() - oldValue.toInt();
@@ -1077,11 +1692,28 @@ private:
     }
 
     void verifyTabEdit() {
-        prepareEdit();
+        if (operation() == QLatin1String("delete-map-object") ||
+            operation() == QLatin1String("copy-paste-map-object")) {
+            const QString layer =
+                scenario_.value(QStringLiteral("edit")).toObject().value(QStringLiteral("layer")).toString();
+            if (!layer.isEmpty() && mapModel()->currentLayer() != layer)
+                clickSegment(QStringLiteral("mapLayers"), layer);
+            waitForSelectionPresentation();
+        }
+        if (operation() == QLatin1String("reorder-animation-frames")) {
+            const auto actual = allAnimationFrames();
+            if (actual != expectedState_) throw std::runtime_error("Reopened animation lost its exact frame order");
+            results_.insert(QStringLiteral("semantic_reopened"), actual);
+            results_.insert(QStringLiteral("semantic_reopened_sha256"), stateHash(actual));
+            return;
+        }
+        if (operation() != QLatin1String("delete-map-object") && operation() != QLatin1String("copy-paste-map-object"))
+            prepareEdit();
         if (semanticState() != expectedState_)
             throw std::runtime_error("The exact tab edit did not survive navigation or save/reopen");
         verifyPresentation();
         results_.insert(QStringLiteral("semantic_reopened_sha256"), stateHash(semanticState()));
+        results_.insert(QStringLiteral("semantic_reopened"), semanticState());
     }
 
     void switchDocuments() {
@@ -1259,7 +1891,7 @@ private:
         return false;
     }
 
-    QJsonArray messages() const {
+    QJsonArray messages(int hostStart = 0, int sessionStart = 0) const {
         QJsonArray result;
         auto append = [&result](const sdk::Diagnostic& diagnostic) {
             result.append(QJsonObject{{QStringLiteral("severity"), severityName(diagnostic.severity)},
@@ -1269,11 +1901,384 @@ private:
                                       {QStringLiteral("kind"), diagnostic.kind},
                                       {QStringLiteral("document"), diagnostic.document}});
         };
-        for (const sdk::Diagnostic& diagnostic : window_->hostMessages_) append(diagnostic);
+        for (int i = hostStart; i < window_->hostMessages_.size(); ++i) append(window_->hostMessages_.at(i));
         if (window_->session_) {
-            for (const sdk::Diagnostic& diagnostic : window_->session_->diagnostics()) append(diagnostic);
+            const auto diagnostics = window_->session_->diagnostics();
+            for (int i = sessionStart; i < diagnostics.size(); ++i) append(diagnostics.at(i));
         }
         return result;
+    }
+
+    QString workflowKind() const {
+        return scenario_.value(QStringLiteral("workflow")).toObject().value(QStringLiteral("kind")).toString();
+    }
+
+    QString buildFresh(const QString& stage) {
+        begin(QStringLiteral("Build through the toolbar button and verify a fresh ROM"));
+        const QString relative = scenario_.value(QStringLiteral("artifact")).toString();
+        if (relative.isEmpty() || QDir::isAbsolutePath(relative) ||
+            QDir::cleanPath(relative).startsWith(QLatin1String(".."))) {
+            throw std::runtime_error("The scenario's artifact path is not a safe project-relative path");
+        }
+        const QString artifact = QDir(QFileInfo(projectPath_).absolutePath()).filePath(relative);
+        const bool existed = QFileInfo::exists(artifact);
+        results_.insert(QStringLiteral("previous_artifact_existed"), existed);
+        const bool removed = existed && QFile::remove(artifact);
+        results_.insert(QStringLiteral("previous_artifact_removed"), removed);
+        if (existed && !removed) {
+            throw std::runtime_error(
+                "The previous build artifact could not be "
+                "removed; refusing to accept a stale ROM");
+        }
+        const int hostErrors = window_->hostMessages_.size();
+        const int sessionErrors = window_->session_->diagnostics().size();
+        clickButton(window_->buildButton_, QStringLiteral("Build"));
+        waitFor(QStringLiteral("the build"), timeout("build_s", 900), [this, hostErrors, sessionErrors] {
+            const auto* kit = dynamic_cast<sdk::KitSession*>(window_->session_.get());
+            return !window_->isBusy() && ((kit && !kit->lastBuild().isEmpty()) || newError(hostErrors, sessionErrors));
+        });
+        const auto* kit = dynamic_cast<sdk::KitSession*>(window_->session_.get());
+        if (!kit || kit->lastBuild().isEmpty() || newError(hostErrors, sessionErrors)) {
+            throw std::runtime_error("The build did not report a successfully built ROM");
+        }
+        const QFileInfo built(artifact);
+        if (!built.isFile() || built.size() == 0) throw std::runtime_error("The build produced no fresh artifact");
+        const qint64 expectedSize = qint64(scenario_.value(QStringLiteral("artifact_size")).toDouble(0));
+        if (expectedSize > 0 && built.size() != expectedSize)
+            throw std::runtime_error(QStringLiteral("Built ROM container has %1 bytes; expected %2")
+                                         .arg(built.size())
+                                         .arg(expectedSize)
+                                         .toStdString());
+        const QString actual = sha256File(artifact);
+        if (actual.isEmpty()) throw std::runtime_error("The built ROM could not be hashed");
+        results_.insert(QStringLiteral("artifact_path"), artifact);
+        results_.insert(QStringLiteral("artifact_size"), double(built.size()));
+        results_.insert(QStringLiteral("artifact_last_modified"), built.lastModified().toString(Qt::ISODate));
+        results_.insert(QStringLiteral("actual_sha256"), actual);
+        screenshot(stage == QLatin1String("edited") ? QStringLiteral("built") : QStringLiteral("built-") + stage);
+        if (!workflowKind().isEmpty()) {
+            if (!output_.mkpath(QStringLiteral("rom-evidence")))
+                throw std::runtime_error("Could not create the isolated ROM evidence folder");
+            const QString copy = output_.filePath(QStringLiteral("rom-evidence/%1.%2").arg(stage, built.suffix()));
+            if (!QFile::copy(artifact, copy) || sha256File(copy) != actual)
+                throw std::runtime_error("Could not preserve the exact fresh build evidence");
+            QJsonArray builds = results_.value(QStringLiteral("workflow_builds")).toArray();
+            builds.append(QJsonObject{{QStringLiteral("stage"), stage},
+                                      {QStringLiteral("path"), copy},
+                                      {QStringLiteral("sha256"), actual},
+                                      {QStringLiteral("previous_artifact_existed"), existed},
+                                      {QStringLiteral("previous_artifact_removed"), removed}});
+            results_.insert(QStringLiteral("workflow_builds"), builds);
+        }
+        return actual;
+    }
+
+    int runRoundtrip() {
+        begin(QStringLiteral("Record the exact original state before any edit"));
+        prepareEdit();
+        const QJsonObject original = semanticState();
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error("The untouched GUI build differs from the exact input ROM");
+
+        begin(QStringLiteral("Apply the pinned edit and verify Undo/Redo through widgets"));
+        if (operation() == QLatin1String("move-object-vertical"))
+            throw std::runtime_error("Roundtrip requires a semantic-state edit recipe");
+        applyTabEdit();
+        const QString edited =
+            scenario_.value(QStringLiteral("workflow")).toObject().value(QStringLiteral("edited_sha256")).toString();
+        if (edited.isEmpty() || edited == input || buildFresh(QStringLiteral("edited")) != edited)
+            throw std::runtime_error("The intermediate edited build differs from its reviewed baseline");
+
+        begin(QStringLiteral("Undo through the toolbar and restore the exact original state"));
+        waitFor(QStringLiteral("Undo after the edited build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("the exact original semantic state"), 15,
+                [this, original] { return semanticState() == original; });
+        if (buildFresh(QStringLiteral("after-undo")) != input)
+            throw std::runtime_error("The fresh build after Undo differs from the original ROM");
+
+        begin(QStringLiteral("Close the restored project through the File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("restored project close"), 30, [this] { return !window_->session_; });
+        begin(QStringLiteral("Reopen the restored project through File > Open project"));
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("restored project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        prepareEdit();
+        if (semanticState() != original || window_->session_->isModified())
+            throw std::runtime_error("The reopened project does not retain the exact original state");
+        screenshot(QStringLiteral("reopened-original"));
+        if (workflowKind() == QLatin1String("source-cancel")) {
+            QJsonObject cancellation = results_.value(QStringLiteral("source_cancellation")).toObject();
+            cancellation.insert(QStringLiteral("recovery_profile_verified"), true);
+            results_.insert(QStringLiteral("source_cancellation"), cancellation);
+        }
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("original_state_restored"), true},
+                                    {QStringLiteral("reopened_original"), true},
+                                    {QStringLiteral("original_semantic_sha256"), stateHash(original)},
+                                    {QStringLiteral("reopened_semantic_sha256"), stateHash(semanticState())}});
+        return finish(
+            QStringLiteral("PASS"),
+            QStringLiteral(
+                "Untouched and Undo builds match the input; the intermediate edit matches its reviewed hash."),
+            0);
+    }
+
+    void exportPatchThroughGui() {
+        begin(QStringLiteral("Export IPS through File > Create IPS patch and the save dialog"));
+        const QString patch = output_.filePath(QStringLiteral("exported.ips"));
+        if (QFileInfo::exists(patch)) throw std::runtime_error("The fresh run already contains an IPS artifact");
+        patchConfirmationExpected_ = true;
+        chooseFileInNextDialog(patch);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.createPatch"));
+        waitFor(
+            QStringLiteral("the exported IPS and its normal GUI confirmation"), timeout("build_s", 900),
+            [this, patch] { return patchConfirmationHandled_ && !window_->isBusy() && QFileInfo(patch).size() >= 8; });
+        if (sha256File(results_.value(QStringLiteral("artifact_path")).toString()) !=
+            results_.value(QStringLiteral("actual_sha256")).toString())
+            throw std::runtime_error("Exporting the IPS changed the previously verified ROM");
+        screenshot(QStringLiteral("ips-exported"));
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), QStringLiteral("ips")},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("exported_through_menu"), true},
+                                    {QStringLiteral("confirmation_handled"), true},
+                                    {QStringLiteral("ips_path"), patch},
+                                    {QStringLiteral("ips_sha256"), sha256File(patch)}});
+    }
+
+    int finishBuiltRom(const QString& actual) {
+        const QString expected = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (expected.isEmpty()) {
+            results_.insert(QStringLiteral("baseline_candidate"),
+                            QJsonObject{{QStringLiteral("sha256"), actual},
+                                        {QStringLiteral("before_screenshot"), QStringLiteral("before-edit")},
+                                        {QStringLiteral("after_screenshot"), QStringLiteral("after-edit")},
+                                        {QStringLiteral("change"), workflowKind() == QLatin1String("combined")
+                                                                       ? scenario_.value(QStringLiteral("workflow"))
+                                                                       : scenario_.value(QStringLiteral("edit"))}});
+            return finish(QStringLiteral("BASELINE_PENDING"),
+                          QStringLiteral("The full GUI path completed, but no "
+                                         "expected SHA-256 has been approved."),
+                          3);
+        }
+        if (actual != expected) {
+            return finish(QStringLiteral("FAIL"),
+                          QStringLiteral("Built SHA-256 %1 does not match approved %2").arg(actual, expected), 1);
+        }
+        return finish(QStringLiteral("PASS"), QStringLiteral("The fresh built ROM matches the approved SHA-256."), 0);
+    }
+
+    void setWorkflowContext(const QJsonObject& step) {
+        // Only driver configuration changes here; actual project changes are QTest input.
+        for (const auto& key : {QStringLiteral("project"), QStringLiteral("edit"), QStringLiteral("switch_documents"),
+                                QStringLiteral("mirrored_documents")}) {
+            if (step.contains(key)) scenario_.insert(key, step.value(key));
+            else scenario_.remove(key);
+        }
+    }
+
+    int runCombined() {
+        const QJsonObject originalScenario = scenario_;
+        const QJsonArray steps =
+            scenario_.value(QStringLiteral("workflow")).toObject().value(QStringLiteral("steps")).toArray();
+        if (steps.size() < 3) throw std::runtime_error("Combined workflow needs at least three pinned edits");
+        QJsonArray records;
+        for (int i = 0; i < steps.size(); ++i) {
+            const QJsonObject step = steps.at(i).toObject();
+            setWorkflowContext(step);
+            begin(QStringLiteral("Apply combined step %1 through the real tab and widgets").arg(i + 1));
+            selectScenarioDocument();
+            if (operation() == QLatin1String("move-object-vertical"))
+                throw std::runtime_error("Combined workflow requires semantic-state edit recipes");
+            applyTabEdit();
+            waitFor(QStringLiteral("the combined project is modified"), 10,
+                    [this] { return window_->session_->isModified() && window_->dirtyIndicator_->isVisible(); });
+            screenshot(QStringLiteral("combined-%1-edited").arg(i + 1));
+            switchDocuments();
+            verifyTabEdit();
+            records.append(QJsonObject{{QStringLiteral("step"), step},
+                                       {QStringLiteral("before"), results_.value(QStringLiteral("semantic_before"))},
+                                       {QStringLiteral("expected"), expectedState_},
+                                       {QStringLiteral("after"), semanticState()},
+                                       {QStringLiteral("undo_redo_verified"), true}});
+            results_.insert(QStringLiteral("workflow_steps"), records);
+        }
+        auto verifyAll = [this, &steps, &records](const QString& phase) {
+            for (int i = 0; i < steps.size(); ++i) {
+                setWorkflowContext(steps.at(i).toObject());
+                selectScenarioDocument();
+                QJsonObject record = records.at(i).toObject();
+                expectedState_ = record.value(QStringLiteral("expected")).toObject();
+                verifyTabEdit();
+                record.insert(phase, semanticState());
+                records[i] = record;
+                results_.insert(QStringLiteral("workflow_steps"), records);
+                screenshot(QStringLiteral("combined-%1-%2").arg(i + 1).arg(phase));
+            }
+        };
+        begin(QStringLiteral("Navigate all edited tabs and verify every fixed edit remains"));
+        verifyAll(QStringLiteral("navigated"));
+        begin(QStringLiteral("Save all combined edits through the toolbar"));
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("saving the combined project"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        begin(QStringLiteral("Close the project through the File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("combined project close"), 30, [this] { return !window_->session_; });
+        begin(QStringLiteral("Reopen the saved project through File > Open project"));
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("combined project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        verifyAll(QStringLiteral("reopened"));
+        if (window_->session_->isModified()) throw std::runtime_error("The reopened combined project is dirty");
+        scenario_ = originalScenario;
+        const QString actual = buildFresh(QStringLiteral("combined"));
+        results_.insert(
+            QStringLiteral("workflow_result"),
+            QJsonObject{{QStringLiteral("kind"), QStringLiteral("combined")}, {QStringLiteral("complete"), true}});
+        return finishBuiltRom(actual);
+    }
+
+    int runUnsavedClose() {
+        const QString choice =
+            scenario_.value(QStringLiteral("workflow")).toObject().value(QStringLiteral("choice")).toString();
+        if (choice != QLatin1String("save") && choice != QLatin1String("discard") && choice != QLatin1String("cancel"))
+            throw std::runtime_error("Unsupported unsaved-close decision");
+        prepareEdit();
+        const QJsonObject before = semanticState();
+        applyTabEdit();
+        const QJsonObject edited = expectedState_;
+        waitFor(QStringLiteral("an unsaved fixed edit before closing"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("unsaved-before-close"));
+        const auto* originalSession = window_->session_.get();
+        begin(QStringLiteral("Close the unsaved project and choose %1 through the real dialog").arg(choice));
+        unsavedChoice_ = choice;
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("the declared unsaved dialog decision"), 10,
+                [this] { return unsavedDialogCount_ == 1 && !QApplication::activeModalWidget(); });
+        bool retainedSession = false, retainedEdit = false;
+        if (choice == QLatin1String("cancel")) {
+            retainedSession = window_->session_.get() == originalSession && window_->projectPath_ == projectPath_;
+            retainedEdit = retainedSession && window_->session_->isModified() && semanticState() == edited;
+            if (!retainedSession || !retainedEdit)
+                throw std::runtime_error("Cancel closed the session or lost its exact unsaved edit");
+            screenshot(QStringLiteral("cancel-retained-edit"));
+            begin(QStringLiteral("Save the retained edit through the toolbar after Cancel"));
+            clickButton(window_->saveButton_, QStringLiteral("Save all"));
+            waitFor(QStringLiteral("saving after Cancel"), timeout("save_s", 30),
+                    [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+            clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        }
+        waitFor(QStringLiteral("the project closes after its planned choice"), 30,
+                [this] { return !window_->session_ && window_->projectPath_.isEmpty(); });
+        begin(QStringLiteral("Reopen the project and verify the exact Save/Discard/Cancel outcome"));
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("unsaved-choice project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        prepareEdit();
+        const QJsonObject expected = choice == QLatin1String("discard") ? before : edited;
+        if (semanticState() != expected || window_->session_->isModified())
+            throw std::runtime_error("Reopening lost a saved edit or retained an unsaved discarded edit");
+        const QJsonObject reopened = semanticState();
+        screenshot(QStringLiteral("reopened-after-") + choice);
+        const QString actual = buildFresh(QStringLiteral("close-") + choice);
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), QStringLiteral("close")},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("choice"), choice},
+                                    {QStringLiteral("dialog_count"), unsavedDialogCount_},
+                                    {QStringLiteral("before"), before},
+                                    {QStringLiteral("edited"), edited},
+                                    {QStringLiteral("reopened"), reopened},
+                                    {QStringLiteral("cancel_retained_session"), retainedSession},
+                                    {QStringLiteral("cancel_retained_dirty_edit"), retainedEdit}});
+        return finishBuiltRom(actual);
+    }
+
+    int runBuildRecovery() {
+        begin(QStringLiteral("Apply the fixed edit before the output-write recovery scenario"));
+        applyTabEdit();
+        const QJsonObject before = results_.value(QStringLiteral("semantic_before")).toObject();
+        const QJsonObject expected = expectedState_;
+        const QString pinned = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (buildFresh(QStringLiteral("before-failure")) != pinned)
+            throw std::runtime_error("The seed build does not match the reviewed edited ROM");
+        const QString artifact = results_.value(QStringLiteral("artifact_path")).toString();
+        const QString projectRoot = QFileInfo(QFileInfo(projectPath_).absolutePath()).canonicalFilePath();
+        const QFileInfo target(artifact);
+        const QString relative = QDir(projectRoot).relativeFilePath(target.canonicalFilePath());
+        if (projectRoot.isEmpty() || !target.isFile() || QDir::isAbsolutePath(relative) ||
+            relative == QLatin1String("..") || relative.startsWith(QLatin1String("../")))
+            throw std::runtime_error("The temporary output fixture is outside the isolated project");
+        // Only the known isolated output is replaced; no permissions or scripts change.
+        if (!QFile::remove(artifact) || !QDir().mkdir(artifact))
+            throw std::runtime_error("Could not create the ordinary output-unavailable fixture");
+        prepareEdit();
+        const QJsonObject beforeFailure = semanticState();
+        if (beforeFailure != expected) throw std::runtime_error("The fixed edit changed before the planned failure");
+        const int hostErrors = window_->hostMessages_.size();
+        const int sessionErrors = window_->session_->diagnostics().size();
+        const int completions = processCompletions_;
+        begin(QStringLiteral("Build through the GUI and require the controlled output-write error"));
+        clickButton(window_->buildButton_, QStringLiteral("Build"));
+        waitFor(QStringLiteral("the planned failed build"), timeout("build_s", 900),
+                [this, completions, hostErrors, sessionErrors] {
+                    return !window_->isBusy() &&
+                           (processCompletions_ > completions || newError(hostErrors, sessionErrors));
+                });
+        if (!newError(hostErrors, sessionErrors) || QFileInfo(artifact).isFile() || !QFileInfo(artifact).isDir())
+            throw std::runtime_error("The output fixture did not produce the expected real build failure");
+        const QJsonArray failureDiagnostics = messages(hostErrors, sessionErrors);
+        prepareEdit();
+        const QJsonObject afterFailure = semanticState();
+        if (afterFailure != expected) throw std::runtime_error("A failed build lost the exact fixed edit");
+        screenshot(QStringLiteral("expected-output-write-failure"));
+        // Remove the exact empty fixture directory, never a recursive tree.
+        if (!QDir(target.absolutePath()).rmdir(target.fileName()))
+            throw std::runtime_error("The known empty output fixture could not be removed non-recursively");
+        begin(QStringLiteral("Build again through the toolbar after restoring the output location"));
+        const QString actual = buildFresh(QStringLiteral("recovered"));
+        if (actual != pinned) throw std::runtime_error("The recovered build differs from the reviewed ROM");
+        begin(QStringLiteral("Close and reopen the recovered project through the File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("recovered project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("recovered project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        prepareEdit();
+        const QJsonObject reopened = semanticState();
+        if (reopened != expected || window_->session_->isModified())
+            throw std::runtime_error("The reopened project lost its exact recovered edit");
+        screenshot(QStringLiteral("reopened-after-build-recovery"));
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), QStringLiteral("build-recovery")},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("seed_artifact_removed"), true},
+                                    {QStringLiteral("output_directory_fixture_created"), true},
+                                    {QStringLiteral("failed_build_observed"), true},
+                                    {QStringLiteral("failure_diagnostics"), failureDiagnostics},
+                                    {QStringLiteral("no_regular_artifact_after_failure"), true},
+                                    {QStringLiteral("fixture_removed_nonrecursively"), true},
+                                    {QStringLiteral("before"), before},
+                                    {QStringLiteral("expected"), expected},
+                                    {QStringLiteral("before_failure"), beforeFailure},
+                                    {QStringLiteral("after_failure"), afterFailure},
+                                    {QStringLiteral("reopened"), reopened}});
+        return finishBuiltRom(actual);
     }
 
     void writeResults(const QString& status, const QString& reason) {
@@ -1319,6 +2324,8 @@ private:
             begin(QStringLiteral("show the real Studio window"));
             if (!QTest::qWaitForWindowExposed(window_, 10000))
                 throw std::runtime_error("The Studio window was not exposed");
+            if (!QTest::qWaitForWindowActive(window_, 10000))
+                throw std::runtime_error("The Studio window did not become active on the input desktop");
 
             begin(QStringLiteral("File > Open ROM and choose the hash-matched ROM"));
             chooseFileInNextDialog(scenario_.value(QStringLiteral("rom_path")).toString());
@@ -1327,6 +2334,8 @@ private:
             begin(QStringLiteral("Choose Set up the source through the independent dialog timer"));
             waitFor(QStringLiteral("the source preparation choice"), timeout("open_s", 900),
                     [this] { return sourceChoiceHandled_; });
+
+            if (workflowKind() == QLatin1String("source-cancel")) recoverCancelledPreparation();
 
             begin(QStringLiteral("Wait for the prepared game project"));
             waitFor(QStringLiteral("the prepared project"), timeout("open_s", 900),
@@ -1381,6 +2390,17 @@ private:
             begin(QStringLiteral("Open the pinned tab and document through GUI"));
             selectScenarioDocument();
 
+            if (scenario_.contains(QStringLiteral("workflow")) && workflowKind() != QLatin1String("roundtrip") &&
+                workflowKind() != QLatin1String("ips") && workflowKind() != QLatin1String("combined") &&
+                workflowKind() != QLatin1String("close") && workflowKind() != QLatin1String("source-cancel") &&
+                workflowKind() != QLatin1String("build-recovery") && workflowKind() != QLatin1String("editor"))
+                throw std::runtime_error("Unsupported GUI workflow");
+            if (workflowKind() == QLatin1String("roundtrip") || workflowKind() == QLatin1String("source-cancel"))
+                return runRoundtrip();
+            if (workflowKind() == QLatin1String("combined")) return runCombined();
+            if (workflowKind() == QLatin1String("close")) return runUnsavedClose();
+            if (workflowKind() == QLatin1String("build-recovery")) return runBuildRecovery();
+
             begin(QStringLiteral("Apply the pinned %1 edit through widgets").arg(operation()));
             if (operation() == QLatin1String("move-object-vertical")) moveBlock();
             else applyTabEdit();
@@ -1423,68 +2443,27 @@ private:
                 throw std::runtime_error("The reopened project is unexpectedly modified");
             screenshot(QStringLiteral("reopened-edit"));
 
-            begin(QStringLiteral("Build through the toolbar button and verify a fresh ROM"));
-            const QString relative = scenario_.value(QStringLiteral("artifact")).toString();
-            if (relative.isEmpty() || QDir::isAbsolutePath(relative) ||
-                QDir::cleanPath(relative).startsWith(QLatin1String(".."))) {
-                throw std::runtime_error("The scenario's artifact path is not a safe project-relative path");
+            const QString actual = buildFresh(QStringLiteral("edited"));
+            if (workflowKind() == QLatin1String("ips")) exportPatchThroughGui();
+            if (workflowKind() == QLatin1String("editor")) {
+                const QString tool =
+                    scenario_.value(QStringLiteral("workflow")).toObject().value(QStringLiteral("tool")).toString();
+                if (!((tool == QLatin1String("fill") && operation() == QLatin1String("tile-fill")) ||
+                      (tool == QLatin1String("delete-object") && operation() == QLatin1String("delete-map-object")) ||
+                      (tool == QLatin1String("reorder-frames") &&
+                       operation() == QLatin1String("reorder-animation-frames")) ||
+                      (tool == QLatin1String("note-length") && operation() == QLatin1String("sequence-length")) ||
+                      (tool == QLatin1String("copy-paste") && operation() == QLatin1String("copy-paste-map-object"))))
+                    throw std::runtime_error("Unsupported editor tool workflow");
+                results_.insert(QStringLiteral("workflow_result"),
+                                QJsonObject{{QStringLiteral("kind"), QStringLiteral("editor")},
+                                            {QStringLiteral("complete"), true},
+                                            {QStringLiteral("tool"), tool},
+                                            {QStringLiteral("tool_selected"),
+                                             results_.value(QStringLiteral("editor_tool_selected"))}});
             }
-            const QString artifact = QDir(QFileInfo(projectPath_).absolutePath()).filePath(relative);
-            const bool existed = QFileInfo::exists(artifact);
-            results_.insert(QStringLiteral("previous_artifact_existed"), existed);
-            const bool removed = existed && QFile::remove(artifact);
-            results_.insert(QStringLiteral("previous_artifact_removed"), removed);
-            if (existed && !removed) {
-                throw std::runtime_error(
-                    "The previous build artifact could not be "
-                    "removed; refusing to accept a stale ROM");
-            }
-            const int hostErrors = window_->hostMessages_.size();
-            const int sessionErrors = window_->session_->diagnostics().size();
-            clickButton(window_->buildButton_, QStringLiteral("Build"));
-            waitFor(QStringLiteral("the build"), timeout("build_s", 900), [this, hostErrors, sessionErrors] {
-                const auto* kit = dynamic_cast<sdk::KitSession*>(window_->session_.get());
-                return !window_->isBusy() &&
-                       ((kit && !kit->lastBuild().isEmpty()) || newError(hostErrors, sessionErrors));
-            });
-            const auto* kit = dynamic_cast<sdk::KitSession*>(window_->session_.get());
-            if (!kit || kit->lastBuild().isEmpty() || newError(hostErrors, sessionErrors)) {
-                throw std::runtime_error("The build did not report a successfully built ROM");
-            }
-            const QFileInfo built(artifact);
-            if (!built.isFile() || built.size() == 0) throw std::runtime_error("The build produced no fresh artifact");
-            const qint64 expectedSize = qint64(scenario_.value(QStringLiteral("artifact_size")).toDouble(0));
-            if (expectedSize > 0 && built.size() != expectedSize)
-                throw std::runtime_error(QStringLiteral("Built ROM container has %1 bytes; expected %2")
-                                             .arg(built.size())
-                                             .arg(expectedSize)
-                                             .toStdString());
-            const QString actual = sha256File(artifact);
-            if (actual.isEmpty()) throw std::runtime_error("The built ROM could not be hashed");
-            results_.insert(QStringLiteral("artifact_path"), artifact);
-            results_.insert(QStringLiteral("artifact_size"), double(built.size()));
-            results_.insert(QStringLiteral("artifact_last_modified"), built.lastModified().toString(Qt::ISODate));
-            results_.insert(QStringLiteral("actual_sha256"), actual);
-            screenshot(QStringLiteral("built"));
 
-            const QString expected = scenario_.value(QStringLiteral("expected_sha256")).toString();
-            if (expected.isEmpty()) {
-                results_.insert(QStringLiteral("baseline_candidate"),
-                                QJsonObject{{QStringLiteral("sha256"), actual},
-                                            {QStringLiteral("before_screenshot"), QStringLiteral("before-edit")},
-                                            {QStringLiteral("after_screenshot"), QStringLiteral("after-edit")},
-                                            {QStringLiteral("change"), scenario_.value(QStringLiteral("edit"))}});
-                return finish(QStringLiteral("BASELINE_PENDING"),
-                              QStringLiteral("The full GUI path completed, but no "
-                                             "expected SHA-256 has been approved."),
-                              3);
-            }
-            if (actual != expected) {
-                return finish(QStringLiteral("FAIL"),
-                              QStringLiteral("Built SHA-256 %1 does not match approved %2").arg(actual, expected), 1);
-            }
-            return finish(QStringLiteral("PASS"), QStringLiteral("The fresh built ROM matches the approved SHA-256."),
-                          0);
+            return finishBuiltRom(actual);
         } catch (const std::exception& error) {
             return finish(QStringLiteral("FAIL"), QString::fromUtf8(error.what()), 1);
         } catch (...) {
@@ -1506,6 +2485,14 @@ private:
     QString nextFilePath_;
     bool sourceChoiceHandled_ = false;
     bool consentHandled_ = false;
+    bool patchConfirmationExpected_ = false;
+    bool patchConfirmationHandled_ = false;
+    QString unsavedChoice_;
+    int unsavedDialogCount_ = 0;
+    int processCompletions_ = 0;
+    bool preparationCancelClicked_ = false;
+    bool preparationCancelCompleted_ = false;
+    bool preparationRecoveryRequested_ = false;
     QString projectPath_;
     QJsonObject expectedState_;
     QJsonArray expectedObjects_;

@@ -1,0 +1,73 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_smb2_jp_fds_close_discard",
+  "game": "smb1",
+  "revision": "smb2_jp_fds",
+  "revision_name": "Super Mario Bros. 2 / The Lost Levels",
+  "input_sha256": "ff8afb9ae6b705b4e51dbcb193dcebadf4c049800a71003d3a45052648e52eda",
+  "expected_sha256": "ff8afb9ae6b705b4e51dbcb193dcebadf4c049800a71003d3a45052648e52eda",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros. 2",
+    "revision": "J",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "levels-normal/ground_1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "400",
+    "new": "300"
+  },
+  "artifact": "build/smb1-smb2_jp_fds-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "edit_fixed_value_and_verify_undo_redo",
+    "close_dirty_project_through_file_menu",
+    "choose_discard_in_real_unsaved_dialog",
+    "verify_exact_choice_outcome",
+    "save_if_cancelled_then_close_and_reopen_through_gui",
+    "build_fresh_and_compare_exact_expected_rom_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"],
+  "artifact_size": 65500,
+  "baseline": {
+    "method": "Exact original input identity after discarding the unsaved fixed edit; the intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "close",
+    "choice": "discard",
+    "edited_sha256": "aafec4ce0f64740a8abea66442f608b637dae32e5a688b49167e1d356136e988"
+  },
+  "coverage_check": "close_unsaved_discard"
+}

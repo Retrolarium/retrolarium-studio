@@ -1,0 +1,83 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "alien_soldier_jp_note_duration",
+  "game": "alien-soldier",
+  "revision": "jp",
+  "revision_name": "Alien Soldier (Japan)",
+  "input_sha256": "5613637d267cf8d0bf3ff1e396d7929526cd5221cb8af06349528c8bedced1a0",
+  "expected_sha256": "5b5811385c7f1834c9a5f194f7e453d32787b1f8ad8623e89692a846baa0d047",
+  "source": {
+    "repository": "alien_soldier_src",
+    "descriptor": "alien_soldier.rlj",
+    "ref": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "commit": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "content_sha256": "7a5feddc99af1fe2a73f87587b3eaebb1539d4a8ce5a6aa3f3fc2d0adedeb563"
+  },
+  "project": {
+    "codec": "source",
+    "name": "Alien Soldier",
+    "platform": "Mega Drive",
+    "revision": "JP",
+    "kind": "sound",
+    "document": "Sound_SFX_41",
+    "editor": "SequencerEditor"
+  },
+  "edit": {
+    "operation": "sequence-length",
+    "channel": "0",
+    "note": "0:23:5",
+    "old": 30,
+    "new": 31,
+    "pitch": 22
+  },
+  "artifact": "build/alien-soldier-edited.bin",
+  "flow": [
+    "import_exact_rom_and_open_fixed_short_sfx",
+    "select_terminal_uniquely_owned_length_editable_note",
+    "shift_drag_exactly_one_encoded_tick_multiplier_longer",
+    "verify_all_other_notes_ids_pitches_and_timings_unchanged",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "tiles",
+    "metatiles",
+    "palettes",
+    "objects",
+    "bosses",
+    "sprites",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["Sound_BGM_81", "Sound_SFX_41"],
+  "artifact_size": 2097152,
+  "workflow": {
+    "kind": "editor",
+    "tool": "note-length"
+  },
+  "coverage_check": "editor_change_note_duration",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Sound_SFX_41 FM5: before and all three reopened screenshots retain the same selected terminal note row and start; the white note bar extends by one four-pixel grid tick after the edit, while the first short note and effect header remain intact. Full semantic snapshots prove note 0:23:5 stays at start 5, pitch 22 and changes length 30 to 31. Independent SMPS scheduling, exact payload-byte resource change, all other content files and the full revision-specific checksum ROM prediction agree.",
+    "rom_size": 2097152,
+    "rom_changed_byte_count": 1,
+    "rom_affected_range": {
+      "start": 616478,
+      "end": 616479,
+      "before_sha256": "9652595f37edd08c51dfa26567e6cd76e6fa2709c3e578478ca398d316837a7a",
+      "after_sha256": "ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e"
+    }
+  }
+}

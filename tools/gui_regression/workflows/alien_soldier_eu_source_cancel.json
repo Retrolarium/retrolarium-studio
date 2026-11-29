@@ -1,0 +1,83 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "alien_soldier_eu_source_cancel",
+  "game": "alien-soldier",
+  "revision": "eu",
+  "revision_name": "Alien Soldier (Europe)",
+  "input_sha256": "afd4642f78ee1ae3004d630b1228e54a6e51e5dc7a991e1c192d91a41f366f71",
+  "expected_sha256": "afd4642f78ee1ae3004d630b1228e54a6e51e5dc7a991e1c192d91a41f366f71",
+  "source": {
+    "repository": "alien_soldier_src",
+    "descriptor": "alien_soldier.rlj",
+    "ref": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "commit": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "content_sha256": "7a5feddc99af1fe2a73f87587b3eaebb1539d4a8ce5a6aa3f3fc2d0adedeb563"
+  },
+  "project": {
+    "codec": "source",
+    "name": "Alien Soldier",
+    "platform": "Mega Drive",
+    "revision": "EU",
+    "kind": "levels",
+    "document": "set-1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "object": "p0.0",
+    "field": "x",
+    "old": 416,
+    "new": 424,
+    "object_positions": [
+      {
+        "id": "p0.0",
+        "dx": 1,
+        "dy": 0
+      }
+    ]
+  },
+  "artifact": "build/alien-soldier-edited.bin",
+  "flow": [
+    "open_exact_rom_and_choose_source_through_gui",
+    "cancel_active_preparation_through_toolbar",
+    "require_started_process_cancelled_and_no_open_project",
+    "reopen_exact_rom_and_prepare_normally",
+    "build_untouched_and_require_input_hash",
+    "apply_fixed_edit_and_verify_undo_redo",
+    "build_edited_and_require_reviewed_hash",
+    "undo_and_build_fresh_original",
+    "close_reopen_and_verify_original_state"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "tiles",
+    "metatiles",
+    "palettes",
+    "objects",
+    "bosses",
+    "sprites",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["stage-01", "set-1"],
+  "artifact_size": 2097152,
+  "baseline": {
+    "method": "Exact original input identity after active source-preparation cancellation, normal recovery and fixed edit/Undo; intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "source-cancel",
+    "edited_sha256": "1af16805547e98f1b1a02f5b9b40ce43b2aa0e6a9a836b6c29cacfa72991ffb0"
+  },
+  "coverage_check": "cancel_source_preparation"
+}

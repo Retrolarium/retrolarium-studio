@@ -1,0 +1,87 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_ju_delete_object",
+  "game": "smb1",
+  "revision": "ju",
+  "revision_name": "Super Mario Bros. (Japan, USA)",
+  "input_sha256": "f61548fdf1670cffefcc4f0b7bdcdd9eaba0c226e3b74f8666071496988248de",
+  "expected_sha256": "d9970c14ada66f22dfe9549d56f6022ff9e1462b22ff125383c66e9f5bdcaf85",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "JU",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_6",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "renumber_prefix": "object:",
+    "object": {
+      "id": "object:0",
+      "label": "Question block (coin)",
+      "x": 16,
+      "y": 7,
+      "width": 1,
+      "height": 1,
+      "movable": true,
+      "outlined": false
+    }
+  },
+  "artifact": "build/smb1-ju-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "select_pinned_object_and_press_delete",
+    "verify_remaining_objects_and_all_map_cells",
+    "verify_undo_redo",
+    "save_close_reopen_and_verify_exact_deletion",
+    "build_fresh_and_compare_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_1", "ground_6"],
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "World 1-1 ground_6: before and all three reopened screenshots show exactly Question block coin at (16,7) removed; neighboring brick/question row, pipe, ground and enemies remain intact; pool decreases from 3372 to 3370. Independent original-stream serializer verifies the complete relocated pool and pointers, and every other workspace document is unchanged.",
+    "rom_size": 40976,
+    "rom_changed_byte_count": 2083,
+    "rom_affected_range": {
+      "start": 7484,
+      "end": 12011,
+      "before_sha256": "01bcc6b3f9c5617252f5d83ace76d3ede48692f361e8adf47a39028da739de54",
+      "after_sha256": "16cd26a836de58e3117d6b036cc1c9d2a69bf86008b7552024d8210c9ba845df"
+    }
+  }
+}

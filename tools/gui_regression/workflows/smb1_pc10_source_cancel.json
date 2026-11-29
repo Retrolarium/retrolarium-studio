@@ -1,0 +1,74 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_pc10_source_cancel",
+  "game": "smb1",
+  "revision": "pc10",
+  "revision_name": "Super Mario Bros. (PlayChoice-10 container)",
+  "input_sha256": "f586afeaaaa7a6cf2e3b69e5b17f2f0f1eb3fd9aa1de1e3e14b75f90dc21ae87",
+  "expected_sha256": "f586afeaaaa7a6cf2e3b69e5b17f2f0f1eb3fd9aa1de1e3e14b75f90dc21ae87",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "PC10",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_6",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "400",
+    "new": "300"
+  },
+  "artifact": "build/smb1-pc10-edited.nes",
+  "flow": [
+    "open_exact_rom_and_choose_source_through_gui",
+    "cancel_active_preparation_through_toolbar",
+    "require_started_process_cancelled_and_no_open_project",
+    "reopen_exact_rom_and_prepare_normally",
+    "build_untouched_and_require_input_hash",
+    "apply_fixed_edit_and_verify_undo_redo",
+    "build_edited_and_require_reviewed_hash",
+    "undo_and_build_fresh_original",
+    "close_reopen_and_verify_original_state"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_1", "ground_6"],
+  "artifact_size": 49168,
+  "baseline": {
+    "method": "Exact original input identity after active source-preparation cancellation, normal recovery and fixed edit/Undo; intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "source-cancel",
+    "edited_sha256": "5a9af965822ee112bd5b04ab3e6e946d6fae172948bc87a2453256bfca20e984"
+  },
+  "coverage_check": "cancel_source_preparation"
+}

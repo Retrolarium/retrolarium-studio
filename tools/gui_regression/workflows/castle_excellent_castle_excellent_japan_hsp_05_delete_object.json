@@ -1,0 +1,87 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castle_excellent_japan_hsp_05_delete_object",
+  "game": "castle-excellent",
+  "revision": "castle-excellent-japan-hsp-05",
+  "revision_name": "Castle Excellent (Japan), HSP-05",
+  "input_sha256": "fd6214cdc441070b9edab74b9c31ad16007bd0873e32c0c883de4544ca69f261",
+  "expected_sha256": "932b2c6a47da1eee7e646905f81244763c2edf377f7e630661d85ea95b69e928",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castle Excellent",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "layer": "objects",
+    "object": {
+      "id": "object:7",
+      "label": "Object $34 · runtime $94",
+      "x": 8,
+      "y": 12,
+      "width": 1,
+      "height": 2,
+      "movable": true,
+      "outlined": true
+    },
+    "renumber_prefix": "object:"
+  },
+  "artifact": "build/castle-excellent-castle-excellent-japan-hsp-05-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "switch_to_objects_and_delete_last_fixed_object",
+    "verify_exact_remaining_objects_cells_and_undo_redo",
+    "save_close_reopen_and_verify_exact_state",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Castle Excellent Japan Room 1: the before view selects object 7, type 34/runtime94 at column 8 row 12; all three reopened views show seven objects with the remaining keys, door, player and room cells intact. Object stream use falls from 2449 to 2446 bytes and saved-state use stays 141. Exact all-room resource comparison and independent 100-room stream/count/state encoding prove only the fixed final-object removal and the complete expected ROM.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 1820,
+    "rom_affected_range": {
+      "start": 11098,
+      "end": 30987,
+      "before_sha256": "1a677edaef163ad604e3af96fcd22ad96ae90a3fd1fa0e9163d7ad1c86fc3ace",
+      "after_sha256": "c924873af584a3870d6b406090a3c2755f1a780174ac0c798fd62f5460c64152"
+    }
+  }
+}

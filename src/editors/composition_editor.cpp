@@ -510,6 +510,8 @@ QWidget* CompositionEditor::createToolbar(QWidget* parent) {
     if (!frames.isEmpty()) {
         auto move = [this, bar](const QString& text, int delta) {
             auto* button = new QPushButton(text, bar);
+            button->setObjectName(delta < 0 ? QStringLiteral("composition.reorder.earlier")
+                                            : QStringLiteral("composition.reorder.later"));
             button->setFont(theme::font(theme::TextRole::Body, 12.0));
             connect(button, &QPushButton::clicked, this, [this, delta] {
                 const int from = composition_->currentFrame();

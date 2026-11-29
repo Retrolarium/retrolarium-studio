@@ -1,0 +1,82 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_smb2_jp_fds_note_duration",
+  "game": "smb1",
+  "revision": "smb2_jp_fds",
+  "revision_name": "Super Mario Bros. 2 / The Lost Levels",
+  "input_sha256": "ff8afb9ae6b705b4e51dbcb193dcebadf4c049800a71003d3a45052648e52eda",
+  "expected_sha256": "ea96e9dbb6478742c4ed10b71f1cb3715f11dd3b63c0a0f5e0592fa07d51d23d",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros. 2",
+    "revision": "J",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "sound",
+    "document": "ground_part_1",
+    "editor": "SequencerEditor"
+  },
+  "edit": {
+    "operation": "sequence-length",
+    "channel": "square1",
+    "note": "square1:16",
+    "old": 27,
+    "new": 36,
+    "pitch": 62
+  },
+  "artifact": "build/smb1-smb2_jp_fds-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "select_exact_length_editable_square1_note",
+    "shift_drag_fixed_duration",
+    "verify_all_channels_and_fixed_timing_changes",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["water", "ground_part_1"],
+  "artifact_size": 65500,
+  "workflow": {
+    "kind": "editor",
+    "tool": "note-length"
+  },
+  "coverage_check": "editor_change_note_duration",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed before and three reopened Sound screenshots: Ground part 1 Square 1 D5 at tick 261 retains pitch and onset, duration 27 becomes 36 ticks and encoded 59 becomes 99. All surrounding notes and channels stay fixed. Independent full-ROM prediction and complete resources agree across three isolated projects.",
+    "rom_size": 65500,
+    "rom_changed_byte_count": 1,
+    "rom_affected_range": {
+      "start": 39938,
+      "end": 39939,
+      "before_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+      "after_sha256": "fd9528b920d6d3956e9e16114523e1889c751e8c1e040182116d4c906b43f558"
+    }
+  }
+}

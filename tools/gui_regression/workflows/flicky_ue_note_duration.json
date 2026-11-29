@@ -1,0 +1,70 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "flicky_ue_note_duration",
+  "game": "flicky",
+  "revision": "ue",
+  "revision_name": "Flicky (USA, Europe)",
+  "input_sha256": "4df1a91e08376ae773a6eb8e5abe310f94ca39d8f81583b91a9477fedcb68c11",
+  "expected_sha256": "62faa7d8e22dfeff4a799d53ea84359faf568ed23786ce5e3429b36313ec32c1",
+  "source": {
+    "repository": "flicky_src",
+    "descriptor": "flicky.rlj",
+    "ref": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "commit": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "content_sha256": "af43c78947e645fe5e5e3fda853762a53c88bfa031a9a931f43ca4f4f582c79b"
+  },
+  "project": {
+    "codec": "flicky-content",
+    "name": "Flicky",
+    "platform": "Mega Drive",
+    "revision": "UE",
+    "kind": "sound",
+    "document": "header:zMusic81Header",
+    "editor": "SequencerEditor"
+  },
+  "edit": {
+    "operation": "sequence-length",
+    "channel": "3",
+    "note": "3:48",
+    "old": 12,
+    "new": 13,
+    "pitch": 49
+  },
+  "artifact": "build/flicky-edited.bin",
+  "flow": [
+    "import_exact_rom_and_open_fixed_music_header",
+    "select_exact_length_editable_note",
+    "shift_drag_one_tick_longer",
+    "verify_all_channels_and_explicit_timing_changes",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["levels", "tiles", "palettes", "sprites", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["header:zMusic82Header", "header:zMusic81Header"],
+  "artifact_size": 131072,
+  "workflow": {
+    "kind": "editor",
+    "tool": "note-length"
+  },
+  "coverage_check": "editor_change_note_duration",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "zMusic81Header FM4: the selected C-sharp4 remains at tick 372 and pitch 49; before shows length 12, all three reopened screenshots show length 13. All other displayed tracks retain their events. Independent numeric-bank sizing and sequence timing, exact single-token assembly-resource replacement and full ROM/checksum prediction prove the fixed one-tick duration change with unchanged other notes, headers and content files.",
+    "rom_size": 131072,
+    "rom_changed_byte_count": 2,
+    "rom_affected_range": {
+      "start": 398,
+      "end": 66769,
+      "before_sha256": "acda8c1a9a3f9448597f556adc0a26f1b86816ae224d210d20a03dc947496923",
+      "after_sha256": "956b90e8ee163239ae4beb5cced0f6237cdce2b84331ae5d0f9994bee88346bd"
+    }
+  }
+}

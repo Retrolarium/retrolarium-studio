@@ -1,0 +1,75 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castle_excellent_japan_hsp_05_source_cancel",
+  "game": "castle-excellent",
+  "revision": "castle-excellent-japan-hsp-05",
+  "revision_name": "Castle Excellent (Japan), HSP-05",
+  "input_sha256": "fd6214cdc441070b9edab74b9c31ad16007bd0873e32c0c883de4544ca69f261",
+  "expected_sha256": "fd6214cdc441070b9edab74b9c31ad16007bd0873e32c0c883de4544ca69f261",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castle Excellent",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 0,
+    "y": 2,
+    "old": 0,
+    "new": 1,
+    "library_item": "cell:1"
+  },
+  "artifact": "build/castle-excellent-castle-excellent-japan-hsp-05-edited.nes",
+  "flow": [
+    "open_exact_rom_and_choose_source_through_gui",
+    "cancel_active_preparation_through_toolbar",
+    "require_started_process_cancelled_and_no_open_project",
+    "reopen_exact_rom_and_prepare_normally",
+    "build_untouched_and_require_input_hash",
+    "apply_fixed_edit_and_verify_undo_redo",
+    "build_edited_and_require_reviewed_hash",
+    "undo_and_build_fresh_original",
+    "close_reopen_and_verify_original_state"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "baseline": {
+    "method": "Exact original input identity after active source-preparation cancellation, normal recovery and fixed edit/Undo; intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "source-cancel",
+    "edited_sha256": "65c3f3afec8fd8457014ee45230810966a5568a765d9aa30611e0aa5f6f537fb"
+  },
+  "coverage_check": "cancel_source_preparation"
+}

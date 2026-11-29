@@ -1,0 +1,84 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_pc10_tile_fill",
+  "game": "smb1",
+  "revision": "pc10",
+  "revision_name": "Super Mario Bros. (PlayChoice-10 container)",
+  "input_sha256": "f586afeaaaa7a6cf2e3b69e5b17f2f0f1eb3fd9aa1de1e3e14b75f90dc21ae87",
+  "expected_sha256": "5986ad795c5127590d3ef5e0e65dabf6bf412a01f891bbdcf1b0ab53233f86b1",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "PC10",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "graphics",
+    "document": "sprites",
+    "editor": "TileEditor"
+  },
+  "edit": {
+    "operation": "tile-fill",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "old": 0,
+    "new": 1,
+    "region_count": 24,
+    "region_sha256": "74d792be8f39bef304a855ee84a935b1aaceaaa252d31c0feefe5250484daeb0"
+  },
+  "artifact": "build/smb1-pc10-edited.nes",
+  "flow": [
+    "import_exact_rom_and_open_fixed_graphics_document",
+    "select_fixed_tile_and_pen_through_gui",
+    "select_actual_fill_tool_and_click_fixed_cell",
+    "verify_pinned_region_and_all_other_pixels_unchanged",
+    "verify_exact_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["background", "sprites"],
+  "artifact_size": 49168,
+  "coverage_check": "editor_fill",
+  "workflow": {
+    "kind": "editor",
+    "tool": "fill"
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed original and all three reopened tile 00 views: connected 24-pixel top-left pen 0 region becomes red pen 1, remaining yellow and green tile pixels and all other atlas tiles are retained. Exact full-resource comparison and independently predicted complete ROM agree across three isolated projects.",
+    "rom_size": 49168,
+    "rom_changed_byte_count": 8,
+    "rom_affected_range": {
+      "start": 32784,
+      "end": 32792,
+      "before_sha256": "9d99d2981cb3f30da1cfd6cda5617669d9b4d05271b01762e12a5e90188e018e",
+      "after_sha256": "275493218f56c00f099314d4d9a895af16cf95efac4412d733fd6effe9231851"
+    }
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_vs_smb_roundtrip",
+  "game": "smb1",
+  "revision": "vs_smb",
+  "revision_name": "Vs. Super Mario Bros.",
+  "input_sha256": "60098a93322a9e07a2b164a02e5517bc22664ca33f6323c2ae23a62941ad393b",
+  "expected_sha256": "60098a93322a9e07a2b164a02e5517bc22664ca33f6323c2ae23a62941ad393b",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "VS",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_6",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "400",
+    "new": "300"
+  },
+  "artifact": "build/smb1-vs_smb-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "build_untouched_and_require_input_hash",
+    "apply_fixed_edit_and_verify_undo_redo",
+    "build_edited_and_require_reviewed_hash",
+    "undo_through_toolbar_and_verify_original_state",
+    "build_fresh_and_require_input_hash",
+    "close_reopen_and_verify_original_state"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_1", "ground_6"],
+  "artifact_size": 49168,
+  "baseline": {
+    "method": "Exact original input identity after untouched build and Undo; intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "roundtrip",
+    "edited_sha256": "78410fb90eb258ce1f23295fb98cbcc959b9c41291c2851febe281ef62516da2"
+  },
+  "coverage_check": "unmodified_build_and_edit_undo_build"
+}

@@ -1,0 +1,87 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_ann_fds_delete_object",
+  "game": "smb1",
+  "revision": "ann_fds",
+  "revision_name": "All Night Nippon Super Mario Bros.",
+  "input_sha256": "a762d0a90d16c84b5f2b014816b37675cf5115320be7e815effbb64d91b2014d",
+  "expected_sha256": "d1f4c9737fb9337632359d47d14734cfa146036efe3955718e24c676a2b8f69c",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "ANN",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "levels-normal/ground_1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "object": {
+      "height": 2,
+      "id": "enemy:0",
+      "label": "Goomba",
+      "movable": true,
+      "outlined": true,
+      "width": 1,
+      "x": 26,
+      "y": 3
+    },
+    "renumber_prefix": "enemy:"
+  },
+  "artifact": "build/smb1-ann_fds-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "select_pinned_object_and_press_delete",
+    "verify_every_remaining_object_and_map_cell",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"],
+  "artifact_size": 65500,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed original and three reopened Ground 1 screenshots: the selected first Goomba at column 26 is removed, other platforms and scene objects remain fixed, enemy stream shrinks by two bytes while object budget is preserved. Full resource comparison and independent full-ROM prediction agree for all three clean projects.",
+    "rom_size": 65500,
+    "rom_changed_byte_count": 31,
+    "rom_affected_range": {
+      "start": 36229,
+      "end": 36262,
+      "before_sha256": "8bd186aa8022e3b52444a7ab75ef49357dd4c352bb7f24e1e879e77112bcb7a4",
+      "after_sha256": "38e85d661e0e224bcac41d0b314ed72f8a1d52a22db1d409b92a3aedb1891687"
+    }
+  }
+}

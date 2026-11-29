@@ -1,0 +1,81 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_fds_smb_reorder_frames",
+  "game": "smb1",
+  "revision": "fds_smb",
+  "revision_name": "Super Mario Bros. (Famicom Disk System reissue)",
+  "input_sha256": "56ba4c39fd7f9628bffac4c6ee0d5364f86de36d27c904ffc70f0abc97ae0d3a",
+  "expected_sha256": "ddf5e87f1b4f04be87e42fc802e95d7dce057e1c4c7762f9ea6d6293f7d869de",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "FDS",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "animations",
+    "document": "big_walk",
+    "editor": "CompositionEditor"
+  },
+  "edit": {
+    "operation": "reorder-animation-frames",
+    "frame_count": 3,
+    "frame_identity": "slot",
+    "from": 0,
+    "to": 1
+  },
+  "artifact": "build/smb1-fds_smb-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "capture_every_original_frame_identity_and_image_through_gui",
+    "move_frame_zero_later_through_toolbar",
+    "verify_exact_swap_and_every_other_frame",
+    "verify_undo_redo_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["small_walk", "big_walk"],
+  "artifact_size": 65500,
+  "workflow": {
+    "kind": "editor",
+    "tool": "reorder-frames"
+  },
+  "coverage_check": "editor_reorder_animation_frames",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed original and all three reopened Big Player Walk screenshots: slot 0 keeps its Big walk 1 identity but now displays the former second pose and patterns 08 onward instead of 00 onward. First two frame contents are exchanged, third retained; independent complete resources and ROM predictions agree across three clean projects.",
+    "rom_size": 65500,
+    "rom_changed_byte_count": 16,
+    "rom_affected_range": {
+      "start": 36729,
+      "end": 36745,
+      "before_sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
+      "after_sha256": "64610d406dfa90d7f11727cca7b712cdeaff5e0fd5f74a97583297f865671a6c"
+    }
+  }
+}

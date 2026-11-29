@@ -1,0 +1,68 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "pacman_japan_v11_roundtrip",
+  "game": "pacman",
+  "revision": "japan-v11",
+  "revision_name": "Pac-Man Japan v1.1",
+  "input_sha256": "06ed4f706d87940728d623d289caa7fd0abd5c0d6466cb52d4c491ff3b8c0ed9",
+  "expected_sha256": "06ed4f706d87940728d623d289caa7fd0abd5c0d6466cb52d4c491ff3b8c0ed9",
+  "source": {
+    "repository": "pacman_src",
+    "descriptor": "pacman.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "107a5c6fc5ddc6f549c90d95e9df9a220061f13e",
+    "content_sha256": "ddc5f5fd0371c06f0b5d9ecdc8583cb37e11e84b4be65acfe09ca92fa5fae873"
+  },
+  "project": {
+    "codec": "pacman.maze-rle.v1",
+    "name": "Pac-Man",
+    "platform": "NES",
+    "revision": "J 1.1",
+    "kind": "levels",
+    "document": "maze",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 2,
+    "y": 1,
+    "old": 3,
+    "new": 0,
+    "object_labels": [
+      {
+        "id": "cell:24",
+        "old": "1, 2 \u00b7 $03",
+        "new": "1, 2 \u00b7 $00"
+      }
+    ]
+  },
+  "artifact": "build/pacman-japan-v11-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "build_untouched_and_require_input_hash",
+    "apply_fixed_edit_and_verify_undo_redo",
+    "build_edited_and_require_reviewed_hash",
+    "undo_through_toolbar_and_verify_original_state",
+    "build_fresh_and_require_input_hash",
+    "close_reopen_and_verify_original_state"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["levels", "graphics", "palettes", "animations", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["table:round-profiles", "maze"],
+  "artifact_size": 24592,
+  "baseline": {
+    "method": "Exact original input identity after untouched build and Undo; intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "roundtrip",
+    "edited_sha256": "5e19b1b680600cf39c076d3310861b7407cada03239c2192fd89ce429464fd2b"
+  },
+  "coverage_check": "unmodified_build_and_edit_undo_build"
+}

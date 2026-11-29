@@ -175,6 +175,12 @@ Undo/Redo, document switching, save/close/reopen and fresh builds. Demo and
 Playtest are excluded. It is opt-in, ROM-dependent and does not replace
 `tools/autotest` or enter general CI.
 
+The catalog-wide [GUI workflow matrix](gui_workflows.md) declares every
+supported game/revision and separately audits build/Undo, combined edits, IPS
+export, editor tools and ordinary cancellation/recovery scenarios. ROMs and
+generated evidence stay local; only ROM-free infrastructure tests belong in
+public CI.
+
 ## Updating translations
 
 Run `python tools/update_translations.py` with the Longreach image, or pass

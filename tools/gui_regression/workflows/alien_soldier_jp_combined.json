@@ -1,0 +1,156 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "alien_soldier_jp_combined",
+  "game": "alien-soldier",
+  "revision": "jp",
+  "revision_name": "Alien Soldier (Japan)",
+  "input_sha256": "5613637d267cf8d0bf3ff1e396d7929526cd5221cb8af06349528c8bedced1a0",
+  "expected_sha256": "8d8900769d661d5e11a5a98a6617fe86ed9c0ed77c2eef1e93c72839c642cdf2",
+  "source": {
+    "repository": "alien_soldier_src",
+    "descriptor": "alien_soldier.rlj",
+    "ref": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "commit": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "content_sha256": "7a5feddc99af1fe2a73f87587b3eaebb1539d4a8ce5a6aa3f3fc2d0adedeb563"
+  },
+  "project": {
+    "codec": "source",
+    "name": "Alien Soldier",
+    "platform": "Mega Drive",
+    "revision": "JP",
+    "kind": "levels",
+    "document": "set-1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "object": "p0.0",
+    "field": "x",
+    "old": 416,
+    "new": 424,
+    "object_positions": [
+      {
+        "id": "p0.0",
+        "dx": 1,
+        "dy": 0
+      }
+    ]
+  },
+  "artifact": "build/alien-soldier-edited.bin",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_three_fixed_edits_through_widgets",
+    "verify_all_edited_documents_after_navigation",
+    "save_close_reopen_and_verify_all_edits",
+    "build_fresh_and_require_reviewed_combined_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "tiles",
+    "metatiles",
+    "palettes",
+    "objects",
+    "bosses",
+    "sprites",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["stage-01", "set-1"],
+  "artifact_size": 2097152,
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "alien_soldier_jp_stage_enemy_position",
+        "project": {
+          "codec": "source",
+          "name": "Alien Soldier",
+          "platform": "Mega Drive",
+          "revision": "JP",
+          "kind": "levels",
+          "document": "set-1",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "inspector-field",
+          "object": "p0.0",
+          "field": "x",
+          "old": 416,
+          "new": 424,
+          "object_positions": [
+            {
+              "id": "p0.0",
+              "dx": 1,
+              "dy": 0
+            }
+          ]
+        },
+        "switch_documents": ["stage-01", "set-1"]
+      },
+      {
+        "case": "alien_soldier_jp_tile_pixel",
+        "project": {
+          "codec": "source",
+          "name": "Alien Soldier",
+          "platform": "Mega Drive",
+          "revision": "JP",
+          "kind": "tiles",
+          "document": "u:Player_PhoenixDashAttackSpriteArtPiece06",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 2
+        },
+        "switch_documents": ["u:Player_PhoenixDashAttackSpriteArtPiece00", "u:Player_PhoenixDashAttackSpriteArtPiece06"]
+      },
+      {
+        "case": "alien_soldier_jp_opening_note",
+        "project": {
+          "codec": "source",
+          "name": "Alien Soldier",
+          "platform": "Mega Drive",
+          "revision": "JP",
+          "kind": "sound",
+          "document": "Sound_BGM_81",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "1",
+          "note": "1:67:48",
+          "old": 64,
+          "new": 65
+        },
+        "switch_documents": ["Sound_BGM_82", "Sound_BGM_81"]
+      }
+    ]
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed all three before/reopened overview groups and the full native level example for Japan. Every clean project preserves Enemy_GrinnerController at X 424 with Y 304, type 28 and parameter 16; tile zero of Player_PhoenixDashAttackSpriteArtPiece06 has only its top-left pixel set to pen two; the pinned Sound_BGM_81 FM1 note changes pitch 64 to 65 without changing timing or other notes. All dirty indicators clear after reopening. All seventeen saved source content files equal the exact composition of independently reviewed single-edit resources, and the complete predicted Japan ROM with its revision-specific checksum matches.",
+    "rom_size": 2097152,
+    "rom_changed_byte_count": 4,
+    "rom_affected_range": {
+      "start": 399,
+      "end": 993321,
+      "before_sha256": "183642baa8a691927c2241e19bd34f72aa44ff2296bd88ab8894d2924a99556b",
+      "after_sha256": "dc4c6201664779997f68c2476f3bb681f1d9688e2a0eafce078a51c9f91c997a"
+    }
+  }
+}

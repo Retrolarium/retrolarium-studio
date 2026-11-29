@@ -1,0 +1,72 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "solomons_key_usa_tile_fill",
+  "game": "solomons-key",
+  "revision": "usa",
+  "revision_name": "Solomon's Key (USA)",
+  "input_sha256": "3d9f3bee199a3fbc04bab38e1d9d5cdeae1c6691dcca463a13c25e42f77bb03d",
+  "expected_sha256": "998a4320181531b6e56886cb74c9d17fb799afde08c631292cbdebcfc8f93fdd",
+  "source": {
+    "repository": "solomon_no_kagi_src",
+    "descriptor": "solomons_key.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "f1a689b92f3dc1bba43689a91ba51db011ec09e1",
+    "content_sha256": "a9a5a858f9dd00679693de7a330d1af7e018428b784fed0a883f343ba7393ac5"
+  },
+  "project": {
+    "codec": "solomon.rooms@3",
+    "name": "Solomon's Key",
+    "platform": "NES",
+    "revision": "U",
+    "kind": "graphics",
+    "document": "chr-bank-0/0",
+    "editor": "TileEditor"
+  },
+  "edit": {
+    "operation": "tile-fill",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "old": 0,
+    "new": 1,
+    "region_count": 34,
+    "region_sha256": "43b34115bc0fc1da1033ea81ce17558ed0967280bb6e320310218c0936dfd3b3"
+  },
+  "artifact": "build/solomons-key-usa-edited.nes",
+  "flow": [
+    "import_exact_rom_and_open_fixed_graphics_document",
+    "select_fixed_tile_and_pen_through_gui",
+    "select_actual_fill_tool_and_click_fixed_cell",
+    "verify_pinned_region_and_all_other_pixels_unchanged",
+    "verify_exact_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["rooms", "graphics", "palettes", "animations", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"],
+  "artifact_size": 65552,
+  "coverage_check": "editor_fill",
+  "workflow": {
+    "kind": "editor",
+    "tool": "fill"
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed original and three reopened bank 0 tile 00 screenshots: connected 34-pixel black top-left region becomes salmon pen 1; green and white remaining regions and other atlas tiles are retained. Independent whole-ROM prediction and complete resource transform match in three separate clean projects.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 8,
+    "rom_affected_range": {
+      "start": 32784,
+      "end": 32792,
+      "before_sha256": "01f1fafe54be0caf4751e2919fafef5196478bc946c850f49d4b66f8a047f059",
+      "after_sha256": "9e30392e88cbcd7fab1c954095bf219ee6788ca7509d8bd430e9effa33a7401d"
+    }
+  }
+}

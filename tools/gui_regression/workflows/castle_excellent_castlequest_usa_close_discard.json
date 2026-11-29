@@ -1,0 +1,74 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castlequest_usa_close_discard",
+  "game": "castle-excellent",
+  "revision": "castlequest-usa",
+  "revision_name": "Castlequest (USA)",
+  "input_sha256": "35815cd107289a8273fb46dd7c49247a8217ca4e2a7f235fef3aa54566d0ba8c",
+  "expected_sha256": "35815cd107289a8273fb46dd7c49247a8217ca4e2a7f235fef3aa54566d0ba8c",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castlequest",
+    "platform": "NES",
+    "revision": "U",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 0,
+    "y": 2,
+    "old": 0,
+    "new": 1,
+    "library_item": "cell:1"
+  },
+  "artifact": "build/castle-excellent-castlequest-usa-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "edit_fixed_value_and_verify_undo_redo",
+    "close_dirty_project_through_file_menu",
+    "choose_discard_in_real_unsaved_dialog",
+    "verify_exact_choice_outcome",
+    "save_if_cancelled_then_close_and_reopen_through_gui",
+    "build_fresh_and_compare_exact_expected_rom_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "baseline": {
+    "method": "Exact original input identity after discarding the unsaved fixed edit; the intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "close",
+    "choice": "discard",
+    "edited_sha256": "043397d4efbaf5088977bad6da6a8c2f845dbea690628256c5cdc5b69283cc8e"
+  },
+  "coverage_check": "close_unsaved_discard"
+}

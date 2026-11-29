@@ -1,0 +1,149 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "doraemon_original_combined",
+  "game": "doraemon",
+  "revision": "original",
+  "revision_name": "Doraemon (Japan, original revision)",
+  "input_sha256": "6ed579c9c98a1f2db52fd3d2488a491953073e8ace1e3c1dc5884669cecca274",
+  "expected_sha256": "631ba29fb68b1b5f0f0ecac28bb1efca494cc51e42b798ba339dd9ec2c6e144f",
+  "source": {
+    "repository": "doraemon_src",
+    "descriptor": "doraemon.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "368ca5f0f48d4e83c1dd5e6d91be3ceeeb6cd722",
+    "content_sha256": "e5d3dd4f8f626feb57e72efa27ac5d4c3b44dbe67d3508d65d719191ae0e7896"
+  },
+  "project": {
+    "codec": "doraemon.hierarchy.v1",
+    "name": "Doraemon",
+    "platform": "Famicom",
+    "revision": "J",
+    "kind": "levels",
+    "document": "1/city",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 0,
+    "y": 0,
+    "old": 60,
+    "new": 50,
+    "library_item": "block:50"
+  },
+  "artifact": "build/doraemon-original-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_three_fixed_edits_through_widgets",
+    "verify_all_edited_documents_after_navigation",
+    "save_close_reopen_and_verify_all_edits",
+    "build_fresh_and_require_reviewed_combined_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["1/underground", "1/city"],
+  "artifact_size": 163856,
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "doraemon_original_city_block",
+        "project": {
+          "codec": "doraemon.hierarchy.v1",
+          "name": "Doraemon",
+          "platform": "Famicom",
+          "revision": "J",
+          "kind": "levels",
+          "document": "1/city",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "map-brush-cell",
+          "x": 0,
+          "y": 0,
+          "old": 60,
+          "new": 50,
+          "library_item": "block:50"
+        },
+        "switch_documents": ["1/underground", "1/city"]
+      },
+      {
+        "case": "doraemon_original_tile_pixel",
+        "project": {
+          "codec": "doraemon.hierarchy.v1",
+          "name": "Doraemon",
+          "platform": "Famicom",
+          "revision": "J",
+          "kind": "graphics",
+          "document": "chr-bank-0/0",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 1
+        },
+        "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"]
+      },
+      {
+        "case": "doraemon_original_opening_note",
+        "project": {
+          "codec": "doraemon.hierarchy.v1",
+          "name": "Doraemon",
+          "platform": "Famicom",
+          "revision": "J",
+          "kind": "sound",
+          "document": "track:0:0",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "0",
+          "note": "0:0",
+          "old": 60,
+          "new": 61,
+          "state_changes": [
+            {
+              "path": ["channels", "0", "notes", "12", "pitch"],
+              "old": 60,
+              "new": 61
+            }
+          ]
+        },
+        "switch_documents": ["track:0:1", "track:0:0"]
+      }
+    ]
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "All three clean Doraemon projects were reviewed at all three reopened tabs: World 1 City retains its overall map with only the fixed corner block (0,0) changed from 60 to 50; bank 0 Sprites tile zero changes only its top-left pixel to pink pen one; City Starting Area Pulse 1 shows frame zero value 42 changed to 43 with length eight frames intact. Semantic evidence pins pitch 60 to 61 and exactly the declared shared occurrence. Saved resource documents equal the independent single-edit composition, every unrelated document is unchanged and the full combined ROM matches its separate prediction.",
+    "rom_size": 163856,
+    "rom_changed_byte_count": 3,
+    "rom_affected_range": {
+      "start": 13055,
+      "end": 131089,
+      "before_sha256": "227139909f7ad1dccaf6c2cbced05083faceb342b862361c4fc15ba1ba72bfcf",
+      "after_sha256": "ad973535952e4c9e52a03743845219adf99cf22b55550a99c3eb7be3b9352508"
+    }
+  }
+}

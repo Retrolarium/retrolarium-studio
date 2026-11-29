@@ -1,0 +1,139 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_fds_smb_combined",
+  "game": "smb1",
+  "revision": "fds_smb",
+  "revision_name": "Super Mario Bros. (Famicom Disk System reissue)",
+  "input_sha256": "56ba4c39fd7f9628bffac4c6ee0d5364f86de36d27c904ffc70f0abc97ae0d3a",
+  "expected_sha256": "a291cfe91d90aa1666c5093823633cd776fca87b08c1575212513971f92f10c5",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "FDS",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "300",
+    "new": "400"
+  },
+  "artifact": "build/smb1-fds_smb-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_three_fixed_edits_through_widgets",
+    "verify_all_edited_documents_after_navigation",
+    "save_close_reopen_and_verify_all_edits",
+    "build_fresh_and_require_reviewed_combined_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_2", "ground_1"],
+  "artifact_size": 65500,
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "smb1_fds_smb_level_settings",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "FDS",
+          "platform": "FDS",
+          "codec": "smb.levels.v1",
+          "kind": "levels",
+          "document": "ground_1",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "inspector-field",
+          "field": "timer",
+          "old": "300",
+          "new": "400"
+        },
+        "switch_documents": ["ground_2", "ground_1"]
+      },
+      {
+        "case": "smb1_fds_smb_sprite_pixel",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "FDS",
+          "platform": "FDS",
+          "codec": "smb.levels.v1",
+          "kind": "graphics",
+          "document": "sprites",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 1
+        },
+        "switch_documents": ["background", "sprites"]
+      },
+      {
+        "case": "smb1_fds_smb_music_note",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "FDS",
+          "platform": "FDS",
+          "codec": "smb.levels.v1",
+          "kind": "sound",
+          "document": "ground_part_1",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "square2",
+          "note": "square2:1",
+          "old": 72,
+          "new": 73
+        },
+        "switch_documents": ["water", "ground_part_1"]
+      }
+    ]
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed three before/reopened step boards covering all three clean projects: Ground 1 timer 300 becomes 400, sprite tile 00 corner alone changes pen 0 to red 1, Ground part 1 Square 2 opening C6 becomes C-sharp6 while length 27 and onset 0 remain. All other content is preserved by complete resource and independent full-ROM comparisons.",
+    "rom_size": 65500,
+    "rom_changed_byte_count": 3,
+    "rom_affected_range": {
+      "start": 316,
+      "end": 39777,
+      "before_sha256": "58bc00806febb6f423e4fd073454bdec043686d69990ece287f4e8b5d578ce49",
+      "after_sha256": "cc8426187f765696587e1a793686c351ea28ff0964efdcacf35e14f34f157c9e"
+    }
+  }
+}

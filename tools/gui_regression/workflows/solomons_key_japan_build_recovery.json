@@ -1,0 +1,73 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "solomons_key_japan_build_recovery",
+  "game": "solomons-key",
+  "revision": "japan",
+  "revision_name": "Solomon no Kagi (Japan)",
+  "input_sha256": "b90bb344eff516863bc5278d9efba7ffd2a83a1e6cf27a6b2a9ab57ec094ae83",
+  "expected_sha256": "e67140f774887463a1b802e5af01f15340db4bc6dcebfdbc44b9d11cebd416ed",
+  "source": {
+    "repository": "solomon_no_kagi_src",
+    "descriptor": "solomons_key.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "f1a689b92f3dc1bba43689a91ba51db011ec09e1",
+    "content_sha256": "a9a5a858f9dd00679693de7a330d1af7e018428b784fed0a883f343ba7393ac5"
+  },
+  "project": {
+    "codec": "solomon.rooms@3",
+    "name": "Solomon's Key",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-toolbar-cell",
+    "layer": "blocks",
+    "x": 4,
+    "y": 1,
+    "old": 2,
+    "new": 0
+  },
+  "artifact": "build/solomons-key-japan-edited.nes",
+  "flow": [
+    "import_exact_rom_and_apply_fixed_gui_edit",
+    "verify_exact_edit_and_undo_redo",
+    "build_successful_seed_and_retain_its_hash",
+    "make_only_isolated_output_filename_temporarily_unavailable",
+    "build_through_gui_and_retain_the_actual_write_failure_diagnostic",
+    "verify_no_regular_output_and_no_lost_edits",
+    "remove_only_the_empty_output_fixture_nonrecursively",
+    "build_again_through_gui_and_require_reviewed_hash",
+    "close_reopen_and_verify_exact_persisted_edit"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["rooms", "graphics", "palettes", "animations", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "baseline": {
+    "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
+    "source_locator": "Room 1 white block plane, 24 bytes after its brown plane: clear bit (4,1); all other room bits and streams remain fixed",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 1,
+    "rom_differences": [
+      {
+        "offset": 24662,
+        "before": 248,
+        "after": 240
+      }
+    ]
+  },
+  "workflow": {
+    "kind": "build-recovery"
+  },
+  "coverage_check": "build_failure_then_success"
+}

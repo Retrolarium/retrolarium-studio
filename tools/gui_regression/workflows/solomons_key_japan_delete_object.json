@@ -1,0 +1,76 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "solomons_key_japan_delete_object",
+  "game": "solomons-key",
+  "revision": "japan",
+  "revision_name": "Solomon no Kagi (Japan)",
+  "input_sha256": "b90bb344eff516863bc5278d9efba7ffd2a83a1e6cf27a6b2a9ab57ec094ae83",
+  "expected_sha256": "d1e3ebfd9127dce79c45a06b917d1cfc82b743cd03ce47aa0087e4b64c5d43fe",
+  "source": {
+    "repository": "solomon_no_kagi_src",
+    "descriptor": "solomons_key.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "f1a689b92f3dc1bba43689a91ba51db011ec09e1",
+    "content_sha256": "a9a5a858f9dd00679693de7a330d1af7e018428b784fed0a883f343ba7393ac5"
+  },
+  "project": {
+    "codec": "solomon.rooms@3",
+    "name": "Solomon's Key",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "layer": "enemies",
+    "object": {
+      "id": "enemy:0",
+      "label": "Goblin (left, speed 1)",
+      "width": 1,
+      "height": 1,
+      "movable": true,
+      "outlined": true,
+      "x": 7,
+      "y": 5
+    },
+    "renumber_prefix": "enemy:"
+  },
+  "artifact": "build/solomons-key-japan-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "switch_to_entities_and_select_fixed_enemy",
+    "press_delete_and_verify_all_remaining_enemies_and_blocks",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["rooms", "graphics", "palettes", "animations", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed original and three reopened Room 1 screenshots: Goblin left speed 1 at cell 7,5 is removed, room enemy count 1 becomes 0 and global enemy bytes 726 become 724; blocks, items, player, key, mirrors and door remain. Exact resources and complete independently predicted ROM match three clean projects.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 603,
+    "rom_affected_range": {
+      "start": 23805,
+      "end": 24631,
+      "before_sha256": "0ec71e0a08b6f92d3b165167de810ff3533643ac18c71c629eab141f9a8759bd",
+      "after_sha256": "0d5f19348a17d48d178d5ba7e20c09b8ca9d4572fb8aacbb44fec7bcd4f28a10"
+    }
+  }
+}

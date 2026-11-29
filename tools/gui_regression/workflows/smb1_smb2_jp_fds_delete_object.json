@@ -1,0 +1,87 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_smb2_jp_fds_delete_object",
+  "game": "smb1",
+  "revision": "smb2_jp_fds",
+  "revision_name": "Super Mario Bros. 2 / The Lost Levels",
+  "input_sha256": "ff8afb9ae6b705b4e51dbcb193dcebadf4c049800a71003d3a45052648e52eda",
+  "expected_sha256": "477586f18cd89c75260ba5b8c7a1d32976b421008c400d514a3ba3e6cbbdc66b",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros. 2",
+    "revision": "J",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "levels-normal/ground_1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "object": {
+      "height": 1,
+      "id": "object:7",
+      "label": "Question block (coin)",
+      "movable": true,
+      "outlined": false,
+      "width": 1,
+      "x": 28,
+      "y": 7
+    },
+    "renumber_prefix": "object:"
+  },
+  "artifact": "build/smb1-smb2_jp_fds-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "select_pinned_object_and_press_delete",
+    "verify_every_remaining_object_and_map_cell",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"],
+  "artifact_size": 65500,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed before and three clean reopened screenshots: Ground 1 question block at 28,7 removed, objects 91 to 89 bytes, enemies 38 unchanged. Remaining geometry, objects and terrain stay fixed; independent full-ROM prediction and exact complete resource comparison agree in all three projects.",
+    "rom_size": 65500,
+    "rom_changed_byte_count": 75,
+    "rom_affected_range": {
+      "start": 36280,
+      "end": 36355,
+      "before_sha256": "3237afa93224de7b67f8bf010b0a9f83b2c01df804e2d89974cb85bc9ffa3f77",
+      "after_sha256": "388bccf9e8dbc23e7f2cbc4ea3e1b14cb1f31f019ca9747ffc12451738d42aab"
+    }
+  }
+}

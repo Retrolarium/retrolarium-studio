@@ -1,0 +1,151 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_ju_combined",
+  "game": "smb1",
+  "revision": "ju",
+  "revision_name": "Super Mario Bros. (Japan, USA)",
+  "input_sha256": "f61548fdf1670cffefcc4f0b7bdcdd9eaba0c226e3b74f8666071496988248de",
+  "expected_sha256": "cb8c77ecac3a11a94a039a0ba4c7646eca239d2ccd8c2235729fdf8f81e412c0",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "JU",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_6",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "400",
+    "new": "300"
+  },
+  "artifact": "build/smb1-ju-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_fixed_level_graphics_and_music_edits_through_widgets",
+    "verify_every_exact_state_and_undo_redo",
+    "navigate_all_edited_tabs_and_verify_all_states",
+    "save_close_reopen_through_gui",
+    "verify_all_fixed_edits_after_reopening",
+    "build_fresh_combined_rom",
+    "compare_hash_without_automatic_baseline_approval"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_1", "ground_6"],
+  "baseline": {
+    "method": "Explicit manual review of three independent combined GUI builds, all resource changes, reopened screenshots and a separately predicted original-ROM patch",
+    "rom_size": 40976,
+    "rom_differences": [
+      {
+        "offset": 9886,
+        "before": 80,
+        "after": 144
+      },
+      {
+        "offset": 31250,
+        "before": 44,
+        "after": 46
+      },
+      {
+        "offset": 32784,
+        "before": 3,
+        "after": 131
+      }
+    ],
+    "source_locator": "World 1-1 timer selector 1 to 2; Ground part 1 stream byte 74 period 22 to 23; sprite tile 0 first low-plane bit set; all other ROM bytes and resource values unchanged"
+  },
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "smb1_ju_level_settings",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "JU",
+          "platform": "NES",
+          "codec": "smb.levels.v1",
+          "kind": "levels",
+          "document": "ground_6",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "inspector-field",
+          "field": "timer",
+          "old": "400",
+          "new": "300"
+        },
+        "switch_documents": ["ground_1", "ground_6"]
+      },
+      {
+        "case": "smb1_ju_sprite_pixel",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "JU",
+          "platform": "NES",
+          "codec": "smb.levels.v1",
+          "kind": "graphics",
+          "document": "sprites",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 1
+        },
+        "switch_documents": ["background", "sprites"]
+      },
+      {
+        "case": "smb1_ju_music_note",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "JU",
+          "platform": "NES",
+          "codec": "smb.levels.v1",
+          "kind": "sound",
+          "document": "ground_part_1",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "square2",
+          "note": "square2:1",
+          "old": 72,
+          "new": 73
+        },
+        "switch_documents": ["water", "ground_part_1"]
+      }
+    ]
+  }
+}

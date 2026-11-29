@@ -109,6 +109,16 @@ class GuiInventoryTests(unittest.TestCase):
             for _, recorded in reports:
                 recorded["mirrored_documents_verified"] = ["shared-table"]
             self.assertEqual(1, len(inventory.clean_passes(scenario, reports)))
+            scenario["workflow"] = {"kind": "ips"}
+            for _, recorded in reports:
+                recorded["scenario"]["workflow"] = {"kind": "ips"}
+            self.assertEqual([], inventory.clean_passes(scenario, reports))
+            for _, recorded in reports:
+                recorded["workflow_verified"] = True
+            self.assertEqual([], inventory.clean_passes(scenario, reports))
+            scenario.pop("workflow")
+            for _, recorded in reports:
+                recorded["scenario"].pop("workflow")
             for _, recorded in reports:
                 recorded["status"] = "INSPECTED"
             self.assertEqual([], inventory.clean_passes(scenario, reports))

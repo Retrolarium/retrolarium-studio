@@ -1,0 +1,76 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "flicky_ue_delete_object",
+  "game": "flicky",
+  "revision": "ue",
+  "revision_name": "Flicky (USA, Europe)",
+  "input_sha256": "4df1a91e08376ae773a6eb8e5abe310f94ca39d8f81583b91a9477fedcb68c11",
+  "expected_sha256": "27cf0e846192afbbf8836ceb62d0d3106334156bd5a31e9812c5a0698ae4d5a2",
+  "source": {
+    "repository": "flicky_src",
+    "descriptor": "flicky.rlj",
+    "ref": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "commit": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "content_sha256": "af43c78947e645fe5e5e3fda853762a53c88bfa031a9a931f43ca4f4f582c79b"
+  },
+  "project": {
+    "codec": "flicky-content",
+    "name": "Flicky",
+    "platform": "Mega Drive",
+    "revision": "UE",
+    "kind": "levels",
+    "document": "round-01",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "layer": "objects",
+    "object": {
+      "id": "chicks_a:5",
+      "label": "Enemy group A #6",
+      "x": 18,
+      "y": 9,
+      "width": 3,
+      "height": 4,
+      "movable": true,
+      "outlined": true
+    },
+    "renumber_prefix": "chicks_a:"
+  },
+  "artifact": "build/flicky-edited.bin",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "open_fixed_round_objects_and_select_last_variable_enemy_placement",
+    "press_delete_verify_all_other_placements_and_collision_cells",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["levels", "tiles", "palettes", "sprites", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["round-02", "round-01"],
+  "artifact_size": 131072,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Round 01 layout 00: before selects Enemy group A number 6 at (18,9), footprint 3 by 4; all three reopened screenshots show this right-hand yellow enemy removed while the left enemy, remaining placements, platforms, windows and exit remain intact. Level data decreases from 3086 to 3084 bytes. Independent count/XY parsing and all-48-pointer reread prove the exact full-ROM relocation and checksum; every other source content file remains unchanged.",
+    "rom_size": 131072,
+    "rom_changed_byte_count": 2530,
+    "rom_affected_range": {
+      "start": 398,
+      "end": 113056,
+      "before_sha256": "ff2eca49a140c8d565601e4aff8a959e2af65327ac0e40083408f2cc23207ff9",
+      "after_sha256": "a752c1ccb0ae5bd8d3d55114ba4de6682456e834a61fb23799666acf7f5dd464"
+    }
+  }
+}

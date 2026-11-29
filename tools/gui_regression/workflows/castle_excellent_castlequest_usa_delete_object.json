@@ -1,0 +1,87 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castlequest_usa_delete_object",
+  "game": "castle-excellent",
+  "revision": "castlequest-usa",
+  "revision_name": "Castlequest (USA)",
+  "input_sha256": "35815cd107289a8273fb46dd7c49247a8217ca4e2a7f235fef3aa54566d0ba8c",
+  "expected_sha256": "daf825e44e332f4cc6caa7ade2476aa6f24d7c61cb1466c8cd211c0dfa278baa",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castlequest",
+    "platform": "NES",
+    "revision": "U",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "layer": "objects",
+    "object": {
+      "id": "object:7",
+      "label": "Object $34 · runtime $94",
+      "x": 8,
+      "y": 12,
+      "width": 1,
+      "height": 2,
+      "movable": true,
+      "outlined": true
+    },
+    "renumber_prefix": "object:"
+  },
+  "artifact": "build/castle-excellent-castlequest-usa-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "switch_to_objects_and_delete_last_fixed_object",
+    "verify_exact_remaining_objects_cells_and_undo_redo",
+    "save_close_reopen_and_verify_exact_state",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Castlequest USA Room 1: before selects the final type-34/runtime94 object at column 8 row 12; all three reopened panels show seven objects, object-stream use 2446 instead of 2449 and unchanged saved-state use 141. Remaining keys, door, player and room cells are intact. Independent all-100-room object/count/state encoding and exact saved-level comparison agree with the complete precomputed USA ROM, while all other documents remain unchanged.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 1820,
+    "rom_affected_range": {
+      "start": 11098,
+      "end": 30987,
+      "before_sha256": "94f34dcb64a71d9bcd0b0b5f38a21ef5eec5f0df6ff43ba93115b59d0f888d8f",
+      "after_sha256": "9f748d8e173b4d4511c53c5ef6b93574a53ff831fa31691f719cdd638bd53514"
+    }
+  }
+}

@@ -398,6 +398,7 @@ void MainWindow::buildMenus() {
     });
     file->addSeparator();
     patchAction_ = file->addAction(tr("Create IPS patch…"));
+    patchAction_->setObjectName(QStringLiteral("file.createPatch"));
     connect(patchAction_, &QAction::triggered, this, &MainWindow::createPatch);
     resetAction_ = file->addAction(tr("Reset version to the original…"));
     connect(resetAction_, &QAction::triggered, this, &MainWindow::resetRevision);

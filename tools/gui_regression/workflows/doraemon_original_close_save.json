@@ -1,0 +1,84 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "doraemon_original_close_save",
+  "game": "doraemon",
+  "revision": "original",
+  "revision_name": "Doraemon (Japan, original revision)",
+  "input_sha256": "6ed579c9c98a1f2db52fd3d2488a491953073e8ace1e3c1dc5884669cecca274",
+  "expected_sha256": "4b69bfd84dd195d522a4005db13b2e09c43e88cdf2d3e23b6a4343257a9eebd1",
+  "source": {
+    "repository": "doraemon_src",
+    "descriptor": "doraemon.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "368ca5f0f48d4e83c1dd5e6d91be3ceeeb6cd722",
+    "content_sha256": "e5d3dd4f8f626feb57e72efa27ac5d4c3b44dbe67d3508d65d719191ae0e7896"
+  },
+  "project": {
+    "codec": "doraemon.hierarchy.v1",
+    "name": "Doraemon",
+    "platform": "Famicom",
+    "revision": "J",
+    "kind": "levels",
+    "document": "1/city",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 0,
+    "y": 0,
+    "old": 60,
+    "new": 50,
+    "library_item": "block:50"
+  },
+  "artifact": "build/doraemon-original-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "edit_fixed_value_and_verify_undo_redo",
+    "close_dirty_project_through_file_menu",
+    "choose_save_in_real_unsaved_dialog",
+    "verify_exact_choice_outcome",
+    "save_if_cancelled_then_close_and_reopen_through_gui",
+    "build_fresh_and_compare_exact_expected_rom_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["1/underground", "1/city"],
+  "artifact_size": 163856,
+  "baseline": {
+    "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
+    "source_locator": "City map starts after 256 attributes and 512 four-byte block records; first 32x32 block index 60 to 50",
+    "rom_size": 163856,
+    "rom_changed_byte_count": 1,
+    "rom_differences": [
+      {
+        "offset": 13055,
+        "before": 60,
+        "after": 50
+      }
+    ]
+  },
+  "workflow": {
+    "kind": "close",
+    "choice": "save",
+    "edited_sha256": "4b69bfd84dd195d522a4005db13b2e09c43e88cdf2d3e23b6a4343257a9eebd1"
+  },
+  "coverage_check": "close_unsaved_save"
+}

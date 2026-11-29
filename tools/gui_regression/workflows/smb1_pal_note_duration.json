@@ -1,0 +1,82 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_pal_note_duration",
+  "game": "smb1",
+  "revision": "pal",
+  "revision_name": "Super Mario Bros. (Europe, Rev A)",
+  "input_sha256": "ec299b990e8bfee8ba46e3f61d63b2e1ae5b8a2e431de84e2e4bbd692dc53586",
+  "expected_sha256": "70f9bd98a3be5c09103a3dcd7e5a6bafee9fd95707d2d8ba2ae91494d3774eec",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "E",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "sound",
+    "document": "ground_part_1",
+    "editor": "SequencerEditor"
+  },
+  "edit": {
+    "operation": "sequence-length",
+    "channel": "square1",
+    "note": "square1:16",
+    "old": 18,
+    "new": 24,
+    "pitch": 63
+  },
+  "artifact": "build/smb1-pal-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "select_exact_length_editable_square1_note",
+    "shift_drag_fixed_duration",
+    "verify_all_channels_and_fixed_timing_changes",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["water", "ground_part_1"],
+  "artifact_size": 40976,
+  "workflow": {
+    "kind": "editor",
+    "tool": "note-length"
+  },
+  "coverage_check": "editor_change_note_duration",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Original and all three reopened Ground part 1 screenshots reviewed: selected Square 1 D-sharp5 at tick 174 changes duration 18 to 24, with pitch and onset preserved and byte 59 becoming 99. Remaining notes and channels unchanged; independent complete resource transform and full-ROM prediction match three clean projects.",
+    "rom_size": 40976,
+    "rom_changed_byte_count": 1,
+    "rom_affected_range": {
+      "start": 31294,
+      "end": 31295,
+      "before_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
+      "after_sha256": "fd9528b920d6d3956e9e16114523e1889c751e8c1e040182116d4c906b43f558"
+    }
+  }
+}

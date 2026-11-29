@@ -1,0 +1,69 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "flicky_ue_reorder_frames",
+  "game": "flicky",
+  "revision": "ue",
+  "revision_name": "Flicky (USA, Europe)",
+  "input_sha256": "4df1a91e08376ae773a6eb8e5abe310f94ca39d8f81583b91a9477fedcb68c11",
+  "expected_sha256": "e32f024b8f9c72aaade234c32ff34074a95f099f9ef7d264f09da02db5e6905e",
+  "source": {
+    "repository": "flicky_src",
+    "descriptor": "flicky.rlj",
+    "ref": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "commit": "dc47be622a7e4e3984395bf93a1f28742d9ec31d",
+    "content_sha256": "af43c78947e645fe5e5e3fda853762a53c88bfa031a9a931f43ca4f4f582c79b"
+  },
+  "project": {
+    "codec": "flicky-content",
+    "name": "Flicky",
+    "platform": "Mega Drive",
+    "revision": "UE",
+    "kind": "sprites",
+    "document": "animation:DiamondBonus_AnimSpin",
+    "editor": "CompositionEditor"
+  },
+  "edit": {
+    "operation": "reorder-animation-frames",
+    "frame_count": 4,
+    "frame_identity": "content",
+    "from": 0,
+    "to": 1
+  },
+  "artifact": "build/flicky-edited.bin",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "capture_every_original_frame_identity_and_image_through_gui",
+    "move_frame_zero_later_through_toolbar",
+    "verify_exact_swap_and_every_other_frame",
+    "verify_undo_redo_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": ["levels", "tiles", "palettes", "sprites", "screens", "text", "sound", "demo", "playtest"],
+  "switch_documents": ["animation:BonusSeesaw_Anim", "animation:DiamondBonus_AnimSpin"],
+  "artifact_size": 131072,
+  "workflow": {
+    "kind": "editor",
+    "tool": "reorder-frames"
+  },
+  "coverage_check": "editor_reorder_animation_frames",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "DiamondBonus_AnimSpin: before selects SpinFrame0 with its white-pink diamond; all three reopened projects select the first card now labelled SpinFrame1 with the former second magenta-yellow pose. The second card is SpinFrame0; the remaining two cards, five-frame delay and six-tick frame durations are intact. Complete frame snapshots, exact saved sequence JSON, independent pointer-word swap and cartridge checksum prove the intended reorder and unchanged remaining content.",
+    "rom_size": 131072,
+    "rom_changed_byte_count": 2,
+    "rom_affected_range": {
+      "start": 91571,
+      "end": 91574,
+      "before_sha256": "05115e89fd175c4246baf96f8fe8a8a95ecdfdbde08e115f65527ae1649009cb",
+      "after_sha256": "3bad09a1a88625500b96fa138ecb4849f713d8a07d5c5bcca993dad8f9eee69a"
+    }
+  }
+}

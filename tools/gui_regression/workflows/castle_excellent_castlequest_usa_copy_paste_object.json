@@ -1,0 +1,125 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castlequest_usa_copy_paste_object",
+  "game": "castle-excellent",
+  "revision": "castlequest-usa",
+  "revision_name": "Castlequest (USA)",
+  "input_sha256": "35815cd107289a8273fb46dd7c49247a8217ca4e2a7f235fef3aa54566d0ba8c",
+  "expected_sha256": "41e2acc277835dbb2951c359f45563e3fc0aedc897690fdfbb704eb60070b8e7",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castlequest",
+    "platform": "NES",
+    "revision": "U",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "copy-paste-map-object",
+    "layer": "objects",
+    "object": {
+      "id": "object:0",
+      "label": "Object $35 · runtime $95",
+      "x": 10,
+      "y": 14,
+      "width": 1,
+      "height": 2,
+      "movable": true,
+      "outlined": true
+    },
+    "pasted": {
+      "id": "object:7",
+      "label": "Object $35 · runtime $95",
+      "x": 4,
+      "y": 3,
+      "width": 1,
+      "height": 2,
+      "movable": true,
+      "outlined": true
+    },
+    "destination": {
+      "x": 4,
+      "y": 3
+    },
+    "payload": {
+      "schema": "retrolarium.castle-excellent-object",
+      "schema_version": 1,
+      "encoded_type": 53,
+      "x": 10,
+      "y": 14
+    },
+    "delete_before_paste": {
+      "operation": "delete-map-object",
+      "layer": "objects",
+      "object": {
+        "id": "object:7",
+        "label": "Object $34 · runtime $94",
+        "x": 8,
+        "y": 12,
+        "width": 1,
+        "height": 2,
+        "movable": true,
+        "outlined": true
+      },
+      "renumber_prefix": "object:"
+    }
+  },
+  "artifact": "build/castle-excellent-castlequest-usa-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "make_space_with_fixed_delete_and_verify_undo_redo",
+    "select_exact_preserved_source_object",
+    "copy_through_shortcut_verify_payload_move_pointer_to_fixed_free_cell_and_paste",
+    "restore_owned_clipboard_or_preserve_newer_user_content",
+    "verify_exact_preparation_and_paste_states_and_undo_redo",
+    "save_close_reopen_and_verify_exact_state",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "workflow": {
+    "kind": "editor",
+    "tool": "copy-paste"
+  },
+  "coverage_check": "editor_copy_paste_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed local Linux X11 candidate-03 originals and all three reopened Castlequest USA screenshots: Room 1 source Object $35 runtime $95 remains at (10,14), fixed blue Object $34 at (8,12) is removed and the yellow key clone is at (4,3). Reopened rooms agree with eight objects; inspector and two-column library remain readable without overlap. Every resource and other room matches the independent exact transform; the full ROM has only the three predicted byte differences. All candidates verify real cursor cell (4,3), focused Copy shortcut and clipboard restoration.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 3,
+    "rom_affected_range": {
+      "start": 28560,
+      "end": 28563,
+      "before_sha256": "fbda574c517787628fdb56953f198c72f4cac9217ac7ac9cc42341ab43de3f34",
+      "after_sha256": "cd1380c8e8da28f077bc37398b361c6f3b1f7b6ba173ffce6d573421d5365861"
+    }
+  }
+}

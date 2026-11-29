@@ -1,0 +1,82 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_pal_build_recovery",
+  "game": "smb1",
+  "revision": "pal",
+  "revision_name": "Super Mario Bros. (Europe, Rev A)",
+  "input_sha256": "ec299b990e8bfee8ba46e3f61d63b2e1ae5b8a2e431de84e2e4bbd692dc53586",
+  "expected_sha256": "8564bf3aff93276ec36a833de30140b2bdd72d566cf416074b66a21a83b95b5d",
+  "baseline": {
+    "method": "Reviewed GUI snapshots and serialized resources; three independent builds match a separately byte-patched input ROM",
+    "source_locator": "ground_6 header timer selector bits 01 to 10; other six bits unchanged",
+    "rom_size": 40976,
+    "rom_differences": [
+      {
+        "offset": 9886,
+        "before": 80,
+        "after": 144
+      }
+    ]
+  },
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "E",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_6",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "400",
+    "new": "300"
+  },
+  "artifact": "build/smb1-pal-edited.nes",
+  "flow": [
+    "import_exact_rom_and_apply_fixed_gui_edit",
+    "verify_exact_edit_and_undo_redo",
+    "build_successful_seed_and_retain_its_hash",
+    "make_only_isolated_output_filename_temporarily_unavailable",
+    "build_through_gui_and_retain_the_actual_write_failure_diagnostic",
+    "verify_no_regular_output_and_no_lost_edits",
+    "remove_only_the_empty_output_fixture_nonrecursively",
+    "build_again_through_gui_and_require_reviewed_hash",
+    "close_reopen_and_verify_exact_persisted_edit"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_1", "ground_6"],
+  "artifact_size": 40976,
+  "workflow": {
+    "kind": "build-recovery"
+  },
+  "coverage_check": "build_failure_then_success"
+}

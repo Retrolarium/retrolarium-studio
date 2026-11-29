@@ -1,0 +1,84 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castle_excellent_japan_hsp_05_build_recovery",
+  "game": "castle-excellent",
+  "revision": "castle-excellent-japan-hsp-05",
+  "revision_name": "Castle Excellent (Japan), HSP-05",
+  "input_sha256": "fd6214cdc441070b9edab74b9c31ad16007bd0873e32c0c883de4544ca69f261",
+  "expected_sha256": "65c3f3afec8fd8457014ee45230810966a5568a765d9aa30611e0aa5f6f537fb",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castle Excellent",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "rooms",
+    "document": "1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-brush-cell",
+    "x": 0,
+    "y": 2,
+    "old": 0,
+    "new": 1,
+    "library_item": "cell:1"
+  },
+  "artifact": "build/castle-excellent-castle-excellent-japan-hsp-05-edited.nes",
+  "flow": [
+    "import_exact_rom_and_apply_fixed_gui_edit",
+    "verify_exact_edit_and_undo_redo",
+    "build_successful_seed_and_retain_its_hash",
+    "make_only_isolated_output_filename_temporarily_unavailable",
+    "build_through_gui_and_retain_the_actual_write_failure_diagnostic",
+    "verify_no_regular_output_and_no_lost_edits",
+    "remove_only_the_empty_output_fixture_nonrecursively",
+    "build_again_through_gui_and_require_reviewed_hash",
+    "close_reopen_and_verify_exact_persisted_edit"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["2", "1"],
+  "artifact_size": 65552,
+  "baseline": {
+    "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
+    "source_locator": "Room 1 cell (0,2): prefix-code symbol 0 to 1; repack fixed CHR arenas, update little-endian room pointers, preserve all other ROM bytes",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 1,
+    "rom_differences": [
+      {
+        "offset": 49195,
+        "before": 145,
+        "after": 146
+      }
+    ]
+  },
+  "workflow": {
+    "kind": "build-recovery"
+  },
+  "coverage_check": "build_failure_then_success"
+}

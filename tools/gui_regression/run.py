@@ -16,6 +16,7 @@ Inspection captures read-only GUI metadata, never a regression PASS.
 from __future__ import annotations
 
 import argparse
+import copy
 from datetime import datetime, timezone
 import hashlib
 import html
@@ -53,7 +54,10 @@ def sha256_file(path: Path) -> str:
 
 
 def load_scenario(path: Path) -> dict:
-    scenario = json.loads(path.read_text(encoding="utf-8"))
+    return validate_scenario(json.loads(path.read_text(encoding="utf-8")))
+
+
+def validate_scenario(scenario: dict) -> dict:
     if not isinstance(scenario, dict):
         raise ValueError("the scenario must be a JSON object")
     if scenario.get("schema") != "retrolarium.gui-regression" or scenario.get("schema_version") != 1:
@@ -114,7 +118,610 @@ def load_scenario(path: Path) -> dict:
         addresses.add(address)
         if "old" not in change or "new" not in change or change["old"] == change["new"]:
             raise ValueError("coupled state changes must pin distinct old and new values")
+    if edit.get("operation") == "tile-fill":
+        if any(type(edit.get(key)) is not int for key in ("tile", "x", "y", "old", "new", "region_count")):
+            raise ValueError("tile fill requires fixed integer coordinates, pens and region size")
+        if edit["tile"] < 0 or not (0 <= edit["x"] < 8 and 0 <= edit["y"] < 8) or not (1 < edit["region_count"] <= 64):
+            raise ValueError("tile fill must target a multi-pixel region in a fixed 8x8 tile")
+        if not (0 <= edit["old"] < 16 and 0 <= edit["new"] < 16) or edit["old"] == edit["new"]:
+            raise ValueError("tile fill requires distinct valid pens")
+        region_hash = edit.get("region_sha256")
+        if not isinstance(region_hash, str) or not SHA256.fullmatch(region_hash) or edit.get("state_changes"):
+            raise ValueError("tile fill needs a fixed region hash and no unrelated coupled changes")
+    validate_workflow_scenario(scenario)
     return scenario
+
+
+def validate_workflow_scenario(scenario: dict) -> None:
+    """Validate the requested workflow before a GUI process can be launched."""
+    if "workflow" not in scenario:
+        return
+    workflow = scenario["workflow"]
+    if not isinstance(workflow, dict) or workflow.get("kind") not in (
+        "roundtrip",
+        "ips",
+        "combined",
+        "close",
+        "source-cancel",
+        "build-recovery",
+        "editor",
+    ):
+        raise ValueError("unsupported GUI workflow")
+    allowed = {"kind"}
+    if workflow["kind"] in ("roundtrip", "source-cancel"):
+        allowed.add("edited_sha256")
+    if workflow["kind"] == "combined":
+        allowed.add("steps")
+    if workflow["kind"] == "close":
+        allowed.update(("choice", "edited_sha256"))
+    if workflow["kind"] == "editor":
+        allowed.add("tool")
+    if set(workflow) - allowed:
+        raise ValueError("unknown GUI workflow options")
+    if workflow["kind"] in ("roundtrip", "source-cancel"):
+        edited = workflow.get("edited_sha256")
+        if not isinstance(edited, str) or not SHA256.fullmatch(edited) or edited == scenario["input_sha256"]:
+            raise ValueError("roundtrip requires a distinct reviewed edited_sha256")
+        if scenario["expected_sha256"] != scenario["input_sha256"]:
+            raise ValueError("roundtrip must finish with the exact original input hash")
+
+    if workflow["kind"] == "build-recovery":
+        expected = scenario.get("expected_sha256")
+        if not isinstance(expected, str) or not SHA256.fullmatch(expected) or expected == scenario["input_sha256"]:
+            raise ValueError("build recovery requires a distinct reviewed edited outcome")
+
+    if workflow["kind"] == "editor":
+        operations = {
+            "fill": "tile-fill",
+            "delete-object": "delete-map-object",
+            "reorder-frames": "reorder-animation-frames",
+            "note-length": "sequence-length",
+            "copy-paste": "copy-paste-map-object",
+        }
+        if workflow.get("tool") not in operations or scenario["edit"].get("operation") != operations[workflow["tool"]]:
+            raise ValueError("unsupported editor tool or mismatching fixed operation")
+        if workflow["tool"] == "copy-paste":
+            edit = scenario["edit"]
+            preparation = edit.get("delete_before_paste")
+            if preparation is not None:
+                if not isinstance(preparation, dict):
+                    raise ValueError("Paste preparation must be one explicit deletion recipe")
+                validate_workflow_scenario(
+                    dict(scenario, edit=preparation, workflow=dict(kind="editor", tool="delete-object"))
+                )
+            fields = {"id", "label", "x", "y", "width", "height", "movable", "outlined"}
+            if any(not isinstance(edit.get(key), dict) or set(edit[key]) != fields for key in ("object", "pasted")):
+                raise ValueError("Copy/paste needs exact fixed source and pasted object records")
+            if (
+                not edit["object"]["id"]
+                or not edit["pasted"]["id"]
+                or edit["object"]["id"] == edit["pasted"]["id"]
+                or any(edit["object"][key] != edit["pasted"][key] for key in fields - {"id", "x", "y"})
+            ):
+                raise ValueError("The pasted object must be one exact copy with a new identity and position")
+            payload = edit.get("payload", {})
+            if (
+                payload.get("schema") != "retrolarium.castle-excellent-object"
+                or payload.get("schema_version") != 1
+                or type(payload.get("encoded_type")) is not int
+                or payload["encoded_type"] < 0
+                or any(type(payload.get(key)) is not int or payload[key] < 0 for key in ("x", "y"))
+                or not isinstance(edit.get("destination"), dict)
+                or set(edit["destination"]) != {"x", "y"}
+                or any(type(edit["destination"][key]) is not int or edit["destination"][key] < 0 for key in ("x", "y"))
+                or edit.get("state_changes")
+            ):
+                raise ValueError("Copy/paste requires the exact compatible source payload without unrelated edits")
+        if workflow["tool"] == "note-length":
+            edit = scenario["edit"]
+            if (
+                not isinstance(edit.get("channel"), str)
+                or not edit["channel"]
+                or not isinstance(edit.get("note"), str)
+                or not edit["note"]
+                or any(type(edit.get(key)) is not int or edit[key] < 1 for key in ("old", "new"))
+                or edit["old"] == edit["new"]
+            ):
+                raise ValueError("Note duration requires an exact channel/note and distinct positive tick lengths")
+            if type(edit.get("pitch")) is not int or not 0 <= edit["pitch"] <= 127:
+                raise ValueError("Note duration requires its fixed original pitch")
+            for change in edit.get("state_changes", []):
+                address = change["path"]
+                if (
+                    len(address) != 5
+                    or address[0] != "channels"
+                    or address[2] != "notes"
+                    or not address[1].isdigit()
+                    or not address[3].isdigit()
+                    or address[4] not in ("start", "length")
+                ):
+                    raise ValueError("Note duration coupled changes may only pin exact note timing fields")
+        if workflow["tool"] == "reorder-frames":
+            edit = scenario["edit"]
+            if (
+                any(type(edit.get(key)) is not int for key in ("from", "to", "frame_count"))
+                or edit["frame_count"] < 2
+                or not (0 <= edit["from"] < edit["frame_count"])
+                or not (0 <= edit["to"] < edit["frame_count"])
+                or abs(edit["from"] - edit["to"]) != 1
+                or edit.get("state_changes")
+                or edit.get("frame_identity") not in ("slot", "content")
+            ):
+                raise ValueError(
+                    "Frame reorder requires two fixed adjacent slots, identity behavior and the exact frame count"
+                )
+        if workflow["tool"] == "delete-object":
+            edit = scenario["edit"]
+            target = edit.get("object")
+            fields = {"id", "label", "x", "y", "width", "height", "movable", "outlined"}
+            if not isinstance(target, dict) or set(target) != fields or not target.get("id"):
+                raise ValueError("Deletion needs an exact fixed map object, including its original bounds")
+            prefix = edit.get("renumber_prefix")
+            if prefix is not None and (
+                not isinstance(prefix, str)
+                or not prefix
+                or not target["id"].startswith(prefix)
+                or not target["id"][len(prefix) :].isdigit()
+            ):
+                raise ValueError("Deletion renumbering must target an explicit numeric object namespace")
+            for change in edit.get("state_changes", []):
+                if (
+                    len(change["path"]) != 3
+                    or change["path"][0] != "cells"
+                    or not all(part.isdigit() for part in change["path"][1:])
+                ):
+                    raise ValueError("Deletion coupled changes may only pin exact map cells")
+
+    if workflow["kind"] == "close":
+        choice = workflow.get("choice")
+        edited = workflow.get("edited_sha256")
+        if choice not in ("save", "discard", "cancel"):
+            raise ValueError("close needs one fixed Save/Discard/Cancel choice")
+        if not isinstance(edited, str) or not SHA256.fullmatch(edited) or edited == scenario["input_sha256"]:
+            raise ValueError("close requires a distinct reviewed edited_sha256")
+        expected = scenario["input_sha256"] if choice == "discard" else edited
+        if scenario["expected_sha256"] != expected:
+            raise ValueError("close final hash differs from the fixed choice's expected outcome")
+
+    if workflow["kind"] == "combined":
+        steps = workflow.get("steps")
+        if not isinstance(steps, list) or len(steps) < 3:
+            raise ValueError("combined needs fixed level, graphics and music edits")
+        identities = set()
+        kinds = set()
+        for step in steps:
+            if not isinstance(step, dict) or set(step) - {
+                "case",
+                "project",
+                "edit",
+                "switch_documents",
+                "mirrored_documents",
+            }:
+                raise ValueError("unknown combined step fields")
+            if not all(key in step for key in ("case", "project", "edit", "switch_documents")):
+                raise ValueError("combined steps require a fixed case, project, edit and navigation")
+            identity = (step["project"].get("kind"), step["project"].get("document"))
+            if identity in identities:
+                raise ValueError("combined steps must target distinct documents")
+            identities.add(identity)
+            kinds.add(identity[0])
+            if identity[0] not in scenario["expected_kinds"] or identity[0] in ("demo", "playtest"):
+                raise ValueError("combined targets an undeclared or excluded tab")
+            if any(
+                step["project"].get(key) != scenario["project"].get(key)
+                for key in ("name", "revision", "platform", "codec")
+            ):
+                raise ValueError("combined steps must use the same exact game profile")
+            nested = {key: value for key, value in scenario.items() if key != "workflow"}
+            nested.update({key: value for key, value in step.items() if key != "case"})
+            nested["id"] = step["case"]
+            validate_scenario(nested)
+        if not (kinds & {"levels", "rooms"}) or not (kinds & {"graphics", "tiles"}) or "sound" not in kinds:
+            raise ValueError("combined must cover level, graphics and music tabs")
+        if scenario["project"] != steps[0]["project"] or scenario["edit"] != steps[0]["edit"]:
+            raise ValueError("combined primary context must match its first fixed step")
+
+
+def reference_fill_region(pixels: list, x: int, y: int) -> list[int]:
+    """Four-connected reference region, computed from the pre-edit state only."""
+    if len(pixels) != 64 or not (0 <= x < 8 and 0 <= y < 8):
+        raise ValueError("fill region requires an 8x8 tile and valid fixed point")
+    start = y * 8 + x
+    color = pixels[start]
+    pending = [start]
+    region = set()
+    while pending:
+        at = pending.pop()
+        if at in region or pixels[at] != color:
+            continue
+        region.add(at)
+        px, py = at % 8, at // 8
+        pending.extend(
+            ny * 8 + nx
+            for nx, ny in ((px - 1, py), (px + 1, py), (px, py - 1), (px, py + 1))
+            if 0 <= nx < 8 and 0 <= ny < 8
+        )
+    return sorted(region)
+
+
+def apply_ips(original: bytes, patch: bytes) -> bytes:
+    """Apply ordinary IPS data/RLE records independently of Kit's patch writer."""
+    if not patch.startswith(b"PATCH"):
+        raise ValueError("IPS header is missing")
+    result = bytearray(original)
+    cursor = 5
+
+    def take(count: int) -> bytes:
+        nonlocal cursor
+        if cursor + count > len(patch):
+            raise ValueError("IPS record or terminator is incomplete")
+        value = patch[cursor : cursor + count]
+        cursor += count
+        return value
+
+    while True:
+        address = take(3)
+        if address == b"EOF":
+            break
+        offset = int.from_bytes(address, "big")
+        size = int.from_bytes(take(2), "big")
+        if size:
+            data = take(size)
+        else:
+            size = int.from_bytes(take(2), "big")
+            data = take(1) * size
+        end = offset + size
+        if end > len(result):
+            result.extend(b"\0" * (end - len(result)))
+        result[offset:end] = data
+    remaining = len(patch) - cursor
+    if remaining == 3:
+        final_size = int.from_bytes(take(3), "big")
+        del result[final_size:]
+        if final_size > len(result):
+            result.extend(b"\0" * (final_size - len(result)))
+    elif remaining:
+        raise ValueError("IPS has unexpected bytes after its terminator")
+    return bytes(result)
+
+
+def reference_paste_state(before: dict, edit: dict) -> dict:
+    if [item for item in before["objects"] if item["id"] == edit["object"]["id"]] != [edit["object"]]:
+        raise ValueError("The fixed clipboard source object differs from its original record")
+    if any(item["id"] == edit["pasted"]["id"] for item in before["objects"]):
+        raise ValueError("The pasted object's new identity already exists")
+    expected = copy.deepcopy(before)
+    expected["objects"] = sorted(expected["objects"] + [copy.deepcopy(edit["pasted"])], key=lambda item: item["id"])
+    return expected
+
+
+def reference_note_duration_state(before: dict, edit: dict) -> dict:
+    expected = copy.deepcopy(before)
+    targets = [
+        note
+        for channel in expected["channels"]
+        if channel["id"] == edit["channel"]
+        for note in channel["notes"]
+        if note["id"] == edit["note"]
+    ]
+    if (
+        len(targets) != 1
+        or targets[0].get("length_editable") is not True
+        or targets[0]["length"] != edit["old"]
+        or targets[0].get("pitch") != edit["pitch"]
+    ):
+        raise ValueError("The fixed note duration is missing, read-only or differs from its original length/pitch")
+    targets[0]["length"] = edit["new"]
+    for change in edit.get("state_changes", []):
+        _, channel, _, note, field = change["path"]
+        target = expected["channels"][int(channel)]["notes"][int(note)]
+        if target is targets[0] and field == "length":
+            raise ValueError("A coupled timing change cannot replace the primary fixed note duration")
+        if target[field] != change["old"]:
+            raise ValueError("The coupled note timing differs from its fixed original value")
+        target[field] = change["new"]
+    return expected
+
+
+def reference_reorder_state(before: dict, edit: dict) -> dict:
+    frames = before.get("frames")
+    if (
+        not isinstance(frames, list)
+        or len(frames) != edit["frame_count"]
+        or any(not isinstance(frame, dict) or frame.get("frame") != index for index, frame in enumerate(frames))
+    ):
+        raise ValueError("Frame reorder lacks every original frame in its fixed slot")
+    for frame in frames:
+        if (
+            not all(
+                isinstance(frame.get(key), str) and frame[key] for key in ("frame_id", "frame_label", "render_sha256")
+            )
+            or not SHA256.fullmatch(frame["render_sha256"])
+            or any(type(frame.get(key)) is not int or frame[key] < 1 for key in ("render_width", "render_height"))
+        ):
+            raise ValueError("Frame reorder requires every original image and frame identity")
+    first, second = edit["from"], edit["to"]
+    slot_fields = ("frame_id", "frame_label", "frame_detail") if edit["frame_identity"] == "slot" else ()
+    a, b = (
+        {key: value for key, value in frames[index].items() if key not in ("frame", *slot_fields)}
+        for index in (first, second)
+    )
+    if a == b:
+        raise ValueError("The fixed frames are identical; their reorder cannot prove an edit")
+    expected = copy.deepcopy(before)
+    for destination, source in ((first, second), (second, first)):
+        expected["frames"][destination] = dict(copy.deepcopy(frames[source]), frame=destination)
+        for key in slot_fields:
+            expected["frames"][destination][key] = frames[destination][key]
+    return expected
+
+
+def reference_delete_state(before: dict, edit: dict) -> dict:
+    """Remove one pinned record and explicitly renumber its array-backed namespace."""
+    target = edit["object"]
+    if [item for item in before["objects"] if item["id"] == target["id"]] != [target]:
+        raise ValueError("The deletion target differs from its fixed original object")
+    expected = copy.deepcopy(before)
+    objects = []
+    prefix = edit.get("renumber_prefix")
+    for item in expected["objects"]:
+        if item["id"] == target["id"]:
+            continue
+        if prefix and item["id"].startswith(prefix):
+            suffix = item["id"][len(prefix) :]
+            if suffix.isdigit() and int(suffix) > int(target["id"][len(prefix) :]):
+                item["id"] = prefix + str(int(suffix) - 1)
+        objects.append(item)
+    expected["objects"] = sorted(objects, key=lambda item: item["id"])
+    for change in edit.get("state_changes", []):
+        _, y, x = change["path"]
+        row = expected["cells"][int(y)]
+        if row[int(x)] != change["old"]:
+            raise ValueError("The deletion's coupled map cell differs from its fixed original value")
+        row[int(x)] = change["new"]
+    return expected
+
+
+def verify_workflow_result(report: dict, scenario: dict, rom: Path, run_dir: Path) -> None:
+    """Re-read workflow evidence; a native success flag alone is insufficient."""
+    workflow = scenario.get("workflow")
+    if workflow is None:
+        return
+    if sha256_file(rom) != scenario["input_sha256"]:
+        raise ValueError("The workflow input ROM no longer matches its pinned hash")
+    evidence = report.get("workflow_result", {})
+    if evidence.get("kind") != workflow["kind"] or evidence.get("complete") is not True:
+        raise ValueError("The native GUI did not complete the declared workflow")
+
+    def local_file(value) -> Path:
+        path = Path(value).resolve()
+        path.relative_to(run_dir.resolve())
+        if not path.is_file():
+            raise ValueError("Workflow evidence file is missing")
+        return path
+
+    if workflow["kind"] in ("roundtrip", "source-cancel"):
+        expected = {
+            "unmodified": scenario["input_sha256"],
+            "edited": workflow["edited_sha256"],
+            "after-undo": scenario["input_sha256"],
+        }
+        builds = report.get("workflow_builds", [])
+        if not isinstance(builds, list) or [b.get("stage") for b in builds] != list(expected):
+            raise ValueError("Roundtrip did not record all three fresh builds in order")
+        paths = set()
+        for build in builds:
+            path = local_file(build.get("path", ""))
+            if path in paths:
+                raise ValueError("Roundtrip builds must retain independent evidence files")
+            paths.add(path)
+            if build.get("sha256") != expected[build["stage"]] or sha256_file(path) != expected[build["stage"]]:
+                raise ValueError("Roundtrip build does not match its exact pinned hash")
+            if build.get("previous_artifact_existed") and build.get("previous_artifact_removed") is not True:
+                raise ValueError("Roundtrip reused a prior artifact")
+        if not report.get("undo_redo_verified") or evidence.get("original_state_restored") is not True:
+            raise ValueError("Roundtrip did not verify the GUI edit and Undo")
+        if evidence.get("reopened_original") is not True:
+            raise ValueError("Roundtrip did not reopen and verify the original state")
+        original_state = evidence.get("original_semantic_sha256")
+        if (
+            not isinstance(original_state, str)
+            or not SHA256.fullmatch(original_state)
+            or evidence.get("reopened_semantic_sha256") != original_state
+        ):
+            raise ValueError("Roundtrip did not preserve the exact reopened semantic snapshot")
+        if workflow["kind"] == "source-cancel":
+            cancellation = report.get("source_cancellation", {})
+            required = (
+                "cancel_button_clicked",
+                "cancelled_while_busy",
+                "process_cancelled",
+                "no_project_after_cancel",
+                "recovery_requested",
+                "recovery_profile_verified",
+            )
+            if any(cancellation.get(key) is not True for key in required):
+                raise ValueError("Source preparation was not actually cancelled and recovered through the GUI")
+            process = report.get("source_cancel_process", {})
+            if (
+                process.get("started") is not True
+                or process.get("cancelled") is not True
+                or process.get("label") != "Open " + rom.name
+            ):
+                raise ValueError("The cancelled process is not the exact ROM's active source preparation")
+        report["workflow_verified"] = True
+    elif workflow["kind"] == "combined":
+        states = report.get("workflow_steps")
+        if not isinstance(states, list) or len(states) != len(workflow["steps"]):
+            raise ValueError("Combined workflow did not verify every fixed step")
+        for state, step in zip(states, workflow["steps"]):
+            if state.get("step") != step or state.get("undo_redo_verified") is not True:
+                raise ValueError("Combined step or Undo/Redo evidence differs from its declaration")
+            expected = state.get("expected")
+            before = state.get("before")
+            if not isinstance(expected, dict) or not isinstance(before, dict) or before == expected:
+                raise ValueError("Combined step lacks a distinct exact semantic expectation")
+            if any(state.get(key) != expected for key in ("after", "navigated", "reopened")):
+                raise ValueError("Combined edits did not all survive navigation and reopening")
+        builds = report.get("workflow_builds", [])
+        if len(builds) != 1 or builds[0].get("stage") != "combined":
+            raise ValueError("Combined workflow requires one fresh final build")
+        build = builds[0]
+        if (
+            build.get("sha256") != report["actual_sha256"]
+            or sha256_file(local_file(build.get("path", ""))) != report["actual_sha256"]
+        ):
+            raise ValueError("Combined retained ROM differs from the final artifact")
+        if build.get("previous_artifact_existed") and build.get("previous_artifact_removed") is not True:
+            raise ValueError("Combined workflow reused a stale artifact")
+        report["workflow_verified"] = True
+    elif workflow["kind"] == "close":
+        choice = workflow["choice"]
+        if evidence.get("choice") != choice or evidence.get("dialog_count") != 1:
+            raise ValueError("Unsaved-close did not handle exactly the declared dialog choice")
+        before, edited = evidence.get("before"), evidence.get("edited")
+        if not isinstance(before, dict) or not isinstance(edited, dict) or before == edited:
+            raise ValueError("Unsaved-close lacks distinct exact original and edited states")
+        expected = before if choice == "discard" else edited
+        if evidence.get("reopened") != expected:
+            raise ValueError("Unsaved-close reopening lost data or retained discarded edits")
+        if choice == "cancel" and (
+            evidence.get("cancel_retained_session") is not True
+            or evidence.get("cancel_retained_dirty_edit") is not True
+        ):
+            raise ValueError("Cancel did not retain the original session and unsaved edit")
+        builds = report.get("workflow_builds", [])
+        if len(builds) != 1 or builds[0].get("stage") != "close-" + choice:
+            raise ValueError("Unsaved-close lacks its fresh final build")
+        build = builds[0]
+        if (
+            build.get("sha256") != scenario["expected_sha256"]
+            or sha256_file(local_file(build.get("path", ""))) != scenario["expected_sha256"]
+        ):
+            raise ValueError("Unsaved-close retained build differs from its pinned outcome")
+        if build.get("previous_artifact_existed") and build.get("previous_artifact_removed") is not True:
+            raise ValueError("Unsaved-close reused a prior ROM artifact")
+        report["workflow_verified"] = True
+    elif workflow["kind"] == "build-recovery":
+        required = (
+            "seed_artifact_removed",
+            "output_directory_fixture_created",
+            "failed_build_observed",
+            "no_regular_artifact_after_failure",
+            "fixture_removed_nonrecursively",
+        )
+        if any(evidence.get(key) is not True for key in required):
+            raise ValueError("Build recovery lacks the actual controlled failure and its cleanup")
+        diagnostics = evidence.get("failure_diagnostics", [])
+        if not any(d.get("severity") == "error" and d.get("message") for d in diagnostics):
+            raise ValueError("Build recovery did not retain the actual failure diagnostic")
+        before, expected_state = evidence.get("before"), evidence.get("expected")
+        if not isinstance(before, dict) or not isinstance(expected_state, dict) or before == expected_state:
+            raise ValueError("Build recovery lacks its exact fixed edit")
+        if any(evidence.get(key) != expected_state for key in ("before_failure", "after_failure", "reopened")):
+            raise ValueError("Build failure/recovery lost the exact edited state")
+        builds = report.get("workflow_builds", [])
+        if [build.get("stage") for build in builds] != ["before-failure", "recovered"]:
+            raise ValueError("Build recovery requires the seed and fresh recovered builds")
+        paths = set()
+        for build in builds:
+            path = local_file(build.get("path", ""))
+            if path in paths:
+                raise ValueError("Build recovery requires independent retained artifacts")
+            paths.add(path)
+            if build.get("sha256") != scenario["expected_sha256"] or sha256_file(path) != scenario["expected_sha256"]:
+                raise ValueError("Build recovery ROM differs from its reviewed edited outcome")
+            if build.get("previous_artifact_existed") and build.get("previous_artifact_removed") is not True:
+                raise ValueError("Build recovery reused a previous output")
+        report["workflow_verified"] = True
+    elif workflow["kind"] == "editor":
+        tool = workflow["tool"]
+        controls = {
+            "fill": "fill",
+            "delete-object": "map.delete-key",
+            "reorder-frames": "composition.reorder",
+            "note-length": "sequencer.shift-drag",
+            "copy-paste": "map.copy-paste-keys",
+        }
+        if evidence.get("tool") != tool or evidence.get("tool_selected") != controls[tool]:
+            raise ValueError("The actual editor tool or keyboard control was not selected")
+        edit = scenario["edit"]
+        before = report.get("semantic_before", {})
+        if tool == "fill":
+            pixels = before["tiles"][edit["tile"]]
+            region = reference_fill_region(pixels, edit["x"], edit["y"])
+            region_hash = hashlib.sha256(json.dumps(region, separators=(",", ":")).encode()).hexdigest()
+            if (
+                pixels[edit["y"] * 8 + edit["x"]] != edit["old"]
+                or len(region) != edit["region_count"]
+                or region_hash != edit["region_sha256"]
+            ):
+                raise ValueError("The fill precondition differs from its fixed original region")
+            if report.get("tile_fill_region") != {"count": len(region), "sha256": region_hash}:
+                raise ValueError("The native fill region differs from the independent reference")
+            expected_state = copy.deepcopy(before)
+            for at in region:
+                expected_state["tiles"][edit["tile"]][at] = edit["new"]
+        elif tool == "delete-object":
+            expected_state = reference_delete_state(before, edit)
+        elif tool == "reorder-frames":
+            expected_state = reference_reorder_state(before, edit)
+        elif tool == "note-length":
+            expected_state = reference_note_duration_state(before, edit)
+        else:
+            preparation = edit.get("delete_before_paste")
+            if preparation is not None:
+                recorded = report.get("paste_preparation", {})
+                if recorded.get("edit") != preparation or recorded.get("undo_redo_verified") is not True:
+                    raise ValueError("Paste did not perform and verify its fixed space-making deletion")
+                prepared = reference_delete_state(recorded.get("original", {}), preparation)
+                if any(recorded.get(key) != prepared for key in ("expected", "after")) or before != prepared:
+                    raise ValueError("Paste preparation changed unrelated data or differs from the copy starting state")
+            elif report.get("paste_preparation") is not None:
+                raise ValueError("An undeclared preparatory deletion cannot precede paste")
+            expected_state = reference_paste_state(before, edit)
+            guard = report.get("clipboard_guard", {})
+            if (
+                report.get("copied_payload") != edit["payload"]
+                or guard.get("snapshot_saved") is not True
+                or (guard.get("restored"), guard.get("newer_content_preserved")) not in ((True, False), (False, True))
+            ):
+                raise ValueError("Copy/paste lacks the exact copied payload or did not preserve the owner's clipboard")
+        if not report.get("undo_redo_verified") or any(
+            report.get(key) != expected_state for key in ("semantic_expected", "semantic_after", "semantic_reopened")
+        ):
+            raise ValueError("Editor operation changed unrelated data or did not preserve the exact reopened state")
+        builds = report.get("workflow_builds", [])
+        if len(builds) != 1 or builds[0].get("stage") != "edited":
+            raise ValueError("Fill requires one fresh final build")
+        build = builds[0]
+        if (
+            build.get("sha256") != report["actual_sha256"]
+            or sha256_file(local_file(build.get("path", ""))) != report["actual_sha256"]
+        ):
+            raise ValueError("Fill retained ROM differs from the fresh artifact")
+        if build.get("previous_artifact_existed") and build.get("previous_artifact_removed") is not True:
+            raise ValueError("Fill reused a prior artifact")
+        report["workflow_verified"] = True
+    else:
+        if evidence.get("exported_through_menu") is not True or evidence.get("confirmation_handled") is not True:
+            raise ValueError("IPS was not exported through the normal GUI flow")
+        patch = local_file(evidence.get("ips_path", ""))
+        digest = sha256_file(patch)
+        if digest != evidence.get("ips_sha256"):
+            raise ValueError("The exported IPS file changed after GUI confirmation")
+        patched = apply_ips(rom.read_bytes(), patch.read_bytes())
+        artifact = local_file(report.get("artifact_path", ""))
+        if patched != artifact.read_bytes() or hashlib.sha256(patched).hexdigest() != report["actual_sha256"]:
+            raise ValueError("The independently applied IPS differs from the fresh GUI-built ROM")
+        report["ips_verification"] = {
+            "method": "independent IPS record applier, exact bytes and SHA-256",
+            "ips_sha256": digest,
+            "patched_sha256": hashlib.sha256(patched).hexdigest(),
+            "patched_size": len(patched),
+            "matches_built_rom": True,
+        }
+        report["workflow_verified"] = True
 
 
 def find_rom(roms: Path, expected_sha256: str) -> Path:
@@ -535,6 +1142,7 @@ def validate_result(
     run_dir: Path,
     inspect: bool = False,
     artifact_size: int | None = None,
+    scenario: dict | None = None,
 ) -> None:
     """Cross-check the native result, process status, input and optional artifact."""
     try:
@@ -623,6 +1231,12 @@ def validate_result(
             status="FAIL",
             stop_reason="The native report lacks successful library geometry or visible palette verification.",
         )
+
+    if report.get("status") in ("PASS", "BASELINE_PENDING"):
+        try:
+            verify_workflow_result(report, scenario or report.get("scenario", {}), rom, run_dir)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            report.update(status="FAIL", stop_reason=f"Workflow verification failed: {error}")
 
 
 VERIFY_GAME_SOURCE_PYTHON = r"""
@@ -859,7 +1473,14 @@ def main(argv: list[str] | None = None) -> int:
                         report["game_source"]["descriptor_file"] = file_evidence(descriptor)
                         break
         validate_result(
-            report, process, scenario["expected_sha256"], rom, run_dir, args.inspect, scenario.get("artifact_size")
+            report,
+            process,
+            scenario["expected_sha256"],
+            rom,
+            run_dir,
+            args.inspect,
+            scenario.get("artifact_size"),
+            scenario=scenario,
         )
         if report["status"] in ("PASS", "BASELINE_PENDING", "INSPECTED"):
             report["last_step"] = "verify the prepared source with the selected Kit"

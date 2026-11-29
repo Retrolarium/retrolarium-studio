@@ -1,0 +1,139 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_ann_fds_combined",
+  "game": "smb1",
+  "revision": "ann_fds",
+  "revision_name": "All Night Nippon Super Mario Bros.",
+  "input_sha256": "a762d0a90d16c84b5f2b014816b37675cf5115320be7e815effbb64d91b2014d",
+  "expected_sha256": "ba3ee1bd18f3210bf4f3cb9834bedfdc636aaac003a787fb982a87d6a96052f9",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "ANN",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "levels-normal/ground_1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "300",
+    "new": "400"
+  },
+  "artifact": "build/smb1-ann_fds-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_three_fixed_edits_through_widgets",
+    "verify_all_edited_documents_after_navigation",
+    "save_close_reopen_and_verify_all_edits",
+    "build_fresh_and_require_reviewed_combined_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"],
+  "artifact_size": 65500,
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "smb1_ann_fds_level_settings",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "ANN",
+          "platform": "FDS",
+          "codec": "smb.levels.v1",
+          "kind": "levels",
+          "document": "levels-normal/ground_1",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "inspector-field",
+          "field": "timer",
+          "old": "300",
+          "new": "400"
+        },
+        "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"]
+      },
+      {
+        "case": "smb1_ann_fds_sprite_pixel",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "ANN",
+          "platform": "FDS",
+          "codec": "smb.levels.v1",
+          "kind": "graphics",
+          "document": "sprites",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 1
+        },
+        "switch_documents": ["background", "sprites"]
+      },
+      {
+        "case": "smb1_ann_fds_music_note",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "ANN",
+          "platform": "FDS",
+          "codec": "smb.levels.v1",
+          "kind": "sound",
+          "document": "ground_part_1",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "square2",
+          "note": "square2:1",
+          "old": 72,
+          "new": 73
+        },
+        "switch_documents": ["water", "ground_part_1"]
+      }
+    ]
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed three before/reopened step boards covering all three clean projects: Ground 1 timer 300 becomes 400, sprite tile 00 corner alone changes pen 0 to red 1, Ground part 1 Square 2 opening C6 becomes C-sharp6 while length 27 and onset 0 remain. All other content is preserved by complete resource and independent full-ROM comparisons.",
+    "rom_size": 65500,
+    "rom_changed_byte_count": 3,
+    "rom_affected_range": {
+      "start": 316,
+      "end": 40953,
+      "before_sha256": "df49246ca1977af6cffa4ec871d7f65e720820b877e74bc733b1097728f99336",
+      "after_sha256": "dc3ff37d4ca28683ad26d4d08d28d6980d74af412d3c6da942007de013597d8a"
+    }
+  }
+}

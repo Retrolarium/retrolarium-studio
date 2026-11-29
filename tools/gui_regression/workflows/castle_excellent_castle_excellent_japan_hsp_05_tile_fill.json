@@ -1,0 +1,83 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "castle_excellent_castle_excellent_japan_hsp_05_tile_fill",
+  "game": "castle-excellent",
+  "revision": "castle-excellent-japan-hsp-05",
+  "revision_name": "Castle Excellent (Japan), HSP-05",
+  "input_sha256": "fd6214cdc441070b9edab74b9c31ad16007bd0873e32c0c883de4544ca69f261",
+  "expected_sha256": "e3f641a4ec1c68d0b0e946a69f15f941372c02d2e1d27453d9803655b1bc74c2",
+  "source": {
+    "repository": "castle_excellent_src",
+    "descriptor": "castle_excellent.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "eb2c80ef5c1db6affb78b5d5b90f7ca58ddc354a",
+    "content_sha256": "253254504ab95ee8100e042ac106d5dc4634d526954ff292ba269e82780c5997"
+  },
+  "project": {
+    "codec": "castle-excellent.prefix-rooms@1",
+    "name": "Castle Excellent",
+    "platform": "NES",
+    "revision": "J",
+    "kind": "graphics",
+    "document": "chr-bank-0/0",
+    "editor": "TileEditor"
+  },
+  "edit": {
+    "operation": "tile-fill",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "old": 0,
+    "new": 1,
+    "region_count": 19,
+    "region_sha256": "6a198d2c8bf57718fc9bff9873ec43f6c8beb5c05e98e74d35ed7cf145dcdbb6"
+  },
+  "artifact": "build/castle-excellent-castle-excellent-japan-hsp-05-edited.nes",
+  "flow": [
+    "import_exact_rom_and_open_fixed_graphics_document",
+    "select_fixed_tile_and_pen_through_gui",
+    "select_actual_fill_tool_and_click_fixed_cell",
+    "verify_pinned_region_and_all_other_pixels_unchanged",
+    "verify_exact_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "rooms",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"],
+  "artifact_size": 65552,
+  "coverage_check": "editor_fill",
+  "workflow": {
+    "kind": "editor",
+    "tool": "fill"
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Castle Excellent Japan CHR bank 0 tile zero: before has the fixed connected black region; all three reopened views show the Fill tool selected and exactly this 19-pixel left/top component in purple pen one. The disconnected black regions, blue/white face pixels and remaining atlas tiles stay intact. Exact saved resource comparison and independently encoded original NES bitplanes match the full predicted ROM, with every unrelated workspace document unchanged.",
+    "rom_size": 65552,
+    "rom_changed_byte_count": 8,
+    "rom_affected_range": {
+      "start": 32784,
+      "end": 32792,
+      "before_sha256": "20376c4c1c02e9da418f41cf268d12bb77ba49ccbb46ed04a70a3869c7b03241",
+      "after_sha256": "c75f3d3da4583d81f7b36330e419d69f862203651c2ce7c6663a484f5fee5937"
+    }
+  }
+}

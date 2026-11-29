@@ -1,0 +1,85 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "alien_soldier_eu_tile_fill",
+  "game": "alien-soldier",
+  "revision": "eu",
+  "revision_name": "Alien Soldier (Europe)",
+  "input_sha256": "afd4642f78ee1ae3004d630b1228e54a6e51e5dc7a991e1c192d91a41f366f71",
+  "expected_sha256": "f686828bc93d8a4d0ac1936fd7151d44934fa61e21e45112bfcbad0dfcd9c006",
+  "source": {
+    "repository": "alien_soldier_src",
+    "descriptor": "alien_soldier.rlj",
+    "ref": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "commit": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
+    "content_sha256": "7a5feddc99af1fe2a73f87587b3eaebb1539d4a8ce5a6aa3f3fc2d0adedeb563"
+  },
+  "project": {
+    "codec": "source",
+    "name": "Alien Soldier",
+    "platform": "Mega Drive",
+    "revision": "EU",
+    "kind": "tiles",
+    "document": "u:Player_PhoenixDashAttackSpriteArtPiece06",
+    "editor": "TileEditor"
+  },
+  "edit": {
+    "operation": "tile-fill",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "old": 0,
+    "new": 2,
+    "region_count": 64,
+    "region_sha256": "a49d88051b2d2e5d1255d4f806a7569cda9b33a650a908566197031349ad8db4"
+  },
+  "artifact": "build/alien-soldier-edited.bin",
+  "flow": [
+    "import_exact_rom_and_open_fixed_graphics_document",
+    "select_fixed_tile_and_pen_through_gui",
+    "select_actual_fill_tool_and_click_fixed_cell",
+    "verify_pinned_region_and_all_other_pixels_unchanged",
+    "verify_exact_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "tiles",
+    "metatiles",
+    "palettes",
+    "objects",
+    "bosses",
+    "sprites",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["u:Player_PhoenixDashAttackSpriteArtPiece00", "u:Player_PhoenixDashAttackSpriteArtPiece06"],
+  "artifact_size": 2097152,
+  "coverage_check": "editor_fill",
+  "workflow": {
+    "kind": "editor",
+    "tool": "fill"
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Player_PhoenixDashAttackSpriteArtPiece06 Europe tile zero: the native before/reopened images and all three reopened overview panels show the selected Fill tool and the full originally blank 64-pixel tile filled with white pen two. The remaining fifteen atlas tiles and other resource banks retain their appearance. Exact full-content resource comparison changes only this tile string; independent original-nibble encoding and the complete Europe ROM/checksum prediction match.",
+    "rom_size": 2097152,
+    "rom_changed_byte_count": 34,
+    "rom_affected_range": {
+      "start": 398,
+      "end": 993352,
+      "before_sha256": "adf9d94645d2703e72bda4f4a917831222316735ea16a47ebd01dfeeccce4f9c",
+      "after_sha256": "510766faedc87176360ef26e5812e9c03ae16af900204a5e78da01d406b9d475"
+    }
+  }
+}

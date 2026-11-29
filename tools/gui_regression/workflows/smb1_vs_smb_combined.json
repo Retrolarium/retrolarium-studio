@@ -1,0 +1,139 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_vs_smb_combined",
+  "game": "smb1",
+  "revision": "vs_smb",
+  "revision_name": "Vs. Super Mario Bros.",
+  "input_sha256": "60098a93322a9e07a2b164a02e5517bc22664ca33f6323c2ae23a62941ad393b",
+  "expected_sha256": "cbbcfbae399e772c088214a2cd5cabb8328acf2be7811fe09c794afd91d53bd7",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "VS",
+    "platform": "NES",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "ground_6",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "400",
+    "new": "300"
+  },
+  "artifact": "build/smb1-vs_smb-edited.nes",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "apply_three_fixed_edits_through_widgets",
+    "verify_all_edited_documents_after_navigation",
+    "save_close_reopen_and_verify_all_edits",
+    "build_fresh_and_require_reviewed_combined_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["ground_1", "ground_6"],
+  "artifact_size": 49168,
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "smb1_vs_smb_level_settings",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "VS",
+          "platform": "NES",
+          "codec": "smb.levels.v1",
+          "kind": "levels",
+          "document": "ground_6",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "inspector-field",
+          "field": "timer",
+          "old": "400",
+          "new": "300"
+        },
+        "switch_documents": ["ground_1", "ground_6"]
+      },
+      {
+        "case": "smb1_vs_smb_sprite_pixel",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "VS",
+          "platform": "NES",
+          "codec": "smb.levels.v1",
+          "kind": "graphics",
+          "document": "sprites",
+          "editor": "TileEditor"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "old": 0,
+          "new": 1
+        },
+        "switch_documents": ["background", "sprites"]
+      },
+      {
+        "case": "smb1_vs_smb_music_note",
+        "project": {
+          "name": "Super Mario Bros.",
+          "revision": "VS",
+          "platform": "NES",
+          "codec": "smb.levels.v1",
+          "kind": "sound",
+          "document": "ground_part_1",
+          "editor": "SequencerEditor"
+        },
+        "edit": {
+          "operation": "sequence-note",
+          "channel": "square2",
+          "note": "square2:1",
+          "old": 72,
+          "new": 73
+        },
+        "switch_documents": ["water", "ground_part_1"]
+      }
+    ]
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Reviewed all three step boards, before and three independent reopened projects: World 1-1 Ground 6 timer 400 becomes 300, sprite tile 00 corner alone changes to red pen 1, Square 2 opening C6 becomes C-sharp6 while duration 27 and onset 0 remain. Every other resource and full ROM match independent predictions.",
+    "rom_size": 49168,
+    "rom_changed_byte_count": 3,
+    "rom_affected_range": {
+      "start": 31179,
+      "end": 44081,
+      "before_sha256": "6839bb975f49c45d1c231138ad4de905e8c777320c3ad3c473dd15a56c3c8d8a",
+      "after_sha256": "5350b2dbd034d25af563ad0e4bc79fbb9786eb26a6dde78a534cef7bef5dcf5a"
+    }
+  }
+}

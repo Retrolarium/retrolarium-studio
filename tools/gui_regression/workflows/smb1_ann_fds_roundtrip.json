@@ -1,0 +1,72 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "smb1_ann_fds_roundtrip",
+  "game": "smb1",
+  "revision": "ann_fds",
+  "revision_name": "All Night Nippon Super Mario Bros.",
+  "input_sha256": "a762d0a90d16c84b5f2b014816b37675cf5115320be7e815effbb64d91b2014d",
+  "expected_sha256": "a762d0a90d16c84b5f2b014816b37675cf5115320be7e815effbb64d91b2014d",
+  "source": {
+    "repository": "smb1_src",
+    "descriptor": "super_mario_bros.rlj",
+    "commit": "eb8faad337056e074e78ec5f3b496be24e7de761",
+    "content_sha256": "2dc4ea2ad9c9bc1524ef7f2c913ad655dd6e5b405c67692d4e41d8fb61a9d98e",
+    "ref": "tags/source-reconstruction-3.1"
+  },
+  "project": {
+    "name": "Super Mario Bros.",
+    "revision": "ANN",
+    "platform": "FDS",
+    "codec": "smb.levels.v1",
+    "kind": "levels",
+    "document": "levels-normal/ground_1",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "inspector-field",
+    "field": "timer",
+    "old": "300",
+    "new": "400"
+  },
+  "artifact": "build/smb1-ann_fds-edited.fds",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "build_untouched_and_require_input_hash",
+    "apply_fixed_edit_and_verify_undo_redo",
+    "build_edited_and_require_reviewed_hash",
+    "undo_through_toolbar_and_verify_original_state",
+    "build_fresh_and_require_input_hash",
+    "close_reopen_and_verify_original_state"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "world",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"],
+  "artifact_size": 65500,
+  "baseline": {
+    "method": "Exact original input identity after untouched build and Undo; intermediate edit reuses the reviewed single-edit baseline"
+  },
+  "workflow": {
+    "kind": "roundtrip",
+    "edited_sha256": "8220c3870f7c9f49c9aaf45092ca773e40ef40a86d61c94c5552421ec3baaf2c"
+  },
+  "coverage_check": "unmodified_build_and_edit_undo_build"
+}

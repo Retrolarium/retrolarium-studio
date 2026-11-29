@@ -1,0 +1,83 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "doraemon_original_tile_fill",
+  "game": "doraemon",
+  "revision": "original",
+  "revision_name": "Doraemon (Japan, original revision)",
+  "input_sha256": "6ed579c9c98a1f2db52fd3d2488a491953073e8ace1e3c1dc5884669cecca274",
+  "expected_sha256": "5b52895499c1ab6b17a106f091d3b12d1f42ebfae912a5a87c15e626d889fa12",
+  "source": {
+    "repository": "doraemon_src",
+    "descriptor": "doraemon.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "368ca5f0f48d4e83c1dd5e6d91be3ceeeb6cd722",
+    "content_sha256": "e5d3dd4f8f626feb57e72efa27ac5d4c3b44dbe67d3508d65d719191ae0e7896"
+  },
+  "project": {
+    "codec": "doraemon.hierarchy.v1",
+    "name": "Doraemon",
+    "platform": "Famicom",
+    "revision": "J",
+    "kind": "graphics",
+    "document": "chr-bank-0/0",
+    "editor": "TileEditor"
+  },
+  "edit": {
+    "operation": "tile-fill",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "old": 0,
+    "new": 1,
+    "region_count": 12,
+    "region_sha256": "af6421ee57fe71eae05f3f509694e5554cc6f019a34ee1a04003ca4d66862b2c"
+  },
+  "artifact": "build/doraemon-original-edited.nes",
+  "flow": [
+    "import_exact_rom_and_open_fixed_graphics_document",
+    "select_fixed_tile_and_pen_through_gui",
+    "select_actual_fill_tool_and_click_fixed_cell",
+    "verify_pinned_region_and_all_other_pixels_unchanged",
+    "verify_exact_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"],
+  "artifact_size": 163856,
+  "coverage_check": "editor_fill",
+  "workflow": {
+    "kind": "editor",
+    "tool": "fill"
+  },
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "Doraemon bank 0 Sprites tile zero: before and the three reopened panels show the selected Fill tool changing the fixed 12-pixel top-left black component to pink pen one. The remaining blue and white face pixels, disconnected black regions and the rest of the atlas stay intact. Exact all-document comparison changes only these resource pixels, and independent NES bitplane encoding agrees with every byte of the complete predicted ROM.",
+    "rom_size": 163856,
+    "rom_changed_byte_count": 5,
+    "rom_affected_range": {
+      "start": 131088,
+      "end": 131093,
+      "before_sha256": "e7489311302b75be1e5af652a2b817bd6bfa49344ff974bf1589b12d8f5a3524",
+      "after_sha256": "c7d43b913b6830350c59c6670b30c5856920aa202d7cd749a69538ec519e235a"
+    }
+  }
+}

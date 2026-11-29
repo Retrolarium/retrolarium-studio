@@ -100,6 +100,7 @@ def clean_passes(scenario: dict, reports: list[tuple[Path, dict]]) -> list[str]:
                 "artifact",
                 "artifact_size",
                 "mirrored_documents",
+                "workflow",
             )
         ):
             continue
@@ -109,6 +110,13 @@ def clean_passes(scenario: dict, reports: list[tuple[Path, dict]]) -> list[str]:
         artifact = Path(report.get("artifact_path", ""))
         if not artifact.is_file() or run.sha256_file(artifact) != expected:
             continue
+        if scenario.get("workflow"):
+            if report.get("workflow_verified") is not True:
+                continue
+            try:
+                run.verify_workflow_result(report, scenario, Path(report["rom_path"]), path.parent)
+            except (OSError, ValueError, TypeError, KeyError):
+                continue
         project = report.get("project_path")
         if project:
             evidence[os.path.normcase(str(Path(project).resolve()))] = str(path)

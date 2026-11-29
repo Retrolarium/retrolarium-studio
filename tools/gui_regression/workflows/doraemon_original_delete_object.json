@@ -1,0 +1,94 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "doraemon_original_delete_object",
+  "game": "doraemon",
+  "revision": "original",
+  "revision_name": "Doraemon (Japan, original revision)",
+  "input_sha256": "6ed579c9c98a1f2db52fd3d2488a491953073e8ace1e3c1dc5884669cecca274",
+  "expected_sha256": "4d87550ec46f2657c9513a925705b9dfe7560e2359d6b975383301d6541feee8",
+  "source": {
+    "repository": "doraemon_src",
+    "descriptor": "doraemon.rlj",
+    "ref": "tags/source-reconstruction-3.1",
+    "commit": "368ca5f0f48d4e83c1dd5e6d91be3ceeeb6cd722",
+    "content_sha256": "e5d3dd4f8f626feb57e72efa27ac5d4c3b44dbe67d3508d65d719191ae0e7896"
+  },
+  "project": {
+    "codec": "doraemon.hierarchy.v1",
+    "name": "Doraemon",
+    "platform": "Famicom",
+    "revision": "J",
+    "kind": "levels",
+    "document": "route/0",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "layer": "objects",
+    "object": {
+      "id": "spawn:15841",
+      "label": "Ankodori · screen $01",
+      "x": 33,
+      "y": 52,
+      "width": 1,
+      "height": 1,
+      "movable": true,
+      "outlined": true
+    },
+    "state_changes": [
+      {
+        "path": ["cells", "52", "33"],
+        "old": -1,
+        "new": 0
+      }
+    ]
+  },
+  "artifact": "build/doraemon-original-edited.nes",
+  "flow": [
+    "import_exact_rom_and_open_fixed_world2_route",
+    "switch_to_objects_and_select_unique_mapped_spawn",
+    "press_delete_verify_one_spawn_removed_and_cell_becomes_zero",
+    "verify_every_other_route_object_and_cell",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "graphics",
+    "metatiles",
+    "palettes",
+    "animations",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["route/1", "route/0"],
+  "artifact_size": 163856,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
+    "source_locator": "World 2 Part 1: before identifies selected Ankodori on screen 01, cell row 1 column 7; all three reopened overview screenshots return to the Objects inspector with the route, cave walls, water and pattern library intact and no errors. Exact saved resource comparison proves only that fixed D0 spawn token becomes metatile zero. The independent decoder checks all 119 logical screens and the complete repacked ROM; every unrelated resource remains unchanged.",
+    "rom_size": 163856,
+    "rom_changed_byte_count": 15894,
+    "rom_affected_range": {
+      "start": 48882,
+      "end": 65546,
+      "before_sha256": "2beaf64785e1dc7cffc86f5754a1f8ba45b7e53e3ccb6140ee5f353f0562d082",
+      "after_sha256": "40ff113a78df6e8ddb9a769c4d745d06accc86559b637a3546b9518932debb8a"
+    }
+  }
+}
