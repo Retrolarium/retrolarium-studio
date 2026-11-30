@@ -1,0 +1,16 @@
+[
+  {
+    "name": "openssl-3.5.7.zip",
+    "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/openssl-3.5.7",
+    "sha256": "5b80c242e9e3ed4cd4b0c7d2120157e97e4657129d04fc7844136745d5b6d52a",
+    "bytes": 57066065,
+    "upstream_sha256": null
+  },
+  {
+    "name": "strawberry-perl-5.40.5.1-portable.zip",
+    "url": "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54051_64bit/strawberry-perl-5.40.5.1-64bit-portable.zip",
+    "sha256": "6619fe7eeef921ccddb4aac3972fb602a0c690a3074205b863ade998d7bc79a6",
+    "bytes": 304297789,
+    "upstream_sha256": "6619fe7eeef921ccddb4aac3972fb602a0c690a3074205b863ade998d7bc79a6"
+  }
+]

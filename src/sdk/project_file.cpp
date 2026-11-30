@@ -2,6 +2,7 @@
 
 #include "sdk/i18n.hpp"
 #include "sdk/project_writer.hpp"
+#include "sdk/native_handle_path.hpp"
 
 #include <QDir>
 #include <QFile>
@@ -477,7 +478,19 @@ QString canonicalExisting(const QString& path) {
     using FinalPath = DWORD(WINAPI*)(HANDLE, LPWSTR, DWORD, DWORD);
     static const auto finalPath =
         reinterpret_cast<FinalPath>(GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetFinalPathNameByHandleW"));
-    const DWORD required = finalPath ? finalPath(handle, nullptr, 0, 0) : 0;
+    if (!finalPath) {
+        QString resolved;
+        try {
+            resolved = detail::legacyHandlePath(handle, path);
+        } catch (const std::exception&) {
+            CloseHandle(handle);
+            throw ParseError("The file system cannot verify project paths.");
+        }
+        CloseHandle(handle);
+        if (resolved.isEmpty()) throw ParseError("A project path cannot be resolved.");
+        return QDir::fromNativeSeparators(resolved);
+    }
+    const DWORD required = finalPath(handle, nullptr, 0, 0);
     std::vector<wchar_t> buffer(required + 1);
     const DWORD written = required ? finalPath(handle, buffer.data(), static_cast<DWORD>(buffer.size()), 0) : 0;
     CloseHandle(handle);

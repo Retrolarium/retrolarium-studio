@@ -41,6 +41,18 @@ class GuiRegressionRunnerTests(unittest.TestCase):
         ).start()
         self.addCleanup(mock.patch.stopall)
 
+    def test_kit_modules_support_source_and_flat_packages(self):
+        self.assertEqual(runner.kit_source_root(self.root), self.root)
+        (self.root / "src").mkdir()
+        self.assertEqual(runner.kit_source_root(self.root), self.root / "src")
+
+    def test_toolchain_evidence_reads_flat_package_manifest(self):
+        folder = self.root / "retrolarium_kit/core/toolchains"
+        folder.mkdir(parents=True)
+        (folder / "manifest.json").write_text(json.dumps({"release": "test", "suites": {}, "components": {}}))
+        evidence = runner.toolchain_evidence(self.root)
+        self.assertEqual(evidence["release"], "test")
+
     def write_scenario(self, expected="unchanged"):
         if expected != "unchanged":
             self.scenario["expected_sha256"] = expected

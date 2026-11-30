@@ -487,6 +487,8 @@ private:
                 {
                     ClipboardSnapshot clipboard;
                     QApplication::clipboard()->setText(nativePath);
+                    waitFor(QStringLiteral("the filename clipboard update is owned"), 10,
+                            [&clipboard] { return clipboard.copied(); });
                     clipboard.rememberTestCopy();
                     QTest::keySequence(name, QKeySequence(QKeySequence::SelectAll));
                     QTest::keySequence(name, QKeySequence(QKeySequence::Paste));
@@ -2719,6 +2721,10 @@ int main(int argc, char* argv[]) {
     QApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);
     Q_INIT_RESOURCE(studio);
     QApplication app(argc, argv);
+#ifdef Q_OS_WIN
+    // Report native failures to the runner instead of opening a system report UI.
+    SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX | SEM_NOOPENFILEERRORBOX);
+#endif
     QApplication::setApplicationName(QStringLiteral("Retrolarium Studio"));
     QApplication::setOrganizationName(QStringLiteral("Retrolarium"));
     QApplication::setApplicationVersion(QStringLiteral(RETROLARIUM_STUDIO_VERSION));

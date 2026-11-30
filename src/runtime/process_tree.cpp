@@ -19,6 +19,22 @@ namespace rl::runtime {
 #ifdef Q_OS_WIN
 namespace {
 
+struct AttributeApi {
+    decltype(&InitializeProcThreadAttributeList) initialize;
+    decltype(&UpdateProcThreadAttribute) update;
+    decltype(&DeleteProcThreadAttributeList) destroy;
+};
+
+const AttributeApi& attributeApi() {
+    static const HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
+    static const AttributeApi api{
+        reinterpret_cast<decltype(AttributeApi::initialize)>(
+            GetProcAddress(kernel, "InitializeProcThreadAttributeList")),
+        reinterpret_cast<decltype(AttributeApi::update)>(GetProcAddress(kernel, "UpdateProcThreadAttribute")),
+        reinterpret_cast<decltype(AttributeApi::destroy)>(GetProcAddress(kernel, "DeleteProcThreadAttributeList"))};
+    return api;
+}
+
 // ProcThreadAttributeValue(ProcThreadAttributeJobList, FALSE, TRUE, FALSE),
 // Windows 10 and later; older MinGW headers do not name it.
 constexpr DWORD_PTR kJobListAttribute = 0x0002000D;
@@ -40,7 +56,7 @@ struct ProcessTree::Native {
 
     void releaseAttributes() {
         if (attributes) {
-            DeleteProcThreadAttributeList(attributes);
+            attributeApi().destroy(attributes);
             attributes = nullptr;
         }
     }
@@ -81,20 +97,22 @@ void ProcessTree::prepare(QProcess* process) {
     }
     native->releaseAttributes();
     native->inJob = false;
+    const AttributeApi& api = attributeApi();
+    if (!api.initialize || !api.update || !api.destroy) return;
     SIZE_T size = 0;
-    InitializeProcThreadAttributeList(nullptr, 1, 0, &size);
+    api.initialize(nullptr, 1, 0, &size);
     if (size == 0) {
         return;
     }
     native->attributeBuffer.assign(size, 0);
     native->attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(native->attributeBuffer.data());
-    if (!InitializeProcThreadAttributeList(native->attributes, 1, 0, &size)) {
+    if (!api.initialize(native->attributes, 1, 0, &size)) {
         native->attributes = nullptr;
         return;
     }
     native->jobList[0] = native->job;
-    if (!UpdateProcThreadAttribute(native->attributes, 0, kJobListAttribute, native->jobList, sizeof(native->jobList),
-                                   nullptr, nullptr)) {
+    if (!api.update(native->attributes, 0, kJobListAttribute, native->jobList, sizeof(native->jobList), nullptr,
+                    nullptr)) {
         // Before Windows 10: started() puts the program into the job.
         native->releaseAttributes();
         return;

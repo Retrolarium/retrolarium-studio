@@ -122,7 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--repeat and --timeout must be positive")
     try:
         catalog = json.loads(
-            (args.kit / "src/retrolarium_kit/core/profiles/repositories.json").read_text(encoding="utf-8")
+            (run.kit_source_root(args.kit) / "retrolarium_kit/core/profiles/repositories.json").read_text(
+                encoding="utf-8"
+            )
         )
         matrix = workflow_matrix.load_matrix(args.matrix, catalog)
         cases = select_cases(args.matrix, matrix, args.case, args.check, args.game)

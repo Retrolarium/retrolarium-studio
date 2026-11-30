@@ -12,3 +12,6 @@
 CMakeLists.txt  text eol=lf
 # Preserve upstream notice text and the exact bytes covered by its hashes.
 resources/licenses/qt-3rdparty/*.txt text eol=lf whitespace=-blank-at-eol
+
+# Unified patches preserve upstream context whitespace.
+*.patch text eol=lf whitespace=-blank-at-eol

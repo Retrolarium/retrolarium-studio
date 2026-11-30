@@ -221,3 +221,37 @@ different from the reviewed inventory. Re-audit source/features when replacing
 the SDK. `release.py notes` checks the resulting ZIP again and compares all
 installer payload files with it. BUILD-INFO.txt and native-build.json remain
 inside the package; public download assets remain installer, ZIP and SHA256SUMS.
+
+## Experimental XP/Win7 build
+
+The compatibility source can be built with Longreach's
+`qt5-win-i386-llvm21:latest` SDK and `cmake/qt5/toolchain-win-i386-llvm.cmake`.
+Configure Qt's prefix as `/opt/qt5-win-i386-llvm`,
+`RETROLARIUM_BUILD_GUI_REGRESSION=ON`, `RETROLARIUM_BUILD_SETUP=OFF`,
+`BUILD_TESTING=OFF` and `RETROLARIUM_CORE_BUILD_TESTS=OFF`; build only
+`retrolarium-studio`, `retrolarium-gui-regression` and
+`retrolarium-ymfm-renderer` locally. Do not invoke CTest or security/race
+targets locally.
+
+The opt-in [Python + YY-Thunks recipe](../tools/python_yy/README.md) provides
+the private x86 interpreter and SSL without Tkinter. Kit's separately pinned
+`windows-x86` toolchains provide ca65/ld65, ASL and p2bin. This does not change
+the normal Windows installer or claim MAME support on those older systems. The
+current release packager remains independent of this development variant.
+
+The Win32 compatibility path resolves optional modern APIs at runtime. XP
+canonical paths come from opened NT handles and DOS device mappings; unknown
+mappings are refused. Older kernels that reject `OBJ_DONT_REPARSE` use a
+single-component no-follow open and inspect the resulting handle. Directory
+guards still deny delete sharing and saves keep the atomic handle-relative
+rename. These changes require GitHub security/ACL/race validation; local
+positive GUI acceptance does not establish those properties.
+
+The accepted local matrix covered all 18 catalog revisions: 156 tab and 198
+workflow scenarios on each OS, with existing approved ROM hashes. XP's
+controller was resumed after a monitoring file reader blocked an atomic progress
+update; all 354 scenarios were accounted for, with fresh projects for the
+remaining cases. Live report readers must allow delete sharing or read a
+completed snapshot instead of holding the file open. ROMs and JSON, HTML,
+screenshot and VM reports stay outside Git. Demo/Playtest, native OS file
+pickers and network source downloading were outside this GUI run.

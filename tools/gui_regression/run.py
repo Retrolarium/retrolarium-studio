@@ -775,6 +775,11 @@ def new_run_directory(out: Path, identifier: str) -> Path:
     return path
 
 
+def kit_source_root(kit: Path) -> Path:
+    """Locate Python modules in a checkout or a flat installed Kit."""
+    return kit / "src" if (kit / "src").is_dir() else kit
+
+
 def packaged(studio: Path) -> bool:
     return (studio / "kit/rltool.py").is_file()
 
@@ -990,7 +995,7 @@ def read_json(path: Path) -> dict | list | None:
 
 
 def toolchain_evidence(kit: Path) -> dict:
-    base = kit / "src/retrolarium_kit/core/toolchains"
+    base = kit_source_root(kit) / "retrolarium_kit/core/toolchains"
     manifest_path = base / "manifest.json"
     manifest = read_json(manifest_path)
     system = {"Windows": "windows", "Linux": "linux", "Darwin": "macos"}.get(

@@ -231,7 +231,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         catalog = json.loads(
-            (args.kit / "src/retrolarium_kit/core/profiles/repositories.json").read_text(encoding="utf-8")
+            (run.kit_source_root(args.kit) / "retrolarium_kit/core/profiles/repositories.json").read_text(
+                encoding="utf-8"
+            )
         )
         matrix = load_coverage(args.matrix, catalog)
         if not args.roms.is_dir():

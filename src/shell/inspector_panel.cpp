@@ -236,8 +236,12 @@ void InspectorPanel::beginContent() {
 void InspectorPanel::publishContent() {
     const int position = scroll_->verticalScrollBar()->value();
     layout_->activate();
-    if (QWidget* previous = scroll_->takeWidget()) {
+    if (QWidget* previous = scroll_->widget()) {
+        // Hiding a focused field can advance focus through QScrollArea.
+        // Keep its content installed until that focus transition is finished:
+        // Qt 5's ensureWidgetVisible assumes widget() is non-null.
         previous->hide();
+        scroll_->takeWidget();
         previous->deleteLater();
     }
     // QScrollArea receives the finished grid and its minimum size together:

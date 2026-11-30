@@ -124,6 +124,7 @@ add_library(studio_sdk STATIC
     src/sdk/plugin.hpp
     src/sdk/project_file.cpp
     src/sdk/project_file.hpp
+    src/sdk/native_handle_path.hpp
     src/sdk/project_writer.cpp
     src/sdk/project_writer.hpp
     src/sdk/session.cpp
@@ -467,7 +468,8 @@ endif()
 # The setup program (installer/): an installer in the studio's frame and
 # widgets that carries the package folder after itself and, copied into the
 # installation, uninstalls it. tools/package-win.ps1 attaches the payload.
-if(WIN32)
+option(RETROLARIUM_BUILD_SETUP "Build the standalone Windows installer" ON)
+if(WIN32 AND RETROLARIUM_BUILD_SETUP)
     set(SETUP_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/installer/win32/retrolarium-setup.manifest")
     if(MSVC)
         # MSVC merges this additional manifest into its generated one. MinGW

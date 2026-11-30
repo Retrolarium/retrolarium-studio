@@ -1,4 +1,5 @@
 #include "sdk/project_writer.hpp"
+#include "sdk/native_handle_path.hpp"
 
 #include "sdk/i18n.hpp"
 
@@ -161,11 +162,50 @@ private:
     HANDLE value_ = INVALID_HANDLE_VALUE;
 };
 
+using GetFinalPathNameByHandleFn = DWORD(WINAPI*)(HANDLE, LPWSTR, DWORD, DWORD);
+using NtQueryObjectFn = NTSTATUS(NTAPI*)(HANDLE, ULONG, void*, ULONG, ULONG*);
+
+QString xpHandlePath(HANDLE handle, const QString& path) {
+    static const auto query =
+        reinterpret_cast<NtQueryObjectFn>(GetProcAddress(GetModuleHandleW(L"ntdll.dll"), "NtQueryObject"));
+    if (!query) fail(path);
+    std::vector<unsigned char> storage(4096);
+    ULONG required = 0;
+    NTSTATUS status = query(handle, 1, storage.data(), static_cast<ULONG>(storage.size()), &required);
+    if (status < 0 && required > storage.size() && required <= 1024 * 1024) {
+        storage.resize(required);
+        status = query(handle, 1, storage.data(), static_cast<ULONG>(storage.size()), &required);
+    }
+    if (status < 0 || storage.size() < sizeof(UnicodeString)) fail(path);
+    const auto* name = reinterpret_cast<const UnicodeString*>(storage.data());
+    const auto begin = reinterpret_cast<ULONG_PTR>(storage.data());
+    const auto pointer = reinterpret_cast<ULONG_PTR>(name->buffer);
+    if (!name->length || name->length % sizeof(wchar_t) || pointer < begin || pointer - begin > storage.size() ||
+        name->length > storage.size() - (pointer - begin))
+        fail(path);
+    const QString native = QString::fromWCharArray(name->buffer, name->length / sizeof(wchar_t));
+    std::vector<wchar_t> device(65536);
+    for (wchar_t letter = L'A'; letter <= L'Z'; ++letter) {
+        wchar_t drive[] = {letter, L':', 0};
+        if (!QueryDosDeviceW(drive, device.data(), static_cast<DWORD>(device.size()))) continue;
+        const QString prefix = QString::fromWCharArray(device.data());
+        if (native.compare(prefix, Qt::CaseInsensitive) == 0 ||
+            native.startsWith(prefix + QLatin1Char('\\'), Qt::CaseInsensitive)) {
+            return QDir::cleanPath(
+                QDir::fromNativeSeparators(QString::fromWCharArray(drive) + native.mid(prefix.size())));
+        }
+    }
+    // Unknown device mappings are refused; never substitute the requested path.
+    fail(path);
+}
+
 QString finalPath(HANDLE handle, const QString& path) {
-    const DWORD required = GetFinalPathNameByHandleW(handle, nullptr, 0, 0);
+    static const auto nativeFinalPath = reinterpret_cast<GetFinalPathNameByHandleFn>(
+        GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "GetFinalPathNameByHandleW"));
+    if (!nativeFinalPath) return xpHandlePath(handle, path);
+    const DWORD required = nativeFinalPath(handle, nullptr, 0, 0);
     std::vector<wchar_t> buffer(required + 1);
-    const DWORD written =
-        required ? GetFinalPathNameByHandleW(handle, buffer.data(), static_cast<DWORD>(buffer.size()), 0) : 0;
+    const DWORD written = required ? nativeFinalPath(handle, buffer.data(), static_cast<DWORD>(buffer.size()), 0) : 0;
     if (!written || written >= buffer.size()) fail(path);
     QString result = QString::fromWCharArray(buffer.data(), static_cast<int>(written));
     if (result.startsWith(QStringLiteral("\\\\?\\UNC\\"))) result = QStringLiteral("\\\\") + result.mid(8);
@@ -202,10 +242,29 @@ Handle openRelative(HANDLE parent, const QString& name, bool directory, bool cre
     // The temporary file is not a directory guard: retain delete sharing so
     // its handle can be renamed atomically over the destination.
     const ULONG share = FILE_SHARE_READ | FILE_SHARE_WRITE | (directory ? 0 : FILE_SHARE_DELETE);
-    const NTSTATUS result =
-        ntCreateFile()(handle.receive(), access, &attributes, &status, nullptr,
-                       directory ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_TEMPORARY, share,
-                       create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen, options, nullptr, 0);
+    NTSTATUS result = ntCreateFile()(handle.receive(), access, &attributes, &status, nullptr,
+                                     directory ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_TEMPORARY, share,
+                                     create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen, options, nullptr, 0);
+    constexpr NTSTATUS invalidParameter = static_cast<NTSTATUS>(0xC000000DUL);
+    if (result == invalidParameter) {
+        // Older NT kernels do not accept OBJ_DONT_REPARSE. Open the single
+        // component itself, then reject a reparse point through that handle.
+        constexpr ULONG openReparsePoint = 0x00200000;
+        attributes.attributes = kCaseInsensitive;
+        handle = Handle{};
+        result = ntCreateFile()(handle.receive(), access | FILE_READ_ATTRIBUTES, &attributes, &status, nullptr,
+                                directory ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_TEMPORARY, share,
+                                create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen,
+                                options | openReparsePoint, nullptr, 0);
+        if (result >= 0) {
+            BY_HANDLE_FILE_INFORMATION information{};
+            if (!GetFileInformationByHandle(handle.get(), &information)) failSystem(path);
+            if (information.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) {
+                SetLastError(ERROR_CANT_ACCESS_FILE);
+                failSystem(path);
+            }
+        }
+    }
     if (result < 0) {
         ntError(result);
         failSystem(path);
@@ -214,8 +273,10 @@ Handle openRelative(HANDLE parent, const QString& name, bool directory, bool cre
 }
 
 void removeTemporary(HANDLE file) {
-    FILE_DISPOSITION_INFO disposition{TRUE};
-    SetFileInformationByHandle(file, FileDispositionInfo, &disposition, sizeof(disposition));
+    // FileDispositionInformation is available on NT 5.1 as well as newer Windows.
+    const BOOLEAN disposition = TRUE;
+    IoStatusBlock status{};
+    ntSetInformationFile()(file, &status, const_cast<BOOLEAN*>(&disposition), sizeof(disposition), 13);
 }
 
 struct FileRenameInformation {
@@ -371,6 +432,14 @@ void writeNative(const QString& boundary, const QString& path, const QString& re
 #endif
 
 }  // namespace
+
+#ifdef Q_OS_WIN
+namespace detail {
+QString legacyHandlePath(void* handle, const QString& diagnosticPath) {
+    return xpHandlePath(static_cast<HANDLE>(handle), diagnosticPath);
+}
+}  // namespace detail
+#endif
 
 #ifdef RETROLARIUM_PROJECT_WRITER_TEST
 void setProjectWriterTestHook(std::function<void(ProjectWriterTestStage)> hook) { testHook() = std::move(hook); }
