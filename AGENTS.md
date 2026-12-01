@@ -76,3 +76,10 @@ The catalog's commit/content hash is the source identity used by Open ROM.
   Match project author identity and commit style. Every Codex-created commit,
   including amendments, contains exactly once:
   `Co-Authored-By: Codex <noreply@openai.com>`.
+
+## Proposals are separate from implementation instructions
+
+[Constrained room generation](docs/proposals/room_generation.md) is a design
+proposal, with a Castle-first audit/design scope. Its presence does not
+authorize training, model downloads/publication or generator implementation. Use
+the current user-approved task to determine the active stage.
