@@ -1,5 +1,8 @@
 # Retrolarium Studio
 
+**[AGENTS.md](AGENTS.md)** — repository map, task guides and acceptance rules
+for work across Retrolarium.
+
 Retrolarium Studio changes classic console games from their disassemblies. Open
 your own ROM: the studio recognises the game and version, downloads the game's
 disassembly, and gives you editors that show each part the way the game draws
@@ -55,6 +58,10 @@ to do when Windows warns about that.
 - [Architecture](docs/architecture.md): the plugin model, the source layout, the
   theme rules.
 - [Game status](docs/game_status.md): each game's integration in detail.
+- [Adding a game](docs/adding_game.md): source reconstruction and annotation,
+  resource contracts, Kit/Studio integration, GUI acceptance and PRs. New source
+  projects start with the
+  [maintained-source standard](docs/source_project_standard.md).
 
 ## Building from source
 

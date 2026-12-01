@@ -3,6 +3,21 @@
 This page is for people who build the studio themselves. Players need only the
 user guide (`user_guide.md`).
 
+## Adding a game
+
+The [agent guide](../AGENTS.md) maps the repositories and task guides across
+Retrolarium.
+
+Follow [Adding a game: agent workflow](adding_game.md) for reconstruction,
+annotation, resource contracts, Kit/Studio integration, revision acceptance and
+coordinated PRs. New source repositories start directly at the
+[maintained-source standard](source_project_standard.md), without recreating old
+research releases or standalone editors. The
+[agent assignment template](agent_game_task.md) defines ownership and required
+evidence for a full integration or bounded source task. The
+[NES agent pilot](nes_agent_pilot.md) supplies a smaller source/assets/Studio
+exercise for validating those instructions in an independent session.
+
 ## What a studio from a checkout looks for
 
 The installed studio carries everything next to its program. Set
