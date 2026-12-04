@@ -1,5 +1,9 @@
 # Private real-widget GUI regression
 
+For unpublished maintained-source checkouts, use the separate
+[local source-project runner](gui_source_projects.md). Its pending-baseline
+results do not count toward the catalog matrix below.
+
 The catalog-wide [workflow matrix](gui_workflows.md) adds build/Undo, combined
 edits, IPS, editor tools, unsaved-close choices and ordinary recovery checks.
 Its runtime acceptance is audited separately from the per-tab suites.

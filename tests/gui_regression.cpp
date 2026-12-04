@@ -1,15 +1,16 @@
-#include "library_layout_checks.hpp"
 #include "builtin_plugins.hpp"
+#include "editors/composition_editor.hpp"
 #include "editors/library_sheet.hpp"
 #include "editors/mime.hpp"
-#include "editors/tilemap_editor.hpp"
-#include "editors/tile_editor.hpp"
-#include "editors/composition_editor.hpp"
 #include "editors/sequencer_editor.hpp"
+#include "editors/tile_editor.hpp"
+#include "editors/tilemap_editor.hpp"
 #include "frame/dll_search.hpp"
+#include "library_layout_checks.hpp"
+#include "runtime/process_runner.hpp"
+#include "runtime/emulator_runner.hpp"
 #include "sdk/editor_model.hpp"
 #include "sdk/kit_session.hpp"
-#include "runtime/process_runner.hpp"
 #include "shell/main_window.hpp"
 #include "shell/settings_dialog.hpp"
 #include "theme/brand.hpp"
@@ -17,15 +18,14 @@
 #include "theme/typography.hpp"
 #include "widgets/document_list.hpp"
 #include "widgets/primary_button.hpp"
+#include "nuts_milk/plugin/nuts_milk_music_model.hpp"
 
 #include <QAbstractButton>
 #include <QAbstractItemModel>
 #include <QAction>
 #include <QApplication>
-#include <QComboBox>
 #include <QClipboard>
-#include <QMimeData>
-#include <QTableView>
+#include <QComboBox>
 #include <QCommandLineParser>
 #include <QCryptographicHash>
 #include <QCursor>
@@ -36,17 +36,17 @@
 #include <QFile>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QFontInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QKeySequence>
-#include <QFontInfo>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMap>
 #include <QMenu>
 #include <QMenuBar>
-#include <QMap>
-#include <QWindow>
+#include <QMimeData>
 #include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
@@ -54,14 +54,16 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QSet>
 #include <QSettings>
 #include <QStandardPaths>
-#include <QSet>
+#include <QTableView>
 #include <QTimer>
 #include <QToolButton>
 #include <QTranslator>
-#include <QtTest/QtTest>
+#include <QWindow>
 #include <QtMath>
+#include <QtTest/QtTest>
 
 #ifdef Q_OS_WIN
 #include <QtCore/qt_windows.h>
@@ -210,6 +212,7 @@ public:
         results_.insert(QStringLiteral("input_sha256"), scenario_.value(QStringLiteral("input_sha256")));
         results_.insert(QStringLiteral("expected_sha256"), scenario_.value(QStringLiteral("expected_sha256")));
         results_.insert(QStringLiteral("native_windows_file_dialog_covered"), false);
+        results_.insert(QStringLiteral("qt_platform_plugin"), QGuiApplication::platformName());
         dialogTimer_ = new QTimer(this);
         dialogTimer_->setInterval(kPollMs);
         connect(dialogTimer_, &QTimer::timeout, this, &GuiRegression::handleDialog);
@@ -406,15 +409,18 @@ private:
             qAbs(pixels.width() - wanted.at(0).toInt()) > qCeil(dpr) ||
             qAbs(pixels.height() - wanted.at(1).toInt()) > qCeil(dpr))
             throw std::runtime_error(
-                "Actual Qt platform, framebuffer or device pixel ratio differs from the display profile");
+                "Actual Qt platform, framebuffer or device "
+                "pixel ratio differs from the display profile");
         if (!railFits)
             throw std::runtime_error(
-                "A kind button label is clipped or the selected kind is outside the rail viewport");
+                "A kind button label is clipped or the selected "
+                "kind is outside the rail viewport");
         if (qAbs(bodyPixels - theme::size::kBody) > 1.0)
             throw std::runtime_error("Resolved body font differs from its logical CSS pixel size");
         if (!fits || !accessible)
             throw std::runtime_error(
-                "The actual window or a required control does not fit the available screen work area");
+                "The actual window or a required control does "
+                "not fit the available screen work area");
         evidence.insert(QStringLiteral("verified"), true);
         results_.insert(QStringLiteral("display_acceptance"), evidence);
     }
@@ -668,7 +674,9 @@ private:
         for (int i = 0; menu->activeAction() != action && i < menu->actions().size(); ++i)
             QTest::keyClick(menu, Qt::Key_Down);
         if (menu->activeAction() != action)
-            throw std::runtime_error("The requested menu item could not be highlighted through key events");
+            throw std::runtime_error(
+                "The requested menu item could not be "
+                "highlighted through key events");
         note(QStringLiteral("menu-enter"), objectName);
         QTest::keyClick(menu, Qt::Key_Return);
     }
@@ -800,6 +808,12 @@ private:
         return scenario_.value(QStringLiteral("edit")).toObject().value(QStringLiteral("operation")).toString();
     }
 
+    bool isCollectibleTypeEdit() const {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        return operation() == QLatin1String("inspector-field") &&
+               edit.value(QStringLiteral("field")) == QLatin1String("collectible_type");
+    }
+
     QWidget* visibleWidget(const QString& name) {
         QPointer<QWidget> result;
         waitFor(QStringLiteral("visible widget %1").arg(name), 15, [this, &result, name] {
@@ -885,6 +899,9 @@ private:
                                           {QStringLiteral("y"), piece.pixels.y()},
                                           {QStringLiteral("width"), piece.pixels.width()},
                                           {QStringLiteral("height"), piece.pixels.height()}});
+            QJsonArray frameSequence;
+            for (const auto& frame : composition->frames()) frameSequence.append(frame.detail);
+            state.insert(QStringLiteral("frame_sequence"), frameSequence);
             state.insert(QStringLiteral("frame"), composition->currentFrame());
             state.insert(QStringLiteral("pieces"), pieces);
         } else if (auto* sequencer = dynamic_cast<sdk::SequencerModel*>(model)) {
@@ -920,6 +937,67 @@ private:
             state.insert(QStringLiteral("channels"), channels);
         }
         return state;
+    }
+
+    QJsonArray nutsMilkNativeGrid(const QJsonObject& semantic, int stage) const {
+        const QJsonArray terrain = semantic.value(QStringLiteral("cells")).toArray();
+        const QJsonArray objects = semantic.value(QStringLiteral("objects")).toArray();
+        if (terrain.size() != 11 || objects.isEmpty())
+            throw std::runtime_error("The saved Nuts & Milk level snapshot has no 16 by 11 terrain/object map");
+
+        QMap<QString, QPoint> objectPositions;
+        for (const QJsonValue& value : objects) {
+            const QJsonObject object = value.toObject();
+            const QString id = object.value(QStringLiteral("id")).toString();
+            if (!id.startsWith(QStringLiteral("slot:")) || objectPositions.contains(id))
+                throw std::runtime_error("The saved Nuts & Milk level has an invalid or duplicate object slot");
+            objectPositions.insert(
+                id, QPoint(object.value(QStringLiteral("x")).toInt(-1), object.value(QStringLiteral("y")).toInt(-1)));
+        }
+
+        const QString sourcePath = QDir(QFileInfo(projectPath_).absolutePath())
+                                       .filePath(QStringLiteral("nuts-milk-source/content/graphics.json"));
+        QFile source(sourcePath);
+        if (!source.open(QIODevice::ReadOnly))
+            throw std::runtime_error("The saved Nuts & Milk resource document could not be read for native map checks");
+        const QJsonObject bundle = QJsonDocument::fromJson(source.readAll()).object();
+        QJsonObject levelResource;
+        for (const QJsonValue& value : bundle.value(QStringLiteral("resources")).toArray()) {
+            const QJsonObject resource = value.toObject();
+            if (resource.value(QStringLiteral("id")).toString() == QLatin1String("levels")) {
+                levelResource = resource;
+                break;
+            }
+        }
+        const QJsonArray stages = levelResource.value(QStringLiteral("stages")).toArray();
+        if (stage < 1 || stage > stages.size())
+            throw std::runtime_error("The requested stage is absent from the saved Nuts & Milk source document");
+        const QJsonObject record = stages.at(stage - 1).toObject();
+        if (record.value(QStringLiteral("tiles")).toArray() != terrain)
+            throw std::runtime_error("The reopened Studio terrain differs from its saved Nuts & Milk source document");
+
+        QJsonArray composed = terrain;
+        QSet<QString> seenSlots;
+        for (const QJsonValue& value : record.value(QStringLiteral("markers")).toArray()) {
+            const QJsonObject marker = value.toObject();
+            const int slot = marker.value(QStringLiteral("slot")).toInt(-1);
+            const int cell = marker.value(QStringLiteral("cell")).toInt(-1);
+            const int code = marker.value(QStringLiteral("code")).toInt(-1);
+            const QString id = QStringLiteral("slot:%1").arg(slot);
+            if (slot < 0 || cell < 0 || cell >= 176 || code < 1 || code > 15 || seenSlots.contains(id) ||
+                !objectPositions.contains(id))
+                throw std::runtime_error("The saved Nuts & Milk marker record has an invalid slot or map cell");
+            const QPoint position(cell % 16, cell / 16);
+            if (objectPositions.value(id) != position)
+                throw std::runtime_error("A saved Studio object position differs from its Nuts & Milk marker record");
+            seenSlots.insert(id);
+            QJsonArray row = composed.at(position.y()).toArray();
+            row.replace(position.x(), code);
+            composed.replace(position.y(), row);
+        }
+        if (seenSlots.size() != objectPositions.size())
+            throw std::runtime_error("The saved Studio object slots differ from the Nuts & Milk marker record");
+        return composed;
     }
 
     static QJsonValue patched(QJsonValue value, const QStringList& path, int index, const QJsonValue& replacement) {
@@ -994,8 +1072,9 @@ private:
             const QPoint entry = palette->currentEntry();
             const QString name = QStringLiteral("palette.entry.%1.%2").arg(entry.y()).arg(entry.x());
             results_.remove(QStringLiteral("palette_presentation_pixels"));
-            waitFor(QStringLiteral("the selected palette swatch is visibly painted with its current color"), 10,
-                    [this, palette, entry, name] {
+            waitFor(QStringLiteral("the selected palette swatch is visibly painted with "
+                                   "its current color"),
+                    10, [this, palette, entry, name] {
                         const auto rows = palette->rows();
                         const QColor expected = rows.at(entry.y()).colors.at(entry.x());
                         for (auto* widget : window_->findChildren<QWidget*>(name)) {
@@ -1092,6 +1171,8 @@ private:
                 chooseFrame(frame);
             }
             const QString pieceId = edit.value(QStringLiteral("piece")).toString();
+            if (pieceId.isEmpty() && op == QLatin1String("composition-inspector")) return;
+            if (pieceId.isEmpty()) throw std::runtime_error("A composition piece must be pinned for piece editing");
             auto* canvas =
                 qobject_cast<editors::CompositionCanvas*>(visibleWidget(QStringLiteral("compositionCanvas")));
             bool found = false;
@@ -1200,7 +1281,9 @@ private:
                 .toHex());
         if (indices.size() <= 1 || indices.size() != edit.value(QStringLiteral("region_count")).toInt() ||
             sha != edit.value(QStringLiteral("region_sha256")).toString())
-            throw std::runtime_error("The connected fill region differs from its predeclared size or hash");
+            throw std::runtime_error(
+                "The connected fill region differs from its "
+                "predeclared size or hash");
         results_.insert(QStringLiteral("tile_fill_region"),
                         QJsonObject{{QStringLiteral("count"), indices.size()}, {QStringLiteral("sha256"), sha}});
         return indices;
@@ -1553,8 +1636,9 @@ private:
         monitorEdit_ = true;
         QTest::keyClick(canvas, Qt::Key_Delete);
         results_.insert(QStringLiteral("editor_tool_selected"), QStringLiteral("map.delete-key"));
-        waitFor(QStringLiteral("one exact deletion, every remaining object and map cell unchanged"), 15,
-                [this] { return semanticState() == expectedState_; });
+        waitFor(QStringLiteral("one exact deletion, every remaining object and map "
+                               "cell unchanged"),
+                15, [this] { return semanticState() == expectedState_; });
         monitorEdit_ = false;
         results_.insert(QStringLiteral("semantic_after"), semanticState());
         results_.insert(QStringLiteral("semantic_before_sha256"), stateHash(before));
@@ -1572,10 +1656,70 @@ private:
         results_.insert(QStringLiteral("undo_redo_verified"), true);
     }
 
+    void moveMapObjectThroughGui() {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const QString id = edit.value(QStringLiteral("object_id")).toString();
+        const QPoint from = editPoint(QStringLiteral("from"));
+        const QPoint to = editPoint(QStringLiteral("to"));
+        auto* map = mapModel();
+        auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
+        if (id.isEmpty() || from == to || to.x() < 0 || to.y() < 0 || to.x() >= map->gridSize().width() ||
+            to.y() >= map->gridSize().height())
+            throw std::runtime_error("Invalid pinned collectible move");
+
+        sdk::MapObject target;
+        int found = 0;
+        for (const sdk::MapObject& object : map->objects()) {
+            if (object.id == id) {
+                target = object;
+                ++found;
+            }
+            if (object.id != id && object.cells.contains(to))
+                throw std::runtime_error("The collectible target cell is occupied");
+        }
+        if (found != 1 || target.cells.topLeft() != from || !target.movable ||
+            target.label != edit.value(QStringLiteral("expected_label")).toString())
+            throw std::runtime_error("The pinned collectible identity or position differs");
+
+        clickSegment(QStringLiteral("mapTools"), QStringLiteral("select"));
+        const QPoint start = canvasCellCenter(canvas, from);
+        const QPoint finish = canvasCellCenter(canvas, to);
+        QWindow* surface = window_->windowHandle();
+        if (!surface) throw std::runtime_error("The Studio window has no QTest surface");
+        const QPoint press = canvas->mapTo(window_, start);
+        const QPoint release = canvas->mapTo(window_, finish);
+        revealPoint(canvas, start);
+        QTest::mousePress(surface, Qt::LeftButton, Qt::NoModifier, press);
+        waitFor(QStringLiteral("the selected collectible"), 10, [map, id] { return map->selectedObject() == id; });
+        waitForSelectionPresentation();
+        screenshot(QStringLiteral("collectible-before-move"));
+
+        results_.insert(QStringLiteral("collectible_drag"), QJsonObject{{QStringLiteral("id"), id},
+                                                                        {QStringLiteral("label"), target.label},
+                                                                        {QStringLiteral("from_x"), from.x()},
+                                                                        {QStringLiteral("from_y"), from.y()},
+                                                                        {QStringLiteral("to_x"), to.x()},
+                                                                        {QStringLiteral("to_y"), to.y()}});
+        results_.insert(QStringLiteral("semantic_before"), semanticState());
+        results_.insert(QStringLiteral("semantic_before_sha256"), stateHash(semanticState()));
+        editHostMessages_ = window_->hostMessages_.size();
+        editSessionMessages_ = window_->session_->diagnostics().size();
+        monitorEdit_ = true;
+        QTest::mouseMove(surface, release, 100);
+        QTest::mouseRelease(surface, Qt::LeftButton, Qt::NoModifier, release);
+        waitFor(QStringLiteral("only the selected collectible moved"), 15,
+                [this] { return semanticState() == expectedState_; });
+        monitorEdit_ = false;
+        results_.insert(QStringLiteral("semantic_after"), semanticState());
+        results_.insert(QStringLiteral("semantic_after_sha256"), stateHash(expectedState_));
+        screenshot(QStringLiteral("collectible-after-move"));
+    }
+
     void applyTabEdit() {
         if (operation() == QLatin1String("copy-paste-map-object")) return copyPasteMapObjectThroughGui();
         if (operation() == QLatin1String("reorder-animation-frames")) return reorderAnimationThroughGui();
         if (operation() == QLatin1String("delete-map-object")) return deleteMapObjectThroughGui();
+        if (operation() == QLatin1String("move-map-object")) return moveMapObjectThroughGui();
         results_.insert(QStringLiteral("initial_editor_state"), semanticState());
         prepareEdit();
         const QJsonObject before = semanticState();
@@ -1631,6 +1775,21 @@ private:
                     .toStdString());
         if (oldValue == desired) throw std::runtime_error("The scenario edit must change ROM content");
         expectedState_ = patched(before, path, 0, desired).toObject();
+        if (op == QLatin1String("composition-inspector") && edit.contains(QStringLiteral("balance_frame"))) {
+            QJsonArray sequence = expectedState_.value(QStringLiteral("frame_sequence")).toArray();
+            const int frame = edit.value(QStringLiteral("frame")).toInt(-1);
+            const int balanceFrame = edit.value(QStringLiteral("balance_frame")).toInt(-1);
+            if (frame < 0 || frame >= sequence.size() || balanceFrame < 0 || balanceFrame >= sequence.size() ||
+                sequence.at(frame).toString().toInt() != edit.value(QStringLiteral("old")).toInt() ||
+                sequence.at(balanceFrame).toString().toInt() != edit.value(QStringLiteral("balance_old")).toInt())
+                throw std::runtime_error("The pinned actor-motion pair differs from the original sequence");
+            sequence.replace(frame, QString::number(edit.value(QStringLiteral("new")).toInt()));
+            sequence.replace(balanceFrame, QString::number(edit.value(QStringLiteral("balance_new")).toInt()));
+            expectedState_.insert(QStringLiteral("frame_sequence"), sequence);
+            QJsonObject fields = expectedState_.value(QStringLiteral("fields")).toObject();
+            fields.insert(QStringLiteral("balance_steps"), QStringLiteral("$cad0: +1 px/update → 0 px/update"));
+            expectedState_.insert(QStringLiteral("fields"), fields);
+        }
         if (op == QLatin1String("tile-fill")) {
             const auto region = expectedFillRegion(before, edit);
             for (const auto& at : region)
@@ -1650,6 +1809,18 @@ private:
                          QStringLiteral("colors"), QString::number(edit.value(QStringLiteral("entry")).toInt())},
                         0, palette->gamut().at(color).name(QColor::HexArgb))
                     .toObject();
+            for (const auto& value : edit.value(QStringLiteral("state_changes")).toArray()) {
+                const QJsonObject change = value.toObject();
+                const QJsonArray address = change.value(QStringLiteral("path")).toArray();
+                if (address.size() != 4 || address.at(0).toString() != QLatin1String("rows") ||
+                    address.at(2).toString() != QLatin1String("values"))
+                    continue;
+                expectedState_ = patched(expectedState_,
+                                         {QStringLiteral("rows"), address.at(1).toString(), QStringLiteral("colors"),
+                                          address.at(3).toString()},
+                                         0, palette->gamut().at(color).name(QColor::HexArgb))
+                                     .toObject();
+            }
         }
         for (const auto& value : edit.value(QStringLiteral("object_labels")).toArray()) {
             const QJsonObject change = value.toObject();
@@ -1806,6 +1977,12 @@ private:
             revealPoint(sheet, pick);
             QTest::mouseClick(sheet, Qt::LeftButton, Qt::NoModifier, pick);
             waitFor(QStringLiteral("paint brush"), 10, [map, item] { return map->currentLibraryItem() == item; });
+            auto* editor = dynamic_cast<editors::TileMapEditor*>(window_->editor_.get());
+            if (editor && editor->currentTool() != QLatin1String("place")) {
+                clickSegment(QStringLiteral("mapTools"), QStringLiteral("place"));
+                waitFor(QStringLiteral("place tool"), 10,
+                        [editor] { return editor->currentTool() == QLatin1String("place"); });
+            }
             auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
             const QPoint at = canvasCellCenter(
                 canvas, QPoint(edit.value(QStringLiteral("x")).toInt(), edit.value(QStringLiteral("y")).toInt()));
@@ -1828,7 +2005,8 @@ private:
                     throw std::runtime_error("Both fixed duration drag endpoints must be visible");
                 QWindow* surface = window_->windowHandle();
                 QTest::mousePress(surface, Qt::LeftButton, Qt::ShiftModifier, roll->mapTo(window_, press));
-                // QTest::mouseMove drops modifiers; mouseEvent preserves the user's Shift drag.
+                // QTest::mouseMove drops modifiers; mouseEvent preserves the user's
+                // Shift drag.
                 QTest::mouseEvent(QTest::MouseMove, surface, Qt::NoButton, Qt::ShiftModifier,
                                   roll->mapTo(window_, release), 25);
                 QTest::mouseRelease(surface, Qt::LeftButton, Qt::ShiftModifier, roll->mapTo(window_, release));
@@ -1924,14 +2102,16 @@ private:
             selectDocument(kind, document.toString());
             if (mirrors.contains(document)) {
                 if (semanticState() != expectedState_)
-                    throw std::runtime_error("A declared shared document does not display the exact expected edit");
+                    throw std::runtime_error(
+                        "A declared shared document does not "
+                        "display the exact expected edit");
                 verified.append(document);
             }
         }
         if (!mirrors.isEmpty()) results_.insert(QStringLiteral("mirrored_documents_verified"), verified);
         selectScenarioDocument();
-        note(QStringLiteral("navigation"),
-             QStringLiteral("Returned to the pinned document after explicit document switches"));
+        note(QStringLiteral("navigation"), QStringLiteral("Returned to the pinned document after explicit "
+                                                          "document switches"));
     }
 
     QPoint canvasCellCenter(editors::MapCanvas* canvas, QPoint cell) const {
@@ -1986,7 +2166,9 @@ private:
 
     void verifyMovedBlock() const {
         if (objectSnapshot() != expectedObjects_)
-            throw std::runtime_error("The moved block or another map object differs from the exact expected state");
+            throw std::runtime_error(
+                "The moved block or another map object differs "
+                "from the exact expected state");
         if (budgetSnapshot() != originalBudget_)
             throw std::runtime_error("Moving the block changed the level or shared-pool byte budget");
     }
@@ -2108,6 +2290,11 @@ private:
         return scenario_.value(QStringLiteral("workflow")).toObject().value(QStringLiteral("kind")).toString();
     }
 
+    bool usesSourceProject() const {
+        return workflowKind() == QLatin1String("source-project-roundtrip") ||
+               (workflowKind() == QLatin1String("combined") && scenario_.contains(QStringLiteral("project_path")));
+    }
+
     QString buildFresh(const QString& stage) {
         begin(QStringLiteral("Build through the toolbar button and verify a fresh ROM"));
         const QString relative = scenario_.value(QStringLiteral("artifact")).toString();
@@ -2219,11 +2406,1286 @@ private:
                                     {QStringLiteral("reopened_original"), true},
                                     {QStringLiteral("original_semantic_sha256"), stateHash(original)},
                                     {QStringLiteral("reopened_semantic_sha256"), stateHash(semanticState())}});
-        return finish(
-            QStringLiteral("PASS"),
-            QStringLiteral(
-                "Untouched and Undo builds match the input; the intermediate edit matches its reviewed hash."),
-            0);
+        return finish(QStringLiteral("PASS"),
+                      QStringLiteral("Untouched and Undo builds match the input; the "
+                                     "intermediate edit matches its reviewed hash."),
+                      0);
+    }
+
+    int runSourceLevelRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const bool moveObject = operation() == QLatin1String("move-map-object");
+        const bool changeCollectibleType = isCollectibleTypeEdit();
+        const int x = edit.value(QStringLiteral("x")).toInt(-1);
+        const int y = edit.value(QStringLiteral("y")).toInt(-1);
+        const int oldValue = edit.value(QStringLiteral("old")).toInt(-1);
+        const int newValue = edit.value(QStringLiteral("new")).toInt(-1);
+        const auto rows = original.value(QStringLiteral("cells")).toArray();
+        if (!moveObject && !changeCollectibleType &&
+            (x < 0 || x >= 16 || y < 0 || y >= 11 || rows.size() != 11 ||
+             rows.at(y).toArray().at(x).toInt(-2) != oldValue || newValue < 0 || newValue > 3 || newValue == oldValue))
+            throw std::runtime_error("The selected stage terrain cell differs from the pinned values");
+        results_.insert(QStringLiteral("level_original_semantic_sha256"), stateHash(original));
+        if (moveObject) {
+            const QPoint from = editPoint(QStringLiteral("from"));
+            const QPoint to = editPoint(QStringLiteral("to"));
+            const QString id = edit.value(QStringLiteral("object_id")).toString();
+            const QString label = edit.value(QStringLiteral("expected_label")).toString();
+            if (rows.size() != 11 || from == to || id.isEmpty() || label.isEmpty())
+                throw std::runtime_error("The pinned collectible move is malformed");
+            QJsonArray objects = original.value(QStringLiteral("objects")).toArray();
+            int found = 0;
+            for (int i = 0; i < objects.size(); ++i) {
+                QJsonObject object = objects.at(i).toObject();
+                if (object.value(QStringLiteral("id")).toString() != id) continue;
+                if (object.value(QStringLiteral("label")).toString() != label ||
+                    object.value(QStringLiteral("x")).toInt(-1) != from.x() ||
+                    object.value(QStringLiteral("y")).toInt(-1) != from.y())
+                    throw std::runtime_error("The pinned collectible does not match the initial stage data");
+                object.insert(QStringLiteral("x"), to.x());
+                object.insert(QStringLiteral("y"), to.y());
+                objects.replace(i, object);
+                ++found;
+            }
+            if (found != 1) throw std::runtime_error("Missing or ambiguous collectible slot");
+            expectedState_ = original;
+            expectedState_.insert(QStringLiteral("objects"), objects);
+            results_.insert(QStringLiteral("level_target"),
+                            QJsonObject{{QStringLiteral("stage"), edit.value(QStringLiteral("stage"))},
+                                        {QStringLiteral("object_id"), id},
+                                        {QStringLiteral("label"), label},
+                                        {QStringLiteral("from_x"), from.x()},
+                                        {QStringLiteral("from_y"), from.y()},
+                                        {QStringLiteral("to_x"), to.x()},
+                                        {QStringLiteral("to_y"), to.y()}});
+        } else if (changeCollectibleType) {
+            const QString id = edit.value(QStringLiteral("object")).toString();
+            const QString oldType = edit.value(QStringLiteral("old")).toString();
+            const QString newType = edit.value(QStringLiteral("new")).toString();
+            const int slot = id.section(QLatin1Char(':'), -1).toInt();
+            const QJsonObject fields = original.value(QStringLiteral("fields")).toObject();
+            const QJsonArray originalObjects = original.value(QStringLiteral("objects")).toArray();
+            const QJsonArray labelEdits = edit.value(QStringLiteral("object_labels")).toArray();
+            if (labelEdits.size() != 1)
+                throw std::runtime_error("The collectible type edit needs one pinned label change");
+            const QJsonObject labelEdit = labelEdits.at(0).toObject();
+            if (slot < 6 || slot > 10 || oldType == newType ||
+                (oldType != QLatin1String("A") && oldType != QLatin1String("B")) ||
+                (newType != QLatin1String("A") && newType != QLatin1String("B")) ||
+                fields.value(QStringLiteral("collectible_type")).toString() != oldType ||
+                labelEdit.value(QStringLiteral("id")).toString() != id)
+                throw std::runtime_error("The selected collectible type differs from the pinned values");
+            QJsonArray expectedObjects = originalObjects;
+            int found = 0;
+            for (int i = 0; i < expectedObjects.size(); ++i) {
+                QJsonObject object = expectedObjects.at(i).toObject();
+                if (object.value(QStringLiteral("id")).toString() != id) continue;
+                if (object.value(QStringLiteral("label")) != labelEdit.value(QStringLiteral("old")) ||
+                    object.value(QStringLiteral("x")).toInt(-1) !=
+                        edit.value(QStringLiteral("from")).toObject().value(QStringLiteral("x")).toInt(-1) ||
+                    object.value(QStringLiteral("y")).toInt(-1) !=
+                        edit.value(QStringLiteral("from")).toObject().value(QStringLiteral("y")).toInt(-1))
+                    throw std::runtime_error("The pinned collectible slot or position differs");
+                object.insert(QStringLiteral("label"), labelEdit.value(QStringLiteral("new")));
+                expectedObjects.replace(i, object);
+                ++found;
+            }
+            if (found != 1) throw std::runtime_error("Missing or ambiguous collectible slot");
+            expectedState_ = original;
+            QJsonObject expectedFields = fields;
+            expectedFields.insert(QStringLiteral("collectible_type"), newType);
+            expectedState_.insert(QStringLiteral("fields"), expectedFields);
+            expectedState_.insert(QStringLiteral("objects"), expectedObjects);
+            results_.insert(
+                QStringLiteral("level_target"),
+                QJsonObject{
+                    {QStringLiteral("slot"), slot},
+                    {QStringLiteral("from_type"), oldType},
+                    {QStringLiteral("to_type"), newType},
+                    {QStringLiteral("x"), edit.value(QStringLiteral("from")).toObject().value(QStringLiteral("x"))},
+                    {QStringLiteral("y"), edit.value(QStringLiteral("from")).toObject().value(QStringLiteral("y"))}});
+        } else {
+            results_.insert(QStringLiteral("level_target"),
+                            QJsonObject{{QStringLiteral("stage"), edit.value(QStringLiteral("stage"))},
+                                        {QStringLiteral("x"), x},
+                                        {QStringLiteral("y"), y},
+                                        {QStringLiteral("old_code"), oldValue},
+                                        {QStringLiteral("new_code"), newValue}});
+        }
+        QJsonArray stageProbes;
+        for (const auto& value : scenario_.value(QStringLiteral("stage_probe_documents")).toArray()) {
+            const QString document = value.toString();
+            selectDocument(QStringLiteral("levels"), document);
+            const QJsonObject state = semanticState();
+            const QJsonArray rows = state.value(QStringLiteral("cells")).toArray();
+            if (rows.size() != 11 || rows.first().toArray().size() != 16)
+                throw std::runtime_error("A stage probe did not open the expected 16x11 level map");
+            screenshot(QStringLiteral("stage-probe-%1").arg(document.section(QLatin1Char('/'), -1)));
+            stageProbes.append(QJsonObject{{QStringLiteral("document"), document},
+                                           {QStringLiteral("semantic_sha256"), stateHash(state)},
+                                           {QStringLiteral("rows"), rows.size()},
+                                           {QStringLiteral("columns"), rows.first().toArray().size()}});
+        }
+        if (!stageProbes.isEmpty()) {
+            results_.insert(QStringLiteral("stage_probes"), stageProbes);
+            selectDocument(QStringLiteral("levels"),
+                           QStringLiteral("level/%1").arg(edit.value(QStringLiteral("stage")).toInt()));
+        }
+        if (buildFresh(QStringLiteral("unmodified")) != scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error(
+                "The unmodified stage project build differs "
+                "from the exact input ROM");
+
+        begin(changeCollectibleType ? QStringLiteral("Change the collectible type in the inspector")
+                                    : QStringLiteral("Paint the selected terrain code through TileMap widgets"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(moveObject              ? QStringLiteral("the exact collectible move")
+                : changeCollectibleType ? QStringLiteral("the selected collectible type")
+                                        : QStringLiteral("the exact stage cell edit"),
+                10, [this, editedState] { return semanticState() == editedState; });
+        results_.insert(QStringLiteral("level_edited_semantic_sha256"), stateHash(editedState));
+        screenshot(QStringLiteral("source-level-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        if (edited.isEmpty() || edited == scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error("The edited stage build did not change the ROM");
+        const QString pinnedExpected = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (!pinnedExpected.isEmpty() && edited != pinnedExpected)
+            throw std::runtime_error("The edited stage build differs from its pinned fixture hash");
+
+        begin(QStringLiteral("Undo the stage cell through the toolbar and rebuild"));
+        waitFor(QStringLiteral("Undo after the stage build"), 10, [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("Undo restores all terrain and marker semantics"), 15,
+                [this, original] { return semanticState() == original; });
+        screenshot(QStringLiteral("source-level-after-undo"));
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (undone != input) throw std::runtime_error("Undo build differs from the original source ROM");
+
+        begin(QStringLiteral("Redo the stage cell, save, then rebuild"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the edited stage cell"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("the level project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("level project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("source-level-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo build differs from the edited level ROM");
+
+        begin(QStringLiteral("Close and reopen the saved level project through File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("level project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved level project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (changeCollectibleType) {
+            prepareEdit();
+            const QString expectedType = edit.value(QStringLiteral("new")).toString();
+            waitFor(QStringLiteral("the reopened collectible type is visible"), 10, [this, expectedType] {
+                for (auto* combo :
+                     window_->findChildren<QComboBox*>(QStringLiteral("inspector.field.collectible_type")))
+                    if (combo->isVisibleTo(window_) && combo->currentData().toString() == expectedType) return true;
+                return false;
+            });
+        }
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the saved stage cell");
+        screenshot(QStringLiteral("source-level-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened stage project build differs from the edit");
+        QJsonObject nativePlaytest;
+        if (scenario_.contains(QStringLiteral("playtest"))) {
+            const QJsonObject playtest = scenario_.value(QStringLiteral("playtest")).toObject();
+            const int playtestStage = playtest.value(QStringLiteral("stage")).toInt(-1);
+            if (playtestStage != edit.value(QStringLiteral("stage")).toInt(-2) ||
+                window_->session_->selectedStart() !=
+                    QStringLiteral("Stage %1").arg(playtestStage, 2, 10, QLatin1Char('0')))
+                throw std::runtime_error("The selected editor start is not the fixed non-first playtest stage");
+            const QString mame = qEnvironmentVariable("RETROLARIUM_MAME");
+            if (!QFileInfo(mame).isFile() || qEnvironmentVariable("RETROLARIUM_TEST_SILENT") != QLatin1String("1"))
+                throw std::runtime_error("The MAME GUI playtest requires an installed path and the silent test mode");
+            const QString readyPath = QDir(QFileInfo(projectPath_).absolutePath())
+                                          .filePath(QStringLiteral("build/playtest/nuts-milk-ready.json"));
+            QFile::remove(readyPath);
+            begin(QStringLiteral("Play the edited selected stage in silent MAME"));
+            clickButton(window_->playSelectedButton_, QStringLiteral("Play from selected"));
+            waitFor(QStringLiteral("MAME is running in the Studio Playtest view"), timeout("playtest_s", 90),
+                    [this] { return window_->emulator_->isRunning(); });
+            waitFor(QStringLiteral("native Stage %1 initialization marker").arg(playtestStage),
+                    timeout("playtest_s", 90),
+                    [this, readyPath] { return window_->emulator_->isRunning() && QFileInfo(readyPath).isFile(); });
+            QFile readyFile(readyPath);
+            if (!readyFile.open(QIODevice::ReadOnly))
+                throw std::runtime_error("The MAME native-ready marker could not be read");
+            const QJsonObject ready = QJsonDocument::fromJson(readyFile.readAll()).object();
+            const QJsonArray ram = ready.value(QStringLiteral("ram")).toArray();
+            // Play from selected switches to the Emulator editor. Rebuild the
+            // native map from the saved terrain and the marker records, which
+            // the terrain-only TileMap snapshot intentionally keeps separate.
+            const QJsonArray expectedRows = nutsMilkNativeGrid(editedState, playtestStage);
+            if (ready.value(QStringLiteral("stage")).toInt(-1) != playtestStage || ram.size() != 176 ||
+                expectedRows.size() != 11)
+                throw std::runtime_error("MAME did not report the selected stage and all 176 native map cells");
+            QJsonArray nativeMismatches;
+            for (int y = 0; y < 11; ++y) {
+                const QJsonArray row = expectedRows.at(y).toArray();
+                if (row.size() != 16) throw std::runtime_error("The selected stage grid is not 16 by 11");
+                for (int x = 0; x < 16; ++x) {
+                    const int index = y * 16 + x;
+                    const int expectedCell = row.at(x).toInt(-1);
+                    const int actualCell = ram.at(175 - index).toInt(-1);
+                    if (actualCell != expectedCell) {
+                        nativeMismatches.append(QJsonObject{{QStringLiteral("x"), x},
+                                                            {QStringLiteral("y"), y},
+                                                            {QStringLiteral("expected"), expectedCell},
+                                                            {QStringLiteral("actual"), actualCell}});
+                    }
+                }
+            }
+            if (!nativeMismatches.isEmpty())
+                throw std::runtime_error("The MAME CPU map buffer differs from the saved Studio stage grid");
+            waitFor(QStringLiteral("the Studio MAME surface to finish startup"), 15, [this] {
+                return window_->emulator_->phase() == runtime::EmulatorRunner::Phase::Running &&
+                       window_->emulator_->surface() && window_->emulator_->surface()->isVisible();
+            });
+            QPixmap nativeFrame;
+            int sampledColors = 0;
+            waitFor(QStringLiteral("a rendered frame in the native MAME surface"), 15,
+                    [this, &nativeFrame, &sampledColors] {
+                        runtime::EmulatorSurface* surface = window_->emulator_->surface();
+                        QScreen* screen = window_->windowHandle() ? window_->windowHandle()->screen() : nullptr;
+                        if (!surface || !screen) return false;
+                        nativeFrame = screen->grabWindow(surface->winId());
+                        if (nativeFrame.isNull()) return false;
+                        const QImage image = nativeFrame.toImage();
+                        QSet<QRgb> colors;
+                        for (int y = 0; y < image.height(); y += std::max(1, image.height() / 24))
+                            for (int x = 0; x < image.width(); x += std::max(1, image.width() / 32))
+                                colors.insert(image.pixel(x, y));
+                        sampledColors = colors.size();
+                        return sampledColors > 8;
+                    });
+            const QString nativeFramePath = output_.filePath(QStringLiteral("native-stage-playtest-mame.png"));
+            if (!nativeFrame.save(nativeFramePath, "PNG"))
+                throw std::runtime_error("The native MAME frame capture could not be saved");
+            screenshot(QStringLiteral("native-stage-playtest"));
+            nativePlaytest = QJsonObject{{QStringLiteral("backend"), QStringLiteral("MAME NES Lua")},
+                                         {QStringLiteral("stage"), playtestStage},
+                                         {QStringLiteral("ready_marker"), readyPath},
+                                         {QStringLiteral("ready_frame"), ready.value(QStringLiteral("frame"))},
+                                         {QStringLiteral("native_frame_capture"), nativeFramePath},
+                                         {QStringLiteral("native_frame_width"), nativeFrame.width()},
+                                         {QStringLiteral("native_frame_height"), nativeFrame.height()},
+                                         {QStringLiteral("sampled_unique_colors"), sampledColors},
+                                         {QStringLiteral("ram_map_cells"), ram},
+                                         {QStringLiteral("all_176_cells_match_saved_document"), true},
+                                         {QStringLiteral("silent_test_mode"), true},
+                                         {QStringLiteral("mame_path"), mame}};
+            begin(QStringLiteral("Stop the native MAME playtest through the GUI"));
+            QPushButton* stopButton = nullptr;
+            int stopButtons = 0;
+            for (QPushButton* button : window_->findChildren<QPushButton*>()) {
+                if (button->text() == tr("Stop") && button->isVisibleTo(window_) && button->isEnabled()) {
+                    stopButton = button;
+                    ++stopButtons;
+                }
+            }
+            if (stopButtons != 1) throw std::runtime_error("The Playtest view does not show one enabled Stop button");
+            clickButton(stopButton, QStringLiteral("Stop MAME"));
+            waitFor(QStringLiteral("MAME stops after the GUI command"), 30,
+                    [this] { return !window_->emulator_->isRunning(); });
+            nativePlaytest.insert(QStringLiteral("stopped_from_gui"), true);
+            results_.insert(QStringLiteral("native_playtest"), nativePlaytest);
+        }
+        const QJsonObject levelResult = results_.value(QStringLiteral("level_target")).toObject();
+        results_.insert(
+            QStringLiteral("workflow_result"),
+            QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                        {QStringLiteral("complete"), true},
+                        {QStringLiteral("edit_sha256"), edited},
+                        {QStringLiteral("undo_sha256"), undone},
+                        {QStringLiteral("redo_sha256"), redone},
+                        {QStringLiteral("reopened_sha256"), reopened},
+                        {QStringLiteral("saved_and_reopened"), true},
+                        {QStringLiteral("native_playtest"), nativePlaytest},
+                        {moveObject              ? QStringLiteral("moved_object")
+                         : changeCollectibleType ? QStringLiteral("collectible_type_change")
+                                                 : QStringLiteral("stage_cell"),
+                         moveObject || changeCollectibleType
+                             ? QJsonValue(levelResult)
+                             : QJsonValue(QJsonObject{{QStringLiteral("stage"), edit.value(QStringLiteral("stage"))},
+                                                      {QStringLiteral("x"), x},
+                                                      {QStringLiteral("y"), y},
+                                                      {QStringLiteral("old"), oldValue},
+                                                      {QStringLiteral("new"), newValue}})}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The level TileMap GUI roundtrip completed; this pilot "
+                                     "does not approve a permanent baseline."),
+                      3);
+    }
+
+    int runSourceScreenRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int x = edit.value(QStringLiteral("x")).toInt(-1);
+        const int y = edit.value(QStringLiteral("y")).toInt(-1);
+        const int oldValue = edit.value(QStringLiteral("old")).toInt(-1);
+        const int newValue = edit.value(QStringLiteral("new")).toInt(-1);
+        const auto rows = original.value(QStringLiteral("cells")).toArray();
+        if (x < 0 || x >= 32 || y < 0 || y >= 30 || rows.size() != 30 || rows.at(y).toArray().size() != 32 ||
+            rows.at(y).toArray().at(x).toInt(-2) != oldValue || newValue < 1 || newValue > 255 || newValue == oldValue)
+            throw std::runtime_error("The selected PPU screen cell differs from the pinned values");
+        results_.insert(QStringLiteral("screen_original_semantic_sha256"), stateHash(original));
+        results_.insert(QStringLiteral("screen_target"),
+                        QJsonObject{{QStringLiteral("document"), QStringLiteral("screen/title")},
+                                    {QStringLiteral("x"), x},
+                                    {QStringLiteral("y"), y},
+                                    {QStringLiteral("old_tile"), oldValue},
+                                    {QStringLiteral("new_tile"), newValue}});
+        if (buildFresh(QStringLiteral("unmodified")) != scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error(
+                "The unmodified title-screen project build "
+                "differs from the exact input ROM");
+
+        begin(QStringLiteral("Edit the title screen through TileMap library and canvas widgets"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact title-screen PPU cell edit"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        results_.insert(QStringLiteral("screen_edited_semantic_sha256"), stateHash(editedState));
+        screenshot(QStringLiteral("source-screen-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        if (edited.isEmpty() || edited == scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error("The edited title-screen build did not change the ROM");
+
+        begin(QStringLiteral("Undo the title-screen PPU cell through the toolbar and rebuild"));
+        waitFor(QStringLiteral("Undo after the title-screen build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("Undo restores all title-screen PPU cells"), 15,
+                [this, original] { return semanticState() == original; });
+        screenshot(QStringLiteral("source-screen-after-undo"));
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (undone != input) throw std::runtime_error("Undo build differs from the original source ROM");
+
+        begin(QStringLiteral("Redo the title-screen cell, Save, then rebuild"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the edited title-screen cell"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("the title-screen project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("title-screen project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("source-screen-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo build differs from the edited title-screen ROM");
+
+        begin(QStringLiteral("Close and reopen the saved title-screen project through File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("title-screen project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved title-screen project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the saved title-screen cell");
+        screenshot(QStringLiteral("source-screen-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened title-screen build differs from the edit");
+        results_.insert(
+            QStringLiteral("workflow_result"),
+            QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                        {QStringLiteral("complete"), true},
+                        {QStringLiteral("edit_sha256"), edited},
+                        {QStringLiteral("undo_sha256"), undone},
+                        {QStringLiteral("redo_sha256"), redone},
+                        {QStringLiteral("reopened_sha256"), reopened},
+                        {QStringLiteral("saved_and_reopened"), true},
+                        {QStringLiteral("screen_cell"), QJsonObject{{QStringLiteral("x"), x},
+                                                                    {QStringLiteral("y"), y},
+                                                                    {QStringLiteral("old_tile"), oldValue},
+                                                                    {QStringLiteral("new_tile"), newValue}}}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The title-screen TileMap GUI roundtrip completed; this "
+                                     "pilot does not approve a permanent baseline."),
+                      3);
+    }
+
+    void verifyTimerStageProbes(const QString& timerDocument) {
+        QJsonArray observed;
+        for (const QJsonValue& value : scenario_.value(QStringLiteral("stage_probe_documents")).toArray()) {
+            const QJsonObject probe = value.toObject();
+            const QString document = probe.value(QStringLiteral("document")).toString();
+            const QString expected = probe.value(QStringLiteral("value")).toString();
+            selectDocument(QStringLiteral("levels"), document);
+            waitFor(QStringLiteral("level inspector shows timer units for %1").arg(document), 10, [this, expected] {
+                for (auto* field : window_->findChildren<QLineEdit*>(QStringLiteral("inspector.field.timer_units"))) {
+                    if (field->isVisibleTo(window_) && field->text() == expected) return true;
+                }
+                return false;
+            });
+            screenshot(QStringLiteral("timer-probe-%1").arg(document.section(QLatin1Char('/'), -1)));
+            observed.append(QJsonObject{{QStringLiteral("document"), document},
+                                        {QStringLiteral("timer_units"), expected},
+                                        {QStringLiteral("visible"), true}});
+        }
+        results_.insert(QStringLiteral("timer_stage_probes"), observed);
+        selectDocument(QStringLiteral("levels"), timerDocument);
+        waitFor(QStringLiteral("timer table is selected again"), 10, [this] {
+            return qobject_cast<QTableView*>(window_->findChild<QWidget*>(QStringLiteral("documentTable"))) != nullptr;
+        });
+    }
+
+    int runSourceTimerRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int row = edit.value(QStringLiteral("row")).toInt(-1);
+        const QString oldValue = edit.value(QStringLiteral("old")).toString();
+        const QString newValue = edit.value(QStringLiteral("new")).toString();
+        const auto cells = original.value(QStringLiteral("cells")).toArray();
+        const QString timerDocument = QStringLiteral("table:stage-timers");
+        if (row < 0 || row >= 6 || cells.size() != 6 || cells.at(row).toArray().size() != 2 ||
+            cells.at(row).toArray().at(0).toString() != scenario_.value(QStringLiteral("record_label")).toString() ||
+            cells.at(row).toArray().at(1).toString() != oldValue || oldValue.toInt() < 1 || oldValue.toInt() > 99 ||
+            newValue.toInt() < 1 || newValue.toInt() > 99 || oldValue == newValue)
+            throw std::runtime_error(
+                "The selected timer record differs from the "
+                "pinned six-row table values");
+        results_.insert(QStringLiteral("timer_table_original_semantic_sha256"), stateHash(original));
+        results_.insert(QStringLiteral("timer_target"),
+                        QJsonObject{{QStringLiteral("row"), row},
+                                    {QStringLiteral("record_label"), scenario_.value(QStringLiteral("record_label"))},
+                                    {QStringLiteral("old_timer_units"), oldValue},
+                                    {QStringLiteral("new_timer_units"), newValue},
+                                    {QStringLiteral("unit_claim"), QStringLiteral("raw engine units; not seconds")}});
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error(
+                "The unmodified timer project build differs "
+                "from the exact input ROM");
+
+        begin(QStringLiteral("Edit the timer record through the table widget"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact timer table edit"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        results_.insert(QStringLiteral("timer_edited_semantic_sha256"), stateHash(editedState));
+        screenshot(QStringLiteral("timer-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        const QString expected = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (edited.isEmpty() || edited == input || (!expected.isEmpty() && edited != expected))
+            throw std::runtime_error("The edited timer build differs from its pinned expected ROM hash");
+        verifyTimerStageProbes(timerDocument);
+
+        begin(QStringLiteral("Undo the timer edit through the toolbar and rebuild"));
+        waitFor(QStringLiteral("Undo after the timer build"), 10, [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("Undo restores the original timer table"), 15,
+                [this, original] { return semanticState() == original; });
+        screenshot(QStringLiteral("timer-after-undo"));
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Undo timer build differs from the original source ROM");
+
+        begin(QStringLiteral("Redo the timer edit and explicitly save before rebuilding"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the edited timer value"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        verifyTimerStageProbes(timerDocument);
+        waitFor(QStringLiteral("the timer project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("timer project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("timer-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo timer build differs from the edited timer ROM");
+
+        begin(QStringLiteral("Close and reopen the saved timer project through File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("timer project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved timer project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the saved timer edit");
+        verifyTimerStageProbes(timerDocument);
+        if (semanticState() != editedState)
+            throw std::runtime_error(
+                "Returning from stage probes did not restore "
+                "the timer table selection");
+        screenshot(QStringLiteral("timer-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened timer project build differs from the edited ROM");
+        results_.insert(QStringLiteral("workflow_result"), QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                                                       {QStringLiteral("complete"), true},
+                                                                       {QStringLiteral("edit_sha256"), edited},
+                                                                       {QStringLiteral("undo_sha256"), undone},
+                                                                       {QStringLiteral("redo_sha256"), redone},
+                                                                       {QStringLiteral("reopened_sha256"), reopened},
+                                                                       {QStringLiteral("saved_and_reopened"), true}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The timer table GUI roundtrip completed; this pilot "
+                                     "does not approve a permanent baseline."),
+                      3);
+    }
+
+    void verifyBonusStepStage(int stage, const QString& expected, const QString& capture) {
+        const QString document = QStringLiteral("level/%1").arg(stage);
+        selectDocument(QStringLiteral("levels"), document);
+        waitFor(
+            QStringLiteral("Stage %1 inspector shows bonus Y step %2").arg(stage).arg(expected), 10, [this, expected] {
+                for (auto* field : window_->findChildren<QLineEdit*>(QStringLiteral("inspector.field.bonus_y_step"))) {
+                    if (field->isVisibleTo(window_) && field->text() == expected) return true;
+                }
+                return false;
+            });
+        screenshot(capture);
+    }
+
+    int runSourceStageBonusStepRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int row = edit.value(QStringLiteral("row")).toInt(-1);
+        const int column = edit.value(QStringLiteral("column")).toInt(-1);
+        const QString oldValue = edit.value(QStringLiteral("old")).toString();
+        const QString newValue = edit.value(QStringLiteral("new")).toString();
+        const QJsonArray rows = original.value(QStringLiteral("cells")).toArray();
+        const QString document = QStringLiteral("table:stage-bonus-steps");
+        if (row != 2 || column != 1 || rows.size() != 50 || rows.at(row).toArray().size() != 2 ||
+            rows.at(row).toArray().at(0).toString() != QLatin1String("Stage 3") ||
+            rows.at(row).toArray().at(column).toString() != oldValue || oldValue != QLatin1String("1") ||
+            newValue != QLatin1String("2"))
+            throw std::runtime_error("The pinned Stage 3 bonus-step record differs from the original table");
+
+        results_.insert(
+            QStringLiteral("stage_bonus_step_target"),
+            QJsonObject{{QStringLiteral("row"), row},
+                        {QStringLiteral("stage"), 3},
+                        {QStringLiteral("field"), QStringLiteral("Bonus collectible OAM Y step")},
+                        {QStringLiteral("old_value"), oldValue},
+                        {QStringLiteral("new_value"), newValue},
+                        {QStringLiteral("file_offset"), 1188},
+                        {QStringLiteral("unit"), QStringLiteral("add/subtract operand per object update")}});
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error("The unmodified stage bonus-step build differs from the exact input ROM");
+
+        begin(QStringLiteral("Edit the Stage 3 bonus-step record through the table widget"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact Stage 3 bonus-step table edit"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        screenshot(QStringLiteral("stage-bonus-step-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        const QString expected = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (edited.isEmpty() || edited == input || (!expected.isEmpty() && edited != expected))
+            throw std::runtime_error("The edited stage bonus-step ROM differs from its pinned expected hash");
+        verifyBonusStepStage(3, QStringLiteral("2"), QStringLiteral("stage-3-bonus-step-edited"));
+        verifyBonusStepStage(8, QStringLiteral("2"), QStringLiteral("stage-8-bonus-step-unchanged"));
+        selectDocument(QStringLiteral("levels"), document);
+
+        begin(QStringLiteral("Undo the Stage 3 bonus-step edit and rebuild"));
+        waitFor(QStringLiteral("Undo after the bonus-step build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("Undo restores the original bonus-step table"), 15,
+                [this, original] { return semanticState() == original; });
+        screenshot(QStringLiteral("stage-bonus-step-after-undo"));
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Undo bonus-step build differs from the original ROM");
+        verifyBonusStepStage(3, QStringLiteral("1"), QStringLiteral("stage-3-bonus-step-after-undo"));
+        selectDocument(QStringLiteral("levels"), document);
+
+        begin(QStringLiteral("Redo the Stage 3 bonus-step edit, save and rebuild"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the edited bonus-step value"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("the bonus-step project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("bonus-step project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("stage-bonus-step-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo bonus-step build differs from the edited ROM");
+
+        begin(QStringLiteral("Close and reopen the saved bonus-step project"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("bonus-step project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved bonus-step project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the saved bonus-step edit");
+        verifyBonusStepStage(3, QStringLiteral("2"), QStringLiteral("stage-3-bonus-step-reopened"));
+        verifyBonusStepStage(8, QStringLiteral("2"), QStringLiteral("stage-8-bonus-step-reopened"));
+        selectDocument(QStringLiteral("levels"), document);
+        if (semanticState() != editedState)
+            throw std::runtime_error("Returning from stage probes did not restore the bonus-step table");
+        screenshot(QStringLiteral("stage-bonus-step-table-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened bonus-step build differs from the edited ROM");
+        results_.insert(QStringLiteral("workflow_result"), QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                                                       {QStringLiteral("complete"), true},
+                                                                       {QStringLiteral("edit_sha256"), edited},
+                                                                       {QStringLiteral("undo_sha256"), undone},
+                                                                       {QStringLiteral("redo_sha256"), redone},
+                                                                       {QStringLiteral("reopened_sha256"), reopened},
+                                                                       {QStringLiteral("saved_and_reopened"), true}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The stage bonus-step GUI roundtrip completed; this pilot "
+                                     "does not approve a permanent baseline."),
+                      3);
+    }
+
+    int runSourceActorConfigurationRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int row = edit.value(QStringLiteral("row")).toInt(-1);
+        const int column = edit.value(QStringLiteral("column")).toInt(-1);
+        const QString oldValue = edit.value(QStringLiteral("old")).toString();
+        const QString newValue = edit.value(QStringLiteral("new")).toString();
+        const QJsonArray rows = original.value(QStringLiteral("cells")).toArray();
+        const QString document = QStringLiteral("table:actor-configurations");
+        if (row != 1 || column != 2 || rows.size() != 2 || rows.at(row).toArray().size() != 6 ||
+            rows.at(row).toArray().at(0).toString() != scenario_.value(QStringLiteral("record_label")).toString() ||
+            rows.at(row).toArray().at(column).toString() != oldValue || oldValue != QLatin1String("0") ||
+            newValue != QLatin1String("1"))
+            throw std::runtime_error("The pinned actor configuration row or initial X value differs");
+
+        results_.insert(QStringLiteral("actor_configuration_target"),
+                        QJsonObject{{QStringLiteral("row"), row},
+                                    {QStringLiteral("record_label"), scenario_.value(QStringLiteral("record_label"))},
+                                    {QStringLiteral("field"), QStringLiteral("Initial left-tile OAM X")},
+                                    {QStringLiteral("old_value"), oldValue},
+                                    {QStringLiteral("new_value"), newValue},
+                                    {QStringLiteral("file_offset"), 2764}});
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error("The unmodified actor-configuration build differs from the exact input ROM");
+
+        begin(QStringLiteral("Edit the actor configuration through the table widget"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact actor configuration table edit"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        screenshot(QStringLiteral("actor-configuration-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        const QString expected = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (edited.isEmpty() || edited == input || (!expected.isEmpty() && edited != expected))
+            throw std::runtime_error("The edited actor-configuration ROM differs from its pinned expected hash");
+
+        begin(QStringLiteral("Undo the actor configuration through the toolbar and rebuild"));
+        waitFor(QStringLiteral("Undo after the actor-configuration build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("Undo restores the original actor configuration"), 15,
+                [this, original] { return semanticState() == original; });
+        screenshot(QStringLiteral("actor-configuration-after-undo"));
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Undo actor-configuration build differs from the original ROM");
+
+        begin(QStringLiteral("Redo the actor configuration, save and rebuild"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the edited actor configuration"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("actor-configuration project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("actor-configuration project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("actor-configuration-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo actor-configuration build differs from the edit");
+
+        begin(QStringLiteral("Close and reopen the saved actor-configuration project"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("actor-configuration project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved actor-configuration project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the saved actor-configuration edit");
+        auto* table = qobject_cast<QTableView*>(visibleWidget(QStringLiteral("documentTable")));
+        const QModelIndex target = table ? table->model()->index(row, 0) : QModelIndex();
+        if (!table || !target.isValid())
+            throw std::runtime_error("The reopened actor-configuration table is not visible");
+        table->scrollTo(target);
+        QTest::mouseClick(table->viewport(), Qt::LeftButton, Qt::NoModifier, table->visualRect(target).center());
+        waitFor(QStringLiteral("the edited configuration row is selected after reopen"), 10, [this, row] {
+            auto* reopenedTable = qobject_cast<QTableView*>(visibleWidget(QStringLiteral("documentTable")));
+            auto* title = window_->findChild<QLabel*>(QStringLiteral("inspector.title"));
+            return reopenedTable && reopenedTable->currentIndex().row() == row && title &&
+                   title->text().contains(QStringLiteral("Configuration B"));
+        });
+        screenshot(QStringLiteral("actor-configuration-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened actor-configuration build differs from the edit");
+        results_.insert(QStringLiteral("workflow_result"), QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                                                       {QStringLiteral("complete"), true},
+                                                                       {QStringLiteral("edit_sha256"), edited},
+                                                                       {QStringLiteral("undo_sha256"), undone},
+                                                                       {QStringLiteral("redo_sha256"), redone},
+                                                                       {QStringLiteral("reopened_sha256"), reopened},
+                                                                       {QStringLiteral("saved_and_reopened"), true}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The actor-configuration table GUI roundtrip completed; this pilot "
+                                     "does not approve a permanent baseline."),
+                      3);
+    }
+
+    int runSourceProjectRoundtrip() {
+        begin(QStringLiteral("Pin the source project's original semantic state"));
+        prepareEdit();
+        const QJsonObject original = semanticState();
+        if (operation() == QLatin1String("map-toolbar-cell") || operation() == QLatin1String("move-map-object") ||
+            isCollectibleTypeEdit())
+            return runSourceLevelRoundtrip(original);
+        if (operation() == QLatin1String("map-brush-cell")) return runSourceScreenRoundtrip(original);
+        if (operation() == QLatin1String("sequence-note")) return runSourceMusicRoundtrip(original);
+        if (operation() == QLatin1String("palette-color")) return runSourcePaletteRoundtrip(original);
+        if (operation() == QLatin1String("composition-inspector")) return runSourceMotionRoundtrip(original);
+        if (operation() == QLatin1String("table-cell")) {
+            const QString document =
+                scenario_.value(QStringLiteral("project")).toObject().value(QStringLiteral("document")).toString();
+            if (document == QLatin1String("table:actor-configurations"))
+                return runSourceActorConfigurationRoundtrip(original);
+            if (document == QLatin1String("table:stage-bonus-steps")) return runSourceStageBonusStepRoundtrip(original);
+            return runSourceTimerRoundtrip(original);
+        }
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int tile = edit.value(QStringLiteral("tile")).toInt(-1);
+        const int x = edit.value(QStringLiteral("x")).toInt(-1);
+        const int y = edit.value(QStringLiteral("y")).toInt(-1);
+        const int pixel = y * 8 + x;
+        const auto tiles = original.value(QStringLiteral("tiles")).toArray();
+        if (tile < 0 || tile >= tiles.size() || x < 0 || x >= 8 || y < 0 || y >= 8 ||
+            tiles.at(tile).toArray().at(pixel).toInt(-1) != edit.value(QStringLiteral("old")).toInt(-2))
+            throw std::runtime_error(
+                "The source project's CHR pixel does not match "
+                "the pinned original pen");
+        results_.insert(QStringLiteral("source_project_original_pen"), edit.value(QStringLiteral("old")));
+        results_.insert(QStringLiteral("source_project_original_semantic_sha256"), stateHash(original));
+        if (buildFresh(QStringLiteral("unmodified")) != scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error("The untouched CHR build differs from the original ROM");
+
+        begin(QStringLiteral("Edit the CHR pixel with the Tile Editor widgets"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact CHR pixel edit"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        results_.insert(QStringLiteral("source_project_edited_semantic_sha256"), stateHash(editedState));
+        screenshot(QStringLiteral("source-project-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        if (edited.isEmpty() || edited == scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error("The edited source-project build did not change the pinned ROM");
+
+        begin(QStringLiteral("Undo through the toolbar and build the exact original"));
+        waitFor(QStringLiteral("Undo after the edited source-project build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("the exact source-project original semantic state"), 15,
+                [this, original] { return semanticState() == original; });
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (undone != input) throw std::runtime_error("Undo build differs from the original source ROM");
+
+        begin(QStringLiteral("Redo through the toolbar and rebuild the edit"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the exact edited semantic state"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        begin(QStringLiteral("Save the source project through the toolbar"));
+        waitFor(QStringLiteral("the project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("the source project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("source-project-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo build differs from the edited source-project ROM");
+
+        begin(QStringLiteral("Close the source project through File menu"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("source project close"), 30, [this] { return !window_->session_; });
+        begin(QStringLiteral("Reopen the saved source project through File > Open Project"));
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved source project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened source project did not retain the saved CHR edit");
+        screenshot(QStringLiteral("source-project-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened source-project build differs from the edit");
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("edit_sha256"), edited},
+                                    {QStringLiteral("undo_sha256"), undone},
+                                    {QStringLiteral("redo_sha256"), redone},
+                                    {QStringLiteral("reopened_sha256"), reopened},
+                                    {QStringLiteral("saved_and_reopened"), true},
+                                    {QStringLiteral("pixel"),
+                                     QJsonObject{{QStringLiteral("tile"), tile},
+                                                 {QStringLiteral("x"), x},
+                                                 {QStringLiteral("y"), y},
+                                                 {QStringLiteral("old"), edit.value(QStringLiteral("old"))},
+                                                 {QStringLiteral("new"), edit.value(QStringLiteral("new"))}}}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The source-project GUI roundtrip completed; this pilot "
+                                     "does not approve a permanent baseline."),
+                      3);
+    }
+
+    int runSourceMusicRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const QString noteId = edit.value(QStringLiteral("note")).toString();
+        const QString channel = edit.value(QStringLiteral("channel")).toString();
+        const int oldPitch = edit.value(QStringLiteral("old")).toInt(-1);
+        const int newPitch = edit.value(QStringLiteral("new")).toInt(-1);
+        const auto channels = original.value(QStringLiteral("channels")).toArray();
+        bool found = false;
+        for (const auto& channelValue : channels) {
+            const QJsonObject lane = channelValue.toObject();
+            if (lane.value(QStringLiteral("id")).toString() != channel) continue;
+            for (const auto& noteValue : lane.value(QStringLiteral("notes")).toArray()) {
+                const QJsonObject note = noteValue.toObject();
+                if (note.value(QStringLiteral("id")).toString() == noteId &&
+                    note.value(QStringLiteral("pitch")).toInt(-1) == oldPitch)
+                    found = true;
+            }
+        }
+        if (!found || newPitch == oldPitch)
+            throw std::runtime_error(
+                "The pinned source-project music note does not match its original "
+                "pitch");
+        results_.insert(QStringLiteral("source_project_original_note"),
+                        QJsonObject{{QStringLiteral("channel"), channel},
+                                    {QStringLiteral("id"), noteId},
+                                    {QStringLiteral("pitch"), oldPitch}});
+        results_.insert(QStringLiteral("source_project_original_semantic_sha256"), stateHash(original));
+        if (buildFresh(QStringLiteral("unmodified")) != scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error("The untouched music build differs from the original ROM");
+
+        const bool verifyAudio = scenario_.value(QStringLiteral("verify_audio_preview")).toBool();
+        QJsonObject originalAudio;
+        if (verifyAudio) {
+            begin(QStringLiteral("Listen to the selected score through the Studio toolbar"));
+            originalAudio = captureMusicPreview(QStringLiteral("original"));
+            clickNamed(QStringLiteral("sequencer.stop-preview"));
+            waitFor(QStringLiteral("Studio audio Stop"), 5, [this] { return !window_->audioPreviewActive(); });
+            screenshot(QStringLiteral("music-preview-original"));
+
+            begin(QStringLiteral("Switch score documents while preview audio is active"));
+            clickNamed(QStringLiteral("sequencer.preview"));
+            waitFor(QStringLiteral("the current score playback starts"), 20,
+                    [this] { return !window_->isBusy() && window_->audioPreviewActive(); });
+            selectDocument(QStringLiteral("music"), QStringLiteral("sequence-f49d"));
+            waitFor(QStringLiteral("switching score stops the prior preview"), 5,
+                    [this] { return !window_->audioPreviewActive(); });
+            selectDocument(QStringLiteral("music"), QStringLiteral("sequence-f43d"));
+        }
+
+        begin(QStringLiteral("Retune the fixed score note with piano-roll keys"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact retuned score note"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        results_.insert(QStringLiteral("source_project_edited_semantic_sha256"), stateHash(editedState));
+        screenshot(QStringLiteral("source-project-edited"));
+        QJsonObject editedAudio;
+        if (verifyAudio) {
+            begin(QStringLiteral("Listen to the current unsaved score edit"));
+            editedAudio = captureMusicPreview(QStringLiteral("edited-unsaved"));
+            clickNamed(QStringLiteral("sequencer.stop-preview"));
+            waitFor(QStringLiteral("Stop after the edited preview"), 5,
+                    [this] { return !window_->audioPreviewActive(); });
+            screenshot(QStringLiteral("music-preview-edited"));
+        }
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (edited.isEmpty() || edited == input)
+            throw std::runtime_error("The retuned source-project build did not change the pinned ROM");
+        const QString pinnedExpected = scenario_.value(QStringLiteral("expected_sha256")).toString();
+        if (!pinnedExpected.isEmpty() && edited != pinnedExpected)
+            throw std::runtime_error("The music edit ROM differs from the independently pinned expected SHA-256");
+
+        begin(QStringLiteral("Undo the retune and build the exact original"));
+        waitFor(QStringLiteral("Undo after the edited source-project build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("the exact original score state"), 15,
+                [this, original] { return semanticState() == original; });
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Music Undo build differs from the source ROM");
+        QJsonObject undoAudio;
+        if (verifyAudio) {
+            begin(QStringLiteral("Listen after Undo and verify the original score PCM"));
+            undoAudio = captureMusicPreview(QStringLiteral("after-undo"));
+            clickNamed(QStringLiteral("sequencer.stop-preview"));
+            waitFor(QStringLiteral("Stop after the Undo preview"), 5,
+                    [this] { return !window_->audioPreviewActive(); });
+        }
+
+        begin(QStringLiteral("Redo the retune and save through the toolbar"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the exact note"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("the project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("the source project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("source-project-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Music Redo build differs from the edit");
+        QJsonObject redoAudio;
+        if (verifyAudio) {
+            begin(QStringLiteral("Listen after Redo and verify the edited score PCM"));
+            redoAudio = captureMusicPreview(QStringLiteral("after-redo"));
+            clickNamed(QStringLiteral("sequencer.stop-preview"));
+            waitFor(QStringLiteral("Stop after the Redo preview"), 5,
+                    [this] { return !window_->audioPreviewActive(); });
+        }
+
+        begin(QStringLiteral("Close and reopen the saved score project"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("source project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved source project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the saved score note");
+        screenshot(QStringLiteral("source-project-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened Music build differs from the edit");
+        QJsonObject reopenedAudio;
+        if (verifyAudio) {
+            begin(QStringLiteral("Listen after reopening the saved edited score"));
+            reopenedAudio = captureMusicPreview(QStringLiteral("after-reopen"));
+            begin(QStringLiteral("Close the project while score preview is active"));
+            clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+            waitFor(QStringLiteral("project close stops playback"), 30,
+                    [this] { return !window_->session_ && !window_->audioPreviewActive(); });
+        }
+
+        if (verifyAudio) {
+            const auto wavHash = [](const QJsonObject& audio) {
+                return audio.value(QStringLiteral("wav_sha256")).toString();
+            };
+            if (wavHash(originalAudio).isEmpty() || wavHash(originalAudio) != wavHash(undoAudio) ||
+                wavHash(editedAudio).isEmpty() || wavHash(editedAudio) == wavHash(originalAudio) ||
+                wavHash(editedAudio) != wavHash(redoAudio) || wavHash(editedAudio) != wavHash(reopenedAudio))
+                throw std::runtime_error("Music preview PCM did not track the original/edit/Undo/Redo/reopened score");
+            const QJsonArray originalEvents =
+                originalAudio.value(QStringLiteral("trace")).toObject().value(QStringLiteral("events")).toArray();
+            const QJsonArray editedEvents =
+                editedAudio.value(QStringLiteral("trace")).toObject().value(QStringLiteral("events")).toArray();
+            int changedEvents = 0;
+            bool targetEventChanged = false;
+            for (int i = 0; i < std::min(originalEvents.size(), editedEvents.size()); ++i) {
+                if (originalEvents.at(i) == editedEvents.at(i)) continue;
+                ++changedEvents;
+                const QJsonObject before = originalEvents.at(i).toObject();
+                const QJsonObject after = editedEvents.at(i).toObject();
+                targetEventChanged =
+                    before.value(QStringLiteral("channel")).toString() == channel &&
+                    before.value(QStringLiteral("step")).toInt(-1) == 0 &&
+                    after.value(QStringLiteral("score_byte")).toInt(-1) !=
+                        before.value(QStringLiteral("score_byte")).toInt(-1) &&
+                    after.value(QStringLiteral("period")).toInt(-1) != before.value(QStringLiteral("period")).toInt(-1);
+            }
+            if (originalEvents.size() != editedEvents.size() || changedEvents != 1 || !targetEventChanged)
+                throw std::runtime_error("The music edit did not change only the selected APU timer event");
+            const bool playerActive = originalAudio.value(QStringLiteral("audio_player_active")).toBool() &&
+                                      editedAudio.value(QStringLiteral("audio_player_active")).toBool() &&
+                                      undoAudio.value(QStringLiteral("audio_player_active")).toBool() &&
+                                      redoAudio.value(QStringLiteral("audio_player_active")).toBool() &&
+                                      reopenedAudio.value(QStringLiteral("audio_player_active")).toBool();
+            const bool silentMode =
+                originalAudio.value(QStringLiteral("audio_output_mode")).toString() == QLatin1String("silent-test") &&
+                editedAudio.value(QStringLiteral("audio_output_mode")).toString() == QLatin1String("silent-test") &&
+                undoAudio.value(QStringLiteral("audio_output_mode")).toString() == QLatin1String("silent-test") &&
+                redoAudio.value(QStringLiteral("audio_output_mode")).toString() == QLatin1String("silent-test") &&
+                reopenedAudio.value(QStringLiteral("audio_output_mode")).toString() == QLatin1String("silent-test");
+            results_.insert(QStringLiteral("audio_preview"),
+                            QJsonObject{{QStringLiteral("verified"), true},
+                                        {QStringLiteral("audio_player_active_each_time"), playerActive},
+                                        {QStringLiteral("audio_output_mode"), QStringLiteral("silent-test")},
+                                        {QStringLiteral("audio_device_output_attempted"), false},
+                                        {QStringLiteral("physical_speaker_output_confirmed"), false},
+                                        {QStringLiteral("document_switch_stopped_preview"), true},
+                                        {QStringLiteral("project_close_stopped_preview"), true},
+                                        {QStringLiteral("original"), originalAudio},
+                                        {QStringLiteral("edited_unsaved"), editedAudio},
+                                        {QStringLiteral("after_undo"), undoAudio},
+                                        {QStringLiteral("after_redo"), redoAudio},
+                                        {QStringLiteral("after_reopen"), reopenedAudio},
+                                        {QStringLiteral("changed_timer_events"), changedEvents},
+                                        {QStringLiteral("changed_event_channel"), channel},
+                                        {QStringLiteral("changed_event_step"), 0}});
+            if (!playerActive || !silentMode)
+                throw std::runtime_error("The GUI audio lifecycle did not use the silent test player");
+        }
+
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("edit_sha256"), edited},
+                                    {QStringLiteral("undo_sha256"), undone},
+                                    {QStringLiteral("redo_sha256"), redone},
+                                    {QStringLiteral("reopened_sha256"), reopened},
+                                    {QStringLiteral("saved_and_reopened"), true},
+                                    {QStringLiteral("note"), QJsonObject{{QStringLiteral("channel"), channel},
+                                                                         {QStringLiteral("id"), noteId},
+                                                                         {QStringLiteral("old_pitch"), oldPitch},
+                                                                         {QStringLiteral("new_pitch"), newPitch}}}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The source-project Music GUI roundtrip completed; "
+                                     "this pilot does not approve a permanent baseline."),
+                      3);
+    }
+
+    QJsonObject captureMusicPreview(const QString& label) {
+        auto* model = dynamic_cast<nuts_milk::NutsMilkMusicModel*>(window_->model_.get());
+        if (!model) throw std::runtime_error("The selected score has no Nuts & Milk preview model");
+        clickNamed(QStringLiteral("sequencer.preview"));
+        waitFor(QStringLiteral("the asynchronous current-score WAV render"), 20,
+                [this, model] { return !window_->isBusy() && !model->lastPreviewReport().isEmpty(); });
+        const QJsonObject report = model->lastPreviewReport();
+        const QString path = model->lastPreviewWavPath();
+        QFile wav(path);
+        if (!wav.open(QIODevice::ReadOnly)) throw std::runtime_error("The rendered music preview WAV is missing");
+        const QByteArray bytes = wav.readAll();
+        if (bytes.size() < 44 || bytes.left(4) != QByteArrayLiteral("RIFF") ||
+            bytes.mid(8, 4) != QByteArrayLiteral("WAVE"))
+            throw std::runtime_error("The rendered music preview is not a WAV container");
+        const QJsonObject trace = report.value(QStringLiteral("trace")).toObject();
+        if (report.value(QStringLiteral("sample_format")).toString() !=
+                QLatin1String("PCM signed 16-bit little-endian") ||
+            report.value(QStringLiteral("channels")).toInt() != 1 ||
+            report.value(QStringLiteral("frames")).toInt() <= 0 ||
+            report.value(QStringLiteral("duration_seconds")).toDouble() > 5.0 ||
+            trace.value(QStringLiteral("events")).toArray().isEmpty())
+            throw std::runtime_error("The music renderer did not report bounded PCM and timer events");
+        const QString outputDir =
+            QDir(scenario_.value(QStringLiteral("output")).toString()).filePath(QStringLiteral("audio-preview"));
+        if (!QDir().mkpath(outputDir)) throw std::runtime_error("Cannot create audio preview evidence directory");
+        const QString savedWav = QDir(outputDir).filePath(label + QStringLiteral(".wav"));
+        QSaveFile saved(savedWav);
+        if (!saved.open(QIODevice::WriteOnly) || saved.write(bytes) != bytes.size() || !saved.commit())
+            throw std::runtime_error("Cannot preserve the rendered WAV in local evidence");
+        QJsonObject result = report;
+        const QString actualHash =
+            QString::fromLatin1(QCryptographicHash::hash(bytes, QCryptographicHash::Sha256).toHex());
+        if (report.value(QStringLiteral("sha256")).toString() != actualHash ||
+            report.value(QStringLiteral("size")).toInt() != bytes.size())
+            throw std::runtime_error("The Kit audio report does not match the PCM WAV bytes");
+        result.insert(QStringLiteral("wav_sha256"), actualHash);
+        result.insert(QStringLiteral("evidence_wav"), savedWav);
+        const bool playerActive = window_->audioPreviewActive();
+        const bool silentOutput = window_->audioPreviewSilent();
+        result.insert(QStringLiteral("audio_player_active"), playerActive);
+        result.insert(QStringLiteral("audio_output_mode"),
+                      silentOutput ? QStringLiteral("silent-test") : QStringLiteral("device"));
+        result.insert(QStringLiteral("audio_backend_active"), playerActive && !silentOutput);
+        result.insert(QStringLiteral("trace"), trace);
+        QFile reportFile(QDir(outputDir).filePath(label + QStringLiteral(".json")));
+        if (!reportFile.open(QIODevice::WriteOnly) ||
+            reportFile.write(QJsonDocument(result).toJson(QJsonDocument::Indented)) < 0)
+            throw std::runtime_error("Cannot save music preview event evidence");
+        return result;
+    }
+
+    int runSourceMotionRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int frame = edit.value(QStringLiteral("frame")).toInt(-1);
+        const int balanceFrame = edit.value(QStringLiteral("balance_frame")).toInt(-1);
+        const QJsonArray sequence = original.value(QStringLiteral("frame_sequence")).toArray();
+        if (sequence.size() != 48 || frame < 0 || frame >= sequence.size() || balanceFrame < 0 ||
+            balanceFrame >= sequence.size() ||
+            original.value(QStringLiteral("fields")).toObject().value(QStringLiteral("delta_y")).toInt(-99) !=
+                edit.value(QStringLiteral("old")).toInt(-98))
+            throw std::runtime_error("The source project did not expose the pinned 48-step actor motion");
+        results_.insert(QStringLiteral("motion_original_semantic_sha256"), stateHash(original));
+        results_.insert(QStringLiteral("motion_target"),
+                        QJsonObject{{QStringLiteral("frame"), frame},
+                                    {QStringLiteral("file_offset"), 0x0ADF},
+                                    {QStringLiteral("old_delta"), edit.value(QStringLiteral("old"))},
+                                    {QStringLiteral("new_delta"), edit.value(QStringLiteral("new"))},
+                                    {QStringLiteral("balance_frame"), balanceFrame},
+                                    {QStringLiteral("balance_file_offset"), 0x0AE0},
+                                    {QStringLiteral("balance_old"), edit.value(QStringLiteral("balance_old"))},
+                                    {QStringLiteral("balance_new"), edit.value(QStringLiteral("balance_new"))}});
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error("The unmodified actor-motion source build differs from input");
+
+        begin(QStringLiteral("Adjust the signed OAM Y delta through the Composition inspector"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact balanced motion edit"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        screenshot(QStringLiteral("source-motion-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        if (edited.isEmpty() || edited == input)
+            throw std::runtime_error("The actor-motion edit did not change the ROM");
+
+        begin(QStringLiteral("Undo the motion edit and rebuild the exact source ROM"));
+        waitFor(QStringLiteral("Undo after the actor-motion build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("the original motion sequence"), 15,
+                [this, original] { return semanticState() == original; });
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Actor-motion Undo build differs from source ROM");
+
+        begin(QStringLiteral("Redo and save the balanced motion edit"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("the exact balanced motion edit after Redo"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("the motion project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("saving the actor-motion project"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("source-motion-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Actor-motion Redo build differs from the edited ROM");
+
+        begin(QStringLiteral("Close and reopen the saved actor-motion project"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("actor-motion project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("actor-motion source project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        chooseFrame(frame);
+        verifyPresentation();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The saved actor-motion frame pair did not survive reopen");
+        screenshot(QStringLiteral("source-motion-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened actor-motion build differs from the edit");
+        results_.insert(QStringLiteral("workflow_result"), QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                                                       {QStringLiteral("complete"), true},
+                                                                       {QStringLiteral("edit_sha256"), edited},
+                                                                       {QStringLiteral("undo_sha256"), undone},
+                                                                       {QStringLiteral("redo_sha256"), redone},
+                                                                       {QStringLiteral("reopened_sha256"), reopened},
+                                                                       {QStringLiteral("saved_and_reopened"), true}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The special-actor OAM motion editor roundtrip completed; "
+                                     "this pilot does not approve a permanent baseline."),
+                      3);
+    }
+    int runSourcePaletteRoundtrip(const QJsonObject& original) {
+        const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
+        const int row = edit.value(QStringLiteral("row")).toInt(-1);
+        const int entry = edit.value(QStringLiteral("entry")).toInt(-1);
+        const QJsonArray rows = original.value(QStringLiteral("rows")).toArray();
+        if (row < 0 || row >= rows.size()) throw std::runtime_error("The pinned palette row is outside the table");
+        const QJsonArray values = rows.at(row).toObject().value(QStringLiteral("values")).toArray();
+        if (entry < 0 || entry >= values.size() || values.at(entry) != edit.value(QStringLiteral("old")))
+            throw std::runtime_error("The pinned palette entry differs from its original value");
+        results_.insert(QStringLiteral("source_project_original_palette_entry"),
+                        QJsonObject{{QStringLiteral("row"), row},
+                                    {QStringLiteral("entry"), entry},
+                                    {QStringLiteral("value"), edit.value(QStringLiteral("old"))}});
+        results_.insert(QStringLiteral("source_project_original_semantic_sha256"), stateHash(original));
+        if (buildFresh(QStringLiteral("unmodified")) != scenario_.value(QStringLiteral("input_sha256")).toString())
+            throw std::runtime_error("The untouched palette build differs from the original ROM");
+
+        begin(QStringLiteral("Assign the pinned NES palette color through the picker"));
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        waitFor(QStringLiteral("the exact palette edit and declared PPU aliases"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        results_.insert(QStringLiteral("source_project_edited_semantic_sha256"), stateHash(editedState));
+        screenshot(QStringLiteral("source-project-edited"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (edited.isEmpty() || edited == input)
+            throw std::runtime_error("The edited source-project palette build did not change the ROM");
+
+        begin(QStringLiteral("Undo the palette edit and build the exact original"));
+        waitFor(QStringLiteral("Undo after the palette build"), 10,
+                [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        waitFor(QStringLiteral("the exact original palette state"), 15,
+                [this, original] { return semanticState() == original; });
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Palette Undo build differs from the source ROM");
+
+        begin(QStringLiteral("Redo the palette edit and save through the toolbar"));
+        waitFor(QStringLiteral("Redo after Undo"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        waitFor(QStringLiteral("Redo restores the aliased palette state"), 15,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("the project is dirty before Save"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save all"));
+        waitFor(QStringLiteral("the source project save"), timeout("save_s", 30),
+                [this] { return !window_->session_->isModified() && !window_->saveButton_->isEnabled(); });
+        screenshot(QStringLiteral("source-project-saved"));
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Palette Redo build differs from the edit");
+
+        begin(QStringLiteral("Close and reopen the saved palette project"));
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("source project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("saved source project reopen"), timeout("reopen_s", 120),
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("The reopened project did not retain the mirrored palette edit");
+        screenshot(QStringLiteral("source-project-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened palette build differs from the edit");
+
+        results_.insert(QStringLiteral("workflow_result"),
+                        QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                    {QStringLiteral("complete"), true},
+                                    {QStringLiteral("edit_sha256"), edited},
+                                    {QStringLiteral("undo_sha256"), undone},
+                                    {QStringLiteral("redo_sha256"), redone},
+                                    {QStringLiteral("reopened_sha256"), reopened},
+                                    {QStringLiteral("saved_and_reopened"), true},
+                                    {QStringLiteral("palette_entry"),
+                                     QJsonObject{{QStringLiteral("row"), row},
+                                                 {QStringLiteral("entry"), entry},
+                                                 {QStringLiteral("old"), edit.value(QStringLiteral("old"))},
+                                                 {QStringLiteral("new"), edit.value(QStringLiteral("new"))},
+                                                 {QStringLiteral("gamut"), edit.value(QStringLiteral("gamut"))}}}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("The source-project palette GUI roundtrip completed; "
+                                     "this pilot does not approve a permanent baseline."),
+                      3);
     }
 
     void exportPatchThroughGui() {
@@ -2272,7 +3734,8 @@ private:
     }
 
     void setWorkflowContext(const QJsonObject& step) {
-        // Only driver configuration changes here; actual project changes are QTest input.
+        // Only driver configuration changes here; actual project changes are QTest
+        // input.
         for (const auto& key : {QStringLiteral("project"), QStringLiteral("edit"), QStringLiteral("switch_documents"),
                                 QStringLiteral("mirrored_documents")}) {
             if (step.contains(key)) scenario_.insert(key, step.value(key));
@@ -2417,7 +3880,8 @@ private:
         if (projectRoot.isEmpty() || !target.isFile() || QDir::isAbsolutePath(relative) ||
             relative == QLatin1String("..") || relative.startsWith(QLatin1String("../")))
             throw std::runtime_error("The temporary output fixture is outside the isolated project");
-        // Only the known isolated output is replaced; no permissions or scripts change.
+        // Only the known isolated output is replaced; no permissions or scripts
+        // change.
         if (!QFile::remove(artifact) || !QDir().mkdir(artifact))
             throw std::runtime_error("Could not create the ordinary output-unavailable fixture");
         prepareEdit();
@@ -2442,7 +3906,9 @@ private:
         screenshot(QStringLiteral("expected-output-write-failure"));
         // Remove the exact empty fixture directory, never a recursive tree.
         if (!QDir(target.absolutePath()).rmdir(target.fileName()))
-            throw std::runtime_error("The known empty output fixture could not be removed non-recursively");
+            throw std::runtime_error(
+                "The known empty output fixture could not be "
+                "removed non-recursively");
         begin(QStringLiteral("Build again through the toolbar after restoring the output location"));
         const QString actual = buildFresh(QStringLiteral("recovered"));
         if (actual != pinned) throw std::runtime_error("The recovered build differs from the reviewed ROM");
@@ -2519,17 +3985,41 @@ private:
             begin(QStringLiteral("show the real Studio window"));
             if (!QTest::qWaitForWindowExposed(window_, 10000))
                 throw std::runtime_error("The Studio window was not exposed");
-            if (!QTest::qWaitForWindowActive(window_, 10000))
+            if (!usesSourceProject() && !QTest::qWaitForWindowActive(window_, 10000))
                 throw std::runtime_error("The Studio window did not become active on the input desktop");
             verifyDisplay(QStringLiteral("initial-window"));
 
-            begin(QStringLiteral("File > Open ROM and choose the hash-matched ROM"));
-            chooseFileInNextDialog(scenario_.value(QStringLiteral("rom_path")).toString());
-            clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openRom"));
+            if (usesSourceProject()) {
+                const QString preparedProject = scenario_.value(QStringLiteral("project_path")).toString();
+                if (!QFileInfo(preparedProject).isFile())
+                    throw std::runtime_error(QStringLiteral("Prepared source project does not exist: %1. Run "
+                                                            "rltool studio prepare first.")
+                                                 .arg(preparedProject)
+                                                 .toStdString());
+                begin(
+                    QStringLiteral("File > Open Project and choose the fresh "
+                                   "maintained source project"));
+                chooseFileInNextDialog(scenario_.value(QStringLiteral("project_path")).toString());
+                clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+            } else {
+                begin(QStringLiteral("File > Open ROM and choose the hash-matched ROM"));
+                chooseFileInNextDialog(scenario_.value(QStringLiteral("rom_path")).toString());
+                clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openRom"));
+            }
 
-            begin(QStringLiteral("Choose Set up the source through the independent dialog timer"));
-            waitFor(QStringLiteral("the source preparation choice"), timeout("open_s", 900),
-                    [this] { return sourceChoiceHandled_; });
+            if (usesSourceProject()) {
+                waitFor(QStringLiteral("fresh maintained source project open"), timeout("open_s", 900), [this] {
+                    return window_->session_ &&
+                           window_->projectPath_ ==
+                               QFileInfo(scenario_.value(QStringLiteral("project_path")).toString())
+                                   .absoluteFilePath() &&
+                           !window_->isBusy() && !QApplication::activeModalWidget();
+                });
+            } else {
+                begin(QStringLiteral("Choose Set up the source through the independent dialog timer"));
+                waitFor(QStringLiteral("the source preparation choice"), timeout("open_s", 900),
+                        [this] { return sourceChoiceHandled_; });
+            }
 
             if (workflowKind() == QLatin1String("source-cancel")) recoverCancelledPreparation();
 
@@ -2576,11 +4066,10 @@ private:
 
             if (operation() == QLatin1String("inspect")) {
                 inspectDocuments();
-                return finish(
-                    QStringLiteral("INSPECTED"),
-                    QStringLiteral(
-                        "Read-only GUI inventory captured. No edit, ROM build or regression PASS is claimed."),
-                    4);
+                return finish(QStringLiteral("INSPECTED"),
+                              QStringLiteral("Read-only GUI inventory captured. No edit, ROM "
+                                             "build or regression PASS is claimed."),
+                              4);
             }
 
             begin(QStringLiteral("Open the pinned tab and document through GUI"));
@@ -2589,8 +4078,10 @@ private:
             if (scenario_.contains(QStringLiteral("workflow")) && workflowKind() != QLatin1String("roundtrip") &&
                 workflowKind() != QLatin1String("ips") && workflowKind() != QLatin1String("combined") &&
                 workflowKind() != QLatin1String("close") && workflowKind() != QLatin1String("source-cancel") &&
-                workflowKind() != QLatin1String("build-recovery") && workflowKind() != QLatin1String("editor"))
+                workflowKind() != QLatin1String("build-recovery") && workflowKind() != QLatin1String("editor") &&
+                workflowKind() != QLatin1String("source-project-roundtrip"))
                 throw std::runtime_error("Unsupported GUI workflow");
+            if (workflowKind() == QLatin1String("source-project-roundtrip")) return runSourceProjectRoundtrip();
             if (workflowKind() == QLatin1String("roundtrip") || workflowKind() == QLatin1String("source-cancel"))
                 return runRoundtrip();
             if (workflowKind() == QLatin1String("combined")) return runCombined();

@@ -1,0 +1,483 @@
+{
+  "schema": "retrolarium.source-gui-suite",
+  "schema_version": 1,
+  "game": "nuts-milk",
+  "revision": "jp",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "descriptor": "nuts_milk.rlj",
+  "rom_relative": "inputs/nuts-milk-j.nes",
+  "project_relative": ".retrolarium/jp/nuts-milk-jp.rlj",
+  "cases": [
+    {
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "project": {
+        "kind": "graphics",
+        "document": "graphics/0",
+        "editor": "TileEditor",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "platform": "NES",
+        "codec": "nuts-milk.level-records.v1"
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "edit": {
+        "operation": "tile-pixel",
+        "tile": 0,
+        "x": 0,
+        "y": 0,
+        "old": 0,
+        "new": 3
+      },
+      "timeouts": {
+        "open_s": 180,
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180
+      },
+      "id": "nuts_milk_jp_chr",
+      "expected_sha256": null,
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "revision_name": "Japan"
+    },
+    {
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "edit": {
+        "library_item": "tile:51",
+        "new": 51,
+        "old": 49,
+        "operation": "map-brush-cell",
+        "x": 9,
+        "y": 16
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "expected_sha256": null,
+      "id": "nuts_milk_jp_screen",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "project": {
+        "codec": "nuts-milk.level-records.v1",
+        "document": "screen/title",
+        "editor": "TileMapEditor",
+        "kind": "screens",
+        "name": "Nuts & Milk",
+        "platform": "NES",
+        "revision": "Japan"
+      },
+      "revision_name": "Japan",
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "timeouts": {
+        "build_s": 900,
+        "open_s": 180,
+        "reopen_s": 180,
+        "save_s": 60
+      }
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_palette",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "codec": "nuts-milk.level-records.v1",
+        "revision": "Japan",
+        "name": "Nuts & Milk",
+        "platform": "NES",
+        "document": "main-palettes",
+        "kind": "palettes"
+      },
+      "edit": {
+        "new": "2A",
+        "gamut": 42,
+        "state_changes": [
+          {
+            "path": ["rows", "4", "values", "0"],
+            "old": "0F",
+            "new": "2A"
+          }
+        ],
+        "old": "0F",
+        "operation": "palette-color",
+        "row": 0,
+        "entry": 0
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "timeouts": {
+        "save_s": 60,
+        "open_s": 180,
+        "build_s": 900,
+        "reopen_s": 180
+      }
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_motion",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "platform": "NES",
+        "kind": "animations",
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "document": "motion/special-actor"
+      },
+      "edit": {
+        "balance_frame": 15,
+        "balance_new": 0,
+        "balance_old": 1,
+        "operation": "composition-inspector",
+        "new": 2,
+        "frame": 14,
+        "field": "delta_y",
+        "old": 1
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "timeouts": {
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180,
+        "open_s": 180
+      }
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_timer",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "platform": "NES",
+        "kind": "levels",
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "document": "table:stage-timers",
+        "editor": "TableEditor"
+      },
+      "edit": {
+        "operation": "table-cell",
+        "row": 0,
+        "column": 1,
+        "old": "40",
+        "new": "41"
+      },
+      "record_label": "Stage 1",
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "stage_probe_documents": [
+        {
+          "document": "level/1",
+          "value": "41"
+        },
+        {
+          "document": "level/2",
+          "value": "50"
+        }
+      ],
+      "timeouts": {
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180,
+        "open_s": 180
+      },
+      "expected_rom_diff_offsets": [1180]
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_bonus",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "platform": "NES",
+        "kind": "levels",
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "document": "table:stage-bonus-steps",
+        "editor": "TableEditor"
+      },
+      "edit": {
+        "operation": "table-cell",
+        "row": 2,
+        "column": 1,
+        "old": "1",
+        "new": "2"
+      },
+      "record_label": "Stage 3",
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "timeouts": {
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180,
+        "open_s": 180
+      },
+      "expected_rom_diff_offsets": [1188]
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_actor",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "platform": "NES",
+        "kind": "animations",
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "document": "table:actor-configurations",
+        "editor": "TableEditor"
+      },
+      "edit": {
+        "operation": "table-cell",
+        "row": 1,
+        "column": 2,
+        "old": "0",
+        "new": "1"
+      },
+      "record_label": "Configuration B (anchor OAM X >= $78)",
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "timeouts": {
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180,
+        "open_s": 180
+      },
+      "expected_rom_diff_offsets": [2764]
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_collectible_move",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "platform": "NES",
+        "kind": "levels",
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "document": "level/1",
+        "editor": "TileMapEditor"
+      },
+      "edit": {
+        "operation": "move-map-object",
+        "stage": 1,
+        "object_id": "slot:7",
+        "expected_label": "Collectible A \u00b7 slot 7",
+        "from": {
+          "x": 13,
+          "y": 5
+        },
+        "to": {
+          "x": 14,
+          "y": 5
+        },
+        "expected_record_offset": 13840,
+        "expected_record_length": 42,
+        "expected_header_byte_index": 8,
+        "expected_header_byte_before": 93,
+        "expected_header_byte_after": 94,
+        "expected_selector_byte": 128
+      },
+      "record_label": "Stage 1 Collectible A",
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "timeouts": {
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180,
+        "open_s": 180
+      },
+      "expected_rom_diff_offsets": [13848]
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "id": "nuts_milk_jp_collectible_type",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "revision_name": "Japan",
+      "project": {
+        "platform": "NES",
+        "kind": "levels",
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "document": "level/1",
+        "editor": "TileMapEditor"
+      },
+      "edit": {
+        "operation": "inspector-field",
+        "stage": 1,
+        "object": "slot:7",
+        "field": "collectible_type",
+        "old": "A",
+        "new": "B",
+        "from": {
+          "x": 13,
+          "y": 5
+        },
+        "object_labels": [
+          {
+            "id": "slot:7",
+            "old": "Collectible A \u00b7 slot 7",
+            "new": "Collectible B \u00b7 slot 7"
+          }
+        ],
+        "expected_record_offset": 13840,
+        "expected_record_length": 42,
+        "expected_selector_file_offset": 13852,
+        "expected_selector_byte_before": 128,
+        "expected_selector_byte_after": 192,
+        "expected_position_byte": 93,
+        "expected_rom_diff_offsets": [13852]
+      },
+      "record_label": "Stage 1 Collectible type",
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "timeouts": {
+        "build_s": 900,
+        "save_s": 60,
+        "reopen_s": 180,
+        "open_s": 180
+      },
+      "expected_rom_diff_offsets": [13852]
+    },
+    {
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "edit": {
+        "channel": "pulse1",
+        "new": 77,
+        "note": "pulse1:0",
+        "old": 76,
+        "operation": "sequence-note"
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "expected_sha256": null,
+      "id": "nuts_milk_jp_music",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "project": {
+        "codec": "nuts-milk.level-records.v1",
+        "document": "sequence-f43d",
+        "editor": "SequencerEditor",
+        "kind": "music",
+        "name": "Nuts & Milk",
+        "platform": "NES",
+        "revision": "Japan"
+      },
+      "revision_name": "Japan",
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "timeouts": {
+        "build_s": 900,
+        "open_s": 180,
+        "reopen_s": 180,
+        "save_s": 60
+      },
+      "verify_audio_preview": true,
+      "expected_rom_diff_offsets": [13389]
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "project": {
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "platform": "NES",
+        "codec": "nuts-milk.level-records.v1",
+        "kind": "levels",
+        "document": "level/3",
+        "editor": "TileMapEditor"
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "edit": {
+        "operation": "map-toolbar-cell",
+        "stage": 3,
+        "x": 2,
+        "y": 2,
+        "old": 0,
+        "new": 1
+      },
+      "timeouts": {
+        "build_s": 900,
+        "reopen_s": 180,
+        "save_s": 60,
+        "open_s": 180,
+        "playtest_s": 120
+      },
+      "id": "nuts_milk_jp_level",
+      "revision_name": "Japan",
+      "stage_probe_documents": ["level/1", "level/2", "level/3", "level/4", "level/50"]
+    },
+    {
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "project": {
+        "name": "Nuts & Milk",
+        "revision": "Japan",
+        "platform": "NES",
+        "codec": "nuts-milk.level-records.v1",
+        "kind": "levels",
+        "document": "level/3",
+        "editor": "TileMapEditor"
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "music", "palettes", "animations", "playtest"],
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "expected_sha256": null,
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "edit": {
+        "operation": "map-toolbar-cell",
+        "stage": 3,
+        "x": 2,
+        "y": 2,
+        "old": 0,
+        "new": 1
+      },
+      "timeouts": {
+        "build_s": 900,
+        "reopen_s": 180,
+        "save_s": 60,
+        "open_s": 180,
+        "playtest_s": 120
+      },
+      "id": "nuts_milk_jp_playtest",
+      "revision_name": "Japan",
+      "stage_probe_documents": ["level/1", "level/2", "level/3", "level/4", "level/50"],
+      "playtest": {
+        "stage": 3,
+        "verify_native_grid": true
+      }
+    }
+  ]
+}

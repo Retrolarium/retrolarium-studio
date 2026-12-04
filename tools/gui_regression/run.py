@@ -837,6 +837,7 @@ def environment(
 ) -> dict[str, str]:
     """Isolate Studio, Kit, settings, caches and temporary compiler files."""
     env = dict(os.environ)
+    env["RETROLARIUM_AUDIO_PREVIEW_SILENT"] = "1"
     home = home.resolve()
     scratch = scratch.resolve()
     values = {
@@ -1129,6 +1130,7 @@ def environment_report(env: dict[str, str]) -> dict:
         "RETROLARIUM_DEV",
         "RETROLARIUM_KIT",
         "RETROLARIUM_CORE",
+        "RETROLARIUM_AUDIO_PREVIEW_SILENT",
         "HOME",
         "USERPROFILE",
         "APPDATA",

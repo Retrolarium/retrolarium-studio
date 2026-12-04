@@ -19,6 +19,24 @@ profile and document. The user guide describes opening and backing up projects.
 The expanded Pac-Man and Solomon layouts described below apply to older projects
 whose documents and profiles explicitly support them.
 
+## Nuts & Milk Japan: local maintained-source integration
+
+The built-in plugin supports a supplied `nuts-milk-jp.v1` source project with
+the corresponding Kit adapter. No public game-source catalog pin or automatic
+Open ROM download is configured yet, so this is separate from the catalog table
+above.
+
+Available editors cover 50 levels and collectible slots, 512 CHR tiles, the
+title/menu screen, palettes, three fixed music streams, bounded actor motion and
+configuration, stage timers and bonus-mode parameters. Music preview is
+synthesized by Kit and includes unsaved edits. MAME Playtest starts the selected
+stage using a launch-only image; the saved ROM is unchanged. No recorded Demo
+editor is claimed, and unknown actor roles retain neutral names.
+
+The [source GUI suite](gui_source_projects.md) provides local real-widget
+roundtrips. Baselines remain pending; this does not establish a qualified source
+release or cross-platform GUI acceptance.
+
 ## Flicky
 
 Ported: all five workspace documents, the collision codec, the level source
