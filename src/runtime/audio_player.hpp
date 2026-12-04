@@ -20,6 +20,7 @@ public:
     void play(const QString& wavPath);
     void stop();
     bool isPlaying() const { return playing_; }
+    bool isSilentOutput() const { return silentOutput_; }
     // Repeats the sound until stopped. Changed while playing, it applies
     // when the current pass ends, so the music never jumps back.
     void setLooping(bool loop);
@@ -38,6 +39,7 @@ private:
     QString copy_;  // a private copy, so the source can be rebuilt meanwhile
     bool playing_ = false;
     bool looping_ = false;
+    bool silentOutput_ = false;
     bool startedLooping_ = false;  // how the sound playing now was started
     qint64 durationMs_ = 0;        // one pass; 0 when the header is unreadable
     QElapsedTimer clock_;          // since the sound playing now started

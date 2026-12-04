@@ -2312,6 +2312,9 @@ void MainWindow::playAudio(const QString& wavPath) { audio_->play(wavPath); }
 
 void MainWindow::stopAudio() { audio_->stop(); }
 
+bool MainWindow::audioPreviewActive() const { return audio_ && audio_->isPlaying(); }
+bool MainWindow::audioPreviewSilent() const { return audio_ && audio_->isSilentOutput(); }
+
 bool MainWindow::audioLoops() const { return audio_->isLooping(); }
 
 void MainWindow::setAudioLoop(bool loop) { audio_->setLooping(loop); }

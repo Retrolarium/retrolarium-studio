@@ -54,6 +54,7 @@ AudioPlayer::~AudioPlayer() { stop(); }
 
 void AudioPlayer::play(const QString& wavPath) {
     stop();
+    silentOutput_ = qEnvironmentVariable("RETROLARIUM_AUDIO_PREVIEW_SILENT") == QLatin1String("1");
     const QString directory =
         QStandardPaths::writableLocation(QStandardPaths::TempLocation) + QStringLiteral("/retrolarium-audio");
     QDir().mkpath(directory);
@@ -70,6 +71,11 @@ void AudioPlayer::play(const QString& wavPath) {
 void AudioPlayer::start() {
     startedLooping_ = looping_;
     clock_.start();
+    if (silentOutput_) {
+        playing_ = true;
+        armPassEnd();
+        return;
+    }
 #ifdef Q_OS_WIN
     const std::wstring path = QDir::toNativeSeparators(copy_).toStdWString();
     // Windows repeats a looping sound itself, without a gap between passes.
@@ -101,6 +107,13 @@ void AudioPlayer::start() {
 
 void AudioPlayer::armPassEnd() {
     passEnd_->stop();
+    if (silentOutput_) {
+        if (playing_ && durationMs_ > 0 && !(looping_ && startedLooping_)) {
+            const qint64 into = clock_.elapsed() % durationMs_;
+            passEnd_->start(int(durationMs_ - into));
+        }
+        return;
+    }
 #ifdef Q_OS_WIN
     // Windows tells nothing when a sound ends: time the pass instead, to
     // stop a loop after it, start one, or note that a single pass is over.
@@ -113,18 +126,18 @@ void AudioPlayer::armPassEnd() {
 }
 
 void AudioPlayer::passEnded() {
-#ifdef Q_OS_WIN
     if (!playing_) return;
     if (looping_ && !startedLooping_) {
         start();  // the single pass ends: carry on looping from here
         return;
     }
-    if (startedLooping_) {
+#ifdef Q_OS_WIN
+    if (startedLooping_ && !silentOutput_) {
         PlaySoundW(nullptr, nullptr, 0);  // the loop was switched off: end with this pass
     }
+#endif
     playing_ = false;
     emit stateChanged(false);
-#endif
 }
 
 void AudioPlayer::setLooping(bool loop) {
@@ -136,7 +149,7 @@ void AudioPlayer::setLooping(bool loop) {
 void AudioPlayer::stop() {
     passEnd_->stop();
 #ifdef Q_OS_WIN
-    if (playing_) {
+    if (playing_ && !silentOutput_) {
         PlaySoundW(nullptr, nullptr, 0);
     }
 #else

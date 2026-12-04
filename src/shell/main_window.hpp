@@ -85,6 +85,8 @@ public:
     void stopEmulator() override;
     void playAudio(const QString& wavPath) override;
     void stopAudio() override;
+    bool audioPreviewActive() const override;
+    bool audioPreviewSilent() const override;
     bool audioLoops() const override;
     void setAudioLoop(bool loop) override;
 

@@ -92,7 +92,7 @@ private:
 
 // A nes.palette-table.v1 resource as rows of four colours, edited from the
 // NES master palette.
-class PaletteTableModel final : public sdk::PaletteModel {
+class PaletteTableModel : public sdk::PaletteModel {
     Q_OBJECT
 
 public:

@@ -373,15 +373,18 @@ QWidget* SequencerEditor::createToolbar(QWidget* parent) {
     layout->setSpacing(8);
     if (sequencer_->canPreview()) {
         auto* listen = new QPushButton(tr("▶  Listen"), bar);
+        listen->setObjectName(QStringLiteral("sequencer.preview"));
         listen->setFont(theme::font(theme::TextRole::Body, 12.0));
         listen->setToolTip(tr("Render the unmuted channels and play them"));
         connect(listen, &QPushButton::clicked, this, [this] { sequencer_->preview(); });
         layout->addWidget(listen);
         auto* stop = new QPushButton(tr("■  Stop"), bar);
+        stop->setObjectName(QStringLiteral("sequencer.stop-preview"));
         stop->setFont(theme::font(theme::TextRole::Body, 12.0));
         connect(stop, &QPushButton::clicked, this, [this] { sequencer_->stopPreview(); });
         layout->addWidget(stop);
         auto* loop = new QCheckBox(tr("Loop"), bar);
+        loop->setObjectName(QStringLiteral("sequencer.preview-loop"));
         loop->setFont(theme::font(theme::TextRole::Body, 12.0));
         loop->setToolTip(tr("Play the part over and over until Stop"));
         loop->setChecked(sequencer_->previewLoops());
@@ -409,8 +412,19 @@ QWidget* SequencerEditor::createToolbar(QWidget* parent) {
     });
     layout->addWidget(zoom);
     layout->addStretch(1);
-    const QString hint = sequencer_->isReadOnly() ? sequencer_->readOnlyReason()
-                                                  : tr("Drag a note up or down; Shift-drag changes its length");
+    bool canEditLength = false;
+    for (int channel = 0; channel < sequencer_->channels().size(); ++channel) {
+        for (const auto& note : sequencer_->notes(channel)) {
+            if (note.lengthEditable) {
+                canEditLength = true;
+                break;
+            }
+        }
+        if (canEditLength) break;
+    }
+    const QString editHint =
+        canEditLength ? tr("Drag a note up or down; Shift-drag changes its length") : tr("Drag a note up or down");
+    const QString hint = sequencer_->isReadOnly() ? sequencer_->readOnlyReason() : editHint;
     layout->addWidget(new ui::Label(hint, ui::Label::Role::Small, bar));
     return bar;
 }

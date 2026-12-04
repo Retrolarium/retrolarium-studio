@@ -358,6 +358,25 @@ target_include_directories(pacman_plugin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/game
 target_link_libraries(pacman_plugin PUBLIC nes_editors studio_sdk)
 studio_enable_warnings(pacman_plugin)
 
+# Nuts & Milk: source-backed 2bpp CHR patterns through the shared NES tile editor.
+add_library(nuts_milk_plugin STATIC
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_plugin.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_plugin.hpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_session.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_motion_model.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_session.hpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_level_model.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_level_model.hpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_screen_model.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_screen_model.hpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_music_model.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_music_model.hpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_palette_model.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_palette_model.hpp
+)
+target_include_directories(nuts_milk_plugin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/games/nuts_milk/src)
+target_link_libraries(nuts_milk_plugin PUBLIC nes_editors studio_sdk)
+studio_enable_warnings(nuts_milk_plugin)
 # Solomon's Key: the room documents, their painter and the editor models.
 add_library(solomon_plugin STATIC
     games/solomon/src/solomon/data/documents.cpp
@@ -412,7 +431,7 @@ add_library(studio_builtin_plugins STATIC
     builtin_plugins.hpp
 )
 target_include_directories(studio_builtin_plugins PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(studio_builtin_plugins PUBLIC alien_soldier_plugin castle_excellent_plugin doraemon_plugin flicky_plugin pacman_plugin rom_plugin smb_plugin solomon_plugin studio_sdk)
+target_link_libraries(studio_builtin_plugins PUBLIC alien_soldier_plugin castle_excellent_plugin doraemon_plugin flicky_plugin pacman_plugin nuts_milk_plugin rom_plugin smb_plugin solomon_plugin studio_sdk)
 studio_enable_warnings(studio_builtin_plugins)
 
 # Tests against the projects the kit prepared in the game repositories

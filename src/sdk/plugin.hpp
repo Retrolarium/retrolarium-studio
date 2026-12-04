@@ -54,6 +54,12 @@ public:
     // Plays a WAV file (sound previews); a new call replaces the last one.
     virtual void playAudio(const QString& wavPath) = 0;
     virtual void stopAudio() = 0;
+    // Whether the shared audio backend accepted and is currently playing a
+    // preview. This reports backend state, not whether speakers are audible.
+    virtual bool audioPreviewActive() const { return false; }
+    // Test runners can substitute a silent lifecycle sink; normal Studio
+    // sessions use the device-backed player by default.
+    virtual bool audioPreviewSilent() const { return false; }
     // Whether previews repeat until stopped. Changing it while a sound
     // plays takes effect at the end of the current pass.
     virtual bool audioLoops() const = 0;
