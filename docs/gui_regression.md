@@ -493,3 +493,51 @@ first event pass, selection rebuilding, scroll-position preservation, switching
 to a short library, and clearing the inspector at three panel sizes. It is
 included in the normal native test manifest; the private ROM scenario remains
 opt-in.
+
+## Local Nuts & Milk acceptance
+
+The maintained-source suite
+`tools/gui_regression/source_suites/nuts_milk_jp.json` uses `run_source.py` and
+private ROM/source inputs. Its CHR roundtrip also opens all 21 native audio
+entries, auditions the noise effects and representative single-lane/SFX streams
+silently, plays all eight native animation/motion views until their pictures
+change, checks every palette row's sample and verifies kind icons. The special
+helicopter configuration table belongs to Levels. Music and sound effects occupy
+separate groups; the two single-tile spinning-hazard variants are included in
+Animations alongside Helicopter. Extra frame mappings and noise operands are
+read only; CHR pixels and native score pitches retain their existing editors.
+
+The object move must be visible while the mouse is still held, before release
+and the single Undo command. Playtest places the player through the start chip,
+checks its native OAM X, rejects DESIGN/attract mode, and compares the gameplay
+collision grid after the native sprite-marker cleanup. It also checks the common
+Studio NES palette in the MAME capture and that the top overscan artifact is
+hidden without removing the HUD. Noise effects are conditional gameplay sounds,
+exposed as separate auditions rather than a continuous score lane. The guarded
+launch-only patch uses the normal game initializer; the saved five-stage ROM
+hashes remain unchanged. This supersedes older evidence that only observed the
+built-in DESIGN-mode map buffer. No permanent baseline is approved by this
+suite.
+
+The two Nuts & Milk metatile cases change a background CHR quadrant and its
+palette through the inspector. Both check that existing level placements redraw,
+then build the original, edit, Undo, Redo and reopened project. Only the
+declared native descriptor byte may differ. The metatile palette writer repeats
+the selector across the complete attribute byte; permanent hashes remain subject
+to manual baseline review.
+
+The Layout layer has a CHR-backed palette of the four terrain blocks; picking a
+block arms Paint, and its drag/drop places one block. The Objects layer offers
+enemies, springs and both fruit variants. Each stage has three enemy slots, two
+spring slots and five fruit slots shared by A/B; the player start cannot be
+deleted. The budget reports the separate occupancies. A full category refuses
+addition without changing the document and asks the user to delete a compatible
+object first. Deleting a spring does not free an enemy or fruit slot.
+
+The layout-palette case exercises the visible pattern picker and keeps the
+existing level-edit hash. The object-palette case uses Stage 19's full fruit
+pool: it checks the refusal, deletes slot 6, reselects the same palette item and
+places fruit A in the freed slot at (0,0). All other objects and layout cells
+must remain unchanged. Two Undo operations restore the exact original ROM; two
+Redo operations, Save and reopen preserve the edited hash. Only native bytes
+14717 and 14722 may change. These checks do not approve a permanent baseline.

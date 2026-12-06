@@ -1971,6 +1971,7 @@ void MainWindow::updateToolbarRow() {
         const QString start = model_ ? model_->startPoint() : QString();
         if (!start.isEmpty()) {
             auto* chip = new ui::ViewChip(tr("Playtest start"), start, content);
+            chip->setObjectName(QStringLiteral("playtestStart"));
             // The game's player on it, so the start stands out in the row.
             if (session_) chip->setPicture(session_->playerIcon());
             chip->setToolTip(tr("Play from selected (F4) starts here"));

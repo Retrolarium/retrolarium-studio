@@ -4,6 +4,7 @@
 #include "nes/record_table_model.hpp"
 #include "nuts_milk/plugin/nuts_milk_level_model.hpp"
 #include "nuts_milk/plugin/nuts_milk_motion_model.hpp"
+#include "nuts_milk/plugin/nuts_milk_metatile_model.hpp"
 #include "nuts_milk/plugin/nuts_milk_music_model.hpp"
 #include "nuts_milk/plugin/nuts_milk_palette_model.hpp"
 #include "nuts_milk/plugin/nuts_milk_screen_model.hpp"
@@ -30,7 +31,7 @@ sdk::Kind levelsKind() {
     sdk::Kind v;
     v.id = QStringLiteral("levels");
     v.label = QObject::tr("Levels");
-    v.icon = QStringLiteral("map");
+    v.icon = QStringLiteral("levels");
     v.editor = sdk::EditorType::TileMap;
     return v;
 }
@@ -54,7 +55,7 @@ sdk::Kind palettesKind() {
     sdk::Kind v;
     v.id = QStringLiteral("palettes");
     v.label = QObject::tr("Palettes");
-    v.icon = QStringLiteral("palette");
+    v.icon = QStringLiteral("palettes");
     v.editor = sdk::EditorType::Palette;
     return v;
 }
@@ -154,7 +155,7 @@ std::unique_ptr<NutsMilkSession> NutsMilkSession::open(const sdk::ProjectFile& p
         if (previewError.error != QJsonParseError::NoError ||
             native.value(QStringLiteral("schema")).toString() !=
                 QLatin1String("retrolarium.nuts-milk-native-preview") ||
-            native.value(QStringLiteral("schema_version")).toInt() != 1 ||
+            native.value(QStringLiteral("schema_version")).toInt() != 3 ||
             native.value(QStringLiteral("terrain")).toArray().size() != 4 ||
             native.value(QStringLiteral("sprites")).toArray().size() != 5 ||
             native.value(QStringLiteral("title_attributes")).toArray().size() != 64 ||
@@ -171,6 +172,12 @@ std::unique_ptr<NutsMilkSession> NutsMilkSession::open(const sdk::ProjectFile& p
                     throw nes::BundleError("Invalid native preview descriptor; re-run Kit studio prepare.");
             }
         }
+        if (!s->bundle_.contains(QStringLiteral("terrain-metatiles")) ||
+            s->bundle_.resource(QStringLiteral("terrain-metatiles"))
+                    .value(QStringLiteral("records"))
+                    .toArray()
+                    .size() != 4)
+            throw nes::BundleError("Re-run Kit studio prepare to add the four editable terrain metatiles.");
         if (!s->bundle_.contains(QStringLiteral("graphics")) || s->bundle_.tileCount(QStringLiteral("graphics")) != 512)
             throw nes::BundleError("Project graphics must contain 512 NES CHR tiles.");
         if (!s->bundle_.contains(QStringLiteral("levels")) ||
@@ -193,11 +200,51 @@ std::unique_ptr<NutsMilkSession> NutsMilkSession::open(const sdk::ProjectFile& p
             s->bundle_.resource(QStringLiteral("actor-motion")).value(QStringLiteral("deltas")).toArray().size() != 48)
             throw nes::BundleError("Project must contain the verified 48-step actor motion sequence.");
         if (!s->bundle_.contains(QStringLiteral("music")) ||
-            s->bundle_.resource(QStringLiteral("music")).value(QStringLiteral("tracks")).toArray().size() != 3)
+            s->bundle_.resource(QStringLiteral("music")).value(QStringLiteral("tracks")).toArray().size() < 3)
             throw nes::BundleError("Project has no verified 2A03 score entries.");
         if (s->bundle_.tableValues(QStringLiteral("main-palettes")).size() != 32 ||
             s->bundle_.tableValues(QStringLiteral("stage-palettes")).size() != 32)
             throw nes::BundleError("Project palette tables must contain 32 colors each.");
+        // Expand older three-score documents from the same private ROM owner.
+        // Carry over edited bytes, including every shared stream alias.
+        auto music = s->bundle_.resource(QStringLiteral("music"));
+        auto tracks = native.value(QStringLiteral("audio")).toObject().value(QStringLiteral("tracks")).toArray();
+        const auto sourcePool = music.value(QStringLiteral("source_pool")).toArray();
+        QHash<int, int> edits;
+        for (const auto& trackValue : music.value(QStringLiteral("tracks")).toArray()) {
+            const auto track = trackValue.toObject();
+            const int stride = track.value(QStringLiteral("stride")).toInt(3);
+            for (const auto& laneValue : track.value(QStringLiteral("channels")).toArray()) {
+                const auto lane = laneValue.toObject();
+                const auto values = lane.value(QStringLiteral("values")).toArray();
+                for (int i = 0; i < values.size(); ++i) {
+                    const int at = lane.value(QStringLiteral("cpu_address")).toInt() - 0xF37A + i * stride;
+                    if (at >= 0 && at < sourcePool.size() && values.at(i) != sourcePool.at(at))
+                        edits.insert(at, values.at(i).toInt());
+                }
+            }
+        }
+        for (int t = 0; t < tracks.size(); ++t) {
+            auto track = tracks.at(t).toObject();
+            auto lanes = track.value(QStringLiteral("channels")).toArray();
+            for (int l = 0; l < lanes.size(); ++l) {
+                auto lane = lanes.at(l).toObject();
+                auto values = lane.value(QStringLiteral("values")).toArray();
+                for (int i = 0; i < values.size(); ++i) {
+                    const int at = lane.value(QStringLiteral("cpu_address")).toInt() - 0xF37A +
+                                   i * track.value(QStringLiteral("stride")).toInt();
+                    if (edits.contains(at)) values.replace(i, edits.value(at));
+                }
+                lane.insert(QStringLiteral("values"), values);
+                lanes.replace(l, lane);
+            }
+            track.insert(QStringLiteral("channels"), lanes);
+            tracks.replace(t, track);
+        }
+        if (tracks.isEmpty())
+            throw nes::BundleError("Re-prepare the project to extract its full native audio catalog.");
+        music.insert(QStringLiteral("tracks"), tracks);
+        s->bundle_.setResource(QStringLiteral("music"), music);
         s->saved_ = s->bundle_;
     } catch (const std::exception& e) {
         if (error) *error = QObject::tr("Cannot open Nuts & Milk: %1").arg(QString::fromUtf8(e.what()));
@@ -216,7 +263,37 @@ sdk::Profile NutsMilkSession::profile() const {
     v.codec = QStringLiteral("nuts-milk.level-records.v1");
     return v;
 }
-QString NutsMilkSession::selectedStart() const { return tr("Stage %1").arg(selectedStage_, 2, 10, QLatin1Char('0')); }
+QString NutsMilkSession::selectedStart() const {
+    QString text = tr("Stage %1").arg(selectedStage_, 2, 10, QLatin1Char('0'));
+    const int cell = playtestCell(selectedStage_);
+    if (cell >= 0) text += tr(" · %1, %2").arg(cell % 16).arg(cell / 16);
+    return text;
+}
+void NutsMilkSession::setPlaytestCell(int stage, int cell) {
+    if (stage < 1 || stage > 50 || cell < 0 || cell >= 176) return;
+    selectedStage_ = stage;
+    playtestCells_.insert(stage, cell);
+    emit selectedStartChanged();
+}
+QImage NutsMilkSession::playerIcon() const {
+    const auto descriptor = nativePreview_.value(QStringLiteral("sprites")).toArray().at(4).toObject();
+    const auto tiles = descriptor.value(QStringLiteral("tiles")).toArray();
+    const auto palette = bundle_.tableValues(QStringLiteral("main-palettes"));
+    QImage image(16, 16, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    for (int part = 0; part < 4; ++part) {
+        const auto pens = bundle_.tilePixels(QStringLiteral("graphics"), tiles.at(part).toInt());
+        for (int y = 0; y < 8; ++y)
+            for (int x = 0; x < 8; ++x) {
+                const int pen = pens.value(y * 8 + x);
+                if (pen)
+                    image.setPixelColor(
+                        (part % 2) * 8 + x, (part / 2) * 8 + y,
+                        nes::color(palette.value(16 + descriptor.value(QStringLiteral("palette")).toInt() * 4 + pen)));
+            }
+    }
+    return image;
+}
 QString NutsMilkSession::playSelectedLabel() const {
     return tr("Play Stage %1").arg(selectedStage_, 2, 10, QLatin1Char('0'));
 }
@@ -225,23 +302,58 @@ void NutsMilkSession::play() {
     plan.arguments = QStringList{QStringLiteral("studio"), QStringLiteral("launch-plan"), project_.path()};
     plan.label = tr("Plan Nuts & Milk launch");
     plan.title = tr("Nuts & Milk · Japan");
+    plan.prepare = [](sdk::ProcessSpec& game) {
+        for (int i = 0; i < 64; ++i) game.palette << nes::masterColor(i, "nes");
+        game.screenCrop = QMargins(0, 9, 0, 0);  // Native top overscan artifact; the HUD starts below it.
+    };
     launchPlanned(plan);
 }
 void NutsMilkSession::playSelected() {
     EmulatorPlan plan;
     plan.arguments = QStringList{QStringLiteral("studio"), QStringLiteral("nuts-milk-stage-playtest-plan"),
                                  project_.path(), QStringLiteral("--stage"), QString::number(selectedStage_)};
+    if (playtestCell(selectedStage_) >= 0)
+        plan.arguments << QStringLiteral("--cell") << QString::number(playtestCell(selectedStage_));
     plan.label = tr("Prepare native Stage %1 playtest").arg(selectedStage_, 2, 10, QLatin1Char('0'));
     plan.title = tr("Nuts & Milk · Stage %1").arg(selectedStage_, 2, 10, QLatin1Char('0'));
     plan.readyFile = QStringLiteral("build/playtest/nuts-milk-ready.json");
     plan.readyVariable = QStringLiteral("NUTS_MILK_PLAYTEST_READY");
+    plan.prepare = [](sdk::ProcessSpec& game) {
+        for (int i = 0; i < 64; ++i) game.palette << nes::masterColor(i, "nes");
+        game.screenCrop = QMargins(0, 9, 0, 0);  // Native top overscan artifact; the HUD starts below it.
+    };
     launchPlanned(plan);
 }
+QString NutsMilkSession::audioTitle(const QString& id, const QString& fallback) const {
+    return nativePreview_.value(QStringLiteral("audio"))
+        .toObject()
+        .value(QStringLiteral("labels"))
+        .toObject()
+        .value(id)
+        .toString(fallback);
+}
 QVector<sdk::Kind> NutsMilkSession::kinds() const {
-    return {levelsKind(), screensKind(), graphicsKind(), musicKind(), palettesKind(), animationsKind(), playtestKind()};
+    sdk::Kind metatiles;
+    metatiles.id = QStringLiteral("metatiles");
+    metatiles.label = tr("Metatiles");
+    metatiles.icon = QStringLiteral("metatiles");
+    metatiles.editor = sdk::EditorType::Composition;
+    return {levelsKind(), screensKind(),  graphicsKind(),   metatiles,
+            musicKind(),  palettesKind(), animationsKind(), playtestKind()};
 }
 QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) const {
     sdk::DocumentGroup g;
+    if (kind == QLatin1String("metatiles")) {
+        g.title = tr("Terrain blocks");
+        const auto current =
+            bundle_.resource(QStringLiteral("terrain-metatiles")).value(QStringLiteral("records")).toArray();
+        const auto saved =
+            saved_.resource(QStringLiteral("terrain-metatiles")).value(QStringLiteral("records")).toArray();
+        for (int i = 0; i < 4; ++i)
+            g.documents << entry(QStringLiteral("metatile/%1").arg(i), tr("Terrain block %1").arg(i), tr("16×16"),
+                                 current.at(i) != saved.at(i));
+        return {g};
+    }
     if (kind == QLatin1String("playtest")) {
         g.title = tr("Session");
         g.documents << entry(QStringLiteral("playtest"), tr("Build and run"),
@@ -280,18 +392,33 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
                                       tr("50 stages · 0 off, 1–4 OAM-Y step per update"),
                                       bundle_.resource(QStringLiteral("stage-bonus-steps")) !=
                                           saved_.resource(QStringLiteral("stage-bonus-steps")));
+        parameters.documents << entry(QStringLiteral("table:actor-configurations"), tr("Helicopter settings"),
+                                      tr("2 records"),
+                                      bundle_.resource(QStringLiteral("actor-configurations")) !=
+                                          saved_.resource(QStringLiteral("actor-configurations")));
         return {g, parameters};
     }
     if (kind == QLatin1String("music")) {
-        g.title = tr("Fixed 2A03 scores");
+        g.title = tr("Music");
+        sdk::DocumentGroup effects;
+        effects.title = tr("Sound effects");
         const auto tracks = bundle_.resource(QStringLiteral("music")).value(QStringLiteral("tracks")).toArray();
         for (const auto& value : tracks) {
             const auto track = value.toObject();
-            g.documents << entry(
-                track.value(QStringLiteral("id")).toString(), track.value(QStringLiteral("label")).toString(),
-                tr("3 channels · %1 fixed steps").arg(track.value(QStringLiteral("step_count")).toInt()));
+            auto& group =
+                track.value(QStringLiteral("id")).toString().startsWith(QLatin1String("effect-")) ? effects : g;
+            group.documents << entry(track.value(QStringLiteral("id")).toString(),
+                                     audioTitle(track.value(QStringLiteral("id")).toString(),
+                                                track.value(QStringLiteral("label")).toString()),
+                                     tr("%1 channels · %2 fixed steps")
+                                         .arg(track.value(QStringLiteral("channels")).toArray().size())
+                                         .arg(track.value(QStringLiteral("step_count")).toInt()));
         }
-        return {g};
+        for (int i = 0; i < 3; ++i)
+            effects.documents << entry(QStringLiteral("noise-%1").arg(i),
+                                       audioTitle(QStringLiteral("noise-%1").arg(i), tr("Noise effect %1").arg(i + 1)),
+                                       tr("Noise"));
+        return {g, effects};
     }
     if (kind == QLatin1String("palettes")) {
         g.title = tr("NES palette tables");
@@ -305,10 +432,13 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
     }
     if (kind == QLatin1String("animations")) {
         g.title = tr("OAM animation sequences");
-        g.documents << entry(QStringLiteral("motion/special-actor"), tr("Special actor · Y motion"),
-                             tr("48 signed updates · paired OAM configurations"));
-        g.documents << entry(QStringLiteral("table:actor-configurations"), tr("Special actor · OAM configurations"),
-                             tr("2 records · direction, position, sprite and palette"));
+        for (const auto& value : nativePreview_.value(QStringLiteral("animations")).toArray()) {
+            const auto item = value.toObject();
+            g.documents << entry(QStringLiteral("animation/") + item.value(QStringLiteral("id")).toString(),
+                                 item.value(QStringLiteral("label")).toString(),
+                                 tr("%1 frames").arg(item.value(QStringLiteral("bases")).toArray().size()));
+        }
+        g.documents << entry(QStringLiteral("motion/special-actor"), tr("Helicopter"), tr("48 steps"));
         return {g};
     }
     if (kind == QLatin1String("screens")) {
@@ -319,6 +449,12 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
     return {};
 }
 std::unique_ptr<sdk::EditorModel> NutsMilkSession::openEditor(const QString& kind, const QString& document) {
+    if (kind == QLatin1String("metatiles") && document.startsWith(QLatin1String("metatile/"))) {
+        bool ok = false;
+        const int index = document.mid(9).toInt(&ok);
+        if (ok && index >= 0 && index < 4) return std::make_unique<NutsMilkMetatileModel>(this, index);
+        return nullptr;
+    }
     if (kind == QLatin1String("playtest")) return std::make_unique<NutsMilkPlaytestModel>(this);
     if (kind == QLatin1String("levels") && document == QLatin1String("table:stage-bonus-steps")) {
         return std::make_unique<nes::RecordTableModel>(
@@ -352,6 +488,9 @@ std::unique_ptr<sdk::EditorModel> NutsMilkSession::openEditor(const QString& kin
         return nullptr;
     }
     if (kind == QLatin1String("music")) {
+        if (document == QLatin1String("noise-0") || document == QLatin1String("noise-1") ||
+            document == QLatin1String("noise-2"))
+            return std::make_unique<NutsMilkMusicModel>(this, document);
         const auto tracks = bundle_.resource(QStringLiteral("music")).value(QStringLiteral("tracks")).toArray();
         for (const auto& value : tracks)
             if (value.toObject().value(QStringLiteral("id")).toString() == document)
@@ -363,11 +502,19 @@ std::unique_ptr<sdk::EditorModel> NutsMilkSession::openEditor(const QString& kin
             document == QLatin1String("main-palettes") ? tr("Main NES palettes") : tr("Stage palette sets");
         return std::make_unique<NutsMilkPaletteModel>(this, document, title);
     }
+    if (kind == QLatin1String("animations") && document.startsWith(QLatin1String("animation/"))) {
+        const auto sequence = document.mid(10);
+        for (const auto& value : nativePreview_.value(QStringLiteral("animations")).toArray())
+            if (value.toObject().value(QStringLiteral("id")).toString() == sequence)
+                return std::make_unique<NutsMilkMotionModel>(this, sequence);
+        return nullptr;
+    }
     if (kind == QLatin1String("animations") && document == QLatin1String("motion/special-actor"))
         return std::make_unique<NutsMilkMotionModel>(this);
-    if (kind == QLatin1String("animations") && document == QLatin1String("table:actor-configurations"))
+    if ((kind == QLatin1String("levels") || kind == QLatin1String("animations")) &&
+        document == QLatin1String("table:actor-configurations"))
         return std::make_unique<nes::RecordTableModel>(
-            this, QStringLiteral("actor-configurations"), tr("Special actor OAM configurations"),
+            this, QStringLiteral("actor-configurations"), tr("Helicopter settings"),
             tr("The engine selects A when anchor OAM X is below $78, otherwise B. "
                "Direction is applied before the boundary check: left-moving records need X 1–240; "
                "right-moving records need X 0–239 to avoid 8-bit wrap. Sprite, cursor and palette "
@@ -388,8 +535,9 @@ void NutsMilkSession::setBundle(const nes::Bundle& v, quint64 revision) {
     revision_ = revision;
     emit contentChanged();
     emit diagnosticsChanged();
-    for (const auto& k : {QStringLiteral("graphics"), QStringLiteral("levels"), QStringLiteral("screens"),
-                          QStringLiteral("music"), QStringLiteral("palettes"), QStringLiteral("animations")})
+    for (const auto& k :
+         {QStringLiteral("graphics"), QStringLiteral("levels"), QStringLiteral("screens"), QStringLiteral("music"),
+          QStringLiteral("palettes"), QStringLiteral("animations"), QStringLiteral("metatiles")})
         emit documentsChanged(k);
 }
 bool NutsMilkSession::editBundle(const QString& text, const std::function<void(nes::Bundle&)>& change, QString* error) {

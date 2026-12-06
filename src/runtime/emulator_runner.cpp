@@ -69,6 +69,7 @@ local command_file = [==[@COMMAND@]==]
 local keys_file = [==[@KEYS@]==]
 local picture_file = [==[@PICTURE@]==]
 local studio_palette = {@PALETTE@}
+local screen_crop = {@CROP@}
 local ready_file = [==[@READY@]==]
 local ready_when = [==[@READYWHEN@]==]
 local game_scripts = {@SCRIPTS@}
@@ -248,9 +249,19 @@ local function apply_picture()
     for _, screen in pairs(machine.screens) do
         local settings = screen.container.user_settings
         settings.xscale, settings.yscale = 1.0, 1.0
-        if square and screen.width > 0 and screen.height > 0 then
-            local ratio = (screen.width / screen.height) / (4 / 3)
+        settings.xoffset, settings.yoffset = 0.0, 0.0
+        local width, height = screen.width, screen.height
+        local visible_width = width - screen_crop[1] - screen_crop[3]
+        local visible_height = height - screen_crop[2] - screen_crop[4]
+        if square and visible_width > 0 and visible_height > 0 then
+            local ratio = (visible_width / visible_height) / (4 / 3)
             if ratio < 1 then settings.xscale = ratio else settings.yscale = 1 / ratio end
+        end
+        if visible_width > 0 and visible_height > 0 and width > 0 and height > 0 then
+            settings.xoffset = settings.xscale * (screen_crop[3] - screen_crop[1]) / (2 * visible_width)
+            settings.yoffset = settings.yscale * (screen_crop[4] - screen_crop[2]) / (2 * visible_height)
+            settings.xscale = settings.xscale * width / visible_width
+            settings.yscale = settings.yscale * height / visible_height
         end
         screen.container.user_settings = settings
     end
@@ -1821,6 +1832,11 @@ bool EmulatorRunner::writeControl(const sdk::ProcessSpec& spec, const QStringLis
         {QStringLiteral("KEYS"), values.at(3)},
         {QStringLiteral("PICTURE"), picture},
         {QStringLiteral("PALETTE"), pens.join(QLatin1Char(','))},
+        {QStringLiteral("CROP"), QStringLiteral("%1,%2,%3,%4")
+                                     .arg(std::max(0, spec.screenCrop.left()))
+                                     .arg(std::max(0, spec.screenCrop.top()))
+                                     .arg(std::max(0, spec.screenCrop.right()))
+                                     .arg(std::max(0, spec.screenCrop.bottom()))},
         {QStringLiteral("READYWHEN"), values.at(4)},
         {QStringLiteral("READY"), values.at(2)},
         {QStringLiteral("SCRIPTS"), scripts.join(QStringLiteral(", "))},

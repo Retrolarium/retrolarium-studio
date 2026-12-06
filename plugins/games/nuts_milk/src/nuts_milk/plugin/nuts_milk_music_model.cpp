@@ -16,7 +16,6 @@
 
 namespace rl::nuts_milk {
 namespace {
-constexpr int kStepFrames = 9;
 constexpr int kPoolBytes = 617;
 const QString kMusic = QStringLiteral("music");
 const QStringList kChannelIds = {QStringLiteral("pulse1"), QStringLiteral("pulse2"), QStringLiteral("triangle")};
@@ -39,6 +38,7 @@ NutsMilkMusicModel::~NutsMilkMusicModel() { stopPreview(); }
 QJsonObject NutsMilkMusicModel::resource() const { return editing_ ? draft_ : session_->bundle().resource(kMusic); }
 
 QJsonObject NutsMilkMusicModel::track(const QJsonObject& resource) const {
+    if (isReadOnly()) return {{QStringLiteral("label"), tr("Noise effect %1").arg(document_.right(1).toInt() + 1)}};
     const QJsonArray tracks = resource.value(QStringLiteral("tracks")).toArray();
     for (const auto& value : tracks) {
         const QJsonObject candidate = value.toObject();
@@ -47,9 +47,22 @@ QJsonObject NutsMilkMusicModel::track(const QJsonObject& resource) const {
     return {};
 }
 
-QString NutsMilkMusicModel::title() const { return track(resource()).value(QStringLiteral("label")).toString(); }
+QString NutsMilkMusicModel::title() const {
+    return session_->audioTitle(document_, track(resource()).value(QStringLiteral("label")).toString());
+}
 
-int NutsMilkMusicModel::channelIndex(const QString& id) const { return kChannelIds.indexOf(id); }
+int NutsMilkMusicModel::channelIndex(const QString& id) const {
+    const auto lanes = track(resource()).value(QStringLiteral("channels")).toArray();
+    for (int i = 0; i < lanes.size(); ++i)
+        if (lanes.at(i).toObject().value(QStringLiteral("id")).toString() == id) return i;
+    return -1;
+}
+int NutsMilkMusicModel::physicalChannel(int channel) const {
+    const auto lanes = track(resource()).value(QStringLiteral("channels")).toArray();
+    return channel >= 0 && channel < lanes.size()
+               ? kChannelIds.indexOf(lanes.at(channel).toObject().value(QStringLiteral("id")).toString())
+               : -1;
+}
 
 int NutsMilkMusicModel::noteByte(int pitch, int channel) {
     if (channel < 0 || channel >= kChannelIds.size()) return -1;
@@ -72,19 +85,16 @@ sdk::Inspection NutsMilkMusicModel::inspect() const {
     sdk::Inspection result;
     result.kicker = tr("NUTS & MILK · JAPAN");
     result.title = title();
+    if (isReadOnly()) {
+        result.note =
+            tr("Noise effect from the original game's conditional $F2A4 path. Listen auditions the native LFSR, "
+               "envelope and length. It is not a continuous music lane. Its register operands are read only.");
+        return result;
+    }
     result.note =
-        tr("Fixed three-channel 2A03 score. Each step is 9 NMI frames. Byte $81 "
-           "keeps the previous pitch; $00 terminates a lane. The pulse lanes stop "
-           "at their terminators. The triangle lane then follows the driver’s "
-           "state-selected loop. Triangle uses the 2A03 /32 timer while pulses "
-           "use /16, so the same period sounds one octave lower. Per-note duration "
-           "and stream length are fixed; duration editing is not supported. Listen "
-           "renders a bounded host-side preview of these three score lanes with "
-           "their fixed 9-frame step, nonlinear NES mixer and output filters; current "
-           "unsaved pitch edits are included. It does not execute the 6502 driver. "
-           "Conditional noise effects, device-specific analog tolerances and the exact "
-           "frame-sequencer start phase are not modeled. Backend acceptance does not "
-           "confirm audible speaker output.");
+        tr("Native 2A03 score or sound effect. Stream lengths and driver timing are fixed; pitch edits include shared "
+           "aliases. Listen renders the current unsaved notes in Kit with pulse sweeps, nonlinear NES mixing and "
+           "output filters. Conditional noise effects are separate auditions in the document list.");
     const QJsonObject data = track(resource());
     sdk::Field steps;
     steps.key = QStringLiteral("steps");
@@ -96,13 +106,20 @@ sdk::Inspection NutsMilkMusicModel::inspect() const {
     duration.key = QStringLiteral("step_frames");
     duration.label = tr("Frames per step");
     duration.type = sdk::Field::Type::ReadOnly;
-    duration.value = kStepFrames;
+    QStringList cadences;
+    for (const auto& value : data.value(QStringLiteral("channels")).toArray()) {
+        const auto lane = value.toObject();
+        cadences << tr("%1: %2")
+                        .arg(lane.value(QStringLiteral("id")).toString())
+                        .arg(lane.value(QStringLiteral("step_frames")).toInt(9));
+    }
+    duration.value = cadences.join(QStringLiteral(" · "));
     result.fields << duration;
     result.engineTag = QStringLiteral("nuts-milk.audio-score.v1");
     result.engine << sdk::EngineRow{tr("Driver entry"), data.value(QStringLiteral("entry_point")).toString()};
     result.engine << sdk::EngineRow{
-        tr("CPU stream"), QStringLiteral("$%1 · interleaved by 3")
-                              .arg(data.value(QStringLiteral("cpu_address")).toInt(), 4, 16, QLatin1Char('0'))};
+        tr("CPU stream"),
+        QStringLiteral("$%1").arg(data.value(QStringLiteral("cpu_address")).toInt(), 4, 16, QLatin1Char('0'))};
     result.engine << sdk::EngineRow{tr("Pitch table"), QStringLiteral("$F362–$F379 · 12 periods")};
     return result;
 }
@@ -112,7 +129,7 @@ bool NutsMilkMusicModel::setField(const QString& key, const QVariant& value, QSt
     int pitch = -1;
     for (int candidate = pitchMinimum(); candidate <= pitchMaximum(); ++candidate)
         if (pitchName(candidate) == value.toString()) pitch = candidate;
-    if (pitch < pitchMinimum() || pitch > pitchMaximum() || noteByte(pitch, currentChannel_) < 0) {
+    if (pitch < pitchMinimum() || pitch > pitchMaximum() || noteByte(pitch, physicalChannel(currentChannel_)) < 0) {
         if (error) *error = tr("Choose a pitch supported by the 12-period table.");
         return false;
     }
@@ -124,8 +141,8 @@ bool NutsMilkMusicModel::setField(const QString& key, const QVariant& value, QSt
 
 QString NutsMilkMusicModel::statusText() const {
     if (!previewStatus_.isEmpty()) return previewStatus_;
-    if (selected_.isEmpty()) return tr("Fixed 9-frame events");
-    return tr("Selected %1 · fixed 9-frame events").arg(selected_);
+    if (selected_.isEmpty()) return tr("Fixed native driver timing");
+    return tr("Selected %1 · native timing").arg(selected_);
 }
 
 void NutsMilkMusicModel::setPreviewStatus(const QString& status) {
@@ -256,14 +273,21 @@ QString NutsMilkMusicModel::pitchName(int pitch) const {
 
 QVector<sdk::SequencerChannel> NutsMilkMusicModel::channels() const {
     QVector<sdk::SequencerChannel> result;
-    for (int i = 0; i < kChannelIds.size(); ++i)
-        result << sdk::SequencerChannel{kChannelIds.at(i), kChannelLabels.at(i), kChannelDetails.at(i),
-                                        kChannelColors.at(i), false};
+    if (isReadOnly())
+        return {{QStringLiteral("noise"), tr("Noise"), tr("Native noise period and envelope"), QColor(220, 180, 90),
+                 false}};
+    for (const auto& value : track(resource()).value(QStringLiteral("channels")).toArray()) {
+        const QString id = value.toObject().value(QStringLiteral("id")).toString();
+        const int i = kChannelIds.indexOf(id);
+        if (i >= 0)
+            result << sdk::SequencerChannel{id, kChannelLabels.at(i), tr("Native driver cadence"), kChannelColors.at(i),
+                                            false};
+    }
     return result;
 }
 
 void NutsMilkMusicModel::setCurrentChannel(int channel) {
-    if (channel >= 0 && channel < kChannelIds.size() && channel != currentChannel_) {
+    if (channel >= 0 && channel < channels().size() && channel != currentChannel_) {
         currentChannel_ = channel;
         emit contentChanged();
     }
@@ -271,24 +295,27 @@ void NutsMilkMusicModel::setCurrentChannel(int channel) {
 
 QVector<sdk::SequencerNote> NutsMilkMusicModel::notes(int channel) const {
     QVector<sdk::SequencerNote> result;
-    if (channel < 0 || channel >= kChannelIds.size()) return result;
+    if (channel < 0 || channel >= channels().size()) return result;
+    if (isReadOnly()) return {{QStringLiteral("noise"), 0, 9, 48, false, false}};
+    const int physical = physicalChannel(channel);
     const QJsonObject current = track(resource());
     const QJsonArray lanes = current.value(QStringLiteral("channels")).toArray();
     if (channel >= lanes.size()) return result;
     const QJsonArray values = lanes.at(channel).toObject().value(QStringLiteral("values")).toArray();
+    const int stepFrames = lanes.at(channel).toObject().value(QStringLiteral("step_frames")).toInt(9);
     int prior = -1;
     for (int step = 0; step < values.size(); ++step) {
         const int value = values.at(step).toInt(-1);
         if (value == 0x81) {
-            if (prior >= 0) result[prior].length += kStepFrames;
+            if (prior >= 0) result[prior].length += stepFrames;
             continue;
         }
-        const int pitch = midiPitch(value, channel);
+        const int pitch = midiPitch(value, physical);
         if (pitch < 0) continue;
         sdk::SequencerNote note;
-        note.id = QStringLiteral("%1:%2").arg(kChannelIds.at(channel)).arg(step);
-        note.start = step * kStepFrames;
-        note.length = kStepFrames;
+        note.id = QStringLiteral("%1:%2").arg(kChannelIds.at(physical)).arg(step);
+        note.start = step * stepFrames;
+        note.length = stepFrames;
         note.pitch = pitch;
         note.pitchEditable = true;
         note.lengthEditable = false;
@@ -323,7 +350,7 @@ bool NutsMilkMusicModel::editNote(const QString& id, int pitch, int length) {
     const int channel = channelIndex(id.left(separator));
     bool ok = false;
     const int step = id.mid(separator + 1).toInt(&ok);
-    const int encoded = noteByte(pitch, channel);
+    const int encoded = noteByte(pitch, physicalChannel(channel));
     QJsonArray tracks = draft_.value(QStringLiteral("tracks")).toArray();
     int trackIndex = -1;
     for (int i = 0; i < tracks.size(); ++i)
@@ -340,6 +367,25 @@ bool NutsMilkMusicModel::editNote(const QString& id, int pitch, int length) {
     lanes.replace(channel, lane);
     selectedTrack.insert(QStringLiteral("channels"), lanes);
     tracks.replace(trackIndex, selectedTrack);
+    const int changedAddress = lane.value(QStringLiteral("cpu_address")).toInt() +
+                               step * selectedTrack.value(QStringLiteral("stride")).toInt(3);
+    for (int t = 0; t < tracks.size(); ++t) {
+        auto aliasTrack = tracks.at(t).toObject();
+        const int stride = aliasTrack.value(QStringLiteral("stride")).toInt(3);
+        auto aliases = aliasTrack.value(QStringLiteral("channels")).toArray();
+        for (int l = 0; l < aliases.size(); ++l) {
+            auto alias = aliases.at(l).toObject();
+            auto bytes = alias.value(QStringLiteral("values")).toArray();
+            const int distance = changedAddress - alias.value(QStringLiteral("cpu_address")).toInt();
+            if (distance >= 0 && distance % stride == 0 && distance / stride < bytes.size()) {
+                bytes.replace(distance / stride, encoded);
+                alias.insert(QStringLiteral("values"), bytes);
+                aliases.replace(l, alias);
+            }
+        }
+        aliasTrack.insert(QStringLiteral("channels"), aliases);
+        tracks.replace(t, aliasTrack);
+    }
     draft_.insert(QStringLiteral("tracks"), tracks);
     emit contentChanged();
     return true;

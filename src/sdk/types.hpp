@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QColor>
+#include <QMargins>
 #include <QImage>
 #include <QMap>
 #include <QString>
@@ -155,6 +156,8 @@ struct ProcessSpec {
     // the first entries of the machine's palette device (NES: its 64
     // colours), so the game can be shown in the studio's colours.
     QVector<QRgb> palette;
+    // Emulated overscan pixels excluded from the visible game picture.
+    QMargins screenCrop;
 };
 
 struct ProcessResult {

@@ -363,6 +363,8 @@ add_library(nuts_milk_plugin STATIC
     games/nuts_milk/src/nuts_milk/plugin/nuts_milk_plugin.cpp
     games/nuts_milk/src/nuts_milk/plugin/nuts_milk_plugin.hpp
     games/nuts_milk/src/nuts_milk/plugin/nuts_milk_session.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_metatile_model.cpp
+    games/nuts_milk/src/nuts_milk/plugin/nuts_milk_metatile_model.hpp
     games/nuts_milk/src/nuts_milk/plugin/nuts_milk_motion_model.cpp
     games/nuts_milk/src/nuts_milk/plugin/nuts_milk_session.hpp
     games/nuts_milk/src/nuts_milk/plugin/nuts_milk_level_model.cpp

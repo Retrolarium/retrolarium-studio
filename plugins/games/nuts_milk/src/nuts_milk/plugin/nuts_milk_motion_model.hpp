@@ -11,11 +11,12 @@ class NutsMilkSession;
 class NutsMilkMotionModel final : public sdk::CompositionModel {
     Q_OBJECT
 public:
-    explicit NutsMilkMotionModel(NutsMilkSession* session);
+    explicit NutsMilkMotionModel(NutsMilkSession* session, QString sequence = {});
 
     QString title() const override;
-    QSize canvasSize() const override { return {32, 128}; }
-    QRect focusRect() const override { return {0, 0, 32, 128}; }
+    QSize canvasSize() const override { return sequence_.isEmpty() ? QSize(32, 128) : QSize(32, 48); }
+    QRect focusRect() const override { return QRect(QPoint(0, 0), canvasSize()); }
+    bool isReadOnly() const override { return !sequence_.isEmpty(); }
     QImage render() const override;
     sdk::Inspection inspect() const override;
     bool setField(const QString& key, const QVariant& value, QString* error) override;
@@ -28,6 +29,7 @@ public:
     QString statusText() const override;
 
 private:
+    QJsonObject animation() const;
     QJsonObject motionResource() const;
     QJsonObject actorConfiguration() const;
     QVector<int> deltas() const;
@@ -37,6 +39,7 @@ private:
     int attributes() const;
 
     NutsMilkSession* session_;
+    QString sequence_;
     int frame_ = 0;
     int variant_ = 0;
 };

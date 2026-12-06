@@ -17,6 +17,7 @@ public:
     ~NutsMilkMusicModel() override;
 
     QString title() const override;
+    bool isReadOnly() const override { return document_.startsWith(QLatin1String("noise-")); }
     sdk::Inspection inspect() const override;
     bool setField(const QString& key, const QVariant& value, QString* error) override;
     QString statusText() const override;
@@ -49,6 +50,7 @@ private:
     QJsonObject resource() const;
     QJsonObject track(const QJsonObject& resource) const;
     int channelIndex(const QString& id) const;
+    int physicalChannel(int channel) const;
     static int noteByte(int pitch, int channel);
     static int midiPitch(int value, int channel);
     void setPreviewStatus(const QString& status);

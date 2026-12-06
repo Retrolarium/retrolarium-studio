@@ -4,6 +4,7 @@
 #include "sdk/kit_session.hpp"
 
 #include <memory>
+#include <QHash>
 
 namespace rl::nuts_milk {
 
@@ -24,6 +25,9 @@ public:
     QString selectedStart() const override;
     QString playSelectedLabel() const override;
     void playSelected() override;
+    QImage playerIcon() const override;
+    int playtestCell(int stage) const { return playtestCells_.value(stage, -1); }
+    void setPlaytestCell(int stage, int cell);
 
     sdk::Session* bundleSession() override { return this; }
     const nes::Bundle& bundle() const override { return bundle_; }
@@ -34,6 +38,8 @@ public:
     QStringList paletteRowLabels(const QString& table) const override;
     const QJsonObject& nativePreview() const { return nativePreview_; }
     QString nativePreviewPath() const { return previewPath_; }
+    int selectedStage() const { return selectedStage_; }
+    QString audioTitle(const QString& id, const QString& fallback = {}) const;
 
 private:
     NutsMilkSession() = default;
@@ -46,6 +52,7 @@ private:
     quint64 revision_ = 0;
     quint64 nextRevision_ = 1;
     int selectedStage_ = 1;
+    QHash<int, int> playtestCells_;
 };
 
 }  // namespace rl::nuts_milk

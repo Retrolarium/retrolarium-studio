@@ -12,8 +12,10 @@ public:
     NutsMilkPaletteModel(NutsMilkSession* session, QString resource, QString title);
     sdk::Inspection inspect() const override;
     bool assignGamut(int index, QString* error) override;
+    QVector<sdk::PaletteSample> samples() const override;
 
 private:
+    NutsMilkSession* session_;
     QString resource_;
 };
 

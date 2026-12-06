@@ -25,11 +25,21 @@ QString signedPixels(int value) {
 }
 }  // namespace
 
-NutsMilkMotionModel::NutsMilkMotionModel(NutsMilkSession* session) : CompositionModel(session), session_(session) {
+NutsMilkMotionModel::NutsMilkMotionModel(NutsMilkSession* session, QString sequence)
+    : CompositionModel(session), session_(session), sequence_(std::move(sequence)) {
     connect(session_, &sdk::Session::contentChanged, this, &sdk::EditorModel::contentChanged);
 }
 
-QString NutsMilkMotionModel::title() const { return tr("Special actor · OAM motion"); }
+QJsonObject NutsMilkMotionModel::animation() const {
+    for (const auto& value : session_->nativePreview().value(QStringLiteral("animations")).toArray()) {
+        const auto item = value.toObject();
+        if (item.value(QStringLiteral("id")).toString() == sequence_) return item;
+    }
+    return {};
+}
+QString NutsMilkMotionModel::title() const {
+    return sequence_.isEmpty() ? tr("Helicopter") : animation().value(QStringLiteral("label")).toString();
+}
 
 QJsonObject NutsMilkMotionModel::motionResource() const {
     return session_->bundle().resource(QStringLiteral("actor-motion"));
@@ -72,6 +82,30 @@ QImage NutsMilkMotionModel::render() const {
     const int backdrop = palette.value(0, 0x0F);
     image.fill(Qt::transparent);
 
+    if (!sequence_.isEmpty()) {
+        const auto data = animation();
+        const auto bases = data.value(QStringLiteral("bases")).toArray();
+        const int base = bases.at(frame_).toInt();
+        int offset = 0;
+        const auto deltas = data.value(QStringLiteral("y_deltas")).toArray();
+        for (int i = 0; i <= frame_ && i < deltas.size(); ++i) offset += deltas.at(i).toInt();
+        const int first = 16 + data.value(QStringLiteral("palette")).toInt() * 4;
+        const int columns = data.value(QStringLiteral("width_tiles")).toInt(2);
+        const int rows = data.value(QStringLiteral("height_tiles")).toInt(2);
+        for (int part = 0; part < columns * rows; ++part) {
+            const auto pixels = session_->bundle().tilePixels(QStringLiteral("graphics"),
+                                                              base + part % columns + (part / columns) * 0x10);
+            for (int y = 0; y < 8; ++y)
+                for (int x = 0; x < 8; ++x) {
+                    const int pen = pixels.value(y * 8 + x);
+                    const QPoint at((canvasSize().width() - columns * 8) / 2 + part % columns * 8 + x,
+                                    16 + offset + part / columns * 8 + y);
+                    if (pen && image.rect().contains(at))
+                        image.setPixelColor(at, rgb(palette.value(first + pen, backdrop)));
+                }
+        }
+        return image;
+    }
     const auto phases = session_->nativePreview().value(QStringLiteral("motion_tile_phases")).toArray();
     const int tilePhase = phases.at(frame_ % phases.size()).toInt();
     const int tile = (baseTile() & 0xF8) | tilePhase;
@@ -95,6 +129,14 @@ QImage NutsMilkMotionModel::render() const {
 
 sdk::Inspection NutsMilkMotionModel::inspect() const {
     sdk::Inspection result;
+    if (!sequence_.isEmpty()) {
+        result.kicker = tr("NES native CHR frames");
+        result.title = title();
+        result.note =
+            tr("Frame mappings are extracted from the original ROM. Edit their shared pixel artwork in Graphics. State "
+               "selection and frame order are read only; playback cadence is for inspection.");
+        return result;
+    }
     const int index = motionIndex(frame_);
     const int value = deltas().value(index);
     result.kicker = tr("NES OAM · 2×2 sprite");
@@ -175,6 +217,7 @@ sdk::Inspection NutsMilkMotionModel::inspect() const {
 }
 
 bool NutsMilkMotionModel::setField(const QString& key, const QVariant& value, QString* error) {
+    if (!sequence_.isEmpty()) return false;
     if (key != QLatin1String("delta_y")) return CompositionModel::setField(key, value, error);
     bool ok = false;
     const int wanted = value.toInt(&ok);
@@ -224,6 +267,13 @@ bool NutsMilkMotionModel::setField(const QString& key, const QVariant& value, QS
 
 QVector<sdk::CompositionFrame> NutsMilkMotionModel::frames() const {
     QVector<sdk::CompositionFrame> result;
+    if (!sequence_.isEmpty()) {
+        const auto bases = animation().value(QStringLiteral("bases")).toArray();
+        for (int i = 0; i < bases.size(); ++i)
+            result << sdk::CompositionFrame{QString::number(i), tr("Frame %1").arg(i + 1),
+                                            nes::hex(bases.at(i).toInt())};
+        return result;
+    }
     const QVector<int> values = deltas();
     result.reserve(kFrameCount);
     for (int update = 0; update < kFrameCount; ++update) {
@@ -238,7 +288,7 @@ QVector<sdk::CompositionFrame> NutsMilkMotionModel::frames() const {
 }
 
 void NutsMilkMotionModel::setCurrentFrame(int frame) {
-    if (frame < 0 || frame >= kFrameCount || frame == frame_) return;
+    if (frame < 0 || frame >= frames().size() || frame == frame_) return;
     frame_ = frame;
     emit selectionChanged();
     emit contentChanged();
@@ -251,6 +301,7 @@ int NutsMilkMotionModel::frameDurationMs(int frame) const {
 }
 
 QVector<sdk::ViewOption> NutsMilkMotionModel::viewOptions() const {
+    if (!sequence_.isEmpty()) return {};
     sdk::ViewOption variant;
     variant.key = QStringLiteral("variant");
     variant.label = tr("OAM configuration");
@@ -271,6 +322,7 @@ void NutsMilkMotionModel::setViewOption(const QString& key, const QString& value
 }
 
 QString NutsMilkMotionModel::statusText() const {
+    if (!sequence_.isEmpty()) return tr("Native frame %1 of %2 · shared CHR").arg(frame_ + 1).arg(frames().size());
     return tr("$CAC0 · 48 signed Y deltas · %1")
         .arg(variant_ == 0 ? tr("configuration A (anchor OAM X < $78)") : tr("configuration B (anchor OAM X >= $78)"));
 }

@@ -8,6 +8,7 @@
 #include <QItemSelectionModel>
 #include <QPainter>
 #include <QStandardItemModel>
+#include <algorithm>
 
 namespace rl::ui {
 
@@ -50,22 +51,30 @@ void DocumentListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
 
     const QString meta = index.data(DocumentRole::Meta).toString();
     const QFont metaFont = theme::font(theme::TextRole::Body, theme::size::kMeta);
-    const int metaWidth = meta.isEmpty() ? 0 : QFontMetrics(metaFont).horizontalAdvance(meta);
+    const QFont labelFont = theme::font(theme::TextRole::Body, theme::size::kRow);
+    const QFontMetrics labelMetrics(labelFont), metaMetrics(metaFont);
+    const QString fullLabel = index.data(Qt::DisplayRole).toString();
     const int right = r.right() - kPaddingX;
-    if (!meta.isEmpty()) {
+    const int available = std::max(0, right - x);
+    // Names have priority. Auxiliary text may only use spare room and never
+    // paints across the name, even in a narrow translated document list.
+    const int reservedLabel = std::min(labelMetrics.horizontalAdvance(fullLabel), available);
+    const int spare = std::max(0, available - reservedLabel - kGap);
+    const int metaWidth = std::min(metaMetrics.horizontalAdvance(meta), std::min(spare, available / 3));
+    const QString shownMeta = metaMetrics.elidedText(meta, Qt::ElideRight, metaWidth);
+    const int labelRight = shownMeta.isEmpty() ? right : right - metaWidth - kGap;
+    const QString label = labelMetrics.elidedText(fullLabel, Qt::ElideRight, std::max(0, labelRight - x));
+    painter->setClipRect(r);
+    if (!shownMeta.isEmpty()) {
         painter->setFont(metaFont);
         painter->setPen(t.faint);
-        painter->drawText(QRect(right - metaWidth, r.top(), metaWidth + 1, r.height()),
-                          Qt::AlignVCenter | Qt::AlignRight, meta);
+        painter->drawText(QRect(right - metaWidth, r.top(), metaWidth, r.height()), Qt::AlignVCenter | Qt::AlignRight,
+                          shownMeta);
     }
-
-    const QFont labelFont = theme::font(theme::TextRole::Body, theme::size::kRow);
-    const int labelRight = meta.isEmpty() ? right : right - metaWidth - kGap;
-    const QString label =
-        QFontMetrics(labelFont).elidedText(index.data(Qt::DisplayRole).toString(), Qt::ElideRight, labelRight - x);
     painter->setFont(labelFont);
     painter->setPen(selected ? t.accentInk : t.text);
-    painter->drawText(QRect(x, r.top(), labelRight - x, r.height()), Qt::AlignVCenter | Qt::AlignLeft, label);
+    painter->drawText(QRect(x, r.top(), std::max(0, labelRight - x), r.height()), Qt::AlignVCenter | Qt::AlignLeft,
+                      label);
     painter->restore();
 }
 
@@ -107,7 +116,7 @@ void DocumentList::addDocument(const QString& id, const QString& label, const QS
     item->setData(meta, DocumentRole::Meta);
     item->setData(dirty, DocumentRole::Dirty);
     item->setData(false, DocumentRole::IsGroup);
-    item->setToolTip(label);
+    item->setToolTip(meta.isEmpty() ? label : label + QLatin1Char('\n') + meta);
     item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable);
     model_->appendRow(item);
 }

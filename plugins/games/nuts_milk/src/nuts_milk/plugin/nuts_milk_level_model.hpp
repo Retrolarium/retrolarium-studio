@@ -14,6 +14,15 @@ public:
     NutsMilkLevelModel(NutsMilkSession* session, int stage);
     QString title() const override;
     QString startPoint() const override;
+    QString startLibraryItem() const override { return QStringLiteral("start"); }
+    QString currentLibraryItem() const override;
+    void setCurrentLibraryItem(const QString& item) override;
+    sdk::Library sheet() const override;
+    QVector<sdk::MapLayer> layers() const override;
+    QString currentLayer() const override { return layer_; }
+    void setCurrentLayer(const QString& layer) override;
+    bool placeObject(const QString& item, QPoint cell, QString* error) override;
+    bool removeObject(const QString& id, QString* error) override;
     sdk::Budget budget() const override;
     sdk::Inspection inspect() const override;
     bool setField(const QString& key, const QVariant& value, QString* error) override;
@@ -43,9 +52,13 @@ private:
     QJsonObject stageRecord() const;
     bool commitGrid(const QVector<int>& cells, const QString& action);
     bool commitMarkers(const QVector<QJsonObject>& markers, const QString& action, QString* error = nullptr);
+    int freeSlots(int code) const;
+    QImage libraryIcon(int code, bool sprite) const;
     NutsMilkSession* session_;
     int stage_;
     int brush_ = 1;
+    QString layer_ = QStringLiteral("layout");
+    QString objectItem_;
     QVector<int> stroke_;
     QString selected_;
     QString dragging_;

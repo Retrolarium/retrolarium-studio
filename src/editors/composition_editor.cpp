@@ -436,6 +436,7 @@ void CompositionEditor::rebuildFrames() {
     }
     QWidget* row = stripLayout_->parentWidget();
     auto* play = new QToolButton(row);
+    play->setObjectName(QStringLiteral("composition.play"));
     play->setIcon(theme::icon(playing_ ? QStringLiteral("pause") : QStringLiteral("play"), theme::IconTone::Text));
     play->setIconSize(QSize(12, 12));
     play->setFixedSize(28, 28);

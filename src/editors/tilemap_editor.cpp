@@ -665,6 +665,10 @@ TileMapEditor::TileMapEditor(sdk::TileMapModel* model, QWidget* parent)
         if (!map_->brushes().isEmpty() && offersTool(QStringLiteral("paint")) && tool_ != QLatin1String("paint")) {
             chooseTool(QStringLiteral("paint"));
             emit toolbarChanged();
+        } else if (map_->brushes().isEmpty() && offersTool(QStringLiteral("place")) &&
+                   tool_ != QLatin1String("place")) {
+            chooseTool(QStringLiteral("place"));
+            emit toolbarChanged();
         }
     });
     // A drop puts one item down: the brush, the picked item and the tool

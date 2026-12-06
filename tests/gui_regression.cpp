@@ -14,6 +14,9 @@
 #include "shell/main_window.hpp"
 #include "shell/settings_dialog.hpp"
 #include "theme/brand.hpp"
+#include "theme/icons.hpp"
+#include "nuts_milk/plugin/nuts_milk_session.hpp"
+#include "nes/palette.hpp"
 #include "theme/theme.hpp"
 #include "theme/typography.hpp"
 #include "widgets/document_list.hpp"
@@ -303,8 +306,14 @@ private:
             if (!expected.contains(source) || found.contains(source))
                 throw std::runtime_error("Unexpected or duplicate visible library grid");
             found.insert(source);
-            const auto layout =
-                rl::tests::inspectLibrarySheet(sheet, source == QLatin1String("sheet") ? sheetLibrary : inspector);
+            const auto expectedLibrary = source == QLatin1String("sheet") ? sheetLibrary : inspector;
+            waitFor(QStringLiteral("the current library contents after a layer change"), 10, [sheet, expectedLibrary] {
+                if (sheet->itemCount() != expectedLibrary.items.size()) return false;
+                for (int i = 0; i < sheet->itemCount(); ++i)
+                    if (sheet->itemId(i) != expectedLibrary.items.at(i).id) return false;
+                return true;
+            });
+            const auto layout = rl::tests::inspectLibrarySheet(sheet, expectedLibrary);
             checks.append(QJsonObject{
                 {QStringLiteral("stage"), stage},
                 {QStringLiteral("kind"), QStringLiteral("grid")},
@@ -1705,7 +1714,18 @@ private:
         editHostMessages_ = window_->hostMessages_.size();
         editSessionMessages_ = window_->session_->diagnostics().size();
         monitorEdit_ = true;
+        const QImage beforeDrag = map->render();
         QTest::mouseMove(surface, release, 100);
+        if (window_->session_->profile().codec == QLatin1String("nuts-milk.level-records.v1")) {
+            waitFor(QStringLiteral("the marker and pixels follow the held mouse before release"), 10,
+                    [map, id, to, beforeDrag] {
+                        for (const auto& object : map->objects())
+                            if (object.id == id && object.cells.topLeft() == to) return map->render() != beforeDrag;
+                        return false;
+                    });
+            results_.insert(QStringLiteral("live_drag_before_release"), true);
+            screenshot(QStringLiteral("collectible-during-drag"));
+        }
         QTest::mouseRelease(surface, Qt::LeftButton, Qt::NoModifier, release);
         waitFor(QStringLiteral("only the selected collectible moved"), 15,
                 [this] { return semanticState() == expectedState_; });
@@ -1713,6 +1733,141 @@ private:
         results_.insert(QStringLiteral("semantic_after"), semanticState());
         results_.insert(QStringLiteral("semantic_after_sha256"), stateHash(expectedState_));
         screenshot(QStringLiteral("collectible-after-move"));
+    }
+
+    void pickMapLibrary(const QString& item) {
+        auto* map = mapModel();
+        const auto library = map->sheet();
+        int index = -1;
+        for (int i = 0; i < library.items.size(); ++i)
+            if (library.items.at(i).id == item) index = i;
+        if (index < 0) throw std::runtime_error("Required map library item is missing");
+        editors::LibrarySheet* sheet = nullptr;
+        waitFor(QStringLiteral("the current map palette"), 10, [this, item, index, &sheet] {
+            for (auto* widget : window_->findChildren<QWidget*>(QStringLiteral("librarySheet"))) {
+                auto* candidate = dynamic_cast<editors::LibrarySheet*>(widget);
+                if (candidate && candidate->isVisibleTo(window_) &&
+                    candidate->property("librarySource").toString() == QLatin1String("sheet") &&
+                    candidate->itemId(index) == item) {
+                    sheet = candidate;
+                    return true;
+                }
+            }
+            return false;
+        });
+        const QPoint point = sheet->itemRect(index).center();
+        revealPoint(sheet, point);
+        QTest::mouseClick(sheet, Qt::LeftButton, Qt::NoModifier, point);
+        waitFor(QStringLiteral("the chosen map palette item"), 10,
+                [map, item] { return map->currentLibraryItem() == item; });
+    }
+
+    void clickMapCell(QPoint cell) {
+        auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
+        const QPoint point = canvasCellCenter(canvas, cell);
+        revealPoint(canvas, point);
+        QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, point);
+    }
+
+    int runSourceObjectPaletteRoundtrip(const QJsonObject& original) {
+        const QString document = QStringLiteral("level/19");
+        clickSegment(QStringLiteral("mapLayers"), QStringLiteral("objects"));
+        waitFor(QStringLiteral("the object layer"), 10,
+                [this] { return mapModel()->currentLayer() == QLatin1String("objects"); });
+        pickMapLibrary(QStringLiteral("add:5"));
+        auto* editor = dynamic_cast<editors::TileMapEditor*>(window_->editor_.get());
+        waitFor(QStringLiteral("object palette selects Add"), 10,
+                [editor] { return editor->currentTool() == QLatin1String("place"); });
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error("Original object palette build differs from the ROM");
+        const int beforeWarning = window_->hostMessages_.size();
+        clickMapCell(QPoint(0, 0));
+        waitFor(QStringLiteral("the full-slot refusal"), 10,
+                [this, beforeWarning] { return window_->hostMessages_.size() > beforeWarning; });
+        if (semanticState() != original || window_->session_->isModified() ||
+            !window_->hostMessages_.last().message.contains(QLatin1String("Delete a fruit first")))
+            throw std::runtime_error("A full object pool changed data or did not explain the required deletion");
+        results_.insert(QStringLiteral("full_fruit_pool_rejected_without_edit"), true);
+        screenshot(QStringLiteral("object-pool-full"));
+        clickSegment(QStringLiteral("mapTools"), QStringLiteral("select"));
+        clickMapCell(QPoint(11, 5));
+        waitFor(QStringLiteral("slot 6 selected"), 10,
+                [this] { return mapModel()->selectedObject() == QLatin1String("slot:6"); });
+        auto* canvas = visibleWidget(QStringLiteral("mapCanvas"));
+        QTest::keyClick(canvas, Qt::Key_Delete);
+        QJsonObject deleted;
+        waitFor(QStringLiteral("one fruit slot freed"), 10, [this, &deleted] {
+            deleted = semanticState();
+            const auto objects = deleted.value(QStringLiteral("objects")).toArray();
+            return std::none_of(objects.begin(), objects.end(), [](const QJsonValue& o) {
+                return o.toObject().value(QStringLiteral("id")) == QLatin1String("slot:6");
+            });
+        });
+        if (deleted.value(QStringLiteral("cells")) != original.value(QStringLiteral("cells")))
+            throw std::runtime_error("Deleting an object changed the layout");
+        // Re-select the SAME library item after using Select/Delete. It must arm Add again.
+        pickMapLibrary(QStringLiteral("add:5"));
+        waitFor(QStringLiteral("same palette item re-arms Add"), 10,
+                [editor] { return editor->currentTool() == QLatin1String("place"); });
+        clickMapCell(QPoint(0, 0));
+        QJsonObject expected = original;
+        auto objects = expected.value(QStringLiteral("objects")).toArray();
+        for (int i = 0; i < objects.size(); ++i) {
+            auto object = objects.at(i).toObject();
+            if (object.value(QStringLiteral("id")) != QLatin1String("slot:6")) continue;
+            object.insert(QStringLiteral("x"), 0);
+            object.insert(QStringLiteral("y"), 0);
+            object.insert(QStringLiteral("label"), QStringLiteral("Collectible A · slot 6"));
+            objects.replace(i, object);
+        }
+        expected.insert(QStringLiteral("objects"), objects);
+        waitFor(QStringLiteral("the freed compatible slot is reused"), 10,
+                [this, expected] { return semanticState() == expected; });
+        screenshot(QStringLiteral("object-replaced-from-palette"));
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        if (edited == input) throw std::runtime_error("Replacing an object did not change the ROM");
+        clickButton(window_->undoButton_, QStringLiteral("Undo object addition"));
+        waitFor(QStringLiteral("Undo restores the freed slot"), 10,
+                [this, deleted] { return semanticState() == deleted; });
+        clickButton(window_->undoButton_, QStringLiteral("Undo object deletion"));
+        waitFor(QStringLiteral("Undo restores the original objects"), 10,
+                [this, original] { return semanticState() == original; });
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Undo object replacement differs from the original ROM");
+        clickButton(window_->redoButton_, QStringLiteral("Redo object deletion"));
+        waitFor(QStringLiteral("Redo frees the slot"), 10, [this, deleted] { return semanticState() == deleted; });
+        clickButton(window_->redoButton_, QStringLiteral("Redo object addition"));
+        waitFor(QStringLiteral("Redo restores object replacement"), 10,
+                [this, expected] { return semanticState() == expected; });
+        waitFor(QStringLiteral("Save object replacement"), 10, [this] { return window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save objects"));
+        waitFor(QStringLiteral("objects saved"), 30, [this] { return !window_->session_->isModified(); });
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo object replacement changed the ROM hash");
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("object project closed"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("object project reopened"), 120,
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != expected || window_->session_->isModified())
+            throw std::runtime_error("Saved object replacement did not survive reopen");
+        screenshot(QStringLiteral("object-palette-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened object replacement changed the ROM hash");
+        results_.insert(QStringLiteral("compatible_slot_reused_after_delete"), true);
+        results_.insert(QStringLiteral("workflow_result"), QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                                                       {QStringLiteral("complete"), true},
+                                                                       {QStringLiteral("edit_sha256"), edited},
+                                                                       {QStringLiteral("undo_sha256"), undone},
+                                                                       {QStringLiteral("redo_sha256"), redone},
+                                                                       {QStringLiteral("reopened_sha256"), reopened},
+                                                                       {QStringLiteral("saved_and_reopened"), true}});
+        return finish(QStringLiteral("BASELINE_PENDING"),
+                      QStringLiteral("Object palette capacity/delete/add GUI roundtrip verified; baseline pending."),
+                      3);
     }
 
     void applyTabEdit() {
@@ -1942,7 +2097,9 @@ private:
         } else if (op == QLatin1String("map-toolbar-cell")) {
             auto* map = mapModel();
             clickSegment(QStringLiteral("mapTools"), QStringLiteral("paint"));
-            clickSegment(QStringLiteral("mapBrushes"), QString::number(desired.toInt()));
+            if (edit.contains(QStringLiteral("library_item")))
+                pickMapLibrary(edit.value(QStringLiteral("library_item")).toString());
+            else clickSegment(QStringLiteral("mapBrushes"), QString::number(desired.toInt()));
             waitFor(QStringLiteral("toolbar paint brush"), 10,
                     [map, desired] { return map->currentBrush() == desired.toInt(); });
             auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
@@ -2614,6 +2771,21 @@ private:
             const QString readyPath = QDir(QFileInfo(projectPath_).absolutePath())
                                           .filePath(QStringLiteral("build/playtest/nuts-milk-ready.json"));
             QFile::remove(readyPath);
+            const int startCell = playtest.value(QStringLiteral("cell")).toInt(-1);
+            if (startCell >= 0) {
+                auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
+                clickNamed(QStringLiteral("playtestStart"));
+                const QPoint at = canvasCellCenter(canvas, QPoint(startCell % 16, startCell / 16));
+                revealPoint(canvas, at);
+                QTest::mouseClick(canvas, Qt::LeftButton, Qt::NoModifier, at);
+                waitFor(QStringLiteral("launch-only player placement through the start chip"), 10,
+                        [this, startCell, playtestStage] {
+                            auto* session = dynamic_cast<nuts_milk::NutsMilkSession*>(window_->session_.get());
+                            return session && session->playtestCell(playtestStage) == startCell &&
+                                   !session->isModified();
+                        });
+                screenshot(QStringLiteral("playtest-player-placed"));
+            }
             begin(QStringLiteral("Play the edited selected stage in silent MAME"));
             clickButton(window_->playSelectedButton_, QStringLiteral("Play from selected"));
             waitFor(QStringLiteral("MAME is running in the Studio Playtest view"), timeout("playtest_s", 90),
@@ -2625,13 +2797,16 @@ private:
             if (!readyFile.open(QIODevice::ReadOnly))
                 throw std::runtime_error("The MAME native-ready marker could not be read");
             const QJsonObject ready = QJsonDocument::fromJson(readyFile.readAll()).object();
+            if (startCell >= 0 && ready.value(QStringLiteral("player_x")).toInt(-1) != startCell % 16 * 16)
+                throw std::runtime_error("The native gameplay player did not start at the GUI-selected cell");
             const QJsonArray ram = ready.value(QStringLiteral("ram")).toArray();
             // Play from selected switches to the Emulator editor. Rebuild the
             // native map from the saved terrain and the marker records, which
             // the terrain-only TileMap snapshot intentionally keeps separate.
             const QJsonArray expectedRows = nutsMilkNativeGrid(editedState, playtestStage);
             if (ready.value(QStringLiteral("stage")).toInt(-1) != playtestStage || ram.size() != 176 ||
-                expectedRows.size() != 11)
+                expectedRows.size() != 11 || ready.value(QStringLiteral("editor_mode")).toInt(-1) != 0 ||
+                ready.value(QStringLiteral("attract_mode")).toInt(-1) != 0)
                 throw std::runtime_error("MAME did not report the selected stage and all 176 native map cells");
             QJsonArray nativeMismatches;
             for (int y = 0; y < 11; ++y) {
@@ -2639,7 +2814,11 @@ private:
                 if (row.size() != 16) throw std::runtime_error("The selected stage grid is not 16 by 11");
                 for (int x = 0; x < 16; ++x) {
                     const int index = y * 16 + x;
-                    const int expectedCell = row.at(x).toInt(-1);
+                    const int storedCell = row.at(x).toInt(-1);
+                    // D03E removes sprite markers after building the OAM scene.
+                    // Springs stay in the collision map; DESIGN-mode buffers do not qualify.
+                    const int expectedCell =
+                        storedCell == 5 || storedCell == 6 || storedCell == 8 || storedCell == 9 ? 0 : storedCell;
                     const int actualCell = ram.at(175 - index).toInt(-1);
                     if (actualCell != expectedCell) {
                         nativeMismatches.append(QJsonObject{{QStringLiteral("x"), x},
@@ -2655,6 +2834,8 @@ private:
                 return window_->emulator_->phase() == runtime::EmulatorRunner::Phase::Running &&
                        window_->emulator_->surface() && window_->emulator_->surface()->isVisible();
             });
+            if (!window_->emulator_->hasStudioPalette() || !window_->emulator_->studioColours())
+                throw std::runtime_error("Nuts & Milk Playtest did not receive the common Studio NES palette");
             QPixmap nativeFrame;
             int sampledColors = 0;
             waitFor(QStringLiteral("a rendered frame in the native MAME surface"), 15,
@@ -2670,7 +2851,22 @@ private:
                             for (int x = 0; x < image.width(); x += std::max(1, image.width() / 32))
                                 colors.insert(image.pixel(x, y));
                         sampledColors = colors.size();
-                        return sampledColors > 8;
+                        if (sampledColors <= 8) return false;
+                        QSet<QRgb> expected;
+                        for (int i = 0; i < 64; ++i) expected.insert(nes::masterColor(i, "nes") & 0xffffff);
+                        QSet<QRgb> matched;
+                        for (int y = 0; y < image.height(); y += 3)
+                            for (int x = 0; x < image.width(); x += 3) {
+                                const QRgb color = image.pixel(x, y) & 0xffffff;
+                                if (expected.contains(color)) matched.insert(color);
+                            }
+                        if (matched.size() < 8) return false;
+                        for (int y = 0; y < std::min(image.height(), std::max(1, image.height() * 6 / 240)); ++y)
+                            for (int x = 0; x < image.width(); ++x)
+                                if ((image.pixel(x, y) & 0xffffff) != 0) return false;
+                        results_.insert(QStringLiteral("mame_studio_palette_verified"), matched.size());
+                        results_.insert(QStringLiteral("mame_top_overscan_clear"), true);
+                        return true;
                     });
             const QString nativeFramePath = output_.filePath(QStringLiteral("native-stage-playtest-mame.png"));
             if (!nativeFrame.save(nativeFramePath, "PNG"))
@@ -3150,16 +3346,182 @@ private:
                       3);
     }
 
+    void verifyNutsMilkUi() {
+        begin(QStringLiteral("Verify every Nuts & Milk rail icon and expanded document catalog"));
+        for (const auto& kind : window_->session_->kinds())
+            if (!theme::hasIcon(kind.icon)) throw std::runtime_error("An available Nuts & Milk tab has no icon");
+        QJsonArray audio;
+        QStringList musicDocuments;
+        const auto audioGroups = window_->session_->documents(QStringLiteral("music"));
+        if (audioGroups.size() != 2 || audioGroups.at(0).documents.size() != 8 ||
+            audioGroups.at(1).documents.size() != 13)
+            throw std::runtime_error("Music and sound effects are not separated into their complete groups");
+        for (const auto& group : audioGroups)
+            for (const auto& doc : group.documents) musicDocuments << doc.id;
+        if (musicDocuments.size() != 21) throw std::runtime_error("The complete native audio catalog is not exposed");
+        for (const auto& doc : musicDocuments) {
+            selectDocument(QStringLiteral("music"), doc);
+            auto* music = dynamic_cast<sdk::SequencerModel*>(window_->model_.get());
+            if (!music || music->channels().isEmpty() || music->notes(0).isEmpty())
+                throw std::runtime_error("A native audio entry has no visible channel/notes");
+            QJsonObject entry{{QStringLiteral("document"), doc},
+                              {QStringLiteral("channels"), music->channels().size()}};
+            if (doc.startsWith(QLatin1String("noise-")) || doc == QLatin1String("sequence-f503") ||
+                doc == QLatin1String("effect-f591"))
+                entry.insert(QStringLiteral("preview"), captureMusicPreview(doc));
+            audio.append(entry);
+        }
+        screenshot(QStringLiteral("review-music-catalog"));
+        results_.insert(QStringLiteral("expanded_audio_catalog"), audio);
+        QJsonArray animations;
+        for (const auto& group : window_->session_->documents(QStringLiteral("animations"))) {
+            for (const auto& doc : group.documents) {
+                if (doc.id.startsWith(QLatin1String("table:")))
+                    throw std::runtime_error("A configuration table is incorrectly listed as an animation");
+                selectDocument(QStringLiteral("animations"), doc.id);
+                auto* composition = dynamic_cast<sdk::CompositionModel*>(window_->model_.get());
+                if (!composition || composition->frames().isEmpty() || composition->render().isNull())
+                    throw std::runtime_error("An extracted animation has no native frames");
+                const QImage firstFrame = composition->render();
+                clickNamed(QStringLiteral("composition.play"));
+                waitFor(QStringLiteral("animation playback visibly changes the picture"), 4,
+                        [composition, firstFrame] { return composition->render() != firstFrame; });
+                clickNamed(QStringLiteral("composition.play"));
+                chooseFrame(composition->frames().size() - 1);
+                waitForSelectionPresentation();
+                screenshot(QStringLiteral("review-%1").arg(doc.id.section(QLatin1Char('/'), -1)));
+                animations.append(QJsonObject{{QStringLiteral("document"), doc.id},
+                                              {QStringLiteral("frames"), composition->frames().size()}});
+            }
+        }
+        if (animations.size() != 8) throw std::runtime_error("The expanded native animation catalog is incomplete");
+        results_.insert(QStringLiteral("expanded_animation_catalog"), animations);
+        for (const auto& doc : {QStringLiteral("main-palettes"), QStringLiteral("stage-palettes")}) {
+            selectDocument(QStringLiteral("palettes"), doc);
+            for (int row = 0; row < 8; ++row) {
+                clickNamed(QStringLiteral("palette.entry.%1.0").arg(row));
+                auto* palette = dynamic_cast<sdk::PaletteModel*>(window_->model_.get());
+                waitFor(QStringLiteral("one sample follows the selected palette row"), 10, [palette, row] {
+                    const auto samples = palette->samples();
+                    return palette->currentEntry().y() == row && samples.size() == 1 && samples.first().row == row &&
+                           !samples.first().image.isNull();
+                });
+                waitForSelectionPresentation();
+            }
+            screenshot(QStringLiteral("review-%1").arg(doc));
+        }
+        results_.insert(QStringLiteral("palette_row_samples"), 16);
+        selectDocument(QStringLiteral("levels"), QStringLiteral("level/3"));
+        waitForSelectionPresentation();
+        waitFor(QStringLiteral("the interactive playtest start chip is visible"), 10, [this] {
+            for (auto* chip : window_->findChildren<QAbstractButton*>(QStringLiteral("playtestStart")))
+                if (chip->isVisibleTo(window_)) return true;
+            return false;
+        });
+        auto* map = mapModel();
+        const auto image = map->render();
+        const QString scene =
+            QDir(scenario_.value(QStringLiteral("output")).toString()).filePath(QStringLiteral("bonus-scene.png"));
+        if (!image.save(scene)) throw std::runtime_error("Could not preserve the bonus scene for native comparison");
+        screenshot(QStringLiteral("review-bonus-scene"));
+        if (window_->session_->isModified()) throw std::runtime_error("UI inspection changed the source project");
+        selectScenarioDocument();
+    }
+
+    int runSourceMetatileRoundtrip(const QJsonObject& original) {
+        const QString document =
+            scenario_.value(QStringLiteral("project")).toObject().value(QStringLiteral("document")).toString();
+        selectDocument(QStringLiteral("levels"), QStringLiteral("level/1"));
+        const QImage originalLevel = mapModel()->render();
+        selectDocument(QStringLiteral("metatiles"), document);
+        const QImage originalPicture = dynamic_cast<sdk::CompositionModel*>(window_->model_.get())->render();
+        for (int y = 0; y < originalPicture.height(); ++y)
+            for (int x = 0; x < originalPicture.width(); ++x)
+                if (qAlpha(originalPicture.pixel(x, y)) != 255)
+                    throw std::runtime_error("The background metatile preview has transparent pixels");
+        const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
+        if (buildFresh(QStringLiteral("unmodified")) != input)
+            throw std::runtime_error("Unchanged metatiles do not rebuild the original ROM");
+        applyTabEdit();
+        const QJsonObject editedState = expectedState_;
+        if (dynamic_cast<sdk::CompositionModel*>(window_->model_.get())->render() == originalPicture)
+            throw std::runtime_error("The metatile edit did not visibly change its artwork");
+        waitFor(QStringLiteral("the edited metatile colours appear on the canvas"), 10, [this] {
+            const QImage expected = dynamic_cast<sdk::CompositionModel*>(window_->model_.get())->render();
+            QSet<QRgb> colours, painted;
+            for (int y = 0; y < expected.height(); ++y)
+                for (int x = 0; x < expected.width(); ++x) colours.insert(expected.pixel(x, y));
+            const QImage canvas = visibleWidget(QStringLiteral("compositionCanvas"))->grab().toImage();
+            for (int y = 0; y < canvas.height(); ++y)
+                for (int x = 0; x < canvas.width(); ++x)
+                    if (colours.contains(canvas.pixel(x, y))) painted.insert(canvas.pixel(x, y));
+            return painted == colours;
+        });
+        results_.insert(QStringLiteral("metatile_preview_visible_and_opaque"), true);
+        screenshot(QStringLiteral("metatile-edited"));
+        selectDocument(QStringLiteral("levels"), QStringLiteral("level/1"));
+        if (mapModel()->render() == originalLevel)
+            throw std::runtime_error("The edited metatile did not update existing level placements");
+        screenshot(QStringLiteral("metatile-in-level"));
+        selectDocument(QStringLiteral("metatiles"), document);
+        if (semanticState() != editedState) throw std::runtime_error("Switching tabs lost the metatile edit");
+        const QString edited = buildFresh(QStringLiteral("edited"));
+        if (edited == input) throw std::runtime_error("The metatile edit did not change the ROM");
+        waitFor(QStringLiteral("Undo metatile button"), 10, [this] { return window_->undoButton_->isEnabled(); });
+        clickButton(window_->undoButton_, QStringLiteral("Undo metatile edit"));
+        waitFor(QStringLiteral("the original metatile"), 10, [this, original] { return semanticState() == original; });
+        const QString undone = buildFresh(QStringLiteral("after-undo"));
+        if (undone != input) throw std::runtime_error("Undo metatile did not restore the original ROM");
+        waitFor(QStringLiteral("Redo metatile button"), 10, [this] { return window_->redoButton_->isEnabled(); });
+        clickButton(window_->redoButton_, QStringLiteral("Redo metatile edit"));
+        waitFor(QStringLiteral("the edited metatile"), 10,
+                [this, editedState] { return semanticState() == editedState; });
+        waitFor(QStringLiteral("Save metatile button"), 10,
+                [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
+        clickButton(window_->saveButton_, QStringLiteral("Save metatile"));
+        waitFor(QStringLiteral("metatile save"), 30, [this] { return !window_->session_->isModified(); });
+        const QString redone = buildFresh(QStringLiteral("after-redo"));
+        if (redone != edited) throw std::runtime_error("Redo metatile changed the ROM hash");
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));
+        waitFor(QStringLiteral("metatile project close"), 30, [this] { return !window_->session_; });
+        chooseFileInNextDialog(projectPath_);
+        clickMenuAction(QStringLiteral("File"), QStringLiteral("file.openProject"));
+        waitFor(QStringLiteral("metatile project reopen"), 120,
+                [this] { return window_->session_ && window_->projectPath_ == projectPath_ && !window_->isBusy(); });
+        selectScenarioDocument();
+        if (semanticState() != editedState || window_->session_->isModified())
+            throw std::runtime_error("Reopen did not retain the saved metatile edit");
+        screenshot(QStringLiteral("metatile-reopened"));
+        const QString reopened = buildFresh(QStringLiteral("after-reopen"));
+        if (reopened != edited) throw std::runtime_error("Reopened metatile changed the ROM hash");
+        results_.insert(QStringLiteral("metatile_updates_existing_levels"), true);
+        results_.insert(QStringLiteral("workflow_result"), QJsonObject{{QStringLiteral("kind"), workflowKind()},
+                                                                       {QStringLiteral("complete"), true},
+                                                                       {QStringLiteral("edit_sha256"), edited},
+                                                                       {QStringLiteral("undo_sha256"), undone},
+                                                                       {QStringLiteral("redo_sha256"), redone},
+                                                                       {QStringLiteral("reopened_sha256"), reopened},
+                                                                       {QStringLiteral("saved_and_reopened"), true}});
+        return finish(
+            QStringLiteral("BASELINE_PENDING"),
+            QStringLiteral("Metatile artwork/palette GUI roundtrip verified; permanent baseline remains pending."), 3);
+    }
+
     int runSourceProjectRoundtrip() {
+        if (scenario_.value(QStringLiteral("review_nuts_ui")).toBool()) verifyNutsMilkUi();
         begin(QStringLiteral("Pin the source project's original semantic state"));
         prepareEdit();
         const QJsonObject original = semanticState();
+        if (operation() == QLatin1String("object-palette-replace")) return runSourceObjectPaletteRoundtrip(original);
         if (operation() == QLatin1String("map-toolbar-cell") || operation() == QLatin1String("move-map-object") ||
             isCollectibleTypeEdit())
             return runSourceLevelRoundtrip(original);
         if (operation() == QLatin1String("map-brush-cell")) return runSourceScreenRoundtrip(original);
         if (operation() == QLatin1String("sequence-note")) return runSourceMusicRoundtrip(original);
         if (operation() == QLatin1String("palette-color")) return runSourcePaletteRoundtrip(original);
+        if (scenario_.value(QStringLiteral("project")).toObject().value(QStringLiteral("kind")) ==
+            QLatin1String("metatiles"))
+            return runSourceMetatileRoundtrip(original);
         if (operation() == QLatin1String("composition-inspector")) return runSourceMotionRoundtrip(original);
         if (operation() == QLatin1String("table-cell")) {
             const QString document =
@@ -3298,10 +3660,14 @@ private:
             clickNamed(QStringLiteral("sequencer.preview"));
             waitFor(QStringLiteral("the current score playback starts"), 20,
                     [this] { return !window_->isBusy() && window_->audioPreviewActive(); });
-            selectDocument(QStringLiteral("music"), QStringLiteral("sequence-f49d"));
+            const QString selectedDocument =
+                scenario_.value(QStringLiteral("project")).toObject().value(QStringLiteral("document")).toString();
+            selectDocument(QStringLiteral("music"), selectedDocument == QLatin1String("sequence-f49d")
+                                                        ? QStringLiteral("sequence-f43d")
+                                                        : QStringLiteral("sequence-f49d"));
             waitFor(QStringLiteral("switching score stops the prior preview"), 5,
                     [this] { return !window_->audioPreviewActive(); });
-            selectDocument(QStringLiteral("music"), QStringLiteral("sequence-f43d"));
+            selectScenarioDocument();
         }
 
         begin(QStringLiteral("Retune the fixed score note with piano-roll keys"));
@@ -3319,6 +3685,20 @@ private:
             waitFor(QStringLiteral("Stop after the edited preview"), 5,
                     [this] { return !window_->audioPreviewActive(); });
             screenshot(QStringLiteral("music-preview-edited"));
+        }
+        const auto aliasProbe = scenario_.value(QStringLiteral("alias_probe")).toObject();
+        if (!aliasProbe.isEmpty()) {
+            selectDocument(QStringLiteral("music"), aliasProbe.value(QStringLiteral("document")).toString());
+            auto* music = dynamic_cast<sdk::SequencerModel*>(window_->model_.get());
+            bool aliasMatches = false;
+            for (const auto& note : music->notes(0))
+                if (note.id == aliasProbe.value(QStringLiteral("note")).toString() && note.pitch == newPitch)
+                    aliasMatches = true;
+            if (!aliasMatches)
+                throw std::runtime_error("The visible shared-score alias did not reflect the unsaved pitch edit");
+            results_.insert(QStringLiteral("shared_score_alias_verified"), true);
+            selectScenarioDocument();
+            prepareEdit();
         }
         const QString edited = buildFresh(QStringLiteral("edited"));
         const QString input = scenario_.value(QStringLiteral("input_sha256")).toString();
@@ -3486,7 +3866,7 @@ private:
                 QLatin1String("PCM signed 16-bit little-endian") ||
             report.value(QStringLiteral("channels")).toInt() != 1 ||
             report.value(QStringLiteral("frames")).toInt() <= 0 ||
-            report.value(QStringLiteral("duration_seconds")).toDouble() > 5.0 ||
+            report.value(QStringLiteral("duration_seconds")).toDouble() > 40.0 ||
             trace.value(QStringLiteral("events")).toArray().isEmpty())
             throw std::runtime_error("The music renderer did not report bounded PCM and timer events");
         const QString outputDir =

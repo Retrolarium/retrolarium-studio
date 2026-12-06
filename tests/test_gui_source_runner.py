@@ -66,7 +66,7 @@ class SourceGuiEvidenceTests(unittest.TestCase):
         suite = json.loads((TOOLS / "source_suites/nuts_milk_jp.json").read_text(encoding="utf-8"))
         self.assertEqual(
             {case["project"]["kind"] for case in suite["cases"]},
-            {"graphics", "screens", "palettes", "animations", "levels", "music"},
+            {"graphics", "screens", "palettes", "animations", "levels", "music", "metatiles"},
         )
         self.assertTrue(any(case.get("playtest") for case in suite["cases"]))
         for case in suite["cases"]:
