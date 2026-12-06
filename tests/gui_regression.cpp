@@ -3782,6 +3782,10 @@ private:
                 originalAudio.value(QStringLiteral("trace")).toObject().value(QStringLiteral("events")).toArray();
             const QJsonArray editedEvents =
                 editedAudio.value(QStringLiteral("trace")).toObject().value(QStringLiteral("events")).toArray();
+            bool stepParsed = false;
+            const int selectedStep = noteId.section(QLatin1Char(':'), -1).toInt(&stepParsed);
+            if (!stepParsed || selectedStep < 0)
+                throw std::runtime_error("The pinned audio note has no native score step");
             int changedEvents = 0;
             bool targetEventChanged = false;
             for (int i = 0; i < std::min(originalEvents.size(), editedEvents.size()); ++i) {
@@ -3791,7 +3795,7 @@ private:
                 const QJsonObject after = editedEvents.at(i).toObject();
                 targetEventChanged =
                     before.value(QStringLiteral("channel")).toString() == channel &&
-                    before.value(QStringLiteral("step")).toInt(-1) == 0 &&
+                    before.value(QStringLiteral("step")).toInt(-1) == selectedStep &&
                     after.value(QStringLiteral("score_byte")).toInt(-1) !=
                         before.value(QStringLiteral("score_byte")).toInt(-1) &&
                     after.value(QStringLiteral("period")).toInt(-1) != before.value(QStringLiteral("period")).toInt(-1);

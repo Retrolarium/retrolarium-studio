@@ -690,6 +690,41 @@
       "id": "nuts_milk_jp_object_palette",
       "revision_name": "Japan",
       "expected_rom_diff_offsets": [14717, 14722]
+    },
+    {
+      "artifact": "build/nuts-milk-edited.nes",
+      "artifact_size": 24592,
+      "edit": {
+        "channel": "triangle",
+        "new": 56,
+        "note": "triangle:1",
+        "old": 55,
+        "operation": "sequence-note"
+      },
+      "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+      "expected_sha256": null,
+      "id": "nuts_milk_jp_bonus_theme",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "project": {
+        "codec": "nuts-milk.level-records.v1",
+        "document": "sequence-f37b",
+        "editor": "SequencerEditor",
+        "kind": "music",
+        "name": "Nuts & Milk",
+        "platform": "NES",
+        "revision": "Japan"
+      },
+      "revision_name": "Japan",
+      "schema": "retrolarium.gui-regression",
+      "schema_version": 1,
+      "timeouts": {
+        "build_s": 900,
+        "open_s": 180,
+        "reopen_s": 180,
+        "save_s": 60
+      },
+      "verify_audio_preview": true,
+      "expected_rom_diff_offsets": [13198]
     }
   ]
 }

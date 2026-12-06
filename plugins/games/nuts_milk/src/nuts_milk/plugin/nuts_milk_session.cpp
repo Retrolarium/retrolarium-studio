@@ -152,10 +152,11 @@ std::unique_ptr<NutsMilkSession> NutsMilkSession::open(const sdk::ProjectFile& p
         QJsonParseError previewError;
         s->nativePreview_ = QJsonDocument::fromJson(preview.readAll(), &previewError).object();
         const auto& native = s->nativePreview_;
+        const int previewVersion = native.value(QStringLiteral("schema_version")).toInt();
         if (previewError.error != QJsonParseError::NoError ||
             native.value(QStringLiteral("schema")).toString() !=
                 QLatin1String("retrolarium.nuts-milk-native-preview") ||
-            native.value(QStringLiteral("schema_version")).toInt() != 3 ||
+            (previewVersion != 3 && previewVersion != 4) ||
             native.value(QStringLiteral("terrain")).toArray().size() != 4 ||
             native.value(QStringLiteral("sprites")).toArray().size() != 5 ||
             native.value(QStringLiteral("title_attributes")).toArray().size() != 64 ||
