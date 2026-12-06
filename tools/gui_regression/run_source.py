@@ -132,6 +132,8 @@ def run_case(args, suite: dict, recipe: dict, destination: Path) -> dict:
             str(repository / suite["descriptor"]),
             "--revision",
             suite["revision"],
+            "--rom",
+            str(rom_copy),
         ],
         env=env,
         capture_output=True,
@@ -141,6 +143,9 @@ def run_case(args, suite: dict, recipe: dict, destination: Path) -> dict:
     (case_dir / "prepare.stderr").write_bytes(prepared.stderr)
     if prepared.returncode:
         raise ValueError("Kit preparation failed; see prepare.stderr")
+    preparation = json.loads(prepared.stdout)
+    if preparation.get("status") != "ready" or not Path(native["project_path"]).is_file():
+        raise ValueError("Kit did not prepare a ready source project; see prepare.stdout")
     executable = gui.studio_executable(args.studio)
     exe_sha = gui.sha256_file(executable)
     # Hash source code as well as recording HEAD: integration may be uncommitted.
