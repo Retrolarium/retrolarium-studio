@@ -10868,6 +10868,14 @@ Open it as a regular ROM project without source files?</source>
         <source>Open the ROM</source>
         <translation>打开 ROM</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>打开构建文件夹</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>无法打开构建文件夹。</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

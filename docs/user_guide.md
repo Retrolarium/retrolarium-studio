@@ -222,6 +222,11 @@ exactly what each channel plays (one tick is one frame) and Listen renders it.
 Notes that come from a data table can be dragged to another pitch the table can
 hold; the rest are shown read-only.
 
+## Finding the built ROM
+
+After a successful build, **Open build folder** appears beside **Build** and
+in the **Run** menu. It opens the folder containing the last built ROM.
+
 ## Playtest
 
 Play builds the project and starts it from power-on. *Play from selected* starts

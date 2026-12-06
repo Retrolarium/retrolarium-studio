@@ -10917,6 +10917,14 @@ Als normales ROM-Projekt ohne Quelldateien öffnen?</translation>
         <source>Open the ROM</source>
         <translation>ROM öffnen</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>Build-Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>Der Build-Ordner konnte nicht geöffnet werden.</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

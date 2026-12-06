@@ -10917,6 +10917,14 @@ Abri-la como um projeto ROM comum sem arquivos-fonte?</translation>
         <source>Open the ROM</source>
         <translation>Abrir a ROM</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>Abrir pasta da compilação</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>Não foi possível abrir a pasta da compilação.</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

@@ -46,6 +46,7 @@ public:
     // When the last ROM was built and where ("14:05 · build/game.nes");
     // empty before the first build.
     QString lastBuild() const { return lastBuild_; }
+    QString buildArtifact() const override { return buildArtifact_; }
 
     // Whether the emulator is recording a demo now.
     bool isRecording() const { return recording_; }
@@ -138,6 +139,7 @@ private:
     void planned(const EmulatorPlan& plan, const QJsonObject& document);
 
     QString lastBuild_;
+    QString buildArtifact_;
     bool recording_ = false;
 };
 

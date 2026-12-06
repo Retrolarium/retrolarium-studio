@@ -506,6 +506,15 @@ void MainWindow::buildMenus() {
     connect(buildAction_, &QAction::triggered, this, [this] {
         if (session_ && session_->canBuild() && !isBusy()) session_->build();
     });
+    openBuildFolderAction_ = build->addAction(tr("Open build folder"));
+    openBuildFolderAction_->setVisible(false);
+    connect(openBuildFolderAction_, &QAction::triggered, this, [this] {
+        if (!session_) return;
+        const QFileInfo artifact(session_->buildArtifact());
+        if (!artifact.isFile() || !QDesktopServices::openUrl(QUrl::fromLocalFile(artifact.absolutePath()))) {
+            refuseAction(tr("Could not open the build folder."));
+        }
+    });
     playAction_ = build->addAction(tr("Play"));
     playAction_->setShortcut(QKeySequence(QStringLiteral("Ctrl+F5")));
     connect(playAction_, &QAction::triggered, this, [this] {
@@ -738,6 +747,12 @@ QWidget* MainWindow::buildToolbar() {
         }
     });
     actions->addWidget(buildButton_);
+    openBuildFolderButton_ = new QPushButton(tr("Open build folder"), bar);
+    openBuildFolderButton_->setProperty("size", QStringLiteral("large"));
+    openBuildFolderButton_->setFont(theme::font(theme::TextRole::Body, 12.5));
+    openBuildFolderButton_->setVisible(false);
+    connect(openBuildFolderButton_, &QPushButton::clicked, openBuildFolderAction_, &QAction::trigger);
+    actions->addWidget(openBuildFolderButton_);
     actions->addSpacing(4);
     playButton_ = new QPushButton(tr("Play"), bar);
     playButton_->setProperty("size", QStringLiteral("large"));
@@ -1119,6 +1134,7 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared) {
     // "Don't save" was said of the edits as they were: any edit since asks again.
     connect(session_->undoStack(), &QUndoStack::indexChanged, this, [this] { discardedSession_ = nullptr; });
     connect(session_.get(), &sdk::Session::selectedStartChanged, this, &MainWindow::updateActions);
+    connect(session_.get(), &sdk::Session::buildArtifactChanged, this, &MainWindow::updateActions);
     connect(
         session_.get(), &sdk::Session::documentRequested, this,
         [this](const QString& kind, const QString& document) {
@@ -2336,6 +2352,13 @@ void MainWindow::updateActions() {
     playSelectedButton_->setText(label.isEmpty() ? tr("Play from selected") : label);
     buildButton_->setEnabled(canBuild || busy);
     buildButton_->setText(busy ? tr("Cancel") : tr("Build"));
+    const QFileInfo artifact(open ? session_->buildArtifact() : QString());
+    const bool hasBuild = !artifact.filePath().isEmpty() && artifact.isFile();
+    openBuildFolderAction_->setVisible(hasBuild);
+    openBuildFolderAction_->setEnabled(hasBuild && !busy);
+    openBuildFolderButton_->setVisible(hasBuild);
+    openBuildFolderButton_->setEnabled(hasBuild && !busy);
+    openBuildFolderButton_->setToolTip(hasBuild ? QDir::toNativeSeparators(artifact.absolutePath()) : QString());
     playButton_->setEnabled(canPlay && !busy);
     playSelectedButton_->setEnabled(!start.isEmpty() && !busy);
     playSelectedButton_->setToolTip(start.isEmpty() ? tr("Pick a start point in an editor (F4)")

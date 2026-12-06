@@ -10966,6 +10966,14 @@ Open it as a regular ROM project without source files?</source>
         <source>Open the ROM</source>
         <translation>Открыть ROM</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>Открыть папку сборки</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>Не удалось открыть папку сборки.</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

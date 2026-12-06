@@ -171,6 +171,8 @@ void KitSession::buildThenPlan(std::function<void(bool)> next, bool force, const
         const QString path = artifact.value(QStringLiteral("path")).toString();
         lastBuild_ =
             QStringLiteral("%1 · %2").arg(QDateTime::currentDateTime().toString(QStringLiteral("HH:mm")), path);
+        buildArtifact_ = path.isEmpty() ? QString() : project_.resolve(path);
+        emit buildArtifactChanged();
         built(step, artifact);
         const QString sha256 = artifact.value(QStringLiteral("sha256")).toString();
         report(Severity::Info, QStringLiteral("build"),

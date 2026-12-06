@@ -10917,6 +10917,14 @@ Aprirla come un normale progetto ROM senza file sorgente?</translation>
         <source>Open the ROM</source>
         <translation>Apri la ROM</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>Apri cartella di compilazione</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>Impossibile aprire la cartella di compilazione.</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

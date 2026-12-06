@@ -10917,6 +10917,14 @@ L’ouvrir comme un projet ROM ordinaire sans fichiers sources ?</translation>
         <source>Open the ROM</source>
         <translation>Ouvrir la ROM</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>Ouvrir le dossier de compilation</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>Impossible d’ouvrir le dossier de compilation.</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

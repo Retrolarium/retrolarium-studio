@@ -44,6 +44,8 @@ public:
     // Build and play are long operations the plugin runs through host().
     virtual bool canBuild() const { return false; }
     virtual void build() {}
+    // Absolute path of the last successfully built ROM; empty before a build.
+    virtual QString buildArtifact() const { return {}; }
 
     // Playtesting. play() runs the game from power-on; playSelected() from
     // the start point chosen in an editor (a round, a spot on a map), which
@@ -74,6 +76,7 @@ signals:
     // Any document data changed; open editors re-render.
     void contentChanged();
     void selectedStartChanged();
+    void buildArtifactChanged();
     // An editor asks the window to open another document (queued: the
     // asking editor may be replaced).
     void documentRequested(const QString& kind, const QString& document);

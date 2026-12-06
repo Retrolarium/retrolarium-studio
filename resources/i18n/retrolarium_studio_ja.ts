@@ -10868,6 +10868,14 @@ Open it as a regular ROM project without source files?</source>
         <source>Open the ROM</source>
         <translation>ROM を開く</translation>
     </message>
+    <message>
+        <source>Open build folder</source>
+        <translation>ビルドフォルダーを開く</translation>
+    </message>
+    <message>
+        <source>Could not open the build folder.</source>
+        <translation>ビルドフォルダーを開けませんでした。</translation>
+    </message>
 </context>
 <context>
     <name>rl::shell::PickMovieDialog</name>

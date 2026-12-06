@@ -230,6 +230,7 @@ private:
     QToolButton* saveButton_ = nullptr;
     QToolButton* revertButton_ = nullptr;
     QPushButton* buildButton_ = nullptr;
+    QPushButton* openBuildFolderButton_ = nullptr;
     QPushButton* playButton_ = nullptr;
     ui::PrimaryButton* playSelectedButton_ = nullptr;
     QToolButton* pauseButton_ = nullptr;
@@ -285,6 +286,7 @@ private:
     QAction* patchAction_ = nullptr;
     QAction* resetAction_ = nullptr;
     QAction* buildAction_ = nullptr;
+    QAction* openBuildFolderAction_ = nullptr;
     QAction* playAction_ = nullptr;
     QAction* playSelectedAction_ = nullptr;
     QAction* pauseGameAction_ = nullptr;
