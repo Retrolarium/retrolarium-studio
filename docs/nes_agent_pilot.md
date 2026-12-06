@@ -36,6 +36,11 @@ add game adapters only where needed.
    From a fresh workspace, supply only the authorized original ROM and tracked
    sources/configuration, split the private assets and assemble the same ROM.
    Previously generated source/assets must not be hidden build prerequisites.
+   Also build one understood fixed-width assembly edit and one extracted-asset
+   edit separately. Each must reach the output; exact verification must reject
+   it, then pass again after restoration. Ordinary builds must not re-split and
+   silently erase edits. Follow the integration guide's
+   [maintained build checks](adding_game.md#make-the-maintained-build-usable-before-integration).
 3. Add the descriptor/profile, native resource codec/build integration and Kit
    view declaration needed for this resource. The ordinary Studio session uses
    existing universal editors through the normal game/project adapter.
@@ -57,18 +62,20 @@ Tkinter/editor application is not a deliverable.
 
 ## Success criteria
 
-| Check        | Evidence required                                                                                       |
-| ------------ | ------------------------------------------------------------------------------------------------------- |
-| Source       | Tracked assembly/configuration plus the supplied ROM can reproduce the complete original image exactly  |
-| Split assets | Fresh asset extraction is repeatable and required payloads are correctly consumed by the build          |
-| Studio       | The declared resource opens and edits through normal widgets, saves and reopens correctly               |
-| Edited build | Studio produces a new ROM containing the intended resource change; unrelated semantics remain unchanged |
-| Undo         | Reverting the edit and rebuilding reproduces the complete original ROM hash                             |
+| Check        | Evidence required                                                                                             |
+| ------------ | ------------------------------------------------------------------------------------------------------------- |
+| Source       | Tracked assembly/configuration plus the supplied ROM can reproduce the complete original image exactly        |
+| Source edits | An intentional assembly edit reaches the ROM, is rejected by exact verification, and can be reverted exactly  |
+| Split assets | Fresh asset extraction is repeatable and required payloads are correctly consumed by the build                |
+| Asset edits  | An extracted-asset edit reaches the ROM without implicit re-extraction; restoration returns the original hash |
+| Studio       | The declared resource opens and edits through normal widgets, saves and reopens correctly                     |
+| Edited build | Studio produces a new ROM containing the intended resource change; unrelated semantics remain unchanged       |
+| Undo         | Reverting the edit and rebuilding reproduces the complete original ROM hash                                   |
 
-All five are required for pilot success. Opening a document, emitting assembly,
-showing a proposed command or reporting a changed hash alone is insufficient.
-Missing tools/ROMs or an unexecuted GUI step remain incomplete; do not report
-PASS from the model's own description of its work.
+All checks in the table are required for pilot success. Opening a document,
+emitting assembly, showing a proposed command or reporting a changed hash alone
+is insufficient. Missing tools/ROMs or an unexecuted GUI step remain incomplete;
+do not report PASS from the model's own description of its work.
 
 One witnessed local end-to-end run establishes the pilot's functional result. It
 does not approve a permanent GUI baseline or a `source-1.0` release. When

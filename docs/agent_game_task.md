@@ -35,7 +35,11 @@ is complete. Existing repositories retain their tags and release sequence.
 2. Use suitable existing source, or bootstrap conservative source through the
    supported disassembler. Rebuild every intended revision byte for byte before
    annotation. Record complete input/output hashes, source identity, toolchain
-   and command.
+   and command. Qualify the ordinary build with one fixed-width source edit and
+   one extracted asset edit: each reaches the output, exact verification fails
+   for the edit, and restoration returns the original hash. Use a fresh
+   tracked-file export; splitting overwrites assets and must not run implicitly
+   during build.
 3. Map owned routines, RAM, tables, pointers and revision differences. Annotate
    confirmed behavior with useful symbols/comments; keep hypotheses explicit.
    Preserve emitted bytes and comply with the shared 40-character label limit or
@@ -51,6 +55,10 @@ is complete. Existing repositories retain their tags and release sequence.
 6. Implement extract/validate/build in Kit and prove unchanged plus controlled
    edited outputs. Add descriptor/profile/views/catalog support with verified
    source identity. Change Core/Disassembler only for needed reusable behavior.
+   Distinguish exact ROM verification from Studio artifact currentness. Check
+   profile placement against build symbols where applicable, plus a combined
+   source/document edit that preserves independent changes and detects
+   conflicts.
 7. Add Studio plugin/models using existing editors and Host/session contracts.
    Verify atomic Undo/Redo, save/reopen, correct previews, limits and scaling.
 8. Add scoped synthetic checks and applicable local GUI scenarios for every

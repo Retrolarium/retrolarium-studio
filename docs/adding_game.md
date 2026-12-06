@@ -69,9 +69,53 @@ input/output hashes and sizes, source identity, toolchain and command in compact
 local evidence. Check the full container, not just its payload. Never modify the
 reference ROM to fit a guessed revision.
 
-**Stage complete:** intended revision builds match exactly; missing inputs and
-unsupported mappings are explicit. A check of only present ROMs is not evidence
-for absent revisions.
+### Make the maintained build usable before integration
+
+An exact rebuild is necessary but does not establish an editable source project.
+Use the compact layout in the [source standard](source_project_standard.md):
+maintained assembly in `src/`, linker/native configuration in `config/`, an
+asset manifest and ignored extracted payloads under `assets/`, and ignored
+outputs in `build/`. A directory called `generated` must not be the only home of
+hand-maintained code. Keep one documented source build interface; select a
+revision entry even when there is currently only one revision.
+
+Define these commands distinctly:
+
+| Operation                   | Contract                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Split                       | Validate the reference ROM and extract private assets; clearly warn that repeating it overwrites asset edits            |
+| Build                       | Assemble the current source and existing extracted assets, including intentional edits; never silently split/reset them |
+| Exact verify                | Build and compare the complete output with the declared original ROM; deliberate changes must fail this check           |
+| Studio prepare/build/verify | Prepare a separate project, build its documents and check artifact currentness; a changed current artifact can be valid |
+
+Use the Kit-verified assembler/linker, portable directory operations and a
+predictable output path. For ca65, retain `.dbg`, `.lbl`, `.map` and `.lst`
+outputs useful for debugging and profile placement checks. Avoid a second
+Makefile using unrelated system tools or a giant manual dependency list; a small
+always-rebuild recipe can be appropriate for a small game.
+
+Run the following in a fresh tracked-file export or clone with no old build
+products, prepared projects or previously extracted payloads:
+
+1. Supply only the hash-matched private ROM; split, build and verify the exact
+   full image.
+2. Make one understood, fixed-width assembly change. Build must contain that
+   change, exact verification must reject it, and reverting must restore the
+   original hash.
+3. Change one extracted asset without changing its size. Build must consume the
+   edit; exact verification must reject it. Restore the asset and verify again.
+4. Confirm missing assets, missing/mismatched required ROMs and unsupported
+   revisions fail clearly. Revision checks must not silently count absent inputs
+   as verified.
+
+Choose these as ordinary functional checks, not a broad suite. Keep mutation
+examples and evidence private when they contain game data. A successful build
+that ignored the edit is a failure, even if its output matches the original.
+
+**Stage complete:** intended revision builds match exactly, controlled source
+and extracted-asset edits survive ordinary builds, and restoration returns the
+original hash. Missing inputs and unsupported mappings are explicit. A check of
+only present ROMs is not evidence for absent revisions.
 
 ## 2. Annotate and hand off maintained source
 
@@ -101,6 +145,12 @@ require a RAM encyclopedia, a report per format, a permanent renaming ledger or
 replay of old Ghidra passes. Direct assembly is authoritative after handoff.
 Relocation/runtime evidence is required for claims being made, not as an
 automatic historical milestone for every game.
+
+Name confirmed structure fields and constants where they improve actual reads
+and writes, not just in an unused RAM include. Qualify shared scratch by its
+routine/phase lifetime. Give important state-machine branches meaningful names;
+address-based local labels may remain where they aid navigation. Check register
+effects, coordinate units and fixed placement while making bounded changes.
 
 **Stage complete:** reviewed source remains byte-identical and editable resource
 contracts are understood or explicitly read-only. Source preparation ends here
@@ -145,6 +195,28 @@ Choose the supported integration mode deliberately. Flicky/Alien Soldier use
 and generated-project builds. Do not create a snapshot factory merely by copying
 another game. Prove a controlled edit is actually serialized, not just that the
 unchanged assembly builds.
+
+For source-backed adapters, verify the original input identity independently of
+the assembled output. An intentional code change produces a new hash; trying to
+recognize that result only as the unchanged original rejects valid source
+editing. Keep normal input, snapshot and codec identity checks intact. If a
+post-assembly resource writer uses an original-ROM baseline, apply reviewed
+document changes while preserving independent source changes, reject conflicting
+writes and enforce the supported layout/container contract. Exercise a combined
+code-plus-document edit; an unchanged source alone does not test this path.
+
+Document the boundary between root extracted assets and a Studio project's own
+snapshot/documents. Snapshot preparation must not be presented as the ordinary
+source build if it re-extracts assets from the original. Source refresh must
+preserve compatible saved edits and report incompatible baselines.
+
+Bind fixed profile offsets/sizes to source symbols or equivalent build-derived
+facts where available. For ca65, `rltool profile tables --check` can use
+`config/profile_tables.json`: byte-table entries bind by name; an entry with
+`resource` compares its label/span with that resource's `file_offset`/`size`.
+Include revision overrides. A negative check with an intentionally shifted
+profile field confirms the binding is exercised. Do not copy asset byte tables
+into source/Kit merely to make a placement check self-contained.
 
 Use normal `rltool studio inspect`, `validate`, `build` and `verify` on the
 prepared project. Maintain source/script identity and consent checks. Record any
@@ -257,6 +329,17 @@ actual checks and pending limits. Full reports, ROMs, extracted assets,
 generated game documents and captures stay local. Update README/editing guidance
 and [game status](game_status.md); do not generate a source-history report
 bundle.
+
+Review README from a fresh user's perspective: prerequisites and a compatible
+Kit identity, exact ROM revision/name/hash, split/build/verify commands, output
+paths, a short clickable source map, an intentional source-edit example, the
+Studio entry point and remaining limits. Include the split overwrite warning and
+the distinction between exact verification and project currentness. Keep
+investigation/rewrite history out of the main setup instructions. Add portable
+text/line-ending settings. AGENTS.md links to the guide and states lasting
+maintenance rules; remove stale task restrictions such as "local-only" after an
+authorized publication changes that state. Publication remains governed by the
+current user task.
 
 Wait for relevant CI, including GitHub-only security checks. A green source
 pipeline does not establish acceptance of an untested installer/platform.

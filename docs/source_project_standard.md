@@ -149,6 +149,26 @@ not create empty placeholder targets. `verify-revisions` must distinguish
 missing inputs from verified revisions, even if a local convenience mode checks
 only present ROMs.
 
+`build` consumes current maintained source and extracted assets. It must not
+silently run extraction or substitute a fresh Studio snapshot. `split` warns
+that it overwrites asset edits. Exact `verify` compares against the original
+image; Studio `verify` checks project/artifact currentness and may accept a
+deliberately edited ROM. Keep those guarantees and command names distinct.
+
+Qualify the build with one intentional source edit and one extracted-asset edit,
+in addition to an unchanged rebuild: each edit reaches the output, exact
+verification rejects it, and restoration reproduces the original hash. Use a
+fresh tracked-file export/clone to exclude hidden generated prerequisites. The
+[integration guide](adding_game.md#make-the-maintained-build-usable-before-integration)
+describes the checks and the source/document merge boundary.
+
+For fixed native layouts, bind applicable profile spans to assembled symbols and
+check drift. Preserve existing input/snapshot/codec identity checks while
+allowing intentional source changes. Do not require the assembled edited image
+to have the original input's hash. Keep essential debugger outputs and portable
+text settings; maintained code belongs in `src/`, generated payloads/outputs in
+ignored paths.
+
 ## Catalog and release metadata
 
 After coordinated source/Kit/Studio acceptance, use the final source commit for

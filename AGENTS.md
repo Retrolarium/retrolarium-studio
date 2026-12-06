@@ -60,6 +60,9 @@ The catalog's commit/content hash is the source identity used by Open ROM.
   directly with repeatable asset extraction and exact builds. Historical
   reconstruction milestones, Tkinter editors and large audit/report collections
   are not new-project prerequisites. Existing-tag migration is a separate task.
+  Ordinary builds must preserve intentional source and extracted-asset edits;
+  exact verification and Studio artifact currentness are separate checks. Use
+  the integration guide's fresh-workspace build acceptance before handoff.
 - Keep native resource ownership, units, pointer bases and capacities explicit
   in the profile/codec/source. A large separate format document is optional; an
   understood writable contract is required. Preserve shared aliases and

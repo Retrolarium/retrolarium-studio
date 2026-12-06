@@ -224,8 +224,8 @@ hold; the rest are shown read-only.
 
 ## Finding the built ROM
 
-After a successful build, **Open build folder** appears beside **Build** and
-in the **Run** menu. It opens the folder containing the last built ROM.
+After a successful build, **Open build folder** appears beside **Build** and in
+the **Run** menu. It opens the folder containing the last built ROM.
 
 ## Playtest
 
