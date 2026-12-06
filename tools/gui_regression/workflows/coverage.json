@@ -90,15 +90,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -166,15 +166,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -242,15 +242,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -360,15 +360,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -436,15 +436,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -512,15 +512,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -648,15 +648,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -736,15 +736,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -869,15 +869,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -957,15 +957,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1091,15 +1091,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1183,15 +1183,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1275,15 +1275,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1409,15 +1409,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1549,15 +1549,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1689,15 +1689,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1829,15 +1829,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1969,15 +1969,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2109,15 +2109,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2249,15 +2249,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2377,15 +2377,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2457,15 +2457,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2537,15 +2537,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2659,15 +2659,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2739,15 +2739,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2819,15 +2819,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2941,15 +2941,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3021,15 +3021,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3101,15 +3101,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3231,15 +3231,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3388,15 +3388,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3500,15 +3500,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3612,15 +3612,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3766,15 +3766,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3878,15 +3878,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3990,15 +3990,15 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "7653f1643e9f7f2504fe548c13a8feea6f308e4e6a5bf27155c7076203235294"
+                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "21426c745210b02d9e66d51944a978446606dd2ac02a3d6527d90cda3c741b1b"
+                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "bcb164d3fb92afe8d3da7e1dcafefa1818c13aea76bf9542dc13772a946253c0"
+                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
