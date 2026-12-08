@@ -526,7 +526,18 @@ private:
                 if (!open)
                     open = findButton(dialog, QString(), saving ? QStringLiteral("Save") : QStringLiteral("Open"));
                 if (!open) throw std::runtime_error("The Qt file dialog has no appropriate accept button");
-                QTest::mouseClick(open, Qt::LeftButton, Qt::NoModifier, open->rect().center());
+                const QPointer<QFileDialog> pending = dialog;
+                if (open->isEnabled()) {
+                    QTest::mouseClick(open, Qt::LeftButton, Qt::NoModifier, open->rect().center());
+                } else {
+                    // Qt's file-system model can leave Open disabled for a
+                    // typed absolute path. Return in the filename field uses
+                    // the normal dialog validation without a direct accept().
+                    note(QStringLiteral("file-dialog-submit"), QStringLiteral("filename Return"));
+                    QTest::keyClick(name, Qt::Key_Return);
+                }
+                waitFor(QStringLiteral("the file dialog submission"), 10,
+                        [pending] { return !pending || !pending->isVisible(); });
                 return;
             }
             if (patchConfirmationExpected_ && modal->windowTitle() == QLatin1String("Create IPS patch") &&
@@ -2135,10 +2146,11 @@ private:
             QTest::mouseClick(sheet, Qt::LeftButton, Qt::NoModifier, pick);
             waitFor(QStringLiteral("paint brush"), 10, [map, item] { return map->currentLibraryItem() == item; });
             auto* editor = dynamic_cast<editors::TileMapEditor*>(window_->editor_.get());
-            if (editor && editor->currentTool() != QLatin1String("place")) {
-                clickSegment(QStringLiteral("mapTools"), QStringLiteral("place"));
-                waitFor(QStringLiteral("place tool"), 10,
-                        [editor] { return editor->currentTool() == QLatin1String("place"); });
+            const QString tool = map->brushes().isEmpty() ? QStringLiteral("place") : QStringLiteral("paint");
+            if (editor && editor->currentTool() != tool) {
+                clickSegment(QStringLiteral("mapTools"), tool);
+                waitFor(QStringLiteral("map library tool %1").arg(tool), 10,
+                        [editor, tool] { return editor->currentTool() == tool; });
             }
             auto* canvas = qobject_cast<editors::MapCanvas*>(visibleWidget(QStringLiteral("mapCanvas")));
             const QPoint at = canvasCellCenter(

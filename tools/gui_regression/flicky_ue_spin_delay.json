@@ -28,7 +28,14 @@
     "frame": 0,
     "field": "delay",
     "old": 5,
-    "new": 6
+    "new": 6,
+    "state_changes": [
+      {
+        "path": ["frame_sequence"],
+        "old": ["6 ticks", "6 ticks", "6 ticks", "6 ticks"],
+        "new": ["7 ticks", "7 ticks", "7 ticks", "7 ticks"]
+      }
+    ]
   },
   "artifact": "build/flicky-edited.bin",
   "flow": [

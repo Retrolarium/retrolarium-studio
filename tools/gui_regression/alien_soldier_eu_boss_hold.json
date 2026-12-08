@@ -28,7 +28,14 @@
     "frame": 0,
     "field": "frames",
     "old": 32,
-    "new": 33
+    "new": 33,
+    "state_changes": [
+      {
+        "path": ["frame_sequence", "0"],
+        "old": "33 frames",
+        "new": "34 frames"
+      }
+    ]
   },
   "artifact": "build/alien-soldier-edited.bin",
   "flow": [
