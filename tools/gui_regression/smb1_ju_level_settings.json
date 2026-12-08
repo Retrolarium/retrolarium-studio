@@ -26,7 +26,6 @@
   "edit": {
     "operation": "inspector-field",
     "field": "timer",
-    "old": "400",
     "new": "300"
   },
   "artifact": "build/smb1-ju-edited.nes",
@@ -63,13 +62,11 @@
   "switch_documents": ["ground_1", "ground_6"],
   "baseline": {
     "method": "Reviewed GUI screenshots and exact semantic persistence; three independent builds equal an independently byte-patched input ROM",
-    "source_locator": "ground_6 first header: timer selector bits 01 to 10, other six bits unchanged",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 9886,
-        "before": 80,
-        "after": 144
+        "offset": 9886
       }
     ]
   }

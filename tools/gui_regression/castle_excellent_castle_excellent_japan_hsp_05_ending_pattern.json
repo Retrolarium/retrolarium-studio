@@ -27,12 +27,10 @@
     "operation": "map-brush-cell",
     "x": 1,
     "y": 3,
-    "old": 56,
     "new": 57,
     "object_labels": [
       {
         "id": "cell:97",
-        "old": "1, 3 \u00b7 $38",
         "new": "1, 3 \u00b7 $39"
       }
     ]
@@ -71,14 +69,12 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Ending name table first written tile from the fixed GUI recipe; every attribute preserved",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 62577,
-        "before": 56,
-        "after": 57
+        "offset": 62577
       }
     ]
   }

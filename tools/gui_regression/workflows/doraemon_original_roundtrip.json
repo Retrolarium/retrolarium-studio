@@ -27,7 +27,6 @@
     "operation": "map-brush-cell",
     "x": 0,
     "y": 0,
-    "old": 60,
     "new": 50,
     "library_item": "block:50"
   },

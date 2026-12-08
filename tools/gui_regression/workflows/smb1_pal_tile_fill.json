@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 24,
     "region_sha256": "74d792be8f39bef304a855ee84a935b1aaceaaa252d31c0feefe5250484daeb0"
@@ -71,14 +70,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed original and all three reopened tile 00 views: connected 24-pixel top-left pen 0 region becomes red pen 1, remaining yellow and green tile pixels and all other atlas tiles are retained. Exact full-resource comparison and independently predicted complete ROM agree across three isolated projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_changed_byte_count": 8,
     "rom_affected_range": {
       "start": 32784,
-      "end": 32792,
-      "before_sha256": "9d99d2981cb3f30da1cfd6cda5617669d9b4d05271b01762e12a5e90188e018e",
-      "after_sha256": "275493218f56c00f099314d4d9a895af16cf95efac4412d733fd6effe9231851"
+      "end": 32792
     }
   }
 }

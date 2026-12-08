@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 19,
     "region_sha256": "6a198d2c8bf57718fc9bff9873ec43f6c8beb5c05e98e74d35ed7cf145dcdbb6"
@@ -70,14 +69,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Castle Excellent Japan CHR bank 0 tile zero: before has the fixed connected black region; all three reopened views show the Fill tool selected and exactly this 19-pixel left/top component in purple pen one. The disconnected black regions, blue/white face pixels and remaining atlas tiles stay intact. Exact saved resource comparison and independently encoded original NES bitplanes match the full predicted ROM, with every unrelated workspace document unchanged.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 8,
     "rom_affected_range": {
       "start": 32784,
-      "end": 32792,
-      "before_sha256": "20376c4c1c02e9da418f41cf268d12bb77ba49ccbb46ed04a70a3869c7b03241",
-      "after_sha256": "c75f3d3da4583d81f7b36330e419d69f862203651c2ce7c6663a484f5fee5937"
+      "end": 32792
     }
   }
 }

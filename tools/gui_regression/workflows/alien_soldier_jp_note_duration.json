@@ -27,7 +27,6 @@
     "operation": "sequence-length",
     "channel": "0",
     "note": "0:23:5",
-    "old": 30,
     "new": 31,
     "pitch": 22
   },
@@ -70,14 +69,12 @@
   "coverage_check": "editor_change_note_duration",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Sound_SFX_41 FM5: before and all three reopened screenshots retain the same selected terminal note row and start; the white note bar extends by one four-pixel grid tick after the edit, while the first short note and effect header remain intact. Full semantic snapshots prove note 0:23:5 stays at start 5, pitch 22 and changes length 30 to 31. Independent SMPS scheduling, exact payload-byte resource change, all other content files and the full revision-specific checksum ROM prediction agree.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 1,
     "rom_affected_range": {
       "start": 616478,
-      "end": 616479,
-      "before_sha256": "9652595f37edd08c51dfa26567e6cd76e6fa2709c3e578478ca398d316837a7a",
-      "after_sha256": "ffe679bb831c95b67dc17819c63c5090d221aac6f4c7bf530f594ab43d21fa1e"
+      "end": 616479
     }
   }
 }

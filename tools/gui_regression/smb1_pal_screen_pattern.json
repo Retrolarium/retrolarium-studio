@@ -9,13 +9,11 @@
   "expected_sha256": "4c5da5ff2fd1c1afa6eac06c96bb8937929fd1319bf576e37b2caddebbaab0f9",
   "baseline": {
     "method": "Reviewed GUI snapshots and both derived status resource views; three independent builds match a separately byte-patched input ROM",
-    "source_locator": "Status packet first PPU command at $2043; first tile follows its three-byte header, M to N",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 1893,
-        "before": 22,
-        "after": 23
+        "offset": 1893
       }
     ]
   },
@@ -39,13 +37,11 @@
     "operation": "map-brush-cell",
     "x": 3,
     "y": 2,
-    "old": 22,
     "new": 23,
     "object_labels": [
       {
         "id": "cell:67",
-        "old": "3, 2 · $16",
-        "new": "3, 2 · $17"
+        "new": "3, 2 \u00b7 $17"
       }
     ]
   },

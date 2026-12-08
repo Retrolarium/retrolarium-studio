@@ -27,7 +27,6 @@
     "operation": "sequence-length",
     "channel": "0",
     "note": "0:33",
-    "old": 12,
     "new": 13,
     "pitch": 72
   },
@@ -57,14 +56,12 @@
   "coverage_check": "editor_change_note_duration",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed original and all three reopened Player ready screenshots: Square 1 step 34 stays C6, duration changes from 12 to 13 frames, preceding notes and second channel remain in place. Independent complete resources and full-ROM prediction match all three isolated projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 24592,
     "rom_changed_byte_count": 1,
     "rom_affected_range": {
       "start": 13230,
-      "end": 13231,
-      "before_sha256": "ef6cbd2161eaea7943ce8693b9824d23d1793ffb1c0fca05b600d3899b44c977",
-      "after_sha256": "9d1e0e2d9459d06523ad13e28a4093c2316baafe7aec5b25f30eba2e113599c4"
+      "end": 13231
     }
   }
 }

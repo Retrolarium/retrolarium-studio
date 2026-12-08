@@ -9,13 +9,11 @@
   "expected_sha256": "987d4e80e51c558131443d40188fef3fbdbb834e07bd1bf493ba222ca07c0cd9",
   "baseline": {
     "method": "Reviewed GUI snapshots and serialized resources; three independent builds match a separately byte-patched input ROM",
-    "source_locator": "Profile world.physics_file_offset; first jump_gravity value, PAL 48 to 49",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 13364,
-        "before": 48,
-        "after": 49
+        "offset": 13364
       }
     ]
   },
@@ -39,7 +37,6 @@
     "operation": "table-cell",
     "row": 0,
     "column": 1,
-    "old": "48",
     "new": "49"
   },
   "artifact": "build/smb1-pal-edited.nes",

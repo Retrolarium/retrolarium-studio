@@ -27,7 +27,6 @@
     "operation": "sequence-note",
     "channel": "1",
     "note": "1:67:48",
-    "old": 64,
     "new": 65
   },
   "artifact": "build/alien-soldier-edited.bin",
@@ -66,14 +65,12 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Original Sound_BGM_81 channel 1 (sequence $30, transpose +1), pinned source byte 67: pitched token $C0 to $C1, editor pitch 64 to 65; following duration 3 and all headers/flow/instruments unchanged; independently recomputed big-endian checksum of [0x200,0x60002) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 545449,
-        "before": 192,
-        "after": 193
+        "offset": 545449
       }
     ]
   }

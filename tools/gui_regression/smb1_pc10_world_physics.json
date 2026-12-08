@@ -27,7 +27,6 @@
     "operation": "table-cell",
     "row": 0,
     "column": 1,
-    "old": "32",
     "new": "33"
   },
   "artifact": "build/smb1-pc10-edited.nes",
@@ -65,13 +64,11 @@
   "artifact_size": 49168,
   "baseline": {
     "method": "Manual source/resource and before/after GUI screenshot review; three independent builds match a separate one-byte ROM oracle",
-    "source_locator": "First jump-gravity value at revision profile physics offset",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 49168,
     "rom_differences": [
       {
-        "offset": 13364,
-        "before": 32,
-        "after": 33
+        "offset": 13364
       }
     ]
   }

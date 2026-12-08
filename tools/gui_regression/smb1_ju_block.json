@@ -62,9 +62,7 @@
     "method": "Reviewed GUI edit, three clean runs, exact ROM-byte diff and FCEUX frame comparison",
     "rom_differences": [
       {
-        "offset": 9888,
-        "before": 7,
-        "after": 6
+        "offset": 9888
       }
     ]
   },

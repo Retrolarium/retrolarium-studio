@@ -38,6 +38,10 @@ _display_spec = importlib.util.spec_from_file_location(
 display_profiles = importlib.util.module_from_spec(_display_spec)
 _display_spec.loader.exec_module(display_profiles)
 
+_recipe_spec = importlib.util.spec_from_file_location("retrolarium_gui_recipe", Path(__file__).with_name("recipe.py"))
+recipe = importlib.util.module_from_spec(_recipe_spec)
+_recipe_spec.loader.exec_module(recipe)
+
 STUDIO_ROOT = Path(__file__).resolve().parents[2]
 KIT_ROOT = STUDIO_ROOT.parent / "retrolarium-kit"
 CORE_ROOT = STUDIO_ROOT.parent / "retrolarium-core"
@@ -93,6 +97,10 @@ def validate_scenario(scenario: dict) -> dict:
     edit = scenario["edit"]
     if not isinstance(edit, dict):
         raise ValueError("edit must be an object with a fixed GUI operation")
+    if "new_transform" in edit:
+        recipe.validate_transform(edit["new_transform"])
+        if "new" in edit:
+            raise ValueError("A recipe uses either an explicit replacement or a transformation")
     library_item = edit.get("library_item")
     if library_item is not None and (not isinstance(library_item, str) or not library_item):
         raise ValueError("library_item must be a nonempty fixed card ID")
@@ -124,14 +132,22 @@ def validate_scenario(scenario: dict) -> dict:
         if address in addresses:
             raise ValueError("coupled state change paths must be unique")
         addresses.add(address)
-        if "old" not in change or "new" not in change or change["old"] == change["new"]:
-            raise ValueError("coupled state changes must pin distinct old and new values")
+        if "new_transform" in change:
+            recipe.validate_transform(change["new_transform"])
+            if "new" in change:
+                raise ValueError("A coupled change uses either a replacement or a transformation")
+        if ("new" not in change and "new_transform" not in change) or (
+            "old" in change and "new" in change and change["old"] == change["new"]
+        ):
+            raise ValueError("coupled state changes must declare a distinct replacement or transformation")
     if edit.get("operation") == "tile-fill":
-        if any(type(edit.get(key)) is not int for key in ("tile", "x", "y", "old", "new", "region_count")):
+        if any(type(edit.get(key)) is not int for key in ("tile", "x", "y", "new", "region_count")):
             raise ValueError("tile fill requires fixed integer coordinates, pens and region size")
         if edit["tile"] < 0 or not (0 <= edit["x"] < 8 and 0 <= edit["y"] < 8) or not (1 < edit["region_count"] <= 64):
             raise ValueError("tile fill must target a multi-pixel region in a fixed 8x8 tile")
-        if not (0 <= edit["old"] < 16 and 0 <= edit["new"] < 16) or edit["old"] == edit["new"]:
+        if not 0 <= edit["new"] < 16 or (
+            "old" in edit and (type(edit["old"]) is not int or not 0 <= edit["old"] < 16 or edit["old"] == edit["new"])
+        ):
             raise ValueError("tile fill requires distinct valid pens")
         region_hash = edit.get("region_sha256")
         if not isinstance(region_hash, str) or not SHA256.fullmatch(region_hash) or edit.get("state_changes"):
@@ -227,8 +243,9 @@ def validate_workflow_scenario(scenario: dict) -> None:
                 or not edit["channel"]
                 or not isinstance(edit.get("note"), str)
                 or not edit["note"]
-                or any(type(edit.get(key)) is not int or edit[key] < 1 for key in ("old", "new"))
-                or edit["old"] == edit["new"]
+                or type(edit.get("new")) is not int
+                or edit["new"] < 1
+                or ("old" in edit and (type(edit["old"]) is not int or edit["old"] < 1 or edit["old"] == edit["new"]))
             ):
                 raise ValueError("Note duration requires an exact channel/note and distinct positive tick lengths")
             if type(edit.get("pitch")) is not int or not 0 <= edit["pitch"] <= 127:
@@ -404,6 +421,7 @@ def reference_paste_state(before: dict, edit: dict) -> dict:
 
 
 def reference_note_duration_state(before: dict, edit: dict) -> dict:
+    edit = recipe.resolve(edit, before)
     expected = copy.deepcopy(before)
     targets = [
         note
@@ -466,6 +484,7 @@ def reference_reorder_state(before: dict, edit: dict) -> dict:
 
 def reference_delete_state(before: dict, edit: dict) -> dict:
     """Remove one pinned record and explicitly renumber its array-backed namespace."""
+    edit = recipe.resolve(edit, before)
     target = edit["object"]
     if [item for item in before["objects"] if item["id"] == target["id"]] != [target]:
         raise ValueError("The deletion target differs from its fixed original object")
@@ -653,8 +672,8 @@ def verify_workflow_result(report: dict, scenario: dict, rom: Path, run_dir: Pat
         }
         if evidence.get("tool") != tool or evidence.get("tool_selected") != controls[tool]:
             raise ValueError("The actual editor tool or keyboard control was not selected")
-        edit = scenario["edit"]
         before = report.get("semantic_before", {})
+        edit = recipe.resolve(scenario["edit"], before)
         if tool == "fill":
             pixels = before["tiles"][edit["tile"]]
             region = reference_fill_region(pixels, edit["x"], edit["y"])

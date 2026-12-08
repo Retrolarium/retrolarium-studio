@@ -27,7 +27,6 @@
     "operation": "map-brush-cell",
     "x": 14,
     "y": 6,
-    "old": 8193,
     "new": 8194,
     "library_item": "2"
   },
@@ -67,14 +66,12 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "64-column Credits_Scene01 name table LZSS slot independently decoded with five game token forms and VRAM boundaries; only word (14,6) $2001 to $2002; shared deterministic encoder output independently decoded again, padded within original slot, all surrounding ROM bytes preserved; independently recomputed big-endian checksum of [0x200,0x200000) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 390,
     "rom_affected_range": {
       "offset": 398,
-      "size": 1379642,
-      "before_sha256": "870502f1d6483667e33d32ed3e5b4027dfed00f19c21ea7fa2cd56a8777e4e22",
-      "after_sha256": "0d190052941bf9553d2734ee22ec9bf54de5e456ef7035384ae1835be5dbada5"
+      "size": 1379642
     }
   }
 }

@@ -27,7 +27,6 @@
     "operation": "composition-field",
     "frame": 0,
     "piece": "d:0",
-    "old": "Sprite 0 \u00b7 $90",
     "new": "Sprite 0 \u00b7 $92",
     "tile_value": 146
   },
@@ -65,14 +64,12 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Descriptor 0 pattern byte; attribute byte unchanged",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 13510,
-        "before": 144,
-        "after": 146
+        "offset": 13510
       }
     ]
   }

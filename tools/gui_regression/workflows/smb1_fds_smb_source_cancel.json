@@ -26,7 +26,6 @@
   "edit": {
     "operation": "inspector-field",
     "field": "timer",
-    "old": "300",
     "new": "400"
   },
   "artifact": "build/smb1-fds_smb-edited.fds",

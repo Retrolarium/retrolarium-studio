@@ -28,7 +28,6 @@
     "layer": "layout",
     "x": 4,
     "y": 8,
-    "old": 0,
     "new": 1
   },
   "artifact": "build/flicky-edited.bin",
@@ -54,14 +53,12 @@
   "artifact_size": 131072,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Unique original 36-layout arena and 48 round pointers relative to verified $10000 game entry; independently decode and row-RLE encode only layout 0 cell (4,8) empty to solid, preserve its entire non-collision tail and all 35 other blocks verbatim, relocate round pointers and retain canonical $FF padding within the fixed 21101-byte arena; independently recomputed whole-cartridge big-endian header checksum",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 131072,
     "rom_changed_byte_count": 2578,
     "rom_affected_range": {
       "offset": 399,
-      "size": 112659,
-      "before_sha256": "e93b18325a246c1623d35385bceda797745d31ad4d7daf1c8572af1411bd0b86",
-      "after_sha256": "dd09c1ef4c2ee2040d7ae065c52fb4c6688069a8f3a333626ae30980f8f71328"
+      "size": 112659
     }
   }
 }

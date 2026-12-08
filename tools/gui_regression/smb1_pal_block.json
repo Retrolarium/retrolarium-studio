@@ -9,13 +9,11 @@
   "expected_sha256": "4ce2f310e9e837dea1e3b74b6e37eccaca3978806bc5be8a9866d001d466fcac",
   "baseline": {
     "method": "Reviewed GUI snapshots and serialized resources; three independent builds match a separately byte-patched input ROM",
-    "source_locator": "ground_6 pointer slot 8; first object row nibble after the two-byte area header",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 9888,
-        "before": 7,
-        "after": 6
+        "offset": 9888
       }
     ]
   },

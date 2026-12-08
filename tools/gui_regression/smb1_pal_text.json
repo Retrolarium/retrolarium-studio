@@ -9,13 +9,11 @@
   "expected_sha256": "26f64a62066501e5c479c5a1a60b1c91866c4548131ac02976f45df122210da0",
   "baseline": {
     "method": "Reviewed GUI snapshots and serialized resources; three independent builds match a separately byte-patched input ROM",
-    "source_locator": "Profile ui-text second-player-name fixed slot, LUIGI to MUIGI",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 2045,
-        "before": 21,
-        "after": 22
+        "offset": 2045
       }
     ]
   },
@@ -39,8 +37,11 @@
     "operation": "table-cell",
     "row": 0,
     "column": 2,
-    "old": "LUIGI",
-    "new": "MUIGI"
+    "new_transform": {
+      "kind": "text-codepoint-delta",
+      "index": 0,
+      "delta": 1
+    }
   },
   "artifact": "build/smb1-pal-edited.nes",
   "flow": [

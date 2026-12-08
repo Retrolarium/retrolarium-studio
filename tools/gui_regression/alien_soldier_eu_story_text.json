@@ -27,15 +27,21 @@
     "operation": "table-cell",
     "row": 0,
     "column": 1,
-    "old": "THE YEAR IS 2015. THE PLANET     ",
-    "new": "UHE YEAR IS 2015. THE PLANET     ",
     "state_changes": [
       {
         "path": ["cells", "0", "3"],
-        "old": "1E 12 0F 00 23 0F 0B 1C 00 13 1D 00 03 01 02 06 25 00 1E 12 0F 00 1A 16 0B 18 0F 1E 00 00 00 00 00 FF",
-        "new": "1F 12 0F 00 23 0F 0B 1C 00 13 1D 00 03 01 02 06 25 00 1E 12 0F 00 1A 16 0B 18 0F 1E 00 00 00 00 00 FF"
+        "new_transform": {
+          "kind": "hex-byte-delta",
+          "index": 0,
+          "delta": 1
+        }
       }
-    ]
+    ],
+    "new_transform": {
+      "kind": "text-codepoint-delta",
+      "index": 0,
+      "delta": 1
+    }
   },
   "artifact": "build/alien-soldier-edited.bin",
   "flow": [
@@ -73,19 +79,15 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Unique original StoryText_PrimaryRows payload, first fixed-width 34-byte row: first shared-font glyph A to B (JP) or T to U (EU); remaining glyphs, row width and $FF terminator unchanged; independently recomputed big-endian checksum of [0x200,0x200000) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 398,
-        "before": 166,
-        "after": 167
+        "offset": 398
       },
       {
-        "offset": 23392,
-        "before": 30,
-        "after": 31
+        "offset": 23392
       }
     ]
   }

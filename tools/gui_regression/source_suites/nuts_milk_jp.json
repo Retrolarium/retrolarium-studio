@@ -27,7 +27,6 @@
         "tile": 0,
         "x": 0,
         "y": 0,
-        "old": 0,
         "new": 3
       },
       "timeouts": {
@@ -49,7 +48,6 @@
       "edit": {
         "library_item": "tile:51",
         "new": 51,
-        "old": 49,
         "operation": "map-brush-cell",
         "x": 9,
         "y": 16
@@ -100,11 +98,9 @@
         "state_changes": [
           {
             "path": ["rows", "4", "values", "0"],
-            "old": "0F",
             "new": "2A"
           }
         ],
-        "old": "0F",
         "operation": "palette-color",
         "row": 0,
         "entry": 0
@@ -137,12 +133,10 @@
       "edit": {
         "balance_frame": 15,
         "balance_new": 0,
-        "balance_old": 1,
         "operation": "composition-inspector",
         "new": 2,
         "frame": 14,
-        "field": "delta_y",
-        "old": 1
+        "field": "delta_y"
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
       "timeouts": {
@@ -174,7 +168,6 @@
         "operation": "table-cell",
         "row": 0,
         "column": 1,
-        "old": "40",
         "new": "41"
       },
       "record_label": "Stage 1",
@@ -219,7 +212,6 @@
         "operation": "table-cell",
         "row": 2,
         "column": 1,
-        "old": "1",
         "new": "2"
       },
       "record_label": "Stage 3",
@@ -254,7 +246,6 @@
         "operation": "table-cell",
         "row": 1,
         "column": 2,
-        "old": "0",
         "new": "1"
       },
       "record_label": "Configuration B (anchor OAM X >= $78)",
@@ -299,11 +290,7 @@
           "y": 5
         },
         "expected_record_offset": 13840,
-        "expected_record_length": 42,
-        "expected_header_byte_index": 8,
-        "expected_header_byte_before": 93,
-        "expected_header_byte_after": 94,
-        "expected_selector_byte": 128
+        "expected_record_length": 42
       },
       "record_label": "Stage 1 Collectible A",
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
@@ -338,7 +325,6 @@
         "stage": 1,
         "object": "slot:7",
         "field": "collectible_type",
-        "old": "A",
         "new": "B",
         "from": {
           "x": 13,
@@ -347,16 +333,12 @@
         "object_labels": [
           {
             "id": "slot:7",
-            "old": "Collectible A \u00b7 slot 7",
             "new": "Collectible B \u00b7 slot 7"
           }
         ],
         "expected_record_offset": 13840,
         "expected_record_length": 42,
         "expected_selector_file_offset": 13852,
-        "expected_selector_byte_before": 128,
-        "expected_selector_byte_after": 192,
-        "expected_position_byte": 93,
         "expected_rom_diff_offsets": [13852]
       },
       "record_label": "Stage 1 Collectible type",
@@ -376,7 +358,6 @@
         "channel": "pulse1",
         "new": 77,
         "note": "pulse1:0",
-        "old": 76,
         "operation": "sequence-note"
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
@@ -426,7 +407,6 @@
         "stage": 3,
         "x": 2,
         "y": 2,
-        "old": 0,
         "new": 1,
         "layer": "layout"
       },
@@ -463,7 +443,6 @@
         "stage": 3,
         "x": 2,
         "y": 2,
-        "old": 0,
         "new": 1,
         "layer": "layout"
       },
@@ -490,7 +469,6 @@
         "channel": "triangle",
         "new": 49,
         "note": "triangle:0",
-        "old": 48,
         "operation": "sequence-note"
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
@@ -525,7 +503,6 @@
         "channel": "pulse1",
         "new": 75,
         "note": "pulse1:0",
-        "old": 74,
         "operation": "sequence-note"
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
@@ -578,7 +555,6 @@
         "operation": "composition-inspector",
         "frame": -1,
         "field": "tile_0",
-        "old": 98,
         "new": 99
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
@@ -611,7 +587,6 @@
         "operation": "composition-inspector",
         "frame": -1,
         "field": "palette",
-        "old": "BG 2",
         "new": "BG 3"
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
@@ -645,7 +620,6 @@
         "stage": 3,
         "x": 2,
         "y": 2,
-        "old": 0,
         "new": 1,
         "layer": "layout",
         "library_item": "terrain:1"
@@ -698,7 +672,6 @@
         "channel": "triangle",
         "new": 56,
         "note": "triangle:1",
-        "old": 55,
         "operation": "sequence-note"
       },
       "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],

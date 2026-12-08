@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1
   },
   "artifact": "build/flicky-edited.bin",
@@ -54,14 +53,12 @@
   "artifact_size": 131072,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Original 828-byte SEGA Nemesis tile slot independently decoded by bit-string code-table/run reader including XOR rows; only tile 0 pixel (0,0) 0 to 1; shared encoder output independently decoded again, padded with $FF within original allocation; all other tiles and ROM regions preserved; independently recomputed whole-cartridge big-endian header checksum",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 131072,
     "rom_changed_byte_count": 704,
     "rom_affected_range": {
       "offset": 398,
-      "size": 1736,
-      "before_sha256": "cb86acb9949a5701bce7ec83d660cdc3140daea4294deb8dfe594bdfd773a484",
-      "after_sha256": "7003e23c6dc467e1821e362f165397b8640f48012a3c3fb392fb66e5301850b8"
+      "size": 1736
     }
   }
 }

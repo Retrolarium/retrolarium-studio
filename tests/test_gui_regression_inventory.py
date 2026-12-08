@@ -241,14 +241,15 @@ class GuiInventoryTests(unittest.TestCase):
         valid = inventory.run.load_scenario(source)
         change = valid["edit"]["state_changes"][0]
         self.assertEqual(["cells", "1", "2"], change["path"])
-        self.assertNotEqual(change["old"], change["new"])
+        self.assertNotIn("old", change)
+        self.assertEqual("text-codepoint-delta", change["new_transform"]["kind"])
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "scenario.json"
             for changes in (
                 [change, change],
-                [{"path": change["path"], "new": "unreviewed"}],
+                [{"path": change["path"]}],
                 [dict(change, path=[])],
-                [dict(change, new=change["old"])],
+                [dict(change, new_transform={"kind": "text-codepoint-delta", "index": 0, "delta": 0})],
                 "infer-from-output",
             ):
                 with self.subTest(changes=changes):

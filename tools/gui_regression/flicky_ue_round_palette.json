@@ -28,12 +28,10 @@
     "row": 0,
     "entry": 1,
     "channel": 0,
-    "old": 3,
     "new": 4,
     "state_changes": [
       {
         "path": ["rows", "0", "colors", "1"],
-        "old": "#ff6c0000",
         "new": "#ff900000"
       }
     ]
@@ -61,19 +59,15 @@
   "artifact_size": 131072,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Unique original Level_Palette0 16-word table from game/round/select_and_setup.s; entry 1 red level 3 to 4, CRAM $006 to $008, green/blue and every other colour preserved; independently recomputed whole-cartridge big-endian header checksum",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 131072,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 399,
-        "before": 224,
-        "after": 226
+        "offset": 399
       },
       {
-        "offset": 75905,
-        "before": 6,
-        "after": 8
+        "offset": 75905
       }
     ]
   }

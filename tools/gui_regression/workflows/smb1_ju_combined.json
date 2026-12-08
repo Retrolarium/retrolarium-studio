@@ -26,7 +26,6 @@
   "edit": {
     "operation": "inspector-field",
     "field": "timer",
-    "old": "400",
     "new": "300"
   },
   "artifact": "build/smb1-ju-edited.nes",
@@ -66,22 +65,16 @@
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 9886,
-        "before": 80,
-        "after": 144
+        "offset": 9886
       },
       {
-        "offset": 31250,
-        "before": 44,
-        "after": 46
+        "offset": 31250
       },
       {
-        "offset": 32784,
-        "before": 3,
-        "after": 131
+        "offset": 32784
       }
     ],
-    "source_locator": "World 1-1 timer selector 1 to 2; Ground part 1 stream byte 74 period 22 to 23; sprite tile 0 first low-plane bit set; all other ROM bytes and resource values unchanged"
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256"
   },
   "workflow": {
     "kind": "combined",
@@ -100,7 +93,6 @@
         "edit": {
           "operation": "inspector-field",
           "field": "timer",
-          "old": "400",
           "new": "300"
         },
         "switch_documents": ["ground_1", "ground_6"]
@@ -121,7 +113,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["background", "sprites"]
@@ -141,7 +132,6 @@
           "operation": "sequence-note",
           "channel": "square2",
           "note": "square2:1",
-          "old": 72,
           "new": 73
         },
         "switch_documents": ["water", "ground_part_1"]

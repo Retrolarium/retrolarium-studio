@@ -28,17 +28,14 @@
     "row": 0,
     "entry": 1,
     "channel": 0,
-    "old": 0,
     "new": 1,
     "state_changes": [
       {
         "path": ["rows", "0", "values", "1"],
-        "old": "000",
         "new": "002"
       },
       {
         "path": ["rows", "0", "colors", "1"],
-        "old": "#ff000000",
         "new": "#ff240000"
       }
     ]
@@ -82,19 +79,15 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Stage palette first displayed row is its CommonPaletteCommand prelude: 15 colours at byte destination $42; first CRAM word (line 2 entry 1) red channel 0 to 1 ($000 to $002), other channels/header/commands unchanged; independently recomputed big-endian checksum of [0x200,0x60002) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 399,
-        "before": 79,
-        "after": 81
+        "offset": 399
       },
       {
-        "offset": 47661,
-        "before": 0,
-        "after": 2
+        "offset": 47661
       }
     ]
   }

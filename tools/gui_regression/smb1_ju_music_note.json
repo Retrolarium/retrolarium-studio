@@ -27,7 +27,6 @@
     "operation": "sequence-note",
     "channel": "square2",
     "note": "square2:1",
-    "old": 72,
     "new": 73
   },
   "artifact": "build/smb1-ju-edited.nes",
@@ -64,13 +63,11 @@
   "switch_documents": ["water", "ground_part_1"],
   "baseline": {
     "method": "Reviewed GUI screenshots and exact semantic persistence; three independent builds equal an independently byte-patched input ROM",
-    "source_locator": "music arena base 31176 + ground_part_1 stream offset 73 + first pitch byte 1; period index 22 to 23",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 31250,
-        "before": 44,
-        "after": 46
+        "offset": 31250
       }
     ]
   }

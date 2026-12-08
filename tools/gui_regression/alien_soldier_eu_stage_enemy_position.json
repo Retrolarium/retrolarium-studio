@@ -27,7 +27,6 @@
     "operation": "inspector-field",
     "object": "p0.0",
     "field": "x",
-    "old": 416,
     "new": 424,
     "object_positions": [
       {
@@ -73,19 +72,15 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Unique original Stage1_ObjectSpawnList of six-word (12-byte) placements; first X word 416 to 424, Y/type/parameters/slot limits and all other placements unchanged; independently recomputed big-endian checksum of [0x200,0x200000) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 399,
-        "before": 43,
-        "after": 51
+        "offset": 399
       },
       {
-        "offset": 109423,
-        "before": 160,
-        "after": 168
+        "offset": 109423
       }
     ]
   }

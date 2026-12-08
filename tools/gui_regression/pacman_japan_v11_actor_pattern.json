@@ -27,7 +27,6 @@
     "operation": "composition-field",
     "frame": 0,
     "piece": "q:0",
-    "old": "Sprite 1 \u00b7 $04",
     "new": "Sprite 1 \u00b7 $05",
     "tile_value": 5
   },
@@ -54,14 +53,12 @@
   "artifact_size": 24592,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Up/chomp starts at standard actor frame 2; first pattern byte of that four-byte quad",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 24592,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 7025,
-        "before": 4,
-        "after": 5
+        "offset": 7025
       }
     ]
   }

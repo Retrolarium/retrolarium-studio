@@ -27,13 +27,11 @@
     "operation": "map-brush-cell",
     "x": 2,
     "y": 1,
-    "old": 3,
     "new": 0,
     "object_labels": [
       {
         "id": "cell:24",
-        "old": "1, 2 · $03",
-        "new": "1, 2 · $00"
+        "new": "1, 2 \u00b7 $00"
       }
     ]
   },
@@ -73,13 +71,11 @@
           "operation": "map-brush-cell",
           "x": 2,
           "y": 1,
-          "old": 3,
           "new": 0,
           "object_labels": [
             {
               "id": "cell:24",
-              "old": "1, 2 · $03",
-              "new": "1, 2 · $00"
+              "new": "1, 2 \u00b7 $00"
             }
           ]
         },
@@ -101,7 +97,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["character-graphics/1", "character-graphics/0"]
@@ -121,7 +116,6 @@
           "operation": "sequence-note",
           "channel": "0",
           "note": "0:0",
-          "old": 60,
           "new": 61
         },
         "switch_documents": ["tune:1", "tune:0"]
@@ -130,14 +124,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed all three fixed before/reopened boards for three clean projects: maze pellet at cell 2,1 removed and count 192 becomes 191, background tile 0 top-left pixel becomes blue pen 1, Player ready first Square 1 note C5 becomes C-sharp5 with duration 8 retained. Complete independent resource and ROM predictions preserve every other datum.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 24592,
     "rom_changed_byte_count": 88,
     "rom_affected_range": {
       "start": 3736,
-      "end": 16401,
-      "before_sha256": "05688b6062ab8c72076d8a3c768a92a6c0753b7aafe514e40a9c75406c6e9ed5",
-      "after_sha256": "99721cd5f1d5a160cbaa28883c0a9e049423f66b23e2cb37073d673e2dbae642"
+      "end": 16401
     }
   }
 }

@@ -28,7 +28,6 @@
     "layer": "blocks",
     "x": 4,
     "y": 1,
-    "old": 2,
     "new": 0
   },
   "artifact": "build/solomons-key-usa-edited.nes",
@@ -68,7 +67,6 @@
           "layer": "blocks",
           "x": 4,
           "y": 1,
-          "old": 2,
           "new": 0
         },
         "switch_documents": ["2", "1"]
@@ -89,7 +87,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"]
@@ -109,7 +106,6 @@
           "operation": "sequence-note",
           "channel": "1",
           "note": "1:0",
-          "old": 39,
           "new": 40
         },
         "switch_documents": ["2", "1"]
@@ -118,14 +114,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed three step boards before and after reopening all three clean projects: Room 1 block 4,1 becomes empty, CHR bank 0 tile 00 corner becomes salmon pen 1, Room audio A first Pulse 1 D-sharp3 becomes E3 while frame 0 and length 32 remain. Exact all-resource transform accounts for shared streams and independent complete ROM prediction matches.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 3,
     "rom_affected_range": {
       "start": 24662,
-      "end": 32785,
-      "before_sha256": "f3ba59db24864246a6734b1fd552136803df8282b960c7ef881f90c6e5b84c2a",
-      "after_sha256": "db932c30ee87b8575b23ea41ed20133ca664df0d9345574bd3c5d8902980ff4c"
+      "end": 32785
     }
   }
 }

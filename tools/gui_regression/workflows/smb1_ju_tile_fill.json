@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 24,
     "region_sha256": "74d792be8f39bef304a855ee84a935b1aaceaaa252d31c0feefe5250484daeb0"
@@ -69,11 +68,9 @@
     "rom_changed_byte_count": 8,
     "rom_affected_range": {
       "start": 32784,
-      "end": 32792,
-      "before_sha256": "9d99d2981cb3f30da1cfd6cda5617669d9b4d05271b01762e12a5e90188e018e",
-      "after_sha256": "275493218f56c00f099314d4d9a895af16cf95efac4412d733fd6effe9231851"
+      "end": 32792
     },
-    "source_locator": "Sprites tile 0: fixed four-connected pen-0 region from (0,0), 24 pixels to pen 1; only eight low-bitplane bytes change, high bitplane and all other ROM/resource data unchanged"
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256"
   },
   "coverage_check": "editor_fill",
   "workflow": {

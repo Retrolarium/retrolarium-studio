@@ -27,8 +27,11 @@
     "operation": "table-cell",
     "row": 0,
     "column": 1,
-    "old": "SCORE  LIFE FAIRY",
-    "new": "SCORE  LIFE FAIRA"
+    "new_transform": {
+      "kind": "text-codepoint-delta",
+      "index": 16,
+      "delta": -24
+    }
   },
   "artifact": "build/solomons-key-usa-edited.nes",
   "flow": [
@@ -53,14 +56,12 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Static PPU program 00 reached through split pointer tables; literal HUD line final glyph Y ($22) to A ($0A), fixed 17-character payload and all pointers preserved",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 5327,
-        "before": 34,
-        "after": 10
+        "offset": 5327
       }
     ]
   }

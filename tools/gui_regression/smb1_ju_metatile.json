@@ -27,7 +27,6 @@
     "operation": "map-brush-cell",
     "x": 0,
     "y": 0,
-    "old": 36,
     "new": 37
   },
   "artifact": "build/smb1-ju-edited.nes",
@@ -64,13 +63,11 @@
   "switch_documents": ["group:1", "group:0"],
   "baseline": {
     "method": "Reviewed GUI screenshots and exact semantic persistence; three independent builds equal an independently byte-patched input ROM",
-    "source_locator": "game_profile background-metatiles.file_offset, first quadrant",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 2848,
-        "before": 36,
-        "after": 37
+        "offset": 2848
       }
     ]
   }

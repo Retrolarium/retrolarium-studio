@@ -26,7 +26,6 @@
   "edit": {
     "operation": "inspector-field",
     "field": "timer",
-    "old": "400",
     "new": "300"
   },
   "artifact": "build/smb1-smb2_jp_fds-edited.fds",
@@ -76,7 +75,6 @@
         "edit": {
           "operation": "inspector-field",
           "field": "timer",
-          "old": "400",
           "new": "300"
         },
         "switch_documents": ["levels-normal/ground_2", "levels-normal/ground_1"]
@@ -97,7 +95,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["background", "sprites"]
@@ -117,7 +114,6 @@
           "operation": "sequence-note",
           "channel": "square2",
           "note": "square2:1",
-          "old": 72,
           "new": 73
         },
         "switch_documents": ["water", "ground_part_1"]
@@ -126,14 +122,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed all three step boards, before and three independent reopened projects: World 1-1 Ground 1 timer 400 becomes 300, sprite tile 00 corner alone changes to red pen 1, Square 2 opening C6 becomes C-sharp6 while duration 27 and onset 0 remain. Every other resource and full ROM match independent predictions.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65500,
     "rom_changed_byte_count": 3,
     "rom_affected_range": {
       "start": 316,
-      "end": 39896,
-      "before_sha256": "bfefe5cc236efa9ec3826e2bfa31383dff711879be1c4424b97459a34ac380ff",
-      "after_sha256": "1ea27f0dc4cfe8ac70e2da323d9687c8de838a5829eb8a06e2a1cca301308943"
+      "end": 39896
     }
   }
 }

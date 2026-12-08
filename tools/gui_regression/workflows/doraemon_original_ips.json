@@ -27,7 +27,6 @@
     "operation": "map-brush-cell",
     "x": 0,
     "y": 0,
-    "old": 60,
     "new": 50,
     "library_item": "block:50"
   },
@@ -68,14 +67,12 @@
   "artifact_size": 163856,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "City map starts after 256 attributes and 512 four-byte block records; first 32x32 block index 60 to 50",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 163856,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 13055,
-        "before": 60,
-        "after": 50
+        "offset": 13055
       }
     ]
   },

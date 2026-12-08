@@ -76,13 +76,11 @@
   "artifact_size": 49168,
   "baseline": {
     "method": "Manual source/resource and before/after GUI screenshot review; three independent builds match a separate one-byte ROM oracle",
-    "source_locator": "ground_6 pointer slot, row nibble of its first object",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 49168,
     "rom_differences": [
       {
-        "offset": 44082,
-        "before": 7,
-        "after": 6
+        "offset": 44082
       }
     ]
   }

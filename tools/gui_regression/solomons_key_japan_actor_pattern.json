@@ -28,7 +28,6 @@
     "frame": 0,
     "piece": "0",
     "field": "tile",
-    "old": 38,
     "new": 40
   },
   "artifact": "build/solomons-key-japan-edited.nes",
@@ -54,19 +53,15 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Group 0 linked standing poses: action 0 first left pattern and action 1 mirrored first right pattern 38 to 40; action 2 aliases action 0; every pointer/flag/other frame unchanged",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 22204,
-        "before": 38,
-        "after": 40
+        "offset": 22204
       },
       {
-        "offset": 22214,
-        "before": 38,
-        "after": 40
+        "offset": 22214
       }
     ]
   }

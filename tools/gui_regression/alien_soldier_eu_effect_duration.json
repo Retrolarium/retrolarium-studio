@@ -27,12 +27,10 @@
     "operation": "inspector-field",
     "frame": 0,
     "field": "duration",
-    "old": 1,
     "new": 2,
     "state_changes": [
       {
         "path": ["frame_sequence", "0"],
-        "old": "1 call",
         "new": "2 calls"
       }
     ]
@@ -73,19 +71,15 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Timed Effect_SpriteAnimation00 independently located by its full nine relative mapping pointers and durations, using source adjacency to distinguish its identical following Animation01 when necessary; first duration word 1 to 2, all displacement and subsequent frame words unchanged; independently recomputed big-endian checksum of [0x200,0x200000) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 399,
-        "before": 43,
-        "after": 44
+        "offset": 399
       },
       {
-        "offset": 955711,
-        "before": 1,
-        "after": 2
+        "offset": 955711
       }
     ]
   }

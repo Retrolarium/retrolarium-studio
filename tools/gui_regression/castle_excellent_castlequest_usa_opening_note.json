@@ -27,17 +27,14 @@
     "operation": "sequence-note",
     "channel": "pulse1",
     "note": "0:1",
-    "old": 64,
     "new": 65,
     "state_changes": [
       {
         "path": ["channels", "0", "notes", "65", "pitch"],
-        "old": 64,
         "new": 65
       },
       {
         "path": ["channels", "0", "notes", "129", "pitch"],
-        "old": 64,
         "new": 65
       }
     ]
@@ -76,14 +73,12 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Track 0 pulse 1 stream 0, second note e after t5v9l8o4c becomes f; hardware periods verify MIDI 64 to 65. Arena is full: equal-length natural note preserves every stream/restart/track pointer, playback prefix and unrelated ROM byte.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 15360,
-        "before": 101,
-        "after": 102
+        "offset": 15360
       }
     ]
   }

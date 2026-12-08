@@ -27,7 +27,6 @@
     "operation": "sequence-length",
     "channel": "0",
     "note": "0:23:5",
-    "old": 30,
     "new": 31,
     "pitch": 22
   },
@@ -70,14 +69,12 @@
   "coverage_check": "editor_change_note_duration",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Sound_SFX_41 FM5 Europe: native reopened example and the before/three-project overview show the selected terminal white note bar extended by one tick, at the same start and pitch row; the earlier short note and 76-byte effect header remain unchanged. Full semantic snapshots pin note 0:23:5 at start 5, pitch 22, length 30 to 31. Exact sound payload JSON, every other content file, independent SMPS schedule and the full Europe ROM including its checksum match the precomputed prediction.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 2,
     "rom_affected_range": {
       "start": 398,
-      "end": 616479,
-      "before_sha256": "266a5ff88fe46dae64304634eef581c9373cd7d86bf11cf49c58d8bfb95be608",
-      "after_sha256": "865eae599a87c943285266825e6ac4318693da48796350a11e58b6f209e8299b"
+      "end": 616479
     }
   }
 }

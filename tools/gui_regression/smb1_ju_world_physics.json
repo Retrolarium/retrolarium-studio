@@ -27,7 +27,6 @@
     "operation": "table-cell",
     "row": 0,
     "column": 1,
-    "old": "32",
     "new": "33"
   },
   "artifact": "build/smb1-ju-edited.nes",
@@ -64,13 +63,11 @@
   "switch_documents": ["routes", "actions", "physics"],
   "baseline": {
     "method": "Reviewed GUI screenshots and exact semantic persistence; three independent builds equal an independently byte-patched input ROM",
-    "source_locator": "game_profile world.physics_file_offset, jump_gravity first entry",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 13364,
-        "before": 32,
-        "after": 33
+        "offset": 13364
       }
     ]
   }

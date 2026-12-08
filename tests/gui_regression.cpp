@@ -7,6 +7,7 @@
 #include "editors/tilemap_editor.hpp"
 #include "frame/dll_search.hpp"
 #include "library_layout_checks.hpp"
+#include "gui_recipe.hpp"
 #include "runtime/process_runner.hpp"
 #include "runtime/emulator_runner.hpp"
 #include "sdk/editor_model.hpp"
@@ -1131,7 +1132,7 @@ private:
         }
     }
 
-    void prepareEdit() {
+    void prepareEditSelection() {
         const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
         const QString op = operation();
         if (op == QLatin1String("inspector-field") && edit.contains(QStringLiteral("object"))) {
@@ -1244,6 +1245,13 @@ private:
             waitFor(QStringLiteral("music note"), 10, [model, id] { return model->selectedNote() == id; });
         }
         waitForSelectionPresentation();
+    }
+
+    void prepareEdit() {
+        prepareEditSelection();
+        waitForSelectionPresentation();
+        scenario_.insert(QStringLiteral("edit"),
+                         gui_recipe::resolve(scenario_.value(QStringLiteral("edit")).toObject(), semanticState()));
     }
 
     void editField(const QString& key, const QString& value) {
@@ -1584,7 +1592,8 @@ private:
         results_.insert(QStringLiteral("undo_redo_verified"), true);
     }
 
-    QJsonObject expectedDeletion(const QJsonObject& before, const QJsonObject& edit) {
+    QJsonObject expectedDeletion(const QJsonObject& before, QJsonObject edit) {
+        edit = gui_recipe::resolve(edit, before);
         const QJsonObject target = edit.value(QStringLiteral("object")).toObject();
         const QString id = target.value(QStringLiteral("id")).toString();
         const QString prefix = edit.value(QStringLiteral("renumber_prefix")).toString();
@@ -3526,6 +3535,7 @@ private:
         begin(QStringLiteral("Pin the source project's original semantic state"));
         prepareEdit();
         const QJsonObject original = semanticState();
+        results_.insert(QStringLiteral("resolved_private_recipe"), scenario_.value(QStringLiteral("edit")));
         if (operation() == QLatin1String("object-palette-replace")) return runSourceObjectPaletteRoundtrip(original);
         if (operation() == QLatin1String("map-toolbar-cell") || operation() == QLatin1String("move-map-object") ||
             isCollectibleTypeEdit())

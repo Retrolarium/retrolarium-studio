@@ -28,7 +28,6 @@
     "layer": "blocks",
     "x": 4,
     "y": 1,
-    "old": 2,
     "new": 0
   },
   "artifact": "build/solomons-key-usa-edited.nes",

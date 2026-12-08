@@ -74,14 +74,12 @@
   "coverage_check": "editor_delete_map_object",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed before and three clean reopened screenshots: Ground 6 question block at 16,7 removed, objects 101 to 99 bytes, enemies 32 unchanged. Remaining geometry, objects and terrain stay fixed; independent full-ROM prediction and exact complete resource comparison agree in all three projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 49168,
     "rom_changed_byte_count": 96,
     "rom_affected_range": {
       "start": 44082,
-      "end": 44181,
-      "before_sha256": "25f90e4cbb2302dfc926ca609357f07641adcb78e6ef36a84de750df0d3afad0",
-      "after_sha256": "b37e4543caa46dd425502c9886ea793938211022498dacc8786611439132a964"
+      "end": 44181
     }
   }
 }

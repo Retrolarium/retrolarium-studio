@@ -27,12 +27,10 @@
     "operation": "map-brush-cell",
     "x": 2,
     "y": 1,
-    "old": 3,
     "new": 0,
     "object_labels": [
       {
         "id": "cell:24",
-        "old": "1, 2 \u00b7 $03",
         "new": "1, 2 \u00b7 $00"
       }
     ]
@@ -61,14 +59,12 @@
   "artifact_size": 24592,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Row-bounded 6-bit tile / 2-bit run RLE, exactly 416 tokens; one pellet removed, all three runtime counters 192 to 191",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 24592,
     "rom_changed_byte_count": 86,
     "rom_affected_range": {
       "offset": 3736,
-      "size": 7771,
-      "before_sha256": "0c979a8623ab97612e9acc002c9092201cdde0ecf3f713a5369b26081d99fcdd",
-      "after_sha256": "5607022c68c541fb26f14d0a485b7138758ddbd4beec638faf3d1244b5f933a4"
+      "size": 7771
     }
   },
   "workflow": {

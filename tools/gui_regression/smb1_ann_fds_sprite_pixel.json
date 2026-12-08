@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1
   },
   "artifact": "build/smb1-ann_fds-edited.fds",
@@ -66,13 +65,11 @@
   "artifact_size": 65500,
   "baseline": {
     "method": "Manual source/resource and before/after GUI screenshot review; three independent builds match a separate one-byte ROM oracle",
-    "source_locator": "CHR tile 0 low bitplane bit 7; high plane preserved",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65500,
     "rom_differences": [
       {
-        "offset": 316,
-        "before": 3,
-        "after": 131
+        "offset": 316
       }
     ]
   }

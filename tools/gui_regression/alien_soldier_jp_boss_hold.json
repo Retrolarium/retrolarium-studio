@@ -27,12 +27,10 @@
     "operation": "inspector-field",
     "frame": 0,
     "field": "frames",
-    "old": 32,
     "new": 33,
     "state_changes": [
       {
         "path": ["frame_sequence", "0"],
-        "old": "33 frames",
         "new": "34 frames"
       }
     ]
@@ -76,19 +74,15 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Unique Antroid idle pose table: first word high-byte frame count 32 to 33; low-byte step count 32, channel values, next keyframe and $FFFF terminator unchanged; independently recomputed big-endian checksum of [0x200,0x60002) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 398,
-        "before": 131,
-        "after": 132
+        "offset": 398
       },
       {
-        "offset": 230178,
-        "before": 32,
-        "after": 33
+        "offset": 230178
       }
     ]
   }

@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 12,
     "region_sha256": "af6421ee57fe71eae05f3f509694e5554cc6f019a34ee1a04003ca4d66862b2c"
@@ -70,14 +69,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Doraemon bank 0 Sprites tile zero: before and the three reopened panels show the selected Fill tool changing the fixed 12-pixel top-left black component to pink pen one. The remaining blue and white face pixels, disconnected black regions and the rest of the atlas stay intact. Exact all-document comparison changes only these resource pixels, and independent NES bitplane encoding agrees with every byte of the complete predicted ROM.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 163856,
     "rom_changed_byte_count": 5,
     "rom_affected_range": {
       "start": 131088,
-      "end": 131093,
-      "before_sha256": "e7489311302b75be1e5af652a2b817bd6bfa49344ff974bf1589b12d8f5a3524",
-      "after_sha256": "c7d43b913b6830350c59c6670b30c5856920aa202d7cd749a69538ec519e235a"
+      "end": 131093
     }
   }
 }

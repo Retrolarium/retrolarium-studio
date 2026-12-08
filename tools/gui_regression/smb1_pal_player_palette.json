@@ -9,13 +9,11 @@
   "expected_sha256": "e35da6c784b715dfb7b917f4a58496ddc2e3fa9a498c7a228cd75b03c70e25ef",
   "baseline": {
     "method": "Reviewed painted swatch and GUI snapshots; three independent builds match a separately byte-patched input ROM",
-    "source_locator": "Profile player-palettes.file_offset plus entry 1; other eleven entries unchanged",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 1512,
-        "before": 22,
-        "after": 23
+        "offset": 1512
       }
     ]
   },
@@ -40,7 +38,6 @@
     "row": 0,
     "entry": 1,
     "gamut": 23,
-    "old": "16",
     "new": "17"
   },
   "artifact": "build/smb1-pal-edited.nes",

@@ -27,7 +27,6 @@
     "operation": "map-brush-cell",
     "x": 0,
     "y": 0,
-    "old": 60,
     "new": 50,
     "library_item": "block:50"
   },
@@ -78,7 +77,6 @@
           "operation": "map-brush-cell",
           "x": 0,
           "y": 0,
-          "old": 60,
           "new": 50,
           "library_item": "block:50"
         },
@@ -100,7 +98,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"]
@@ -120,12 +117,10 @@
           "operation": "sequence-note",
           "channel": "0",
           "note": "0:0",
-          "old": 60,
           "new": 61,
           "state_changes": [
             {
               "path": ["channels", "0", "notes", "12", "pitch"],
-              "old": 60,
               "new": 61
             }
           ]
@@ -136,14 +131,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "All three clean Doraemon projects were reviewed at all three reopened tabs: World 1 City retains its overall map with only the fixed corner block (0,0) changed from 60 to 50; bank 0 Sprites tile zero changes only its top-left pixel to pink pen one; City Starting Area Pulse 1 shows frame zero value 42 changed to 43 with length eight frames intact. Semantic evidence pins pitch 60 to 61 and exactly the declared shared occurrence. Saved resource documents equal the independent single-edit composition, every unrelated document is unchanged and the full combined ROM matches its separate prediction.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 163856,
     "rom_changed_byte_count": 3,
     "rom_affected_range": {
       "start": 13055,
-      "end": 131089,
-      "before_sha256": "227139909f7ad1dccaf6c2cbced05083faceb342b862361c4fc15ba1ba72bfcf",
-      "after_sha256": "ad973535952e4c9e52a03743845219adf99cf22b55550a99c3eb7be3b9352508"
+      "end": 131089
     }
   }
 }

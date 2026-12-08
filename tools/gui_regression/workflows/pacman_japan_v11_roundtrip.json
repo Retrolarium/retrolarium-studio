@@ -27,12 +27,10 @@
     "operation": "map-brush-cell",
     "x": 2,
     "y": 1,
-    "old": 3,
     "new": 0,
     "object_labels": [
       {
         "id": "cell:24",
-        "old": "1, 2 \u00b7 $03",
         "new": "1, 2 \u00b7 $00"
       }
     ]

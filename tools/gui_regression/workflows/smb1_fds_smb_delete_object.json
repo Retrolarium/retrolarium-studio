@@ -74,14 +74,12 @@
   "coverage_check": "editor_delete_map_object",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed original and three reopened Ground 1 screenshots: the selected first Goomba at column 26 is removed, other platforms and scene objects remain fixed, enemy stream shrinks by two bytes while object budget is preserved. Full resource comparison and independent full-ROM prediction agree for all three clean projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65500,
     "rom_changed_byte_count": 35,
     "rom_affected_range": {
       "start": 16302,
-      "end": 16339,
-      "before_sha256": "ffd60906d80dd943b74cfc4833426d86ac46cb276f78b333c531b62562639d34",
-      "after_sha256": "b5faeea9d92475c385ff75f8b7f24f6ea1ebb0efdabdd445b6f8d5a293c83242"
+      "end": 16339
     }
   }
 }

@@ -27,7 +27,6 @@
     "operation": "composition-field",
     "frame": 1,
     "piece": "tile:0",
-    "old": "$08",
     "new": "$09",
     "tile_value": 9
   },
@@ -66,13 +65,11 @@
   "artifact_size": 65500,
   "baseline": {
     "method": "Manual source/resource and before/after GUI screenshot review; three independent builds match a separate one-byte ROM oracle",
-    "source_locator": "Second eight-byte player frame, first tile after sixteen offset bytes",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65500,
     "rom_differences": [
       {
-        "offset": 32968,
-        "before": 8,
-        "after": 9
+        "offset": 32968
       }
     ]
   }

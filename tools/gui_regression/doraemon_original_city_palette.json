@@ -27,7 +27,6 @@
     "operation": "palette-color",
     "row": 0,
     "entry": 1,
-    "old": "01",
     "new": "02",
     "gamut": 2
   },
@@ -65,14 +64,12 @@
   "artifact_size": 163856,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "World 1 preset 00, palette entry 1",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 163856,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 22454,
-        "before": 1,
-        "after": 2
+        "offset": 22454
       }
     ]
   }

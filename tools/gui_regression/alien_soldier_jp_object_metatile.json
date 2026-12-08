@@ -28,12 +28,10 @@
     "frame": -1,
     "piece": "0",
     "field": "tile",
-    "old": 257,
     "new": 258,
     "state_changes": [
       {
         "path": ["pieces", "0", "label"],
-        "old": "$101 \u00b7 4\u00d73",
         "new": "$102 \u00b7 4\u00d73"
       }
     ]
@@ -74,14 +72,12 @@
   "artifact_size": 2097152,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Options-screen shared 4x3 FrontendCursor metatile: all seven six-byte pieces reference pattern $101 and change to $102; each palette/end flag, size, link and signed X/Y preserved; independently recomputed big-endian checksum of [0x200,0x60002) at header $18E",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 8,
     "rom_affected_range": {
       "offset": 399,
-      "size": 41473,
-      "before_sha256": "e10a1a7749fe2e9d3e32b964cd99d7cd3e70567c754d436ac577811c2bcb6fe1",
-      "after_sha256": "5d836e76e806fdd607ff50cd4cfc02ca2d017e74121aa86ff44c1a740dcb80d5"
+      "size": 41473
     }
   }
 }

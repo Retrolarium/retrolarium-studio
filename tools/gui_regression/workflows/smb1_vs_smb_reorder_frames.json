@@ -68,14 +68,12 @@
   "coverage_check": "editor_reorder_animation_frames",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed original and three reopened Big Player Walk screenshots: first slot retains its label but displays original second pose with patterns 08 onward; exact first two frame payload exchange leaves third and every other animation unchanged. Complete resource transform and independent ROM prediction match all three clean projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 49168,
     "rom_changed_byte_count": 16,
     "rom_affected_range": {
       "start": 28036,
-      "end": 28052,
-      "before_sha256": "be45cb2605bf36bebde684841a28f0fd43c69850a3dce5fedba69928ee3a8991",
-      "after_sha256": "64610d406dfa90d7f11727cca7b712cdeaff5e0fd5f74a97583297f865671a6c"
+      "end": 28052
     }
   }
 }

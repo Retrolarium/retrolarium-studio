@@ -27,15 +27,21 @@
     "operation": "table-cell",
     "row": 1,
     "column": 1,
-    "old": "YOU OVERCAME ALL TROUBLES,",
-    "new": "YOU OVERCAME ALL TROUBLES.",
     "state_changes": [
       {
         "path": ["cells", "1", "2"],
-        "old": "YOU OVERCAME ALL TROUBLES,",
-        "new": "YOU OVERCAME ALL TROUBLES."
+        "new_transform": {
+          "kind": "text-codepoint-delta",
+          "index": 25,
+          "delta": 2
+        }
       }
-    ]
+    ],
+    "new_transform": {
+      "kind": "text-codepoint-delta",
+      "index": 25,
+      "delta": 2
+    }
   },
   "artifact": "build/castle-excellent-castlequest-usa-edited.nes",
   "flow": [
@@ -71,14 +77,12 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Fixed ending line comma glyph $08 to period $6F, all letters/spacing unchanged",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 62636,
-        "before": 8,
-        "after": 111
+        "offset": 62636
       }
     ]
   }

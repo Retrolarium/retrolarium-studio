@@ -27,7 +27,6 @@
     "operation": "inspector-field",
     "object": "p0.0",
     "field": "x",
-    "old": 416,
     "new": 424,
     "object_positions": [
       {

@@ -28,7 +28,6 @@
     "layer": "layout",
     "x": 4,
     "y": 8,
-    "old": 0,
     "new": 1
   },
   "artifact": "build/flicky-edited.bin",
@@ -68,7 +67,6 @@
           "layer": "layout",
           "x": 4,
           "y": 8,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["round-02", "round-01"]
@@ -89,7 +87,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["level_tiles", "sega_tiles"]
@@ -109,7 +106,6 @@
           "operation": "sequence-note",
           "channel": "1",
           "note": "1:6",
-          "old": 86,
           "new": 87
         },
         "switch_documents": ["header:zMusic82Header", "header:zMusic81Header"]
@@ -118,14 +114,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "All three reopened Flicky projects were reviewed at all three edited tabs. Round 01 Layout 00 adds the fixed solid cell at (4,8), increasing solid cells from 84 to 85 and level-data use from 3086 to 3088 bytes; sega_tiles tile zero changes only its top-left black pixel to white pen one; zMusic81Header FM2 shows D7 changed to D-sharp7 at tick zero with length twelve and pitch 87. Other placements, tile pixels and notes remain fixed. Exact source documents compose the separately reviewed single edits, and the independent full compressed-ROM prediction including checksum matches.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 131072,
     "rom_changed_byte_count": 3282,
     "rom_affected_range": {
       "start": 398,
-      "end": 113058,
-      "before_sha256": "23aedb4eb3b7913edeb97096f4bdaa7b312465b5a16e13692c720184d2be85be",
-      "after_sha256": "03d4d769953fc17e04c76543303a92bffb0ebca292f1a8047270d9bec65dcc1e"
+      "end": 113058
     }
   }
 }

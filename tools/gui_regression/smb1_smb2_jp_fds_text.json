@@ -27,8 +27,11 @@
     "operation": "table-cell",
     "row": 0,
     "column": 2,
-    "old": "MARIO",
-    "new": "NARIO"
+    "new_transform": {
+      "kind": "text-codepoint-delta",
+      "index": 0,
+      "delta": 1
+    }
   },
   "artifact": "build/smb1-smb2_jp_fds-edited.fds",
   "flow": [
@@ -65,13 +68,11 @@
   "artifact_size": 65500,
   "baseline": {
     "method": "Manual source/resource and before/after GUI screenshot review; three independent builds match a separate one-byte ROM oracle",
-    "source_locator": "Fixed LUIGI to MUIGI name slot for FDS reissue, status MARIO to NARIO for ANN/SMB2",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65500,
     "rom_differences": [
       {
-        "offset": 10259,
-        "before": 22,
-        "after": 23
+        "offset": 10259
       }
     ]
   }

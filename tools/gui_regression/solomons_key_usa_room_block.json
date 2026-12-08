@@ -28,7 +28,6 @@
     "layer": "blocks",
     "x": 4,
     "y": 1,
-    "old": 2,
     "new": 0
   },
   "artifact": "build/solomons-key-usa-edited.nes",
@@ -54,14 +53,12 @@
   "artifact_size": 65552,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Room 1 white block plane, 24 bytes after its brown plane: clear bit (4,1); all other room bits and streams remain fixed",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 24662,
-        "before": 248,
-        "after": 240
+        "offset": 24662
       }
     ]
   }

@@ -27,7 +27,6 @@
     "operation": "inspector-field",
     "object": "sprite:statics:0",
     "field": "x",
-    "old": 80,
     "new": 88,
     "object_positions": [
       {
@@ -60,19 +59,15 @@
   "artifact_size": 131072,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Unique six-entry title static-sprite XY word table: first VDP X 208 to 216 (display X 80 to 88 after $80 bias), Y 192 and the other five sprites preserved; independently recomputed whole-cartridge big-endian header checksum",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 131072,
     "rom_changed_byte_count": 2,
     "rom_differences": [
       {
-        "offset": 399,
-        "before": 224,
-        "after": 232
+        "offset": 399
       },
       {
-        "offset": 74359,
-        "before": 208,
-        "after": 216
+        "offset": 74359
       }
     ]
   }

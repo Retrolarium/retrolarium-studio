@@ -283,6 +283,12 @@ target_link_libraries(tas_editor_test PRIVATE studio_shell)
 target_include_directories(tas_editor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 studio_add_test(tas_editor_test)
 
+# Private input values and public synthetic edit instructions (QtCore only).
+add_executable(gui_recipe_test tests/gui_recipe_test.cpp)
+target_link_libraries(gui_recipe_test PRIVATE Qt5::Core)
+studio_enable_warnings(gui_recipe_test)
+studio_add_test(gui_recipe_test)
+
 # Inspector library geometry, including the first frame after rebuilding.
 add_executable(inspector_layout_test tests/inspector_layout_test.cpp)
 target_link_libraries(inspector_layout_test PRIVATE studio_shell)

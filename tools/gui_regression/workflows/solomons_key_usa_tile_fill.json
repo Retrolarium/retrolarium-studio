@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 34,
     "region_sha256": "43b34115bc0fc1da1033ea81ce17558ed0967280bb6e320310218c0936dfd3b3"
@@ -59,14 +58,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed original and three reopened bank 0 tile 00 screenshots: connected 34-pixel black top-left region becomes salmon pen 1; green and white remaining regions and other atlas tiles are retained. Independent whole-ROM prediction and complete resource transform match in three separate clean projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 8,
     "rom_affected_range": {
       "start": 32784,
-      "end": 32792,
-      "before_sha256": "01f1fafe54be0caf4751e2919fafef5196478bc946c850f49d4b66f8a047f059",
-      "after_sha256": "9e30392e88cbcd7fab1c954095bf219ee6788ca7509d8bd430e9effa33a7401d"
+      "end": 32792
     }
   }
 }

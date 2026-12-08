@@ -29,7 +29,6 @@
   "edit": {
     "operation": "inspector-field",
     "field": "timer",
-    "old": "400",
     "new": "300"
   },
   "artifact": "build/smb1-pal-edited.nes",

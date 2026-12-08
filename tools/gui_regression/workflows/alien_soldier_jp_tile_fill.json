@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 2,
     "region_count": 64,
     "region_sha256": "a49d88051b2d2e5d1255d4f806a7569cda9b33a650a908566197031349ad8db4"
@@ -72,14 +71,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Japan Player_PhoenixDashAttackSpriteArtPiece06 tile zero: native reopened image and all three reopened overview panels show the actual Fill tool, pen two and the full 64-cell white tile that was previously black pen zero. Other atlas tiles retain their pixels and all unrelated content files match the original. Independent original-ROM nibble encoding, exact changed tile JSON and the complete predicted Japan ROM with its revision-specific checksum all agree.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 32,
     "rom_affected_range": {
       "start": 993320,
-      "end": 993352,
-      "before_sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925",
-      "after_sha256": "9f72ea0cf49536e3c66c787f705186df9a4378083753ae9536d65b3ad7fcddc4"
+      "end": 993352
     }
   }
 }

@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1
   },
   "artifact": "build/pacman-japan-v11-edited.nes",
@@ -54,14 +53,12 @@
   "artifact_size": 24592,
   "baseline": {
     "method": "Explicit manual resource and before/after GUI screenshot review; three independent builds match a separately predicted original-ROM patch",
-    "source_locator": "Tile 0 pixel (0,0): low bitplane bit 7, high plane and all other pixels preserved",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 24592,
     "rom_changed_byte_count": 1,
     "rom_differences": [
       {
-        "offset": 16400,
-        "before": 0,
-        "after": 128
+        "offset": 16400
       }
     ]
   }

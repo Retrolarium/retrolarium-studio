@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 20,
     "region_sha256": "d17d3cf08671aad3b70f3ef1d7d60b1151c61eedd26c279227db78dafca2402c"
@@ -59,14 +58,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "sega_tiles tile 000: before has the connected black pen-zero region from (0,0); all three reopened screenshots show the actual Fill tool selected and exactly this 20-pixel region changed to white pen one, while the blue letter pixels and remaining atlas retain their appearance. Exact resource comparison checks all tiles and content files; the independently decoded Nemesis stream preserves every other tile and fits the original allocation, and the full predicted ROM including checksum matches.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 131072,
     "rom_changed_byte_count": 726,
     "rom_affected_range": {
       "start": 398,
-      "end": 2134,
-      "before_sha256": "cb86acb9949a5701bce7ec83d660cdc3140daea4294deb8dfe594bdfd773a484",
-      "after_sha256": "7b56d32cfb9995fe968efa29bd37a40a571c338a7c978b0681aa10c2dc1b72b0"
+      "end": 2134
     }
   }
 }

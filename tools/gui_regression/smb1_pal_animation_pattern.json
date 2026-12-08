@@ -9,13 +9,11 @@
   "expected_sha256": "6327584aeb22ccd085fc62c66751466fe5cd52c538b80a732b0eec89577570a1",
   "baseline": {
     "method": "Reviewed selected-frame GUI snapshots and serialized resources; three independent builds match a separately byte-patched input ROM",
-    "source_locator": "PAL player-frames.file_offset 28190 plus 16 offset bytes plus second eight-byte frame, cell 0",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 28214,
-        "before": 8,
-        "after": 9
+        "offset": 28214
       }
     ]
   },
@@ -39,7 +37,6 @@
     "operation": "composition-field",
     "frame": 1,
     "piece": "tile:0",
-    "old": "$08",
     "new": "$09",
     "tile_value": 9
   },

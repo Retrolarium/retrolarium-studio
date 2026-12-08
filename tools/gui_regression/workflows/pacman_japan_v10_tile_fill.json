@@ -28,7 +28,6 @@
     "tile": 0,
     "x": 0,
     "y": 0,
-    "old": 0,
     "new": 1,
     "region_count": 64,
     "region_sha256": "a49d88051b2d2e5d1255d4f806a7569cda9b33a650a908566197031349ad8db4"
@@ -59,14 +58,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Pac-Man Japan 1.0 Background tile zero: the before and three reopened overview panels show the actual Fill tool changing the complete blank 64-pixel black tile to blue pen one. The remaining maze/font/logo atlas tiles are intact. Exact resource comparison changes only this tile, and independent NES bitplane encoding matches the full predicted 1.0 ROM, with every unrelated document unchanged.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 24592,
     "rom_changed_byte_count": 8,
     "rom_affected_range": {
       "start": 16400,
-      "end": 16408,
-      "before_sha256": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
-      "after_sha256": "12a3ae445661ce5dee78d0650d33362dec29c4f82af05e7e57fb595bbbacf0ca"
+      "end": 16408
     }
   }
 }

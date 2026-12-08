@@ -27,7 +27,6 @@
     "operation": "map-brush-cell",
     "x": 0,
     "y": 2,
-    "old": 0,
     "new": 1,
     "library_item": "cell:1"
   },
@@ -78,7 +77,6 @@
           "operation": "map-brush-cell",
           "x": 0,
           "y": 2,
-          "old": 0,
           "new": 1,
           "library_item": "cell:1"
         },
@@ -100,7 +98,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 1
         },
         "switch_documents": ["chr-bank-0/1", "chr-bank-0/0"]
@@ -120,17 +117,14 @@
           "operation": "sequence-note",
           "channel": "pulse1",
           "note": "0:1",
-          "old": 64,
           "new": 65,
           "state_changes": [
             {
               "path": ["channels", "0", "notes", "65", "pitch"],
-              "old": 64,
               "new": 65
             },
             {
               "path": ["channels", "0", "notes", "129", "pitch"],
-              "old": 64,
               "new": 65
             }
           ]
@@ -141,14 +135,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Castlequest USA: all three reopened projects were inspected at all three steps. Room 1 keeps its eight objects and changes only cell (0,2) to cell 1; CHR bank zero tile zero changes only the top-left black pixel to purple pen one; Room music Pulse 1 changes the selected E5 to F5 with frame 20 and length 20 preserved, together with exactly the two declared repeated occurrences. Reopening clears dirty indicators. All saved documents match the independent composition of the reviewed single-edit resources, and every byte of the combined USA ROM matches its separate prediction.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 3,
     "rom_affected_range": {
       "start": 15360,
-      "end": 49196,
-      "before_sha256": "f7c5625bdead1a7c967933c57da3a48882b727721060cd5b422c87bb69561ce9",
-      "after_sha256": "552c4bfe5b97e72f3cfb1149c66a58ba7502adcabaadec009b840bb517f1d2f1"
+      "end": 49196
     }
   }
 }

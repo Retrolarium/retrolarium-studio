@@ -225,18 +225,27 @@ requires an explicit coverage decision. Each case imports the original ROM into
 its own home/project and produces its own edited-ROM SHA-256. Changes do not
 accumulate between cases.
 
-| Tab        | Scenario suffix     | Pinned change                                              |
-| ---------- | ------------------- | ---------------------------------------------------------- |
-| Levels     | `block`             | World 1-1 `ground_6`: coin block `(16,7)` → `(16,6)`       |
-| Levels     | `level_settings`    | `ground_6`: timer `400` → `300`                            |
-| World      | `world_physics`     | Physics: jump gravity standing `32` → `33`                 |
-| Tiles      | `sprite_pixel`      | Sprites: tile 0 pixel `(0,0)` pen `0` → `1`                |
-| Metatiles  | `metatile`          | Group 0 quadrant `(0,0)` pattern `$24` → `$25`             |
-| Palettes   | `player_palette`    | Mario entry 1 `$16` → `$17`                                |
-| Animations | `animation_pattern` | Big walk frame 2, cell 1: pattern `$08` → `$09`            |
-| Screens    | `screen_pattern`    | Status bar cell `(3,2)`: `$16` → `$17` (`MARIO` → `NARIO`) |
-| Text       | `text`              | Second player name `LUIGI` → `MUIGI`                       |
-| Sound      | `music_note`        | `ground_part_1`, `square2:1`: pitch `72` → `73`            |
+| Tab        | Scenario suffix     | Pinned change                                        |
+| ---------- | ------------------- | ---------------------------------------------------- |
+| Levels     | `block`             | World 1-1 `ground_6`: coin block `(16,7)` → `(16,6)` |
+| Levels     | `level_settings`    | Set the selected level's timer to the recipe's value |
+| World      | `world_physics`     | Change the selected jump-gravity field               |
+| Tiles      | `sprite_pixel`      | Paint the selected sprite pixel                      |
+| Metatiles  | `metatile`          | Change one selected pattern quadrant                 |
+| Palettes   | `player_palette`    | Change the selected player-palette entry             |
+| Animations | `animation_pattern` | Change one selected animation pattern                |
+| Screens    | `screen_pattern`    | Paint the selected HUD cell                          |
+| Text       | `text`              | Adjust one selected text glyph by a declared delta   |
+| Sound      | `music_note`        | Change the selected note's pitch                     |
+
+Public recipes store target identities, test replacements or relative glyph
+transformations, and complete input/output ROM hashes. The native driver reads
+original values from the private opened project before editing. Original text,
+encoded bytes and resolved recipes stay only in local evidence. The repository
+guard rejects original-value declarations and encoded byte sequences; run
+`python tools/gui_regression/recipe.py --migrate tools/gui_regression` to
+migrate older recipes, then apply the shared JSON formatter. Reviewed output
+hashes are preserved when the declared operation remains identical.
 
 These are representative editing scenarios, not every control or document in
 each tab. Explicit document switching exercises other levels, world tables,

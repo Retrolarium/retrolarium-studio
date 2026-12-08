@@ -27,7 +27,6 @@
     "operation": "sequence-length",
     "channel": "square1",
     "note": "square1:16",
-    "old": 27,
     "new": 36,
     "pitch": 62
   },
@@ -69,14 +68,12 @@
   "coverage_check": "editor_change_note_duration",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Before and all three reopened screenshots reviewed: Ground part 1 Square 1 selected D5 at tick 261 retains pitch and start, duration changes from 27 to 36 ticks and encoded byte 59 becomes 99. Other channels and notes remain fixed; independent complete ROM and all resources agree in three clean projects.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65500,
     "rom_changed_byte_count": 1,
     "rom_affected_range": {
       "start": 40995,
-      "end": 40996,
-      "before_sha256": "18f5384d58bcb1bba0bcd9e6a6781d1a6ac2cc280c330ecbab6cb7931b721552",
-      "after_sha256": "fd9528b920d6d3956e9e16114523e1889c751e8c1e040182116d4c906b43f558"
+      "end": 40996
     }
   }
 }

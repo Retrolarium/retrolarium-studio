@@ -27,7 +27,6 @@
     "operation": "inspector-field",
     "object": "p0.0",
     "field": "x",
-    "old": 416,
     "new": 424,
     "object_positions": [
       {
@@ -86,7 +85,6 @@
           "operation": "inspector-field",
           "object": "p0.0",
           "field": "x",
-          "old": 416,
           "new": 424,
           "object_positions": [
             {
@@ -114,7 +112,6 @@
           "tile": 0,
           "x": 0,
           "y": 0,
-          "old": 0,
           "new": 2
         },
         "switch_documents": ["u:Player_PhoenixDashAttackSpriteArtPiece00", "u:Player_PhoenixDashAttackSpriteArtPiece06"]
@@ -134,7 +131,6 @@
           "operation": "sequence-note",
           "channel": "1",
           "note": "1:67:48",
-          "old": 64,
           "new": 65
         },
         "switch_documents": ["Sound_BGM_82", "Sound_BGM_81"]
@@ -143,14 +139,12 @@
   },
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed all three before/reopened overview groups and the full native level example for Japan. Every clean project preserves Enemy_GrinnerController at X 424 with Y 304, type 28 and parameter 16; tile zero of Player_PhoenixDashAttackSpriteArtPiece06 has only its top-left pixel set to pen two; the pinned Sound_BGM_81 FM1 note changes pitch 64 to 65 without changing timing or other notes. All dirty indicators clear after reopening. All seventeen saved source content files equal the exact composition of independently reviewed single-edit resources, and the complete predicted Japan ROM with its revision-specific checksum matches.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 4,
     "rom_affected_range": {
       "start": 399,
-      "end": 993321,
-      "before_sha256": "183642baa8a691927c2241e19bd34f72aa44ff2296bd88ab8894d2924a99556b",
-      "after_sha256": "dc4c6201664779997f68c2476f3bb681f1d9688e2a0eafce078a51c9f91c997a"
+      "end": 993321
     }
   }
 }

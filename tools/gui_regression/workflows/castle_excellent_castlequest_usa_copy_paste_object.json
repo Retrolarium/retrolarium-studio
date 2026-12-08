@@ -28,7 +28,7 @@
     "layer": "objects",
     "object": {
       "id": "object:0",
-      "label": "Object $35 · runtime $95",
+      "label": "Object $35 \u00b7 runtime $95",
       "x": 10,
       "y": 14,
       "width": 1,
@@ -38,7 +38,7 @@
     },
     "pasted": {
       "id": "object:7",
-      "label": "Object $35 · runtime $95",
+      "label": "Object $35 \u00b7 runtime $95",
       "x": 4,
       "y": 3,
       "width": 1,
@@ -62,7 +62,7 @@
       "layer": "objects",
       "object": {
         "id": "object:7",
-        "label": "Object $34 · runtime $94",
+        "label": "Object $34 \u00b7 runtime $94",
         "x": 8,
         "y": 12,
         "width": 1,
@@ -112,14 +112,12 @@
   "coverage_check": "editor_copy_paste_map_object",
   "baseline": {
     "method": "Explicit manual approval after three independent clean real-widget GUI projects, exact resource transform, full-ROM independent prediction and reopened screenshot review",
-    "source_locator": "Reviewed local Linux X11 candidate-03 originals and all three reopened Castlequest USA screenshots: Room 1 source Object $35 runtime $95 remains at (10,14), fixed blue Object $34 at (8,12) is removed and the yellow key clone is at (4,3). Reopened rooms agree with eight objects; inspector and two-column library remain readable without overlap. Every resource and other room matches the independent exact transform; the full ROM has only the three predicted byte differences. All candidates verify real cursor cell (4,3), focused Copy shortcut and clipboard restoration.",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 65552,
     "rom_changed_byte_count": 3,
     "rom_affected_range": {
       "start": 28560,
-      "end": 28563,
-      "before_sha256": "fbda574c517787628fdb56953f198c72f4cac9217ac7ac9cc42341ab43de3f34",
-      "after_sha256": "cd1380c8e8da28f077bc37398b361c6f3b1f7b6ba173ffce6d573421d5365861"
+      "end": 28563
     }
   }
 }

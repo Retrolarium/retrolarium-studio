@@ -27,7 +27,6 @@
     "operation": "composition-field",
     "frame": 1,
     "piece": "tile:0",
-    "old": "$08",
     "new": "$09",
     "tile_value": 9
   },
@@ -65,13 +64,11 @@
   "switch_documents": ["small_walk", "big_walk"],
   "baseline": {
     "method": "Reviewed GUI screenshots and exact semantic persistence; three independent builds equal an independently byte-patched input ROM",
-    "source_locator": "player-frames base 28183 + 16 offset bytes + second 8-byte frame",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 40976,
     "rom_differences": [
       {
-        "offset": 28207,
-        "before": 8,
-        "after": 9
+        "offset": 28207
       }
     ]
   }
