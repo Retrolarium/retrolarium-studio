@@ -144,8 +144,9 @@ std::unique_ptr<NutsMilkSession> NutsMilkSession::open(const sdk::ProjectFile& p
         if (path.isEmpty()) throw nes::BundleError("Project has no NES graphics resource bundle.");
         s->bundlePath_ = project.resolve(path);
         s->bundle_ = nes::Bundle::load(s->bundlePath_);
-        s->previewPath_ = QDir(QFileInfo(s->bundlePath_).absolutePath())
-                              .filePath(QStringLiteral("../generated/assets/native-preview.json"));
+        s->previewPath_ = project.resolve(
+            QDir::cleanPath(QDir(project.directory()).relativeFilePath(QFileInfo(s->bundlePath_).absolutePath()) +
+                            QStringLiteral("/../generated/assets/native-preview.json")));
         QFile preview(s->previewPath_);
         if (!preview.open(QIODevice::ReadOnly))
             throw nes::BundleError("Re-run Kit studio prepare to extract local native preview data.");
@@ -683,8 +684,9 @@ bool NutsMilkSession::save(QString* error) {
     }
     saved_ = bundle_;
     undoStack()->setClean();
-    for (const auto& k : {QStringLiteral("graphics"), QStringLiteral("levels"), QStringLiteral("screens"),
-                          QStringLiteral("music"), QStringLiteral("palettes"), QStringLiteral("animations")})
+    for (const auto& k :
+         {QStringLiteral("graphics"), QStringLiteral("levels"), QStringLiteral("screens"), QStringLiteral("music"),
+          QStringLiteral("palettes"), QStringLiteral("animations"), QStringLiteral("metatiles")})
         emit documentsChanged(k);
     return true;
 }

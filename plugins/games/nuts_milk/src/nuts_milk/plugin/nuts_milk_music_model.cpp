@@ -356,6 +356,10 @@ bool NutsMilkMusicModel::editNote(const QString& id, int pitch, int length) {
     for (int i = 0; i < tracks.size(); ++i)
         if (tracks.at(i).toObject().value(QStringLiteral("id")).toString() == document_) trackIndex = i;
     if (channel < 0 || !ok || step < 0 || trackIndex < 0 || encoded < 0) return false;
+    // Check every alias before mutating the draft: offsets share one pool.
+    for (const auto& value : tracks) {
+        if (value.toObject().value(QStringLiteral("stride")).toInt(3) <= 0) return false;
+    }
     QJsonObject selectedTrack = tracks.at(trackIndex).toObject();
     QJsonArray lanes = selectedTrack.value(QStringLiteral("channels")).toArray();
     if (channel >= lanes.size()) return false;

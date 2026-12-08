@@ -70,7 +70,7 @@ sdk::Inspection NutsMilkMetatileModel::inspect() const {
     palette.label = tr("Background palette");
     palette.type = sdk::Field::Type::Choice;
     for (int i = 0; i < 4; ++i) palette.choices << tr("BG %1").arg(i);
-    palette.value = palette.choices.at(data.value(QStringLiteral("palette")).toInt());
+    palette.value = palette.choices.value(data.value(QStringLiteral("palette")).toInt(-1));
     result.fields << palette;
     return result;
 }

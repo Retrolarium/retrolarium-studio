@@ -27,11 +27,12 @@ Open ROM download is configured yet, so this is separate from the catalog table
 above.
 
 Available editors cover 50 levels and collectible slots, 512 CHR tiles, the
-title/menu screen, palettes, three fixed music streams, bounded actor motion and
-configuration, stage timers and bonus-mode parameters. Music preview is
-synthesized by Kit and includes unsaved edits. MAME Playtest starts the selected
-stage using a launch-only image; the saved ROM is unchanged. No recorded Demo
-editor is claimed, and unknown actor roles retain neutral names.
+title/menu screen, palettes, the complete extracted music and sound-effect
+catalog, bounded actor motion and configuration, stage timers and bonus-mode
+parameters. Music preview is synthesized by Kit and includes unsaved edits. MAME
+Playtest starts the selected stage using a launch-only image; the saved ROM is
+unchanged. No recorded Demo editor is claimed, and unknown actor roles retain
+neutral names.
 
 The [source GUI suite](gui_source_projects.md) provides local real-widget
 roundtrips. Baselines remain pending; this does not establish a qualified source
