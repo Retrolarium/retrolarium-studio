@@ -7,7 +7,9 @@ param(
     # Package a working tree with uncommitted changes (for trying a package
     # out; BUILD-INFO.txt then says so). A package to publish comes from a
     # commit, so its source is exactly what the commit holds.
-    [switch]$AllowDirty
+    [switch]$AllowDirty,
+    # Development only; public release notes always require the pinned Kit.
+    [switch]$AllowKitMismatch
 )
 
 # Assembles a Retrolarium Studio that runs on a computer with nothing else
@@ -56,6 +58,10 @@ foreach ($name in $sources.Keys) {
     $changes += & git -C $folder status --porcelain --untracked-files=all -- .
 }
 $dirty = [bool]$changes
+$kitOptions = @()
+if ($AllowKitMismatch) { $kitOptions += "--allow-mismatch" }
+& python (Join-Path $PSScriptRoot "release.py") verify-kit-ref @kitOptions
+if ($LASTEXITCODE -ne 0) { throw "Use the Kit pinned by Studio before packaging" }
 if ($dirty -and -not $AllowDirty) {
     throw "Uncommitted changes in the studio, kit or core; commit them first, or pass -AllowDirty to try a package out:`n$($changes -join "`n")"
 }
@@ -251,6 +257,7 @@ $info = @(
     "OpenDiskSysROM: $($bios.commit) ($($bios.source))"
 )
 if ($dirty) { $info += "Built with uncommitted changes (not for publishing)" }
+if ($AllowKitMismatch) { $info += "Development override: Kit pin mismatch allowed (not for publishing)" }
 Set-Content -LiteralPath (Join-Path $package "BUILD-INFO.txt") -Encoding ascii -Value $info
 # The private Python's and MAME's hashes go into the package's build record.
 & python (Join-Path $PSScriptRoot "release.py") record-package $package --python-version $pythonVersion

@@ -89,6 +89,18 @@ def verify_core_ref(allow_mismatch: bool = False) -> None:
         )
 
 
+def verify_kit_ref(allow_mismatch: bool = False) -> str:
+    expected = (STUDIO / ".github/kit-ref").read_text(encoding="utf-8").strip()
+    actual = git(STUDIO.parent / "retrolarium-kit", "rev-parse", "HEAD").decode().strip()
+    if not re.fullmatch(r"[0-9a-f]{40}", expected):
+        raise ValueError(".github/kit-ref must pin a full Kit commit")
+    if actual != expected and not allow_mismatch:
+        raise ValueError(
+            "Kit HEAD differs from .github/kit-ref; use the coordinated Kit, or -AllowKitMismatch for development only"
+        )
+    return actual
+
+
 def qt_notices() -> dict:
     return json.loads((STUDIO / "resources/licenses/qt-3rdparty/manifest.json").read_text(encoding="utf-8"))
 
@@ -389,6 +401,7 @@ def verify_build(bin_dir: Path, allow_dirty: bool = False) -> None:
 
 def release_notes(out: Path) -> None:
     verify_core_ref()
+    kit_commit = verify_kit_ref()
     version = re.search(
         r"project\([^)]*VERSION\s+(\d+\.\d+\.\d+)", (STUDIO / "CMakeLists.txt").read_text(), re.S
     ).group(1)
@@ -427,6 +440,8 @@ def release_notes(out: Path) -> None:
                     raise ValueError(f"release archive contains a different {name} than its record")
         if not info.startswith(f"Retrolarium Studio {version}"):
             raise ValueError("release archive has a different version")
+        if re.search(r"^Kit: " + re.escape(kit_commit) + r"\s*$", info, re.M) is None:
+            raise ValueError("release archive's Kit differs from .github/kit-ref")
         verify_package_notices(bundle, prefix, version)
     payload_version, payload = read_setup_payload(setup)
     if payload_version != version:
@@ -480,6 +495,8 @@ def main() -> int:
     notes.add_argument("out", type=Path)
     core_ref = sub.add_parser("verify-core-ref")
     core_ref.add_argument("--allow-mismatch", action="store_true")
+    kit_ref = sub.add_parser("verify-kit-ref")
+    kit_ref.add_argument("--allow-mismatch", action="store_true")
     notices = sub.add_parser("package-notices")
     notices.add_argument("package", type=Path)
     notices.add_argument("--version", required=True)
@@ -497,6 +514,8 @@ def main() -> int:
             write_zip(args.package, args.output)
         elif args.command == "verify-core-ref":
             verify_core_ref(args.allow_mismatch)
+        elif args.command == "verify-kit-ref":
+            verify_kit_ref(args.allow_mismatch)
         elif args.command == "package-notices":
             package_notices(args.package, args.version)
         else:

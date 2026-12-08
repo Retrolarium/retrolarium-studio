@@ -75,6 +75,9 @@ class NativeProvenanceTests(unittest.TestCase):
         core_pin = mock.patch.object(release, "verify_core_ref")
         core_pin.start()
         self.addCleanup(core_pin.stop)
+        kit_pin = mock.patch.object(release, "verify_kit_ref", return_value="3" * 40)
+        kit_pin.start()
+        self.addCleanup(kit_pin.stop)
         for name in release.NATIVE_FILES:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,7 +115,7 @@ class NativeProvenanceTests(unittest.TestCase):
         package = self.root / "out/RetrolariumStudio"
         (package / "tools").mkdir(parents=True)
         (package / "mame/roms/fds").mkdir(parents=True)
-        (package / "BUILD-INFO.txt").write_text("Retrolarium Studio 0.2.0\nKit: pinned\n")
+        (package / "BUILD-INFO.txt").write_text("Retrolarium Studio 0.2.0\nKit: " + "3" * 40 + "\n")
         (package / "native-build.json").write_bytes((self.root / "native-build.json").read_bytes())
         # Real reviewed notice texts, with synthetic source identities.
         notices = release.qt_notices()
@@ -197,6 +200,12 @@ class NativeProvenanceTests(unittest.TestCase):
         with mock.patch.object(release, "STUDIO", self.root):
             release.release_notes(out)
         return out
+
+    def test_release_refuses_an_archive_from_another_kit(self) -> None:
+        package = self.make_package()
+        (package / "BUILD-INFO.txt").write_text("Retrolarium Studio 0.2.0\nKit: " + "9" * 40 + "\n")
+        with self.assertRaisesRegex(ValueError, "archive's Kit"):
+            self.release(package)
 
     def test_release_hashes_describe_the_written_artifacts(self) -> None:
         out = self.release(self.make_package())
@@ -389,6 +398,26 @@ class CorePinTests(unittest.TestCase):
                 release.verify_core_ref(allow_mismatch=True)
             with mock.patch.object(release, "STUDIO", root), mock.patch.object(release, "git", return_value=b"1" * 40):
                 release.verify_core_ref()
+
+
+class KitPinTests(unittest.TestCase):
+    def test_selected_kit_matches_the_exact_studio_pin(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".github").mkdir()
+            (root / ".github/kit-ref").write_text("1" * 40 + "\n")
+            with mock.patch.object(release, "STUDIO", root), mock.patch.object(release, "git", return_value=b"1" * 40):
+                self.assertEqual("1" * 40, release.verify_kit_ref())
+
+    def test_a_different_kit_requires_an_explicit_development_override(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / ".github").mkdir()
+            (root / ".github/kit-ref").write_text("1" * 40 + "\n")
+            with mock.patch.object(release, "STUDIO", root), mock.patch.object(release, "git", return_value=b"2" * 40):
+                with self.assertRaisesRegex(ValueError, "Kit HEAD differs"):
+                    release.verify_kit_ref()
+                self.assertEqual("2" * 40, release.verify_kit_ref(allow_mismatch=True))
 
 
 if __name__ == "__main__":
