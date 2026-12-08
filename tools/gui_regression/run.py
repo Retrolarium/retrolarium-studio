@@ -1312,7 +1312,7 @@ def verify_game_source(kit: Path, repository: Path, scenario: dict, env: dict[st
                 "-B",
                 "-c",
                 VERIFY_GAME_SOURCE_PYTHON,
-                str(kit / "src"),
+                str(kit_source_root(kit)),
                 str(repository),
             ],
             capture_output=True,

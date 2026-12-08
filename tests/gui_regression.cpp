@@ -1706,9 +1706,11 @@ private:
         const QPoint finish = canvasCellCenter(canvas, to);
         QWindow* surface = window_->windowHandle();
         if (!surface) throw std::runtime_error("The Studio window has no QTest surface");
+        revealPoint(canvas, start);
+        // Revealing a cell can scroll the canvas in a narrow window.
+        // Map to window coordinates only after that scroll has settled.
         const QPoint press = canvas->mapTo(window_, start);
         const QPoint release = canvas->mapTo(window_, finish);
-        revealPoint(canvas, start);
         QTest::mousePress(surface, Qt::LeftButton, Qt::NoModifier, press);
         waitFor(QStringLiteral("the selected collectible"), 10, [map, id] { return map->selectedObject() == id; });
         waitForSelectionPresentation();

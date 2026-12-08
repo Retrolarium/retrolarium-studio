@@ -359,15 +359,19 @@ class SourceVerificationTests(unittest.TestCase):
 
     def test_verification_uses_selected_kit_sources_and_runner_environment(self):
         completed = mock.Mock(returncode=0, stdout=json.dumps(self.evidence()), stderr="")
-        with mock.patch.object(runner.subprocess, "run", return_value=completed) as run:
-            result = runner.verify_game_source(self.kit, self.repository, self.scenario, self.env)
-        command = run.call_args.args[0]
-        self.assertEqual(str(self.kit.resolve() / "src"), command[4])
-        self.assertEqual(str(self.repository.resolve()), command[5])
-        self.assertIs(self.env, run.call_args.kwargs["env"])
-        self.assertEqual(str(self.kit.resolve()), result["kit"])
-        self.assertEqual(self.scenario["source"]["commit"], result["commit"])
-        self.assertTrue(result["record"]["exists"])
+        for layout in ("flat", "src"):
+            with self.subTest(layout=layout):
+                modules = self.kit if layout == "flat" else self.kit / "src"
+                modules.mkdir(parents=True, exist_ok=True)
+                with mock.patch.object(runner.subprocess, "run", return_value=completed) as run:
+                    result = runner.verify_game_source(self.kit, self.repository, self.scenario, self.env)
+                command = run.call_args.args[0]
+                self.assertEqual(str(modules.resolve()), command[4])
+                self.assertEqual(str(self.repository.resolve()), command[5])
+                self.assertIs(self.env, run.call_args.kwargs["env"])
+                self.assertEqual(str(self.kit.resolve()), result["kit"])
+                self.assertEqual(self.scenario["source"]["commit"], result["commit"])
+                self.assertTrue(result["record"]["exists"])
 
     def test_verification_rejects_a_commit_or_content_mismatch(self):
         for key in ("commit", "content_sha256"):
