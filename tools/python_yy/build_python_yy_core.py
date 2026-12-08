@@ -40,7 +40,8 @@ props.write_text(text, encoding="utf-8")
 )
 msbuild = r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
 project = sys.argv[1] if len(sys.argv) > 1 else "python"
-assert project in ["python", "_freeze_module", "_ctypes"]
+if project not in ["python", "_freeze_module", "_ctypes"]:
+    raise ValueError("Required build input or source patch precondition failed")
 args = [
     msbuild,
     str(src / ("PCbuild/" + project + ".vcxproj")),

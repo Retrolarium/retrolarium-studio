@@ -38,7 +38,8 @@ args = [
 ]
 with (root / "build-launcher.log").open("w") as log:
     result = subprocess.run(args, env=env, cwd=root, stdout=log, stderr=subprocess.STDOUT)
-assert result.returncode == 0, (root / "build-launcher.log").read_text(errors="replace")[-2000:]
+if not (result.returncode == 0):
+    raise ValueError((root / "build-launcher.log").read_text(errors="replace")[-2000:])
 dist = root / "dist-02"
 dist.mkdir(exist_ok=False)
 shutil.copytree(
@@ -53,7 +54,8 @@ for pattern in ["*.pyd", "sqlite3.dll", "libffi-8.dll"]:
     for file in binaries.glob(pattern):
         if file.name == "_wmi.pyd":
             continue
-        assert not file.name.startswith("_test")
+        if not (not file.name.startswith("_test")):
+            raise ValueError("Required build input or source patch precondition failed")
         shutil.copyfile(file, dist / "DLLs" / file.name)
 (dist / "python314._pth").write_text("Lib\nDLLs\n.\n")
 shutil.copyfile(binaries / "LICENSE.txt", dist / "LICENSE-PYTHON.txt")

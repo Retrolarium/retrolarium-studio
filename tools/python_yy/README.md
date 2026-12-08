@@ -8,6 +8,10 @@ optional `_wmi` module are excluded from the runtime.
 Set `PYTHON_YY_ROOT` to a **fresh** output directory (default: `build/python-yy`
 in this checkout). Build from a Windows host using the recorded MSVC and SDK
 installations. The scripts fetch pinned public inputs and verify their hashes.
+`source-dependencies.json` and `ssl-inputs.json` beside these scripts are the
+authority for dependency URLs and hashes. Files written under `PYTHON_YY_ROOT`
+are receipts only and never override those pins. A missing pin or checksum
+mismatch stops before extraction; these checks remain active with `python -O`.
 No interpreter binaries, local logs, acceptance reports, private ROMs or VM
 credentials are stored here.
 
@@ -34,8 +38,9 @@ python stage_python_yy_p3.py
 ```
 
 Staging performs ordinary base/SSL smoke checks on the host. It does not run
-security, race, ACL or full CPython suites. Those checks must run on GitHub. The
-recorded local acceptance used XP SP3 x86 and Win7 SP1 x64; results and ROMs
+security, race, ACL or full CPython suites. Those checks are reserved for
+GitHub; this recipe does not provide a complete CPython security-suite workflow.
+The recorded local acceptance used XP SP3 x86 and Win7 SP1 x64; results and ROMs
 remain local. Fresh core builds were reproduced separately from the SSL
 extension; this is an experimental compatibility port, not a production security
 validation.

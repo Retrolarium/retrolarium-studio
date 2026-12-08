@@ -5,6 +5,8 @@ import hashlib
 import zipfile
 import os
 
+from yy_inputs import safe_destination
+
 root = Path(os.environ.get("PYTHON_YY_ROOT", Path(__file__).resolve().parents[2] / "build/python-yy"))
 
 
@@ -17,9 +19,9 @@ meta = json.loads(get("https://pypi.org/pypi/certifi/2026.11.20/json"))
 wheel = next(x for x in meta["urls"] if x["filename"].endswith(".whl"))
 payload = get(wheel["url"])
 sha = hashlib.sha256(payload).hexdigest()
-assert sha == wheel["digests"]["sha256"]
-assert sha == "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
-path = root / wheel["filename"]
+if sha != wheel["digests"]["sha256"] or sha != "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f":
+    raise ValueError("certifi wheel differs from its pinned SHA-256")
+path = safe_destination(root, wheel["filename"])
 path.write_bytes(payload)
 with zipfile.ZipFile(path) as z:
     pem = z.read("certifi/cacert.pem")

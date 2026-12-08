@@ -5,14 +5,16 @@ import hashlib
 import subprocess
 import os
 
+from yy_inputs import safe_destination, verify_sha256
+
 root = Path(os.environ.get("PYTHON_YY_ROOT", Path(__file__).resolve().parents[2] / "build/python-yy"))
 old = root / "dist-02"
 dist = root / "dist-03"
 dist.mkdir(exist_ok=False)
 for relative, sha in json.loads((old / "files.sha256.json").read_text()).items():
-    source = old / relative
-    assert hashlib.sha256(source.read_bytes()).hexdigest() == sha
-    target = dist / relative
+    source = safe_destination(old, relative)
+    verify_sha256(source, sha)
+    target = safe_destination(dist, relative)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, target)
 binary = root / "Python-3.14.6/PCbuild/win32"
@@ -27,7 +29,8 @@ for source, name in [
     (Path(__file__).with_name("python_yy_ssl_probe.py"), "ssl_probe.py"),
 ]:
     shutil.copyfile(source, dist / name)
-assert not (dist / "Lib/tkinter").exists()
+if (dist / "Lib/tkinter").exists():
+    raise ValueError("the private Qt runtime must not include Tkinter")
 manifest = {
     p.relative_to(dist).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
     for p in dist.rglob("*")

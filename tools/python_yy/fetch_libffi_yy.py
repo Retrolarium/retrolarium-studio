@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 import urllib.request
 import zipfile
-import hashlib
+from yy_inputs import safe_destination, verify_sha256
 
 root = Path(os.environ.get("PYTHON_YY_ROOT", Path(__file__).resolve().parents[2] / "build/python-yy"))
 items = [
@@ -24,7 +24,7 @@ for name, url, target, expected in items:
     if not p.exists():
         with urllib.request.urlopen(url, timeout=120) as r:
             p.write_bytes(r.read())
-    assert hashlib.sha256(p.read_bytes()).hexdigest() == expected, name
+    verify_sha256(p, expected)
     if target.exists():
         continue
     with zipfile.ZipFile(p) as z:
@@ -32,8 +32,7 @@ for name, url, target, expected in items:
             rel = Path(*Path(i.filename).parts[1:])
             if not rel.parts:
                 continue
-            out = target / rel
-            assert out.resolve().is_relative_to(target.resolve())
+            out = safe_destination(target, rel.as_posix())
             if i.is_dir():
                 out.mkdir(parents=True, exist_ok=True)
             else:

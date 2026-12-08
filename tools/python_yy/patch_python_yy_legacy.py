@@ -23,7 +23,8 @@ new = """    // Resolve the optional Windows 8.1 snapshot fallback at runtime.
         return PyErr_SetFromWindowsErr(ERROR_CALL_NOT_IMPLEMENTED);
     }
     error = capture(process, PSS_CAPTURE_NONE, 0, &snapshot);"""
-assert text.count(old) == 1
+if not (text.count(old) == 1):
+    raise ValueError("Required build input or source patch precondition failed")
 text = (
     text.replace(old, new)
     .replace("error = PssQuerySnapshot(snapshot,", "error = query(snapshot,")
@@ -54,7 +55,8 @@ new = """    // Prefer the OS implementation; XP lacks this exported function.
             L"NoDefaultCurrentDirectoryInExePath", NULL, 0);
         result = (length == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND);
     }"""
-assert text.count(old) == 1
+if not (text.count(old) == 1):
+    raise ValueError("Required build input or source patch precondition failed")
 text = text.replace(old, new)
 p.write_text(text)
 patch = []

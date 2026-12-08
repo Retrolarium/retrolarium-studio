@@ -13,7 +13,8 @@ vc = Path(r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\To
 sdk = Path(r"C:\Program Files (x86)\Windows Kits\10")
 perlroot = root / "perl-build-tool"
 perl = perlroot / "perl/bin/perl.exe"
-assert perl.is_file(), perl
+if not (perl.is_file()):
+    raise ValueError(perl)
 env = dict(os.environ)
 for key in ["LC_ALL", "LC_CTYPE", "LANG"]:
     env[key] = "C"

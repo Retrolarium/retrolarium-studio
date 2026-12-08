@@ -9,7 +9,8 @@ if not before.exists():
 text = before.read_text()
 helper = Path(__file__).with_name("python_yy_legacy_mkdir.inc").read_text()
 marker = "/*[clinic input]\nos.mkdir\n"
-assert text.count(marker) == 1
+if not (text.count(marker) == 1):
+    raise ValueError("Required build input or source patch precondition failed")
 text = text.replace(marker, helper + marker)
 old = """        )) {
             error = GetLastError();
@@ -31,6 +32,7 @@ new = """        )) {
     }
     if (!error) {
         result = CreateDirectoryW(path->wide, pSecAttr);"""
-assert text.count(old) == 1
+if not (text.count(old) == 1):
+    raise ValueError("Required build input or source patch precondition failed")
 p.write_text(text.replace(old, new))
 print("XP mkdir descriptor compatibility added; no permissive fallback")

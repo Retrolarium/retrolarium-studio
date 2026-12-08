@@ -28,7 +28,8 @@ names = [
     "python3dll",
     "pythonw",
 ]
-assert all((src / (name + ".vcxproj")).is_file() for name in names)
+if not (all((src / (name + ".vcxproj")).is_file() for name in names)):
+    raise ValueError("Required build input or source patch precondition failed")
 project = src / "yy-stdlib.proj"
 project.write_text(
     '<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><ItemGroup>'
