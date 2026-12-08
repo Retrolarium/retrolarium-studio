@@ -6,6 +6,23 @@ packaging a release.
 
 ## Unreleased
 
+- Add Open build folder, a 960×540 minimum window with scrollable navigation and
+  inspector panels, and larger macOS fonts. Retain checked project writes and
+  process cleanup on XP/Win7 through optional-API fallbacks.
+
+- Restore metatile saved-state markers and report invalid build artifact paths.
+  Complete Russian Nuts & Milk messages and translate audio channel labels after
+  language setup. Keep malformed palette and note metadata from crashing
+  editors.
+
+- Keep original game values and encoded ROM fragments out of public GUI recipes;
+  derive edit preconditions from private projects and retain full reviewed image
+  hashes. Bound runner cleanup and keep checkout reports under ignored build/.
+
+- Require the coordinated Kit when packaging and creating release notes. Pin
+  legacy Python build inputs to repository metadata, retain checks under -O,
+  preserve combined source patches and quote Windows launcher arguments.
+
 - Add local maintained-source editing for Nuts & Milk Japan, Kit-synthesized
   music preview and MAME stage Playtest. Public source download and permanent
   GUI baseline qualification remain pending.
@@ -14,8 +31,9 @@ packaging a release.
   links, and recheck actual file paths before saving. Keep Kit-generated
   `.retrolarium/<revision>` projects compatible with sibling `hack/` documents.
 
-- Report Kit identification failures instead of silently treating them as an
-  unknown ROM. Update the coordinated Core build pin.
+- Offer ordinary project opening when Kit cannot identify a supplied ROM,
+  preserving the actionable identification diagnostic. Coordinate Core and Kit
+  build pins.
 
 - Include a user README with exact source URLs and build instructions; verify
   the reviewed Qt attribution inventory and all required license texts. Explain

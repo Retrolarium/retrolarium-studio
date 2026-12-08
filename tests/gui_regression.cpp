@@ -3502,7 +3502,13 @@ private:
         waitFor(QStringLiteral("Save metatile button"), 10,
                 [this] { return window_->session_->isModified() && window_->saveButton_->isEnabled(); });
         clickButton(window_->saveButton_, QStringLiteral("Save metatile"));
-        waitFor(QStringLiteral("metatile save"), 30, [this] { return !window_->session_->isModified(); });
+        waitFor(QStringLiteral("metatile save clears the displayed dirty marker"), 30, [this] {
+            auto* list = visibleWidget(QStringLiteral("documentList"));
+            auto* view = qobject_cast<QAbstractItemView*>(list);
+            if (!view || !view->currentIndex().isValid()) return false;
+            return !window_->session_->isModified() && !view->currentIndex().data(ui::DocumentRole::Dirty).toBool();
+        });
+        results_.insert(QStringLiteral("metatile_dirty_marker_cleared_after_save"), true);
         const QString redone = buildFresh(QStringLiteral("after-redo"));
         if (redone != edited) throw std::runtime_error("Redo metatile changed the ROM hash");
         clickMenuAction(QStringLiteral("File"), QStringLiteral("file.closeProject"));

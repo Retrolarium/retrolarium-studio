@@ -973,12 +973,16 @@ def run_process(executable: Path, scenario: Path, run_dir: Path, env: dict[str, 
             raise
         output.seek(0)
         errors.seek(0)
+        limit = 16 * 1024 * 1024
+        stdout, stderr = output.read(limit + 1), errors.read(limit + 1)
+        truncated = len(stdout) > limit or len(stderr) > limit
         return {
             "exit": process.returncode,
             "timed_out": timed_out,
             "wall_seconds": round(time.monotonic() - started, 3),
-            "stdout": output.read().decode("utf-8", errors="replace"),
-            "stderr": errors.read().decode("utf-8", errors="replace"),
+            "stdout": stdout[:limit].decode("utf-8", errors="replace"),
+            "stderr": stderr[:limit].decode("utf-8", errors="replace"),
+            "logs_truncated": truncated,
         }
 
 

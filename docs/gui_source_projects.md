@@ -13,10 +13,11 @@ python tools/gui_regression/run_source.py --source /path/to/nuts-milk-source --r
 
 Use `--case nuts_milk_jp_music` to select one case. `--toolchains` optionally
 selects an existing local assembler cache. Outputs must be outside the supplied
-source checkout. Real-ROM runs are local; ROMs and resulting evidence stay out
-of Git. Security, ACL and race suites run only on GitHub.
+source checkout; inside another Git checkout they must be below its build/
+directory. Real-ROM runs are local; ROMs and resulting evidence stay out of Git.
+Security, ACL and race suites run only on GitHub.
 
-The Nuts & Milk Japan suite contains twelve recipes: CHR pixels, title screen,
+The Nuts & Milk Japan suite contains nineteen recipes: CHR pixels, title screen,
 palette aliases, actor motion, stage timers, bonus-mode parameters, actor
 configuration, collectible movement and type, music preview, terrain and MAME
 Playtest. Each recipe gets a fresh source copy and a newly prepared project. All

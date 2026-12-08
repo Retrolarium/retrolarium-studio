@@ -44,7 +44,10 @@ A studio built from source finds its parts like this:
 
 The default Core checkout must match `.github/core-ref`, which CI uses as well.
 `-AllowCoreMismatch` is an explicit development override; a public package must
-use the coordinated pin. Native provenance records the actual Core commit and
+use the coordinated pin. Kit must likewise match `.github/kit-ref` before
+packaging; `-AllowKitMismatch` marks a local trial package and cannot be used to
+produce public release notes. The archived Kit identity is checked again when
+generating those notes. Native provenance records the actual Core commit and
 working changes. Update source dependency pins after committing Core and before
 selecting the final release commits.
 
