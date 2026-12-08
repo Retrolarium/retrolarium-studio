@@ -31,6 +31,66 @@
         <source>Do not ask again</source>
         <translation type="vanished">Больше не спрашивать</translation>
     </message>
+    <message>
+        <source>Graphics</source>
+        <translation>Графика</translation>
+    </message>
+    <message>
+        <source>Levels</source>
+        <translation>Уровни</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Музыка</translation>
+    </message>
+    <message>
+        <source>Animations</source>
+        <translation>Анимации</translation>
+    </message>
+    <message>
+        <source>Palettes</source>
+        <translation>Палитры</translation>
+    </message>
+    <message>
+        <source>Screens</source>
+        <translation>Экраны</translation>
+    </message>
+    <message>
+        <source>Playtest</source>
+        <translation>Тест</translation>
+    </message>
+    <message>
+        <source>Project has no special-actor OAM configuration table.</source>
+        <translation>В проекте нет таблицы конфигурации OAM особых объектов.</translation>
+    </message>
+    <message>
+        <source>The OAM configuration table must contain exactly two records.</source>
+        <translation>Таблица конфигурации OAM должна содержать ровно две записи.</translation>
+    </message>
+    <message>
+        <source>Configuration %1 needs X in %2 for its initial direction to avoid 8-bit wrap.</source>
+        <translation>Для исходного направления конфигурации %1 требуется X в диапазоне %2, иначе произойдёт 8-битное переполнение.</translation>
+    </message>
+    <message>
+        <source>Build and run</source>
+        <translation>Собрать и запустить</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Сеанс</translation>
+    </message>
+    <message>
+        <source>Core</source>
+        <translation>Ядро</translation>
+    </message>
+    <message>
+        <source>Play from selected builds the current source project and starts the chosen stage through the original title, menu and stage initialization. The one-byte launch-only stage operand does not change the saved ROM.</source>
+        <translation>«Запустить с выбранного» собирает текущий проект из исходников и запускает выбранный этап через штатную инициализацию игры, меню и этапа. Однобайтовый параметр начального этапа меняется только для запуска и не влияет на сохранённый ROM.</translation>
+    </message>
+    <message>
+        <source>Cannot open Nuts &amp; Milk: %1</source>
+        <translation>Не удалось открыть Nuts &amp; Milk: %1</translation>
+    </message>
 </context>
 <context>
     <name>Values</name>
@@ -1239,7 +1299,7 @@
     </message>
     <message>
         <source>Cannot write %1: %2</source>
-        <translation>Не удаётся записать %1: %2</translation>
+        <translation type="vanished">Не удаётся записать %1: %2</translation>
     </message>
     <message>
         <source>The project has no resource %1.</source>
@@ -1565,7 +1625,7 @@
     </message>
     <message>
         <source>Cannot write %1.</source>
-        <translation>Не удаётся записать %1.</translation>
+        <translation type="vanished">Не удаётся записать %1.</translation>
     </message>
     <message>
         <source>Join the recording to demo %1</source>
@@ -3313,7 +3373,7 @@
     </message>
     <message>
         <source>Cannot write %1.</source>
-        <translation>Не удаётся записать %1.</translation>
+        <translation type="vanished">Не удаётся записать %1.</translation>
     </message>
     <message>
         <source>Render %1</source>
@@ -3804,7 +3864,7 @@
     </message>
     <message>
         <source>Cannot write %1.</source>
-        <translation>Не удаётся записать %1.</translation>
+        <translation type="vanished">Не удаётся записать %1.</translation>
     </message>
     <message>
         <source>Render %1</source>
@@ -6306,6 +6366,10 @@
         <source>View</source>
         <translation>Вид</translation>
     </message>
+    <message>
+        <source>Drag a note up or down</source>
+        <translation>Перетащите ноту вверх или вниз</translation>
+    </message>
 </context>
 <context>
     <name>rl::editors::SheetPane</name>
@@ -8306,6 +8370,927 @@
     </message>
 </context>
 <context>
+    <name>rl::nuts_milk::NutsMilkLevelModel</name>
+    <message>
+        <source>Stage %1</source>
+        <translation>Этап %1</translation>
+    </message>
+    <message>
+        <source>Objects %1 / 10 · enemies %2 / 3 · springs %3 / 2 · fruit %4 / 5</source>
+        <translation>Объекты %1 / 10 · враги %2 / 3 · пружины %3 / 2 · фрукты %4 / 5</translation>
+    </message>
+    <message>
+        <source>NUTS &amp; MILK · JAPAN</source>
+        <translation>NUTS &amp; MILK · ЯПОНИЯ</translation>
+    </message>
+    <message>
+        <source>Terrain is packed as 4-bit RLE. Marker labels identify engine slots only; the original code does not establish their object names.</source>
+        <translation>Рельеф упакован с помощью 4-битного RLE. Метки обозначают слоты движка; назначение объектов по исходному коду не установлено.</translation>
+    </message>
+    <message>
+        <source>Stage index</source>
+        <translation>Номер этапа</translation>
+    </message>
+    <message>
+        <source>1–50</source>
+        <translation>1–50</translation>
+    </message>
+    <message>
+        <source>Timer units</source>
+        <translation>Единицы таймера</translation>
+    </message>
+    <message>
+        <source>Shared Stage 6+ bucket · not seconds</source>
+        <translation>Общее значение для этапов 6+ · не секунды</translation>
+    </message>
+    <message>
+        <source>Not seconds</source>
+        <translation>Не секунды</translation>
+    </message>
+    <message>
+        <source>Bonus collectible Y step</source>
+        <translation>Шаг предметов по Y в бонусном режиме</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл</translation>
+    </message>
+    <message>
+        <source>0=off · 1–4 Y step/update</source>
+        <translation>0=выкл. · шаг Y 1–4 за обновление</translation>
+    </message>
+    <message>
+        <source>Object slots</source>
+        <translation>Слоты объектов</translation>
+    </message>
+    <message>
+        <source>1 player start · 3 enemies · 2 springs · 5 shared fruit slots</source>
+        <translation>1 старт игрока · 3 врага · 2 пружины · 5 общих слотов фруктов</translation>
+    </message>
+    <message>
+        <source>Collectible type</source>
+        <translation>Тип предмета</translation>
+    </message>
+    <message>
+        <source>Changes only this slot&apos;s A/B selector bit</source>
+        <translation>Меняет только бит выбора A/B этого слота</translation>
+    </message>
+    <message>
+        <source>Click the player, then click the map to set a launch-only start</source>
+        <translation>Нажмите на игрока, затем на карту, чтобы задать старт только для запуска</translation>
+    </message>
+    <message>
+        <source>Playtest player</source>
+        <translation>Игрок для тестового запуска</translation>
+    </message>
+    <message>
+        <source>Does not modify the saved level</source>
+        <translation>Не изменяет сохранённый уровень</translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>Сетка</translation>
+    </message>
+    <message>
+        <source>Pool</source>
+        <translation>Пул</translation>
+    </message>
+    <message>
+        <source>Original record</source>
+        <translation>Исходная запись</translation>
+    </message>
+    <message>
+        <source> bytes</source>
+        <translation> байт</translation>
+    </message>
+    <message>
+        <source>Select an existing collectible slot 6–10 first</source>
+        <translation>Сначала выберите существующий слот предмета 6–10</translation>
+    </message>
+    <message>
+        <source>Collectible type must be A or B</source>
+        <translation>Тип предмета должен быть A или B</translation>
+    </message>
+    <message>
+        <source>The selected slot is not a collectible target</source>
+        <translation>Выбранный слот не предназначен для предмета</translation>
+    </message>
+    <message>
+        <source>The selected collectible slot is missing or ambiguous</source>
+        <translation>Выбранный слот предмета отсутствует или неоднозначен</translation>
+    </message>
+    <message>
+        <source>Set collectible type</source>
+        <translation>Задать тип предмета</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation>Раскладка</translation>
+    </message>
+    <message>
+        <source>Objects</source>
+        <translation>Объекты</translation>
+    </message>
+    <message>
+        <source>Pick a block to paint; drag to place one</source>
+        <translation>Выберите блок для рисования; перетащите его для размещения</translation>
+    </message>
+    <message>
+        <source>Terrain block %1</source>
+        <translation>Блок рельефа %1</translation>
+    </message>
+    <message>
+        <source>Shared 16×16 block · edit its CHR composition in Metatiles</source>
+        <translation>Общий блок 16×16 · состав CHR редактируется в метатайлах</translation>
+    </message>
+    <message>
+        <source>3 enemies · 2 springs · 5 shared fruit slots</source>
+        <translation>3 врага · 2 пружины · 5 общих слотов фруктов</translation>
+    </message>
+    <message>
+        <source>Enemy</source>
+        <translation>Враг</translation>
+    </message>
+    <message>
+        <source>Spring</source>
+        <translation>Пружина</translation>
+    </message>
+    <message>
+        <source>Collectible A</source>
+        <translation>Предмет A</translation>
+    </message>
+    <message>
+        <source>Collectible B</source>
+        <translation>Предмет B</translation>
+    </message>
+    <message>
+        <source>%1 free slots</source>
+        <translation>Свободных слотов: %1</translation>
+    </message>
+    <message>
+        <source>Full · delete an object of this type first</source>
+        <translation>Заполнено · сначала удалите объект этого типа</translation>
+    </message>
+    <message>
+        <source> · hidden during bonus gameplay</source>
+        <translation> · скрыто во время бонусного этапа</translation>
+    </message>
+    <message>
+        <source>Stage %1 · %2 terrain cells</source>
+        <translation>Этап %1 · ячеек рельефа: %2</translation>
+    </message>
+    <message>
+        <source>Select and move an object</source>
+        <translation>Выбрать и переместить объект</translation>
+    </message>
+    <message>
+        <source>Place the selected object</source>
+        <translation>Разместить выбранный объект</translation>
+    </message>
+    <message>
+        <source>Remove an object</source>
+        <translation>Удалить объект</translation>
+    </message>
+    <message>
+        <source>Select an object</source>
+        <translation>Выбрать объект</translation>
+    </message>
+    <message>
+        <source>Paint terrain cells</source>
+        <translation>Рисовать рельеф</translation>
+    </message>
+    <message>
+        <source>Pick terrain code</source>
+        <translation>Выбрать код рельефа</translation>
+    </message>
+    <message>
+        <source>0 · code 0</source>
+        <translation>0 · код 0</translation>
+    </message>
+    <message>
+        <source>1 · code 1</source>
+        <translation>1 · код 1</translation>
+    </message>
+    <message>
+        <source>2 · code 2</source>
+        <translation>2 · код 2</translation>
+    </message>
+    <message>
+        <source>3 · code 3</source>
+        <translation>3 · код 3</translation>
+    </message>
+    <message>
+        <source>Paint stage terrain</source>
+        <translation>Нарисовать рельеф этапа</translation>
+    </message>
+    <message>
+        <source>Collectible %1 · slot %2</source>
+        <translation>Предмет %1 · слот %2</translation>
+    </message>
+    <message>
+        <source>Slot %1 · code %2</source>
+        <translation>Слот %1 · код %2</translation>
+    </message>
+    <message>
+        <source>Playtest player · launch only</source>
+        <translation>Игрок для тестового запуска · только запуск</translation>
+    </message>
+    <message>
+        <source>Place terrain block</source>
+        <translation>Разместить блок рельефа</translation>
+    </message>
+    <message>
+        <source>Choose a cell without another object.</source>
+        <translation>Выберите ячейку, не занятую другим объектом.</translation>
+    </message>
+    <message>
+        <source>All 3 enemy slots are used in this stage. Delete an enemy first.</source>
+        <translation>На этом этапе заняты все 3 слота врагов. Сначала удалите врага.</translation>
+    </message>
+    <message>
+        <source>All 2 spring slots are used in this stage. Delete a spring first.</source>
+        <translation>На этом этапе заняты все 2 слота пружин. Сначала удалите пружину.</translation>
+    </message>
+    <message>
+        <source>All 5 fruit slots are used in this stage. Delete a fruit first; types A and B share these slots.</source>
+        <translation>На этом этапе заняты все 5 слотов фруктов. Сначала удалите фрукт; типы A и B используют общие слоты.</translation>
+    </message>
+    <message>
+        <source>Move the playtest player away from this cell first.</source>
+        <translation>Сначала уберите из этой ячейки игрока для тестового запуска.</translation>
+    </message>
+    <message>
+        <source>Add stage object</source>
+        <translation>Добавить объект этапа</translation>
+    </message>
+    <message>
+        <source>The player start must remain. Move it instead.</source>
+        <translation>Старт игрока должен остаться. Его можно переместить.</translation>
+    </message>
+    <message>
+        <source>Remove stage object</source>
+        <translation>Удалить объект этапа</translation>
+    </message>
+    <message>
+        <source>Move stage marker</source>
+        <translation>Переместить маркер этапа</translation>
+    </message>
+</context>
+<context>
+    <name>rl::nuts_milk::NutsMilkMetatileModel</name>
+    <message>
+        <source>Terrain block %1</source>
+        <translation>Блок рельефа %1</translation>
+    </message>
+    <message>
+        <source>NES · 16×16 terrain metatile</source>
+        <translation>NES · метатайл рельефа 16×16</translation>
+    </message>
+    <message>
+        <source>Changes apply to this block in every stage. CHR indexes refer to the background bank. Colours preview Stage %1; collision behaviour stays attached to the terrain code.</source>
+        <translation>Изменения этого блока действуют на всех этапах. Индексы CHR относятся к фоновому банку. Цвета показаны для этапа %1; столкновения по-прежнему определяются кодом рельефа.</translation>
+    </message>
+    <message>
+        <source>Background palette</source>
+        <translation>Палитра фона</translation>
+    </message>
+    <message>
+        <source>BG %1</source>
+        <translation>BG %1</translation>
+    </message>
+    <message>
+        <source>Edit terrain block %1</source>
+        <translation>Изменить блок рельефа %1</translation>
+    </message>
+    <message>
+        <source>Drag a background CHR tile onto a quadrant</source>
+        <translation>Перетащите фоновый тайл CHR в четверть блока</translation>
+    </message>
+</context>
+<context>
+    <name>rl::nuts_milk::NutsMilkMotionModel</name>
+    <message>
+        <source>Helicopter</source>
+        <translation>Вертолёт</translation>
+    </message>
+    <message>
+        <source>NES native CHR frames</source>
+        <translation>Штатные кадры NES CHR</translation>
+    </message>
+    <message>
+        <source>Frame mappings are extracted from the original ROM. Edit their shared pixel artwork in Graphics. State selection and frame order are read only; playback cadence is for inspection.</source>
+        <translation>Соответствия кадров извлечены из исходного ROM. Общую пиксельную графику можно менять на вкладке «Графика». Выбор состояния и порядок кадров доступны только для чтения; темп воспроизведения служит для просмотра.</translation>
+    </message>
+    <message>
+        <source>NES OAM · 2×2 sprite</source>
+        <translation>NES OAM · спрайт 2×2</translation>
+    </message>
+    <message>
+        <source>Update %1 · table index %2</source>
+        <translation>Обновление %1 · индекс таблицы %2</translation>
+    </message>
+    <message>
+        <source>Per-update signed Y delta added to the current $0700 OAM Y byte. The canvas normalizes that starting Y to show the full relative path; the game keeps its native 8-bit OAM addition. The selected OAM configuration supplies direction, initial X, sprite tile base, motion cursor and palette. This preview shows the relative Y path and normalizes horizontal position; it does not simulate the actor&apos;s horizontal sweep. Playback uses a normalized inspection cadence, not a measured game-time rate.</source>
+        <translation>При каждом обновлении знаковый шаг Y прибавляется к текущему байту OAM Y по адресу $0700. Для показа всей относительной траектории холст нормализует исходный Y; игра сохраняет штатное 8-битное сложение OAM. Выбранная конфигурация OAM задаёт направление, начальный X, базовый тайл спрайта, курсор движения и палитру. Здесь показана относительная траектория Y с нормализованным горизонтальным положением; горизонтальный пролёт объекта не моделируется. Темп выбран для просмотра и не является измеренной частотой игры.</translation>
+    </message>
+    <message>
+        <source>Initial horizontal direction</source>
+        <translation>Начальное горизонтальное направление</translation>
+    </message>
+    <message>
+        <source>Left (decrement X)</source>
+        <translation>Влево (уменьшение X)</translation>
+    </message>
+    <message>
+        <source>Right (increment X)</source>
+        <translation>Вправо (увеличение X)</translation>
+    </message>
+    <message>
+        <source>Initial left-tile OAM X</source>
+        <translation>Начальный OAM X левого тайла</translation>
+    </message>
+    <message>
+        <source>Initial 2×2 sprite base tile</source>
+        <translation>Начальный базовый тайл спрайта 2×2</translation>
+    </message>
+    <message>
+        <source>Sprite palette index</source>
+        <translation>Индекс палитры спрайта</translation>
+    </message>
+    <message>
+        <source>Y delta</source>
+        <translation>Шаг Y</translation>
+    </message>
+    <message>
+        <source>observed values only</source>
+        <translation>только наблюдавшиеся значения</translation>
+    </message>
+    <message>
+        <source>Motion table index</source>
+        <translation>Индекс таблицы движения</translation>
+    </message>
+    <message>
+        <source>$%1: %2 → %3</source>
+        <translation>$%1: %2 → %3</translation>
+    </message>
+    <message>
+        <source>Other changed steps</source>
+        <translation>Другие изменённые шаги</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Нет</translation>
+    </message>
+    <message>
+        <source>Choose one of the observed signed Y deltas: −4, −2, −1, 0, 1, 2 or 4.</source>
+        <translation>Выберите один из наблюдавшихся знаковых шагов Y: −4, −2, −1, 0, 1, 2 или 4.</translation>
+    </message>
+    <message>
+        <source>No later observed motion step can balance this edit within its 24-update phase.</source>
+        <translation>В пределах этой фазы из 24 обновлений нет последующего наблюдавшегося шага, способного компенсировать правку.</translation>
+    </message>
+    <message>
+        <source>Adjust actor Y motion · balance table index %1</source>
+        <translation>Изменить движение объекта по Y · компенсирующий индекс %1</translation>
+    </message>
+    <message>
+        <source>Frame %1</source>
+        <translation>Кадр %1</translation>
+    </message>
+    <message>
+        <source>Update %1</source>
+        <translation>Обновление %1</translation>
+    </message>
+    <message>
+        <source>OAM configuration</source>
+        <translation>Конфигурация OAM</translation>
+    </message>
+    <message>
+        <source>Configuration A (anchor OAM X &lt; $78)</source>
+        <translation>Конфигурация A (опорный OAM X &lt; $78)</translation>
+    </message>
+    <message>
+        <source>Configuration B (anchor OAM X &gt;= $78)</source>
+        <translation>Конфигурация B (опорный OAM X &gt;= $78)</translation>
+    </message>
+    <message>
+        <source>Native frame %1 of %2 · shared CHR</source>
+        <translation>Штатный кадр %1 из %2 · общий CHR</translation>
+    </message>
+    <message>
+        <source>$CAC0 · 48 signed Y deltas · %1</source>
+        <translation>$CAC0 · 48 знаковых шагов Y · %1</translation>
+    </message>
+    <message>
+        <source>configuration A (anchor OAM X &lt; $78)</source>
+        <translation>конфигурация A (опорный OAM X &lt; $78)</translation>
+    </message>
+    <message>
+        <source>configuration B (anchor OAM X &gt;= $78)</source>
+        <translation>конфигурация B (опорный OAM X &gt;= $78)</translation>
+    </message>
+</context>
+<context>
+    <name>rl::nuts_milk::NutsMilkMusicModel</name>
+    <message>
+        <source>Noise effect %1</source>
+        <translation>Шумовой эффект %1</translation>
+    </message>
+    <message>
+        <source>NUTS &amp; MILK · JAPAN</source>
+        <translation>NUTS &amp; MILK · ЯПОНИЯ</translation>
+    </message>
+    <message>
+        <source>Noise effect from the original game&apos;s conditional $F2A4 path. Listen auditions the native LFSR, envelope and length. It is not a continuous music lane. Its register operands are read only.</source>
+        <translation>Шумовой эффект из условной ветви $F2A4 исходной игры. «Прослушать» воспроизводит штатный LFSR, огибающую и длительность. Это отдельный эффект, а не непрерывная музыкальная дорожка. Параметры регистров доступны только для чтения.</translation>
+    </message>
+    <message>
+        <source>Native 2A03 score or sound effect. Stream lengths and driver timing are fixed; pitch edits include shared aliases. Listen renders the current unsaved notes in Kit with pulse sweeps, nonlinear NES mixing and output filters. Conditional noise effects are separate auditions in the document list.</source>
+        <translation>Штатная партитура или звуковой эффект 2A03. Длина потоков и тайминг драйвера фиксированы; правка высоты затрагивает общие участки. «Прослушать» синтезирует текущие несохранённые ноты в Kit с изменением частоты импульсных каналов, нелинейным микшированием NES и выходными фильтрами. Условные шумовые эффекты прослушиваются отдельно через список документов.</translation>
+    </message>
+    <message>
+        <source>Fixed score steps</source>
+        <translation>Фиксированные шаги партитуры</translation>
+    </message>
+    <message>
+        <source>Frames per step</source>
+        <translation>Кадров на шаг</translation>
+    </message>
+    <message>
+        <source>%1: %2</source>
+        <translation>%1: %2</translation>
+    </message>
+    <message>
+        <source>Driver entry</source>
+        <translation>Точка входа драйвера</translation>
+    </message>
+    <message>
+        <source>CPU stream</source>
+        <translation>Поток CPU</translation>
+    </message>
+    <message>
+        <source>Pitch table</source>
+        <translation>Таблица высот</translation>
+    </message>
+    <message>
+        <source>Choose a pitch supported by the 12-period table.</source>
+        <translation>Выберите высоту, поддерживаемую таблицей из 12 периодов.</translation>
+    </message>
+    <message>
+        <source>Fixed native driver timing</source>
+        <translation>Фиксированный тайминг штатного драйвера</translation>
+    </message>
+    <message>
+        <source>Selected %1 · native timing</source>
+        <translation>Выбрано: %1 · штатный тайминг</translation>
+    </message>
+    <message>
+        <source>Audio preview unavailable · Studio host is closed</source>
+        <translation>Прослушивание недоступно · окно Studio закрыто</translation>
+    </message>
+    <message>
+        <source>Wait for the current Studio task before rendering audio.</source>
+        <translation>Дождитесь завершения текущей задачи Studio перед синтезом звука.</translation>
+    </message>
+    <message>
+        <source>Preview waiting · Studio is busy</source>
+        <translation>Ожидание прослушивания · Studio занята</translation>
+    </message>
+    <message>
+        <source>Could not create a temporary audio preview directory.</source>
+        <translation>Не удалось создать временную папку для прослушивания.</translation>
+    </message>
+    <message>
+        <source>Audio preview failed · temporary directory unavailable</source>
+        <translation>Ошибка прослушивания · временная папка недоступна</translation>
+    </message>
+    <message>
+        <source>Could not write the transient music preview input.</source>
+        <translation>Не удалось записать временную партитуру для прослушивания.</translation>
+    </message>
+    <message>
+        <source>Audio preview failed · temporary score could not be written</source>
+        <translation>Ошибка прослушивания · не удалось записать временную партитуру</translation>
+    </message>
+    <message>
+        <source>Audio preview unavailable · Retrolarium Kit was not found</source>
+        <translation>Прослушивание недоступно · Retrolarium Kit не найден</translation>
+    </message>
+    <message>
+        <source>Render current %1 preview</source>
+        <translation>Синтезировать текущий вариант %1</translation>
+    </message>
+    <message>
+        <source>Rendering current %1 · fixed score preview</source>
+        <translation>Синтез текущего варианта %1 · фиксированная партитура</translation>
+    </message>
+    <message>
+        <source>Silent test preview active · no device output</source>
+        <translation>Активно беззвучное тестовое прослушивание · вывода на устройство нет</translation>
+    </message>
+    <message>
+        <source>Preview sent to audio backend · speaker output is not confirmed</source>
+        <translation>Предпрослушивание передано звуковой системе · звук из динамиков не подтверждён</translation>
+    </message>
+    <message>
+        <source>The WAV rendered, but the Studio audio backend did not start playback.</source>
+        <translation>WAV создан, но звуковая система Studio не начала воспроизведение.</translation>
+    </message>
+    <message>
+        <source>WAV rendered · audio backend unavailable</source>
+        <translation>WAV создан · звуковая система недоступна</translation>
+    </message>
+    <message>
+        <source>Music preview rendering failed.</source>
+        <translation>Не удалось синтезировать музыку для прослушивания.</translation>
+    </message>
+    <message>
+        <source>Audio preview failed · see Build output</source>
+        <translation>Ошибка прослушивания · подробности в выводе сборки</translation>
+    </message>
+    <message>
+        <source>Audio preview stopped</source>
+        <translation>Прослушивание остановлено</translation>
+    </message>
+    <message>
+        <source>Preview stopped</source>
+        <translation>Прослушивание остановлено</translation>
+    </message>
+    <message>
+        <source>Fixed audio pool · %1 / %1 bytes</source>
+        <translation>Фиксированный звуковой пул · %1 / %1 байт</translation>
+    </message>
+    <message>
+        <source>Rest</source>
+        <translation>Пауза</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Шум</translation>
+    </message>
+    <message>
+        <source>Native noise period and envelope</source>
+        <translation>Штатный период шума и огибающая</translation>
+    </message>
+    <message>
+        <source>Native driver cadence</source>
+        <translation>Темп штатного драйвера</translation>
+    </message>
+    <message>
+        <source>Retune %1</source>
+        <translation>Изменить высоту %1</translation>
+    </message>
+    <message>
+        <source>Pulse 1</source>
+        <translation>Импульсный 1</translation>
+    </message>
+    <message>
+        <source>Pulse 2</source>
+        <translation>Импульсный 2</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation>Треугольный</translation>
+    </message>
+</context>
+<context>
+    <name>rl::nuts_milk::NutsMilkPaletteModel</name>
+    <message>
+        <source> This table remains editable. The title screen applies runtime writes at PPU $3F06, $3F07 and $3F0D, so those effective title colors can differ from this table.</source>
+        <translation> Эта таблица остаётся редактируемой. Титульный экран записывает значения в PPU $3F06, $3F07 и $3F0D во время работы, поэтому его итоговые цвета могут отличаться от таблицы.</translation>
+    </message>
+    <message>
+        <source> These eight colors replace PPU $3F08-$3F0F for each stage palette set.</source>
+        <translation> Эти восемь цветов заменяют PPU $3F08-$3F0F для каждого набора палитр этапов.</translation>
+    </message>
+    <message>
+        <source>Shared CHR recolored with the selected palette row · preview only</source>
+        <translation>Общий CHR с выбранной строкой палитры · только предпросмотр</translation>
+    </message>
+</context>
+<context>
+    <name>rl::nuts_milk::NutsMilkScreenModel</name>
+    <message>
+        <source>Only cells written by the title screen&apos;s fixed PPU list are editable.</source>
+        <translation>Можно менять только ячейки, записываемые фиксированным PPU-списком титульного экрана.</translation>
+    </message>
+    <message>
+        <source>Fixed PPU display list · 369 / 369 bytes</source>
+        <translation>Фиксированный PPU-список · 369 / 369 байт</translation>
+    </message>
+    <message>
+        <source>NUTS &amp; MILK · JAPAN</source>
+        <translation>NUTS &amp; MILK · ЯПОНИЯ</translation>
+    </message>
+    <message>
+        <source>This is the statically loaded title/menu list. The engine clears the nametable to tile $20, initializes the attribute table, loads these 18 packets, and uses background CHR at PPU $1000. Only list-covered cells can be edited; packet addresses and lengths are fixed.</source>
+        <translation>Это статически загружаемый список титульного экрана и меню. Движок заполняет таблицу имён тайлом $20, инициализирует атрибуты, загружает 18 пакетов и использует фоновый CHR по PPU $1000. Можно менять только ячейки из списка; адреса и длины пакетов фиксированы.</translation>
+    </message>
+    <message>
+        <source>PPU packets</source>
+        <translation>Пакеты PPU</translation>
+    </message>
+    <message>
+        <source>CPU source</source>
+        <translation>Источник CPU</translation>
+    </message>
+    <message>
+        <source>PPU range</source>
+        <translation>Диапазон PPU</translation>
+    </message>
+    <message>
+        <source>Palette</source>
+        <translation>Палитра</translation>
+    </message>
+    <message>
+        <source>Pattern table</source>
+        <translation>Таблица тайлов</translation>
+    </message>
+    <message>
+        <source>Select a cell</source>
+        <translation>Выберите клетку</translation>
+    </message>
+    <message>
+        <source>Place a CHR pattern</source>
+        <translation>Разместить тайл CHR</translation>
+    </message>
+    <message>
+        <source>Choose a CHR pattern and place it on a writable title screen cell</source>
+        <translation>Выберите тайл CHR и разместите его в редактируемой ячейке титульного экрана</translation>
+    </message>
+    <message>
+        <source>Edit title screen tile</source>
+        <translation>Изменить тайл титульного экрана</translation>
+    </message>
+    <message>
+        <source>Title and menu</source>
+        <translation>Титульный экран и меню</translation>
+    </message>
+    <message>
+        <source>Title screen · fixed 369-byte PPU list</source>
+        <translation>Титульный экран · фиксированный PPU-список из 369 байт</translation>
+    </message>
+</context>
+<context>
+    <name>rl::nuts_milk::NutsMilkSession</name>
+    <message>
+        <source>Stage %1</source>
+        <translation>Этап %1</translation>
+    </message>
+    <message>
+        <source> · %1, %2</source>
+        <translation> · %1, %2</translation>
+    </message>
+    <message>
+        <source>Play Stage %1</source>
+        <translation>Запустить этап %1</translation>
+    </message>
+    <message>
+        <source>Plan Nuts &amp; Milk launch</source>
+        <translation>Подготовить запуск Nuts &amp; Milk</translation>
+    </message>
+    <message>
+        <source>Nuts &amp; Milk · Japan</source>
+        <translation>Nuts &amp; Milk · Япония</translation>
+    </message>
+    <message>
+        <source>Prepare native Stage %1 playtest</source>
+        <translation>Подготовить тестовый запуск этапа %1</translation>
+    </message>
+    <message>
+        <source>Nuts &amp; Milk · Stage %1</source>
+        <translation>Nuts &amp; Milk · этап %1</translation>
+    </message>
+    <message>
+        <source>Metatiles</source>
+        <translation>Метатайлы</translation>
+    </message>
+    <message>
+        <source>Terrain blocks</source>
+        <translation>Блоки рельефа</translation>
+    </message>
+    <message>
+        <source>Terrain block %1</source>
+        <translation>Блок рельефа %1</translation>
+    </message>
+    <message>
+        <source>16×16</source>
+        <translation>16×16</translation>
+    </message>
+    <message>
+        <source>Session</source>
+        <translation>Сеанс</translation>
+    </message>
+    <message>
+        <source>Build and run</source>
+        <translation>Собрать и запустить</translation>
+    </message>
+    <message>
+        <source>built</source>
+        <translation>собрано</translation>
+    </message>
+    <message>
+        <source>CHR patterns</source>
+        <translation>Тайлы CHR</translation>
+    </message>
+    <message>
+        <source>Sprite patterns · PPU $0000</source>
+        <translation>Тайлы спрайтов · PPU $0000</translation>
+    </message>
+    <message>
+        <source>Background patterns · PPU $1000</source>
+        <translation>Фоновые тайлы · PPU $1000</translation>
+    </message>
+    <message>
+        <source>256 tiles</source>
+        <translation>256 тайлов</translation>
+    </message>
+    <message>
+        <source>Japan stages</source>
+        <translation>Японские этапы</translation>
+    </message>
+    <message>
+        <source>16 × 11 · %1 marker slots</source>
+        <translation>16 × 11 · слотов маркеров: %1</translation>
+    </message>
+    <message>
+        <source>Stage parameters</source>
+        <translation>Параметры этапов</translation>
+    </message>
+    <message>
+        <source>Stage timer allotments</source>
+        <translation>Начальные значения таймера этапов</translation>
+    </message>
+    <message>
+        <source>6 rows · Stage 6+ shares the last value</source>
+        <translation>6 строк · этапы 6+ используют последнее значение</translation>
+    </message>
+    <message>
+        <source>Bonus-mode collectible Y steps</source>
+        <translation>Шаги предметов по Y в бонусном режиме</translation>
+    </message>
+    <message>
+        <source>50 stages · 0 off, 1–4 OAM-Y step per update</source>
+        <translation>50 этапов · 0 — выкл., шаг OAM-Y 1–4 за обновление</translation>
+    </message>
+    <message>
+        <source>Helicopter settings</source>
+        <translation>Настройки вертолёта</translation>
+    </message>
+    <message>
+        <source>2 records</source>
+        <translation>2 записи</translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation>Музыка</translation>
+    </message>
+    <message>
+        <source>Sound effects</source>
+        <translation>Звуковые эффекты</translation>
+    </message>
+    <message>
+        <source>%1 channels · %2 fixed steps</source>
+        <translation>Каналов: %1 · фиксированных шагов: %2</translation>
+    </message>
+    <message>
+        <source>Noise effect %1</source>
+        <translation>Шумовой эффект %1</translation>
+    </message>
+    <message>
+        <source>Noise</source>
+        <translation>Шум</translation>
+    </message>
+    <message>
+        <source>NES palette tables</source>
+        <translation>Таблицы палитр NES</translation>
+    </message>
+    <message>
+        <source>Main NES palettes</source>
+        <translation>Основные палитры NES</translation>
+    </message>
+    <message>
+        <source>Stage palette sets</source>
+        <translation>Наборы палитр этапов</translation>
+    </message>
+    <message>
+        <source>32 colors · 8 rows</source>
+        <translation>32 цвета · 8 строк</translation>
+    </message>
+    <message>
+        <source>OAM animation sequences</source>
+        <translation>Последовательности анимации OAM</translation>
+    </message>
+    <message>
+        <source>%1 frames</source>
+        <translation>Кадров: %1</translation>
+    </message>
+    <message>
+        <source>Helicopter</source>
+        <translation>Вертолёт</translation>
+    </message>
+    <message>
+        <source>48 steps</source>
+        <translation>48 шагов</translation>
+    </message>
+    <message>
+        <source>Title screens</source>
+        <translation>Титульные экраны</translation>
+    </message>
+    <message>
+        <source>Title and menu</source>
+        <translation>Титульный экран и меню</translation>
+    </message>
+    <message>
+        <source>18 PPU packets · 32 × 30</source>
+        <translation>18 пакетов PPU · 32 × 30</translation>
+    </message>
+    <message>
+        <source>The stage-indexed value at $C492 is loaded into $8F. Zero selects the standard round path; a nonzero value enables the bonus round and its stage-entry banner/extra timer display, selects a separate audio setup branch, and uses the faster timer-divider threshold ($0A instead of $64). Values 1–4 are also added to or subtracted from each active collectible record’s OAM Y in $5A by $D15D, then written through $D191 to $0700,Y. These are native counter/step values; real-time cadence and alternate audio semantics are not claimed.</source>
+        <translation>Значение этапа из $C492 загружается в $8F. Ноль выбирает обычный этап; ненулевое значение включает бонусный этап, его заставку и дополнительный таймер, выбирает отдельную ветвь настройки звука и ускоренный делитель таймера ($0A вместо $64). Значения 1–4 также прибавляются к OAM Y каждой активной записи предмета в $5A или вычитаются из него подпрограммой $D15D, затем записываются через $D191 в $0700,Y. Это штатные значения счётчиков и шагов; точная частота в реальном времени и назначение альтернативного звука не установлены.</translation>
+    </message>
+    <message>
+        <source>Raw timer units, not seconds. Stage 6+ shares this sixth value because the game clamps later stages to the last record. Allowed values are 1–99: the timer is an unsigned byte shown in two HUD digits, and starting at zero would wrap when decremented.</source>
+        <translation>Единицы таймера, не секунды. Этапы 6+ используют это шестое значение, поскольку игра ограничивает индекс последней записью. Допустимы значения 1–99: таймер хранится в беззнаковом байте и выводится двумя цифрами HUD; при старте с нуля уменьшение привело бы к переполнению.</translation>
+    </message>
+    <message>
+        <source>The engine selects A when anchor OAM X is below $78, otherwise B. Direction is applied before the boundary check: left-moving records need X 1–240; right-moving records need X 0–239 to avoid 8-bit wrap. Sprite, cursor and palette are the values stored at $CAB6-$CABF.</source>
+        <translation>Движок выбирает A, если опорный OAM X меньше $78, иначе B. Направление применяется до проверки границ: при движении влево требуется X 1–240, вправо — X 0–239, чтобы избежать 8-битного переполнения. Спрайт, курсор и палитра берутся из значений по адресам $CAB6-$CABF.</translation>
+    </message>
+    <message>
+        <source>Sprite palette %1</source>
+        <translation>Палитра спрайтов %1</translation>
+    </message>
+    <message>
+        <source>Stage set %1 · background %2</source>
+        <translation>Набор этапов %1 · фон %2</translation>
+    </message>
+    <message>
+        <source>BG 0</source>
+        <translation>Фон 0</translation>
+    </message>
+    <message>
+        <source>BG 1</source>
+        <translation>Фон 1</translation>
+    </message>
+    <message>
+        <source>BG 2</source>
+        <translation>Фон 2</translation>
+    </message>
+    <message>
+        <source>BG 3</source>
+        <translation>Фон 3</translation>
+    </message>
+    <message>
+        <source>Sprite 0</source>
+        <translation>Спрайт 0</translation>
+    </message>
+    <message>
+        <source>Sprite 1</source>
+        <translation>Спрайт 1</translation>
+    </message>
+    <message>
+        <source>Sprite 2</source>
+        <translation>Спрайт 2</translation>
+    </message>
+    <message>
+        <source>Sprite 3</source>
+        <translation>Спрайт 3</translation>
+    </message>
+    <message>
+        <source>Stage set %1 · BG 2</source>
+        <translation>Набор этапов %1 · фон 2</translation>
+    </message>
+    <message>
+        <source>Stage set %1 · BG 3</source>
+        <translation>Набор этапов %1 · фон 3</translation>
+    </message>
+    <message>
+        <source>Stage 01 · %1</source>
+        <translation>Этап 01 · %1</translation>
+    </message>
+    <message>
+        <source>Stage 01 · main palette plus its stage override</source>
+        <translation>Этап 01 · основная палитра с заменами этапа</translation>
+    </message>
+    <message>
+        <source>Title · %1</source>
+        <translation>Титульный экран · %1</translation>
+    </message>
+    <message>
+        <source>Title/menu · runtime palette writes at $3F06, $3F07 and $3F0D are visible here</source>
+        <translation>Титульный экран/меню · учтены изменения палитры в $3F06, $3F07 и $3F0D во время игры</translation>
+    </message>
+    <message>
+        <source>CHR sprite-bank tile %1 · palette preview only</source>
+        <translation>Тайл %1 спрайтового банка CHR · только предпросмотр палитры</translation>
+    </message>
+    <message>
+        <source>Stage %1 · effective gameplay palette</source>
+        <translation>Этап %1 · итоговая игровая палитра</translation>
+    </message>
+</context>
+<context>
     <name>rl::pacman::PacmanAnimationModel</name>
     <message>
         <source>Ghost</source>
@@ -9075,7 +10060,7 @@
     </message>
     <message>
         <source>Cannot write %1.</source>
-        <translation>Не удаётся записать %1.</translation>
+        <translation type="vanished">Не удаётся записать %1.</translation>
     </message>
     <message>
         <source>Render %1</source>

@@ -4,6 +4,7 @@
 #include "nuts_milk/plugin/nuts_milk_session.hpp"
 #include "sdk/plugin.hpp"
 
+#include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -19,10 +20,9 @@ namespace {
 constexpr int kPoolBytes = 617;
 const QString kMusic = QStringLiteral("music");
 const QStringList kChannelIds = {QStringLiteral("pulse1"), QStringLiteral("pulse2"), QStringLiteral("triangle")};
-const QStringList kChannelLabels = {QObject::tr("Pulse 1"), QObject::tr("Pulse 2"), QObject::tr("Triangle")};
-const QStringList kChannelDetails = {QObject::tr("2A03 pulse timer /16 · 9-frame pitch updates"),
-                                     QObject::tr("2A03 pulse timer /16 · 9-frame pitch updates"),
-                                     QObject::tr("2A03 triangle timer /32 · 9-frame pitch updates")};
+const char* const kChannelLabels[] = {QT_TRANSLATE_NOOP("rl::nuts_milk::NutsMilkMusicModel", "Pulse 1"),
+                                      QT_TRANSLATE_NOOP("rl::nuts_milk::NutsMilkMusicModel", "Pulse 2"),
+                                      QT_TRANSLATE_NOOP("rl::nuts_milk::NutsMilkMusicModel", "Triangle")};
 const QVector<QColor> kChannelColors = {QColor(90, 170, 255), QColor(244, 139, 191), QColor(118, 205, 154)};
 }  // namespace
 
@@ -220,24 +220,33 @@ void NutsMilkMusicModel::preview() {
             currentHost->playAudio(wavPath);
             if (currentHost->audioPreviewActive()) {
                 if (currentHost->audioPreviewSilent()) {
-                    self->setPreviewStatus(self->tr("Silent test preview active · no device output"));
+                    self->setPreviewStatus(QCoreApplication::translate(
+                        "rl::nuts_milk::NutsMilkMusicModel", "Silent test preview active · no device output"));
                 } else {
-                    self->setPreviewStatus(self->tr("Preview sent to audio backend · speaker output is not confirmed"));
+                    self->setPreviewStatus(
+                        QCoreApplication::translate("rl::nuts_milk::NutsMilkMusicModel",
+                                                    "Preview sent to audio backend · speaker output is not confirmed"));
                 }
             } else {
-                self->session_->report(
-                    sdk::Severity::Warning, QStringLiteral("audio-device"),
-                    self->tr("The WAV rendered, but the Studio audio backend did not start playback."));
-                self->setPreviewStatus(self->tr("WAV rendered · audio backend unavailable"));
+                self->session_->report(sdk::Severity::Warning, QStringLiteral("audio-device"),
+                                       QCoreApplication::translate(
+                                           "rl::nuts_milk::NutsMilkMusicModel",
+                                           "The WAV rendered, but the Studio audio backend did not start playback."));
+                self->setPreviewStatus(QCoreApplication::translate("rl::nuts_milk::NutsMilkMusicModel",
+                                                                   "WAV rendered · audio backend unavailable"));
             }
         } else if (!result.cancelled) {
             const QString reason =
                 result.error.isEmpty() ? QString::fromUtf8(result.standardError).trimmed() : result.error;
             self->session_->report(sdk::Severity::Error, QStringLiteral("audio-preview"),
-                                   reason.isEmpty() ? self->tr("Music preview rendering failed.") : reason);
-            self->setPreviewStatus(self->tr("Audio preview failed · see Build output"));
+                                   reason.isEmpty() ? QCoreApplication::translate("rl::nuts_milk::NutsMilkMusicModel",
+                                                                                  "Music preview rendering failed.")
+                                                    : reason);
+            self->setPreviewStatus(QCoreApplication::translate("rl::nuts_milk::NutsMilkMusicModel",
+                                                               "Audio preview failed · see Build output"));
         } else {
-            self->setPreviewStatus(self->tr("Audio preview stopped"));
+            self->setPreviewStatus(
+                QCoreApplication::translate("rl::nuts_milk::NutsMilkMusicModel", "Audio preview stopped"));
         }
     });
 }
@@ -280,8 +289,8 @@ QVector<sdk::SequencerChannel> NutsMilkMusicModel::channels() const {
         const QString id = value.toObject().value(QStringLiteral("id")).toString();
         const int i = kChannelIds.indexOf(id);
         if (i >= 0)
-            result << sdk::SequencerChannel{id, kChannelLabels.at(i), tr("Native driver cadence"), kChannelColors.at(i),
-                                            false};
+            result << sdk::SequencerChannel{id, tr(kChannelLabels[i]), tr("Native driver cadence"),
+                                            kChannelColors.at(i), false};
     }
     return result;
 }
