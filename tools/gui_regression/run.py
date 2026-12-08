@@ -29,6 +29,7 @@ import signal
 import subprocess
 import sys
 import time
+import tempfile
 import uuid
 import importlib.util
 
@@ -765,7 +766,7 @@ def find_rom(roms: Path, expected_sha256: str) -> Path:
         try:
             path.resolve().relative_to(root)
             digest = sha256_file(path)
-        except OSError as error:
+        except (OSError, ValueError) as error:
             unreadable.append(f"{path}: {error}")
             continue
         if digest == expected_sha256:
@@ -780,6 +781,16 @@ def find_rom(roms: Path, expected_sha256: str) -> Path:
         )
     detail = f" Unreadable files: {'; '.join(unreadable)}" if unreadable else ""
     raise InputError(f"No file below {root} has the required ROM SHA-256 {expected_sha256}.{detail}")
+
+
+def validate_output_directory(path: Path) -> Path:
+    """Private artifacts may use a checkout's ignored build tree only."""
+    resolved = path.resolve()
+    for parent in (resolved, *resolved.parents):
+        if (parent / ".git").exists():
+            if not resolved.is_relative_to(parent / "build"):
+                raise ValueError("--out inside a Git checkout must be below its build/ directory")
+    return resolved
 
 
 def new_run_directory(out: Path, identifier: str) -> Path:
@@ -929,31 +940,46 @@ def run_process(executable: Path, scenario: Path, run_dir: Path, env: dict[str, 
     else:
         options["start_new_session"] = True
     started = time.monotonic()
-    process = subprocess.Popen(
-        [str(executable), "--scenario", str(scenario)],
-        cwd=run_dir,
-        env=env,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        **options,
-    )
-    timed_out = False
-    try:
-        stdout, stderr = process.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        timed_out = True
-        terminate_process_tree(process)
-        stdout, stderr = process.communicate()
-    return {
-        "exit": process.returncode,
-        "timed_out": timed_out,
-        "wall_seconds": round(time.monotonic() - started, 3),
-        "stdout": stdout or "",
-        "stderr": stderr or "",
-    }
+    # File-backed logs cannot keep communicate() waiting on inherited pipes.
+    with tempfile.TemporaryFile() as output, tempfile.TemporaryFile() as errors:
+        process = subprocess.Popen(
+            [str(executable), "--scenario", str(scenario)],
+            cwd=run_dir,
+            env=env,
+            stdout=output,
+            stderr=errors,
+            **options,
+        )
+
+        def stop():
+            try:
+                terminate_process_tree(process)
+            except (OSError, subprocess.SubprocessError):
+                if process.poll() is None:
+                    process.kill()
+            try:
+                process.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                pass
+
+        timed_out = False
+        try:
+            process.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            timed_out = True
+            stop()
+        except KeyboardInterrupt:
+            stop()
+            raise
+        output.seek(0)
+        errors.seek(0)
+        return {
+            "exit": process.returncode,
+            "timed_out": timed_out,
+            "wall_seconds": round(time.monotonic() - started, 3),
+            "stdout": output.read().decode("utf-8", errors="replace"),
+            "stderr": errors.read().decode("utf-8", errors="replace"),
+        }
 
 
 def file_evidence(path: Path) -> dict:
@@ -1408,6 +1434,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.timeout <= 0:
         parser.error("--timeout must be positive")
 
+    try:
+        args.out = validate_output_directory(args.out)
+    except ValueError as error:
+        parser.error(str(error))
     scenario = None
     run_dir = None
     try:

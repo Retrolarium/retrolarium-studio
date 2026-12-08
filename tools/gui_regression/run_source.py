@@ -213,6 +213,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     for key in ("source", "rom", "studio", "kit", "suite", "out"):
         setattr(args, key, getattr(args, key).resolve())
+    try:
+        args.out = gui.validate_output_directory(args.out)
+    except ValueError as error:
+        parser.error(str(error))
     suite = json.loads(args.suite.read_text(encoding="utf-8"))
     if not args.rom.is_file() or gui.sha256_file(args.rom) != suite["input_sha256"]:
         print("MISSING_INPUT: supply the exact ROM declared in the suite", file=sys.stderr)

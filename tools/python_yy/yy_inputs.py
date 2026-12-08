@@ -47,3 +47,26 @@ def safe_destination(root: Path, name: str) -> Path:
 def check_zip_paths(archive, root: Path) -> None:
     for member in archive.infolist():
         safe_destination(root, member.filename)
+
+
+def write_source_patch(root: Path, source: Path) -> None:
+    """Recreate the combined patch from every original source backup."""
+    import difflib
+
+    patch = []
+    for name, relative in (
+        ("pyproject.props", "PCbuild/pyproject.props"),
+        ("posixmodule.c", "Modules/posixmodule.c"),
+        ("_winapi.c", "Modules/_winapi.c"),
+    ):
+        backup = root / (name + ".original")
+        if backup.is_file():
+            patch.extend(
+                difflib.unified_diff(
+                    backup.read_text(encoding="utf-8-sig").splitlines(True),
+                    (source / relative).read_text(encoding="utf-8-sig").splitlines(True),
+                    fromfile="a/" + relative,
+                    tofile="b/" + relative,
+                )
+            )
+    (root / "python-yy.patch").write_text("".join(patch), encoding="utf-8", newline="\n")

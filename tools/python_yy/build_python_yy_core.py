@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import sys
 import json
-import difflib
+from yy_inputs import write_source_patch
 
 root = Path(os.environ.get("PYTHON_YY_ROOT", Path(__file__).resolve().parents[2] / "build/python-yy"))
 src = root / "Python-3.14.6"
@@ -28,16 +28,7 @@ addition = f"""
 """
 text = text.replace("</Project>", addition + "</Project>")
 props.write_text(text, encoding="utf-8")
-(root / "python-yy.patch").write_text(
-    "".join(
-        difflib.unified_diff(
-            backup.read_text(encoding="utf-8-sig").splitlines(True),
-            text.splitlines(True),
-            fromfile="a/PCbuild/pyproject.props",
-            tofile="b/PCbuild/pyproject.props",
-        )
-    )
-)
+write_source_patch(root, src)
 msbuild = r"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\MSBuild.exe"
 project = sys.argv[1] if len(sys.argv) > 1 else "python"
 if project not in ["python", "_freeze_module", "_ctypes"]:

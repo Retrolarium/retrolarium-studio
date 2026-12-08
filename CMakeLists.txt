@@ -284,6 +284,11 @@ target_include_directories(tas_editor_test PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/s
 studio_add_test(tas_editor_test)
 
 # Private input values and public synthetic edit instructions (QtCore only).
+add_executable(windows_command_line_test tests/windows_command_line_test.cpp)
+target_link_libraries(windows_command_line_test PRIVATE Qt5::Core)
+studio_enable_warnings(windows_command_line_test)
+studio_add_test(windows_command_line_test)
+
 add_executable(gui_recipe_test tests/gui_recipe_test.cpp)
 target_link_libraries(gui_recipe_test PRIVATE Qt5::Core)
 studio_enable_warnings(gui_recipe_test)

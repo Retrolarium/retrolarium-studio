@@ -1,6 +1,6 @@
 import os
 from pathlib import Path
-import difflib
+from yy_inputs import write_source_patch
 
 root = Path(os.environ.get("PYTHON_YY_ROOT", Path(__file__).resolve().parents[2] / "build/python-yy"))
 src = root / "Python-3.14.6"
@@ -59,20 +59,5 @@ if not (text.count(old) == 1):
     raise ValueError("Required build input or source patch precondition failed")
 text = text.replace(old, new)
 p.write_text(text)
-patch = []
-for name, relative in [
-    ("pyproject.props", "PCbuild/pyproject.props"),
-    ("posixmodule.c", "Modules/posixmodule.c"),
-    ("_winapi.c", "Modules/_winapi.c"),
-]:
-    if not (root / (name + ".original")).exists():
-        continue
-    original = (root / (name + ".original")).read_text(encoding="utf-8-sig")
-    updated = (src / relative).read_text(encoding="utf-8-sig")
-    patch.extend(
-        difflib.unified_diff(
-            original.splitlines(True), updated.splitlines(True), fromfile="a/" + relative, tofile="b/" + relative
-        )
-    )
-(root / "python-yy.patch").write_text("".join(patch))
+write_source_patch(root, src)
 print("Patched only private CPython sources")
