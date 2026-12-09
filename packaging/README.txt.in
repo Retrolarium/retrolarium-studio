@@ -1,7 +1,7 @@
 Retrolarium Studio {version}
 
 Edit levels, graphics, palettes, text, music, sound effects and demos, then
-play the result in MAME. Windows 10/11, 64-bit. The ZIP runs after unpacking;
+play the result in MAME. This package: Windows x86-64, Windows 10/11. The ZIP runs after unpacking;
 the installer installs for your user without administrator rights.
 
 Supported games: Super Mario Bros. and supported FDS/Vs. variants, Pac-Man,
@@ -9,6 +9,9 @@ Castle Excellent/Castlequest, Doraemon, Solomon's Key, Flicky and Alien Soldier.
 Use your own ROM. No game ROMs or original console BIOS dumps are supplied.
 Internet is needed when a game's source repository is first downloaded.
 Only the exact revisions in the Kit catalog are recognized automatically.
+Nuts & Milk Japan is experimental and requires a separately prepared local
+maintained-source project. Its new interface is translated into Russian;
+other non-English languages currently use English fallback for these messages.
 
 The application is unsigned. Windows/SmartScreen or local security policy
 may show a warning or block it. Check SHA256SUMS.txt from the download first.

@@ -102,17 +102,31 @@ foreach ($helper in @("retrolarium-flicky-level-writer.exe", "retrolarium-ymfm-r
     Copy-Item -LiteralPath (Join-Path $Bin "tools\$helper") -Destination $helpers
 }
 
-# The kit, as a plain package next to a launcher, with the assemblers its
-# checkout built (retrolarium-kit\tools\build_toolchains.ps1); the package
-# carries them, so users need nothing installed.
-$toolchainStatus = & python -c "import json, sys; sys.path[:0] = [r'$(Join-Path $repositoryRoot 'retrolarium-kit\src')', r'$(Join-Path $repositoryRoot 'retrolarium-core\python')']; from retrolarium_kit.core.build_toolchains import packaged_toolchain_status as s; print(all(item['available'] for item in s('windows-x86_64')['suites'].values()))"
-if ($toolchainStatus -ne "True") {
-    throw "The kit's assemblers are missing or differ from its manifest; run retrolarium-kit\tools\build_toolchains.ps1 first."
-}
+# Use the same selected-host staging as Kit wheels. Other release hosts stay
+# supported, but their tools and corresponding sources belong in their own packages.
 $kit = Join-Path $package "kit"
-# Only the Windows toolchains: the package runs on Windows.
-Copy-Tree (Join-Path $repositoryRoot "retrolarium-kit\src\retrolarium_kit") (Join-Path $kit "retrolarium_kit") `
-    @("__pycache__", "linux-x86_64") @("*.pyc")
+$stageRoot = [IO.Path]::GetFullPath($Out)
+$kitStage = Join-Path $stageRoot ("kit-stage-" + [Guid]::NewGuid().ToString("N"))
+try {
+    & python (Join-Path $repositoryRoot "retrolarium-kit\tools\package_kit.py") `
+        --host windows-x86_64 --stage-only --out $kitStage
+    if ($LASTEXITCODE -ne 0) { throw "Kit host staging failed; check the pinned windows-x86_64 payloads" }
+    Copy-Tree (Join-Path $kitStage "src\retrolarium_kit") (Join-Path $kit "retrolarium_kit") `
+        @("__pycache__") @("*.pyc")
+    $toolchains = Join-Path $kit "retrolarium_kit\core\toolchains"
+    $foreignHosts = @(Get-ChildItem -LiteralPath (Join-Path $toolchains "payloads") -Directory |
+        Where-Object { $_.Name -ne "windows-x86_64" })
+    if ($foreignHosts.Count -or (Get-ChildItem -LiteralPath $toolchains -Recurse -Filter "msvcr100.dll") -or
+        (Test-Path -LiteralPath (Join-Path $toolchains "sources\asl-xp-local.tar.gz"))) {
+        throw "The Windows x64 package contains another host's toolchain files"
+    }
+} finally {
+    $resolvedStage = [IO.Path]::GetFullPath($kitStage)
+    if (-not $resolvedStage.StartsWith($stageRoot.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) {
+        throw "Kit staging cleanup escaped the package output directory"
+    }
+    if (Test-Path -LiteralPath $resolvedStage) { Remove-Item -LiteralPath $resolvedStage -Recurse -Force }
+}
 # The core package the kit builds on, beside it.
 Copy-Tree (Join-Path $repositoryRoot "retrolarium-core\python\retrolarium_core") (Join-Path $kit "retrolarium_core") `
     @("__pycache__") @("*.pyc")

@@ -122,7 +122,17 @@ version's section of `CHANGELOG.md`: add it before packaging, or `notes` stops.
 `package-win.ps1` writes the ZIP with `release.py zip` (sorted entries, `/` in
 names, one fixed time), so the same package gives the same ZIP.
 
-Upload only these three files as GitHub release assets:
+The planned release keeps Windows x64, Windows x86 XP/Win7, Linux x64 and macOS
+x64. This Windows x64 packaging command does not produce the other three
+packages. All packages must use Kit's selected-host staging
+(`package_kit.py --host <host> --stage-only --out <empty-directory>`); copy
+`src/retrolarium_kit` from that tree, rather than copying all materialized
+toolchains from a checkout. Runtime acceptance and dependency redistribution
+reviews are separate gates for each host; the Windows x86 CRT and Linux
+static-runtime reviews remain pending.
+
+For the Windows x64 package, upload only these three files as GitHub release
+assets:
 
 - `RetrolariumStudio-<version>-setup.exe`;
 - `RetrolariumStudio-<version>-win64.zip`;

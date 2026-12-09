@@ -38,6 +38,13 @@ Japanese, French, German, Italian, Polish and Russian.
 
 ## Download
 
+The next release targets four packages: Windows x64, Windows x86 (XP/Win7),
+Linux x64 and macOS x64. Each package must pass its own runtime acceptance and
+dependency redistribution review before publication. Windows x86 CRT and Linux
+static-runtime reviews are still pending; see the
+[Kit toolchain gates](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/toolchains.md).
+The existing published Windows package has the requirements below.
+
 Windows 10 or 11 (64-bit). Download the setup program from the Releases page and
 run it; it needs no administrator rights. Check the release's game list and
 version: the older 0.1.0 package supports the six games listed before Alien
