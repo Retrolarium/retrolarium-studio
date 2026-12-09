@@ -43,7 +43,9 @@ class GuiRegressionRunnerTests(unittest.TestCase):
 
     def test_output_inside_a_checkout_is_limited_to_build(self):
         (self.root / ".git").mkdir()
-        self.assertEqual(self.root / "build/reports", runner.validate_output_directory(self.root / "build/reports"))
+        self.assertEqual(
+            (self.root / "build/reports").resolve(), runner.validate_output_directory(self.root / "build/reports")
+        )
         with self.assertRaisesRegex(ValueError, "below its build"):
             runner.validate_output_directory(self.root / "public-reports")
 
