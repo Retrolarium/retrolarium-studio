@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import json
 from pathlib import Path
+import re
 import struct
 import tempfile
 import unittest
@@ -418,6 +419,20 @@ class KitPinTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Kit HEAD differs"):
                     release.verify_kit_ref()
                 self.assertEqual("2" * 40, release.verify_kit_ref(allow_mismatch=True))
+
+
+class ReleaseVersionTests(unittest.TestCase):
+    def test_changelog_and_windows_resources_follow_the_cmake_version(self):
+        root = Path(release.__file__).resolve().parents[1]
+        cmake = (root / "CMakeLists.txt").read_text(encoding="utf-8")
+        version = re.search(r"project\(\s*RetrolariumStudio\s+VERSION\s+(\d+\.\d+\.\d+)", cmake).group(1)
+        changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertEqual(version, re.search(r"^## (\d+\.\d+\.\d+)\b", changelog, re.M).group(1))
+        self.assertTrue(release.changelog_section(changelog, version))
+        for name in ("resources/version.rc.in", "installer/win32/retrolarium-setup.rc.in"):
+            resource = (root / name).read_text(encoding="utf-8")
+            self.assertIn("@PROJECT_VERSION@", resource)
+            self.assertIn("@PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@", resource)
 
 
 if __name__ == "__main__":

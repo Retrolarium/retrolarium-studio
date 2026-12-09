@@ -4,7 +4,17 @@ What each Retrolarium Studio release brings. `tools/release.py notes` takes the
 section of the version it packages for the release description; add it before
 packaging a release.
 
-## Unreleased
+## 0.3.0 — 2026-12-09
+
+- Package only the selected Windows x64 Kit payloads and corresponding sources.
+  Retain Windows x64, Windows x86 XP/Win7, Linux x64 and macOS x64 as planned
+  release targets, subject to each host's runtime and redistribution gates.
+
+- Guard Nuts & Milk metatile preview palette indexes and distinguish real Git
+  checkouts from empty `.git` directories when placing private GUI reports.
+
+- Refresh every translation catalog. Nuts & Milk's new interface is translated
+  into Russian; other non-English languages currently use English fallback.
 
 - Add Open build folder, a 960×540 minimum window with scrollable navigation and
   inspector panels, and larger macOS fonts. Retain checked project writes and
@@ -23,9 +33,9 @@ packaging a release.
   legacy Python build inputs to repository metadata, retain checks under -O,
   preserve combined source patches and quote Windows launcher arguments.
 
-- Add local maintained-source editing for Nuts & Milk Japan, Kit-synthesized
-  music preview and MAME stage Playtest. Public source download and permanent
-  GUI baseline qualification remain pending.
+- Experimental: add local maintained-source editing for Nuts & Milk Japan,
+  Kit-synthesized music preview and MAME stage Playtest. Public source download
+  and permanent GUI baseline qualification remain pending.
 
 - Reject document paths outside the project/game tree, including directory
   links, and recheck actual file paths before saving. Keep Kit-generated
