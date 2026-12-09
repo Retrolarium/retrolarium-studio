@@ -23,11 +23,17 @@ QJsonObject NutsMilkMetatileModel::record() const {
         .toObject();
 }
 QImage NutsMilkMetatileModel::pattern(int tile, int palette) const {
-    const auto palettes = session_->previewPalettes(QStringLiteral("graphics"), false);
-    const auto colors = palettes.at(((session_->selectedStage() - 1) & 3) * 4 + palette).values;
-    const auto pixels = session_->bundle().tilePixels(QStringLiteral("graphics"), 256 + tile);
-    const int backdrop = session_->bundle().tableValues(QStringLiteral("main-palettes")).at(0);
     QImage image(8, 8, QImage::Format_ARGB32);
+    image.fill(0xff606060U);
+    const auto palettes = session_->previewPalettes(QStringLiteral("graphics"), false);
+    const int paletteIndex = ((session_->selectedStage() - 1) & 3) * 4 + palette;
+    if (palette < 0 || palette > 3 || paletteIndex < 0 || paletteIndex >= palettes.size() || tile < 0 || tile > 255)
+        return image;
+    const auto colors = palettes.at(paletteIndex).values;
+    const auto main = session_->bundle().tableValues(QStringLiteral("main-palettes"));
+    if (colors.size() != 4 || main.isEmpty()) return image;
+    const auto pixels = session_->bundle().tilePixels(QStringLiteral("graphics"), 256 + tile);
+    const int backdrop = main.at(0);
     for (int y = 0; y < 8; ++y)
         for (int x = 0; x < 8; ++x) {
             const int pen = pixels.at(y * 8 + x);
@@ -42,7 +48,7 @@ QImage NutsMilkMetatileModel::render() const {
     QPainter painter(&image);
     for (int i = 0; i < 4; ++i)
         painter.drawImage(QPoint((i % 2) * 8, (i / 2) * 8),
-                          pattern(tiles.at(i).toInt(), data.value(QStringLiteral("palette")).toInt()));
+                          pattern(tiles.at(i).toInt(-1), data.value(QStringLiteral("palette")).toInt(-1)));
     return image;
 }
 sdk::Inspection NutsMilkMetatileModel::inspect() const {
@@ -125,7 +131,7 @@ sdk::Library NutsMilkMetatileModel::sheet() const {
     library.grid = true;
     library.columns = 8;
     library.cell = QSize(8, 8);
-    const int palette = record().value(QStringLiteral("palette")).toInt();
+    const int palette = record().value(QStringLiteral("palette")).toInt(-1);
     for (int i = 0; i < 256; ++i) {
         sdk::LibraryItem item;
         item.id = QStringLiteral("chr:%1").arg(i);

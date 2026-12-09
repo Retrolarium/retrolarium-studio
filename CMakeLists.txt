@@ -277,6 +277,11 @@ endfunction()
 
 add_subdirectory(plugins)
 
+add_executable(nuts_milk_metatile_test tests/nuts_milk_metatile_test.cpp)
+target_link_libraries(nuts_milk_metatile_test PRIVATE nuts_milk_plugin)
+studio_enable_warnings(nuts_milk_metatile_test)
+studio_add_test(nuts_milk_metatile_test)
+
 # The TAS editor's movie file and table edits.
 add_executable(tas_editor_test tests/tas_editor_test.cpp)
 target_link_libraries(tas_editor_test PRIVATE studio_shell)
