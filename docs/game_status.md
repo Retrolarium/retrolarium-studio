@@ -19,12 +19,12 @@ profile and document. The user guide describes opening and backing up projects.
 The expanded Pac-Man and Solomon layouts described below apply to older projects
 whose documents and profiles explicitly support them.
 
-## Nuts & Milk Japan: local maintained-source integration
+## Nuts & Milk Japan: experimental maintained-source integration
 
-The built-in plugin supports a supplied `nuts-milk-jp.v1` source project with
-the corresponding Kit adapter. No public game-source catalog pin or automatic
-Open ROM download is configured yet, so this is separate from the catalog table
-above.
+The experimental built-in plugin supports a supplied `nuts-milk-jp.v1` source
+project with the corresponding Kit adapter. No public game-source catalog pin or
+automatic Open ROM download is configured yet, so this is separate from the
+catalog table above.
 
 Available editors cover 50 levels and collectible slots, 512 CHR tiles, the
 title/menu screen, palettes, the complete extracted music and sound-effect

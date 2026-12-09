@@ -9289,6 +9289,10 @@
         <source>Stage %1 · effective gameplay palette</source>
         <translation>Этап %1 · итоговая игровая палитра</translation>
     </message>
+    <message>
+        <source>Nuts &amp; Milk (experimental)</source>
+        <translation>Nuts &amp; Milk (экспериментально)</translation>
+    </message>
 </context>
 <context>
     <name>rl::pacman::PacmanAnimationModel</name>
