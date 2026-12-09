@@ -43,11 +43,24 @@ class GuiRegressionRunnerTests(unittest.TestCase):
 
     def test_output_inside_a_checkout_is_limited_to_build(self):
         (self.root / ".git").mkdir()
+        (self.root / ".git/HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
         self.assertEqual(
             (self.root / "build/reports").resolve(), runner.validate_output_directory(self.root / "build/reports")
         )
         with self.assertRaisesRegex(ValueError, "below its build"):
             runner.validate_output_directory(self.root / "public-reports")
+
+    def test_an_empty_git_directory_does_not_make_its_parent_a_checkout(self):
+        (self.root / ".git").mkdir()
+        self.assertEqual(self.out.resolve(), runner.validate_output_directory(self.out))
+
+    def test_worktree_metadata_keeps_private_reports_inside_build(self):
+        (self.root / ".git").write_text("gitdir: ../main/.git/worktrees/test\n", encoding="utf-8")
+        self.assertEqual(
+            (self.root / "build/reports").resolve(), runner.validate_output_directory(self.root / "build/reports")
+        )
+        with self.assertRaisesRegex(ValueError, "below its build"):
+            runner.validate_output_directory(self.out)
 
     def test_kit_modules_support_source_and_flat_packages(self):
         self.assertEqual(runner.kit_source_root(self.root), self.root)

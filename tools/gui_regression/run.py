@@ -787,7 +787,15 @@ def validate_output_directory(path: Path) -> Path:
     """Private artifacts may use a checkout's ignored build tree only."""
     resolved = path.resolve()
     for parent in (resolved, *resolved.parents):
-        if (parent / ".git").exists():
+        metadata = parent / ".git"
+        checkout = metadata.is_dir() and (metadata / "HEAD").is_file()
+        if metadata.is_file():
+            try:
+                checkout = metadata.read_text(encoding="utf-8").startswith("gitdir:")
+            except (OSError, UnicodeError):
+                # Unreadable metadata is not evidence that private output is safe.
+                checkout = True
+        if checkout:
             if not resolved.is_relative_to(parent / "build"):
                 raise ValueError("--out inside a Git checkout must be below its build/ directory")
     return resolved
