@@ -1,0 +1,22 @@
+--- a/src/Thunks/ntdll.hpp
++++ b/src/Thunks/ntdll.hpp
+@@ -192,7 +192,7 @@
+     __DEFINE_THUNK(
+     ntdll,
+     24,
+-    NTSTATUS,
++    DWORD,
+     NTAPI,
+     RtlAddGrowableFunctionTable,
+         _Out_ PVOID* _pDynamicTable,
+--- a/src/Thunks/UIAutomationCore.hpp
++++ b/src/Thunks/UIAutomationCore.hpp
+@@ -110,7 +110,7 @@
+     __DEFINE_THUNK(
+     uiautomationcore,
+     16,
+-    HRESULT,
++    LRESULT,
+     WINAPI,
+     UiaReturnRawElementProvider,
+         HWND hwnd,

@@ -1,0 +1,133 @@
+{
+  "sdk_version": "10.0.26100",
+  "crt_version": "14.37.17.7",
+  "catalog_vendor_sha256": "9dd1e539adfb60e19ec4c2f259efdd42ce0f3e6314a607d5d6fe9b1ca0f460d2",
+  "downloads": {
+    "mame": {
+      "file": "mame.tar.gz",
+      "url": "https://codeload.github.com/mamedev/mame/tar.gz/c662f9ca1900ed7462dc4fe8d338a98e8e4ce3c3",
+      "sha256": "c4fabd2a152c3d752d86607dffa9d9b25e7f29e2f3f3b7b258c521f0132d48af"
+    },
+    "yy": {
+      "file": "yy.tar.gz",
+      "url": "https://codeload.github.com/Chuyu-Team/YY-Thunks/tar.gz/b41fb80b8d316581eec0959600aeb0e7339d0e5e",
+      "sha256": "eea3fbf9852968c8ae40cdca41138d6020f6943951d667fd10168d66e59b6998"
+    },
+    "sdl": {
+      "file": "sdl.tar.gz",
+      "url": "https://codeload.github.com/libsdl-org/SDL/tar.gz/5d249570393f7a37e037abf22cd6012a4cc56a71",
+      "sha256": "10f1194f8d2e4a73ca1c7c553b3189d0b68ab9ef3544e8d2a268e4429456b373"
+    },
+    "xwin": {
+      "file": "xwin.tar.gz",
+      "url": "https://github.com/Jake-Shadle/xwin/releases/download/0.10.0/xwin-0.10.0-x86_64-unknown-linux-musl.tar.gz",
+      "sha256": "d870eb4b2f390878af6da1ccd3cf321d22fcb72720984853b4be732ae597fc88"
+    },
+    "ca": {
+      "file": "cacert.pem",
+      "url": "https://raw.githubusercontent.com/certifi/python-certifi/bf6a4859116b0cba96673893e394298bbe529b1f/certifi/cacert.pem",
+      "sha256": "bb92c6ac31c92f4f553bffd6bf093db02c858c23e111b0b4df9bafa3fdbe00d1"
+    },
+    "catalog": {
+      "file": "vs-catalog.vsman",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/b56fea77-2133-4e37-9404-fb00a1e401b8/9dd1e539adfb60e19ec4c2f259efdd42ce0f3e6314a607d5d6fe9b1ca0f460d2/VisualStudio.vsman",
+      "sha256": "dc30f7245f09744e1feaa15f122a6971280e9b72dd1090ce829213510bea0372"
+    },
+    "python": {
+      "file": "Python-3.14.6.tgz",
+      "url": "https://www.python.org/ftp/python/3.14.6/Python-3.14.6.tgz",
+      "sha256": "74d0d71d0600e477651a077101d6e62d1e2e69b8e992ba18c993dd643b7ba222"
+    },
+    "zlib": {
+      "file": "zlib-ng-2.2.4.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/zlib-ng-2.2.4",
+      "sha256": "9f3bde7d774704f0cf3c2c31ca2e7dbd7e448912e9ac9bd70a603b4987d0f00d"
+    },
+    "bzip2": {
+      "file": "bzip2-1.0.8.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/bzip2-1.0.8",
+      "sha256": "12c17d15f99e27235529574a722fb484a4e8fdf2427cef53b1b68bdf07e404a9"
+    },
+    "xz": {
+      "file": "xz-5.2.5.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/xz-5.2.5",
+      "sha256": "6a4389cc05143beb2679b1299cecee71b02baa55e70f68a88b44dc01ad495424"
+    },
+    "mpdecimal": {
+      "file": "mpdecimal-4.0.0.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/mpdecimal-4.0.0",
+      "sha256": "270f5fbee4cc02f6ebe28d5be9c4e1268696bff9ead14d1e7f674e2eef759a07"
+    },
+    "sqlite": {
+      "file": "sqlite-3.50.4.0.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/sqlite-3.50.4.0",
+      "sha256": "dc5e26c19a73160244fdba918df385ced399b309941da3d9365ba34afb421c2f"
+    },
+    "zstd": {
+      "file": "zstd-1.5.7.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/zstd-1.5.7",
+      "sha256": "ce97f58811d46c6111eafbd2258e5f63256b8e667a6597c18634939cdb630dc5"
+    },
+    "ffi": {
+      "file": "libffi-3.4.4-src.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/libffi-3.4.4",
+      "sha256": "952ebc3eefca445c2a8620d93122fee40993698014843d52a978d81c2889a024"
+    },
+    "ffi_headers": {
+      "file": "libffi-3.4.4-bin.zip",
+      "url": "https://codeload.github.com/python/cpython-bin-deps/zip/refs/tags/libffi-3.4.4",
+      "sha256": "681c0e6306b4bcb54ecce8305f67ca88ab03be922b6c4dcfd18240ad46e357d8"
+    },
+    "openssl": {
+      "file": "openssl-3.5.7.zip",
+      "url": "https://codeload.github.com/python/cpython-source-deps/zip/refs/tags/openssl-3.5.7",
+      "sha256": "5b80c242e9e3ed4cd4b0c7d2120157e97e4657129d04fc7844136745d5b6d52a"
+    },
+    "7zip": {
+      "file": "7z2501-linux-x64.tar.xz",
+      "url": "https://7-zip.org/a/7z2501-linux-x64.tar.xz",
+      "sha256": "4ca3b7c6f2f67866b92622818b58233dc70367be2f36b498eb0bdeaaa44b53f4"
+    },
+    "certifi-license": {
+      "file": "certifi-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/certifi/python-certifi/bf6a4859116b0cba96673893e394298bbe529b1f/LICENSE",
+      "sha256": "e93716da6b9c0d5a4a1df60fe695b370f0695603d21f6f83f053e42cfc10caf7"
+    },
+    "scons": {
+      "file": "scons-4.10.1-py3-none-any.whl",
+      "url": "https://files.pythonhosted.org/packages/ce/bf/931fb9fbb87234c32b8b1b1c15fba23472a10777c12043336675633809a7/scons-4.10.1-py3-none-any.whl",
+      "sha256": "bd9d1c52f908d874eba92a8c0c0a8dcf2ed9f3b88ab956d0fce1da479c4e7126"
+    },
+    "crt-x86": {
+      "file": "vcredist_x86.exe",
+      "url": "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x86.exe",
+      "sha256": "99dce3c841cc6028560830f7866c9ce2928c98cf3256892ef8e6cf755147b0d8"
+    },
+    "crt-x64": {
+      "file": "vcredist_x64.exe",
+      "url": "https://download.microsoft.com/download/1/6/5/165255e7-1014-4d0a-b094-b6a430a6bffc/vcredist_x64.exe",
+      "sha256": "f3b7a76d84d23f91957aa18456a14b4e90609e4ce8194c5653384ed38dada6f3"
+    },
+    "nsis": {
+      "file": "nsis-3.13-src.tar.bz2",
+      "url": "https://downloads.sourceforge.net/project/nsis/NSIS%203/3.13/nsis-3.13-src.tar.bz2",
+      "sha256": "a8ffe024602d46b6d766f9e1ce30c324ad2a24daeacd3efc2642d436a0c157ac"
+    }
+  },
+  "architectures": {
+    "x86": {
+      "sdk_image": "sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82",
+      "sdk_profile": "i386",
+      "kit_host": "windows-x86",
+      "subsystem": "5.1",
+      "crt_sha256": "8793353461826fbd48f25ea8b835be204b758ce7510db2af631b28850355bd18"
+    },
+    "x64": {
+      "sdk_image": "sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f",
+      "sdk_profile": "amd64",
+      "kit_host": "windows-x86_64",
+      "subsystem": "6.1",
+      "crt_sha256": "ae3cb6c6afba9a4aa5c85f66023c35338ca579b30326dd02918f9d55259503d5"
+    }
+  }
+}

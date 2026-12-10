@@ -1,0 +1,22 @@
+#pragma once
+#include <windows.h>
+typedef enum PROCESS_DPI_AWARENESS {
+    PROCESS_DPI_UNAWARE = 0,
+    PROCESS_SYSTEM_DPI_AWARE = 1,
+    PROCESS_PER_MONITOR_DPI_AWARE = 2
+} PROCESS_DPI_AWARENESS;
+typedef enum MONITOR_DPI_TYPE {
+    MDT_EFFECTIVE_DPI = 0,
+    MDT_ANGULAR_DPI = 1,
+    MDT_RAW_DPI = 2,
+    MDT_DEFAULT = MDT_EFFECTIVE_DPI
+} MONITOR_DPI_TYPE;
+#ifdef __cplusplus
+extern "C" {
+#endif
+HRESULT WINAPI GetDpiForMonitor(HMONITOR, MONITOR_DPI_TYPE, UINT*, UINT*);
+HRESULT WINAPI SetProcessDpiAwareness(PROCESS_DPI_AWARENESS);
+HRESULT WINAPI GetProcessDpiAwareness(HANDLE, PROCESS_DPI_AWARENESS*);
+#ifdef __cplusplus
+}
+#endif

@@ -1,0 +1,268 @@
+--- a/src/Thunks/YY_Thunks.cpp
++++ b/src/Thunks/YY_Thunks.cpp
+@@ -196,6 +196,9 @@
+     BOOLEAN ThisYear
+     );
+ 
++// Clang resolves the qualifier even when __if_exists discards the body.
++namespace YY::Thunks::Fallback {}
++
+ #include "YY_Thunks.h"
+ 
+ #if (YY_Thunks_Target < __WindowsNT5_2_SP1) && !defined(__Comment_Lib_advapi32)
+@@ -259,7 +262,7 @@
+ #define __DEFINE_THUNK_EXTERN_PREFIX(_PREFIX, _MODULE, _SIZE, _RETURN_, _CONVENTION_, _FUNCTION, ...)                      \
+     __APPLY_UNIT_TEST_BOOL(_FUNCTION);                                                                                     \
+     EXTERN_C _RETURN_ _CONVENTION_ _CRT_CONCATENATE_(_PREFIX, _FUNCTION)(__VA_ARGS__);                                     \
+-    static decltype(_CRT_CONCATENATE_(_PREFIX, _FUNCTION))* __cdecl _CRT_CONCATENATE(try_get_, _FUNCTION)() noexcept;      \
++    static auto __cdecl _CRT_CONCATENATE(try_get_, _FUNCTION)() noexcept -> decltype(_CRT_CONCATENATE_(_PREFIX, _FUNCTION))*;      \
+     __if_not_exists(_CRT_CONCATENATE(try_get_, _FUNCTION))
+ 
+ #define __DEFINE_THUNK(_MODULE, _SIZE, _RETURN_, _CONVENTION_, _FUNCTION, ...) __DEFINE_THUNK_EXTERN_PREFIX(__FALLBACK_PREFIX, _MODULE, _SIZE, _RETURN_, _CONVENTION_, _FUNCTION, __VA_ARGS__)
+@@ -1436,10 +1439,10 @@
+ //导入实际的实现
+ #define YY_Thunks_Implemented
+ #define __DEFINE_THUNK_IMP_PREFIX(_PREFIX, _MODULE, _SIZE, _RETURN_, _CONVENTION_, _FUNCTION, ...)                 \
+-    static decltype(_CRT_CONCATENATE_(_PREFIX, _FUNCTION))* __cdecl _CRT_CONCATENATE(try_get_, _FUNCTION)() noexcept       \
++    static auto __cdecl _CRT_CONCATENATE(try_get_, _FUNCTION)() noexcept -> decltype(_CRT_CONCATENATE_(_PREFIX, _FUNCTION))*       \
+     {                                                                                          \
+         __CHECK_UNIT_TEST_BOOL(_FUNCTION);                                                     \
+-        __declspec(allocate(".YYThr$AAA")) static void* _CRT_CONCATENATE(pInit_ ,_FUNCTION) =  \
++        __declspec(allocate(".YYThr$AAA")) static void* const _CRT_CONCATENATE(pInit_ ,_FUNCTION) =  \
+               reinterpret_cast<void*>(&_CRT_CONCATENATE(try_get_, _FUNCTION));                 \
+         /*为了避免编译器将 YYThr$AAA 节优化掉*/                                                \
+         __foreinclude(_CRT_CONCATENATE(pInit_ ,_FUNCTION));                                    \
+--- a/src/Thunks/YY_Thunks.h
++++ b/src/Thunks/YY_Thunks.h
+@@ -20,7 +20,14 @@
+      #error "不支持此体系"
+ #endif
+ 
+-#if defined(_M_IX86)
++#if defined(_M_IX86) && defined(__clang__)
++// Name the COFF IAT symbol without pasting @ into a preprocessor token.
++#define _LCRT_DEFINE_IAT_SYMBOL(_FUNCTION, _SIZE) \
++    extern "C" __declspec(selectany) void const* const \
++        _LCRT_DEFINE_IAT_SYMBOL_MAKE_NAME(_FUNCTION, _SIZE) \
++        __asm__("__imp__" _CRT_STRINGIZE(_FUNCTION) "@" _CRT_STRINGIZE(_SIZE)) \
++        = reinterpret_cast<void const*>(_FUNCTION)
++#elif defined(_M_IX86)
+ //x86的符号存在@ 我们使用 identifier 特性解决
+ #define _LCRT_DEFINE_IAT_SYMBOL(_FUNCTION, _SIZE)                                                                       \
+     __pragma(warning(suppress:4483))                                                                                    \
+@@ -66,11 +73,11 @@
+ __declspec(allocate(".YYThu$AAB")) static void* __YY_THUNKS_FUN_START[] = { nullptr }; //鸭船指针缓存开始位置
+ __declspec(allocate(".YYThu$AAC")) static void* __YY_THUNKS_FUN_END[] = { nullptr };   //鸭船指针缓存结束位置
+ 
+-__declspec(allocate(".YYThr$AAA")) static void* __YY_THUNKS_INIT_FUN_START[] = { nullptr }; //鸭船函数初始化开始位置
++__declspec(allocate(".YYThr$AAA")) static void* const __YY_THUNKS_INIT_FUN_START[] = { nullptr }; //鸭船函数初始化开始位置
+ #define __YY_THUNKS_INIT_FUN_END __YY_THUNKS_UNINIT_FUN_START                               //鸭船函数初始化结束位置
+ 
+-__declspec(allocate(".YYThr$AAB")) static void* __YY_THUNKS_UNINIT_FUN_START[] = { nullptr }; //鸭船函数反初始化函数开始
+-__declspec(allocate(".YYThr$AAC")) static void* __YY_THUNKS_UNINIT_FUN_END[] = { nullptr };   //鸭船函数反初始化函数结束位置
++__declspec(allocate(".YYThr$AAB")) static void* const __YY_THUNKS_UNINIT_FUN_START[] = { nullptr }; //鸭船函数反初始化函数开始
++__declspec(allocate(".YYThr$AAC")) static void* const __YY_THUNKS_UNINIT_FUN_END[] = { nullptr };   //鸭船函数反初始化函数结束位置
+ 
+ typedef void* (__cdecl* InitFunType)();
+ typedef void (__cdecl* UninitFunType)();
+@@ -655,7 +662,7 @@
+     }
+ 
+     //执行本库中所有的反初始化工作。
+-    for (auto p = (UninitFunType*)__YY_THUNKS_UNINIT_FUN_START; p != (UninitFunType*)__YY_THUNKS_UNINIT_FUN_END; ++p)
++    for (auto p = (UninitFunType const*)__YY_THUNKS_UNINIT_FUN_START; p != (UninitFunType const*)__YY_THUNKS_UNINIT_FUN_END; ++p)
+     {
+         if (auto pUninitFun = *p)
+             pUninitFun();
+@@ -711,7 +718,7 @@
+              * https://github.com/Chuyu-Team/YY-Thunks/issues/7
+              * 为了避免 try_get 系列函数竞争 DLL load锁，因此我们将所有被Thunk的API都预先加载完毕。
+              */
+-            for (auto p = (InitFunType*)__YY_THUNKS_INIT_FUN_START; p != (InitFunType*)__YY_THUNKS_INIT_FUN_END; ++p)
++            for (auto p = (InitFunType const*)__YY_THUNKS_INIT_FUN_START; p != (InitFunType const*)__YY_THUNKS_INIT_FUN_END; ++p)
+             {
+                 if (auto pInitFun = *p)
+                     pInitFun();
+--- a/src/Thunks/api-ms-win-security-base.hpp
++++ b/src/Thunks/api-ms-win-security-base.hpp
+@@ -14,7 +14,7 @@
+         _In_ DWORD _uAceRevision,
+         _In_ DWORD _fAceFlags,
+         _In_ DWORD _uMandatoryPolicy,
+-        _In_ SID* _pLabelSid
++        _In_ PSID _pLabelSid
+         )
+     {
+         if (const auto _pfnAddMandatoryAce = try_get_AddMandatoryAce())
+@@ -53,7 +53,7 @@
+         static const SID_IDENTIFIER_AUTHORITY s_TargetIdentifierAuthority = { { 0x00, 0x00, 0x00, 0x00, 0x00, 0x10} };      
+         static_assert(sizeof(s_TargetIdentifierAuthority) == sizeof(SID::IdentifierAuthority));
+ 
+-        if (memcmp(_pLabelSid->IdentifierAuthority.Value, s_TargetIdentifierAuthority.Value, sizeof(s_TargetIdentifierAuthority.Value)) != 0)
++        if (memcmp(static_cast<SID*>(_pLabelSid)->IdentifierAuthority.Value, s_TargetIdentifierAuthority.Value, sizeof(s_TargetIdentifierAuthority.Value)) != 0)
+         {
+             // internal::BaseSetLastNTError(0xC000000D);
+             SetLastError(ERROR_INVALID_PARAMETER);
+@@ -84,7 +84,7 @@
+             return FALSE;
+         }
+ 
+-        const WORD _cbData =  (_pLabelSid->SubAuthorityCount + 4) * sizeof(DWORD);
++        const WORD _cbData =  (static_cast<SID*>(_pLabelSid)->SubAuthorityCount + 4) * sizeof(DWORD);
+         if (_pFirstFree == nullptr || PBYTE(_pFirstFree) + _cbData > PBYTE(_pAcl) + _pAcl->AclSize)
+         {
+             // internal::BaseSetLastNTError(0xC0000099);
+@@ -96,7 +96,7 @@
+         _pFirstFree->Header.AceFlags = (BYTE)_fAceFlags;
+         _pFirstFree->Header.AceSize = _cbData;
+         _pFirstFree->Mask = _uMandatoryPolicy;
+-        RtlCopySid(sizeof(DWORD) * _pLabelSid->SubAuthorityCount + 8, &_pFirstFree->SidStart, _pLabelSid);
++        RtlCopySid(sizeof(DWORD) * static_cast<SID*>(_pLabelSid)->SubAuthorityCount + 8, &_pFirstFree->SidStart, _pLabelSid);
+         _pAcl->AceCount++;
+         _pAcl->AclRevision = (BYTE)_uAceRevision;
+ 
+--- a/src/Thunks/api-ms-win-core-winrt-error.hpp
++++ b/src/Thunks/api-ms-win-core-winrt-error.hpp
+@@ -182,7 +182,7 @@
+     HRESULT,
+     WINAPI,
+     GetRestrictedErrorInfo,
+-        _Out_ IUnknown** _ppRestrictedErrorInfo
++        _Out_ IRestrictedErrorInfo** _ppRestrictedErrorInfo
+         )
+     {
+         if (const auto _pfnGetRestrictedErrorInfo = try_get_GetRestrictedErrorInfo())
+--- a/src/Shared/SharedDefs.h
++++ b/src/Shared/SharedDefs.h
+@@ -5,7 +5,7 @@
+     inline constexpr _ENUM& operator|=(_ENUM& _eLeft, _ENUM _eRight) \
+     {                                                                \
+         using _Type = std::underlying_type<_ENUM>::type;             \
+-        (_Type&)_eLeft |= (_Type)_eRight;                            \
++        _eLeft = _ENUM(_Type(_eLeft) | _Type(_eRight));                            \
+         return _eLeft;                                               \
+     }                                                                \
+                                                                      \
+--- a/src/Thunks/esent.hpp
++++ b/src/Thunks/esent.hpp
+@@ -1,5 +1,5 @@
+ #if (YY_Thunks_Target < __WindowsNT6)
+-#include <Esent.h>
++#include <esent.h>
+ #endif
+ 
+ #if (YY_Thunks_Target < __WindowsNT6) && !defined(__Comment_Lib_esent)
+--- a/src/Thunks/shcore.hpp
++++ b/src/Thunks/shcore.hpp
+@@ -1,5 +1,5 @@
+ #if (YY_Thunks_Target < __WindowsNT6_3)
+-#include <ShellScalingAPI.h>
++#include <ShellScalingApi.h>
+ #endif
+ 
+ #if (YY_Thunks_Target < __WindowsNT6_3) && !defined(__Comment_Lib_user32)
+--- a/src/Thunks/shell32.hpp
++++ b/src/Thunks/shell32.hpp
+@@ -1,11 +1,11 @@
+ #if (YY_Thunks_Target < __WindowsNT6_1)
+ #include <shellapi.h>
+-#include <Shlobj.h>
++#include <shlobj.h>
+ #endif
+ 
+ #if (YY_Thunks_Target < __WindowsNT6)
+ // FOLDERID_Windows
+-#include <Knownfolders.h>
++#include <KnownFolders.h>
+ 
+ // BHID_SFObject
+ #include <ShlGuid.h>
+--- a/src/Thunks/WS2_32.hpp
++++ b/src/Thunks/WS2_32.hpp
+@@ -8,7 +8,7 @@
+ #endif
+ 
+ #if (YY_Thunks_Target < __WindowsNT6)
+-#include <Mswsock.h>
++#include <mswsock.h>
+ #endif
+ 
+ #if (YY_Thunks_Target < __WindowsNT6_1_SP1) && !defined(__Comment_Lib_ws2_32)
+--- a/src/Thunks/dwrite.hpp
++++ b/src/Thunks/dwrite.hpp
+@@ -892,7 +892,6 @@
+                 return _hr;
+             }
+ 
+-            using IDWriteFactory::CreateCustomRenderingParams;
+             using IDWriteFactory1::CreateCustomRenderingParams;
+ 
+             STDMETHOD(CreateGlyphRunAnalysis)(
+@@ -940,7 +939,6 @@
+                 return CreateGlyphRunAnalysis(glyphRun, transform, _eRenderingMode, measuringMode, gridFitMode, antialiasMode, baselineOriginX, baselineOriginY, glyphRunAnalysis);
+             }
+ 
+-            using IDWriteFactory::CreateGlyphRunAnalysis;
+             using IDWriteFactory2::CreateGlyphRunAnalysis;
+ 
+             STDMETHOD(CreateCustomRenderingParams)(
+@@ -996,8 +994,6 @@
+                 return _hr;
+             }
+ 
+-            using IDWriteFactory::CreateCustomRenderingParams;
+-            using IDWriteFactory1::CreateCustomRenderingParams;
+             using IDWriteFactory2::CreateCustomRenderingParams;
+ 
+             STDMETHOD(CreateFontFaceReference)(
+--- a/src/Thunks/ncrypy.hpp
++++ b/src/Thunks/ncrypy.hpp
+@@ -214,7 +214,7 @@
+             || StringCompareIgnoreCaseByAscii(_szProviderName, MS_KEY_STORAGE_PROVIDER, -1) == 0
+             || StringCompareIgnoreCaseByAscii(_szProviderName, MS_PLATFORM_CRYPTO_PROVIDER, -1) == 0)
+         {
+-            __WarningMessage__(MS_PLATFORM_CRYPTO_PROVIDER has no direct legacy CSP equivalent, fallback uses default CryptAPI RSA provider);
++            __WarningMessage__("MS_PLATFORM_CRYPTO_PROVIDER has no direct legacy CSP equivalent, fallback uses default CryptAPI RSA provider");
+             
+             const auto _szEnhRsaAesProvider = internal::GetSystemVersion() < internal::MakeVersion(6, 0) ? MS_ENH_RSA_AES_PROV_XP_W : MS_ENH_RSA_AES_PROV_W;
+             if (CryptAcquireContextW(_phProv, _szContainer, _szEnhRsaAesProvider, PROV_RSA_AES, _dwFlags))
+--- a/src/Thunks/WinHttp.hpp
++++ b/src/Thunks/WinHttp.hpp
+@@ -96,7 +96,7 @@
+         };
+ 
+         template<typename Type>
+-        bool Is(HINTERNET _hSession) noexcept;
++        bool __fastcall Is(HINTERNET _hSession) noexcept;
+ 
+         template<>
+         bool __fastcall Is<WinHttpProxyResolver>(HINTERNET _hSession) noexcept
+--- a/src/Thunks/api-ms-win-core-fibers.hpp
++++ b/src/Thunks/api-ms-win-core-fibers.hpp
+@@ -130,7 +130,7 @@
+         }
+ 
+ #pragma section(".CRT$XLY",    long, read) // MS CRT Loader TLS Callback
+-        extern "C" extern bool _tls_used;
++        extern "C" const IMAGE_TLS_DIRECTORY _tls_used;
+     }
+ #endif
+ }
+--- a/src/Thunks/api-ms-win-core-winrt.hpp
++++ b/src/Thunks/api-ms-win-core-winrt.hpp
+@@ -31,7 +31,14 @@
+             { nullptr, nullptr }
+         };
+ 
+-#if defined(_M_IX86)
++#if defined(__clang__)
++#define __DEFINE_RoGetActivationFactoryMapEntry(_CLASS_ID, _FUNCTION) \
++    extern "C" __declspec(allocate(".RoGetActivationFactory$AAB")) \
++        const YY::Thunks::Fallback::RoGetActivationFactoryMapEntry \
++        _CRT_CONCATENATE(g_RoGetActivationFactory_, _FUNCTION) \
++        __asm__("_RoGetActivationFactory@" _CRT_STRINGIZE(_CLASS_ID)) \
++        = { _CRT_WIDE_(# _CLASS_ID), &_FUNCTION }
++#elif defined(_M_IX86)
+ #define __DEFINE_RoGetActivationFactoryMapEntry(_CLASS_ID, _FUNCTION)                                                                                                   \
+     __pragma(warning(suppress:4483))                                                                                                                                    \
+     extern "C" __declspec(allocate(".RoGetActivationFactory$AAB")) const YY::Thunks::Fallback::RoGetActivationFactoryMapEntry __identifier(_CRT_STRINGIZE_(RoGetActivationFactory ## @ ## _CLASS_ID)) = {  _CRT_WIDE_(# _CLASS_ID), &_FUNCTION }

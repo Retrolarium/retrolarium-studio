@@ -51,6 +51,21 @@ generating those notes. Native provenance records the actual Core commit and
 working changes. Update source dependency pins after committing Core and before
 selecting the final release commits.
 
+For local Windows LLVM packages, use one command from Linux (or a host with
+Docker running Linux containers):
+
+```sh
+python3 tools/build-windows.py --qt-kit ../longreach-qt --out build/windows-llvm
+```
+
+This produces **windows-x86** and **windows-x64**, with no XP/Win7 build
+variants. Studio, Core helpers, Python, OpenSSL, YY-Thunks, the Kit assemblers,
+MAME/SDL and installer are compiled with LLVM. The x86 runtime supports XP SP3
+and later; x64 supports Windows 7 SP1 and later. No local security suites are
+run. See the [recipe and acceptance instructions](../tools/windows/README.md).
+These local packages carry an explicit pending public-release qualification. The
+older PowerShell release path below keeps its existing release gates.
+
 `tools\build-win.ps1` cross-compiles the studio, its helper programs and the
 setup program with the static Qt 5 SDK of
 [Longreach Qt](https://github.com/OpenKaryon/longreach-qt) in Docker (the
@@ -58,8 +73,8 @@ README's "Building from source" shows how to make its image).
 `tools\build-mame-docker.ps1` builds the MAME the package ships the same way:
 MinGW-w64 GCC cross-compiles the "consoles" subtarget (NES/Famicom, Vs. System,
 SNES and Mega Drive drivers) of an unchanged MAME checkout in Docker, from
-`tools\mame\Dockerfile`, at the commit `tools\mame\COMMIT` pins (the one place
-it is named; `tools\build-mame.sh` and packaging read it too).
+`tools\mame\Dockerfile`, at the commit `tools\mame\COMMIT` pins (the shared
+release pin; `tools\build-mame.sh` and packaging read it too).
 `tools\build-mame.sh` builds the same subtarget natively in MSYS2.
 
 ## The package and the installer
@@ -264,8 +279,10 @@ targets locally.
 The opt-in [Python + YY-Thunks recipe](../tools/python_yy/README.md) provides
 the private x86 interpreter and SSL without Tkinter. Kit's separately pinned
 `windows-x86` toolchains provide ca65/ld65, ASL and p2bin. This does not change
-the normal Windows installer or claim MAME support on those older systems. The
-current release packager remains independent of this development variant.
+the normal Windows installer. The
+[unified Windows LLVM recipe](../tools/windows/README.md) produces x86 and x64
+local packages with the multi-console emulator. It replaces the separate
+NES-only development recipe; public release qualification remains separate.
 
 The Win32 compatibility path resolves optional modern APIs at runtime. XP
 canonical paths come from opened NT handles and DOS device mappings; unknown

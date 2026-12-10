@@ -1,0 +1,154 @@
+--- a/Modules/posixmodule.c
++++ b/Modules/posixmodule.c
+@@ -5690,6 +5690,71 @@
+     return result;
+ }
+ 
++#ifdef MS_WINDOWS
++// XP does not recognize the Vista Owner Rights SID. Resolve the effective
++// token's default owner and keep a protected DACL. A Creator Owner entry
++// gives descendants their own creator's access instead of the parent's SID.
++static BOOL
++win32_mkdir_legacy_sd(PSECURITY_DESCRIPTOR *descriptor, ULONG *size)
++{
++    HANDLE token = NULL;
++    PTOKEN_OWNER owner = NULL;
++    LPWSTR owner_sid = NULL;
++    LPWSTR sddl = NULL;
++    DWORD needed = 0;
++    DWORD error = ERROR_SUCCESS;
++    BOOL ok = FALSE;
++
++    if (!OpenThreadToken(GetCurrentThread(), TOKEN_QUERY, TRUE, &token)) {
++        error = GetLastError();
++        if (error != ERROR_NO_TOKEN ||
++            !OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &token)) {
++            if (error == ERROR_NO_TOKEN) error = GetLastError();
++            goto cleanup;
++        }
++    }
++    if (GetTokenInformation(token, TokenOwner, NULL, 0, &needed) ||
++        GetLastError() != ERROR_INSUFFICIENT_BUFFER) {
++        error = ERROR_INVALID_DATA;
++        goto cleanup;
++    }
++    owner = (PTOKEN_OWNER)LocalAlloc(LMEM_FIXED, needed);
++    if (!owner) {
++        error = ERROR_NOT_ENOUGH_MEMORY;
++        goto cleanup;
++    }
++    if (!GetTokenInformation(token, TokenOwner, owner, needed, &needed) ||
++        !ConvertSidToStringSidW(owner->Owner, &owner_sid)) {
++        error = GetLastError();
++        goto cleanup;
++    }
++    const WCHAR prefix[] = L"D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;;FA;;;";
++    const WCHAR suffix[] = L")(A;OICIIO;FA;;;CO)";
++    size_t count = wcslen(prefix) + wcslen(owner_sid) + wcslen(suffix) + 1;
++    sddl = (LPWSTR)LocalAlloc(LMEM_FIXED, count * sizeof(WCHAR));
++    if (!sddl) {
++        error = ERROR_NOT_ENOUGH_MEMORY;
++        goto cleanup;
++    }
++    if (wcscpy_s(sddl, count, prefix) ||
++        wcscat_s(sddl, count, owner_sid) ||
++        wcscat_s(sddl, count, suffix)) {
++        error = ERROR_INVALID_DATA;
++        goto cleanup;
++    }
++    ok = ConvertStringSecurityDescriptorToSecurityDescriptorW(
++        sddl, SDDL_REVISION_1, descriptor, size);
++    if (!ok) error = GetLastError();
++
++cleanup:
++    if (sddl) LocalFree(sddl);
++    if (owner_sid) LocalFree(owner_sid);
++    if (owner) LocalFree(owner);
++    if (token) CloseHandle(token);
++    if (!ok) SetLastError(error);
++    return ok;
++}
++#endif
+ /*[clinic input]
+ os.mkdir
+ 
+@@ -5747,6 +5812,14 @@
+             &sdSize
+         )) {
+             error = GetLastError();
++            if (error == ERROR_INVALID_SID) {
++                if (win32_mkdir_legacy_sd(&secAttr.lpSecurityDescriptor, &sdSize)) {
++                    error = ERROR_SUCCESS;
++                }
++                else {
++                    error = GetLastError();
++                }
++            }
+         }
+     }
+     if (!error) {
+@@ -9528,13 +9601,25 @@
+ 
+     // If failure occurs in win32_getppid_fast(), fall back to using the PSS API.
+ 
+-    error = PssCaptureSnapshot(process, PSS_CAPTURE_NONE, 0, &snapshot);
++    // Resolve the optional Windows 8.1 snapshot fallback at runtime.
++    // The existing NtQueryInformationProcess fast path works on older systems.
++    typedef DWORD (WINAPI *capture_t)(HANDLE, PSS_CAPTURE_FLAGS, DWORD, HPSS *);
++    typedef DWORD (WINAPI *query_t)(HPSS, PSS_QUERY_INFORMATION_CLASS, void *, DWORD);
++    typedef DWORD (WINAPI *free_t)(HANDLE, HPSS);
++    HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
++    capture_t capture = (capture_t)GetProcAddress(kernel, "PssCaptureSnapshot");
++    query_t query = (query_t)GetProcAddress(kernel, "PssQuerySnapshot");
++    free_t release = (free_t)GetProcAddress(kernel, "PssFreeSnapshot");
++    if (!capture || !query || !release) {
++        return PyErr_SetFromWindowsErr(ERROR_CALL_NOT_IMPLEMENTED);
++    }
++    error = capture(process, PSS_CAPTURE_NONE, 0, &snapshot);
+     if (error != ERROR_SUCCESS) {
+         return PyErr_SetFromWindowsErr(error);
+     }
+ 
+     PSS_PROCESS_INFORMATION info;
+-    error = PssQuerySnapshot(snapshot, PSS_QUERY_PROCESS_INFORMATION, &info,
++    error = query(snapshot, PSS_QUERY_PROCESS_INFORMATION, &info,
+                              sizeof(info));
+     if (error == ERROR_SUCCESS) {
+         result = PyLong_FromUnsignedLong(info.ParentProcessId);
+@@ -9543,7 +9628,7 @@
+         result = PyErr_SetFromWindowsErr(error);
+     }
+ 
+-    PssFreeSnapshot(process, snapshot);
++    release(process, snapshot);
+     return result;
+ }
+ #endif /*MS_WINDOWS*/
+--- a/Modules/_winapi.c
++++ b/Modules/_winapi.c
+@@ -2889,7 +2889,24 @@
+     BOOL result;
+ 
+     Py_BEGIN_ALLOW_THREADS
+-    result = NeedCurrentDirectoryForExePathW(exe_name);
++    // Prefer the OS implementation; XP lacks this exported function.
++    typedef BOOL (WINAPI *need_directory_t)(LPCWSTR);
++    HMODULE kernel = GetModuleHandleW(L"kernel32.dll");
++    need_directory_t need_directory = (need_directory_t)GetProcAddress(
++        kernel, "NeedCurrentDirectoryForExePathW");
++    if (need_directory) {
++        result = need_directory(exe_name);
++    }
++    else if (wcschr(exe_name, L'\\')) {
++        result = TRUE;
++    }
++    else {
++        // The documented rule checks existence, including an empty value.
++        SetLastError(ERROR_SUCCESS);
++        DWORD length = GetEnvironmentVariableW(
++            L"NoDefaultCurrentDirectoryInExePath", NULL, 0);
++        result = (length == 0 && GetLastError() == ERROR_ENVVAR_NOT_FOUND);
++    }
+     Py_END_ALLOW_THREADS
+ 
+     return result;

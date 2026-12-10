@@ -14,4 +14,4 @@ CMakeLists.txt  text eol=lf
 resources/licenses/qt-3rdparty/*.txt text eol=lf whitespace=-blank-at-eol
 
 # Unified patches preserve upstream context whitespace.
-*.patch text eol=lf whitespace=-blank-at-eol
+*.patch text eol=lf whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

@@ -1,0 +1,22 @@
+--- a/src/osd/modules/sound/wasapi_sound.cpp
++++ b/src/osd/modules/sound/wasapi_sound.cpp
+@@ -10,7 +10,7 @@
+ 
+ #include "modules/osdmodule.h"
+ 
+-#if defined(OSD_WINDOWS) | defined(SDLMAME_WIN32)
++#if (defined(OSD_WINDOWS) || defined(SDLMAME_WIN32)) && !defined(RETROLARIUM_MAME_XP)
+ 
+ // local headers
+ #include "mmdevice_helpers.h"
+--- a/src/osd/modules/sound/xaudio2_sound.cpp
++++ b/src/osd/modules/sound/xaudio2_sound.cpp
+@@ -10,7 +10,7 @@
+ 
+ #include "modules/osdmodule.h"
+ 
+-#if defined(OSD_WINDOWS) | defined(SDLMAME_WIN32)
++#if (defined(OSD_WINDOWS) || defined(SDLMAME_WIN32)) && !defined(RETROLARIUM_MAME_XP)
+ 
+ // local headers
+ #include "mmdevice_helpers.h"

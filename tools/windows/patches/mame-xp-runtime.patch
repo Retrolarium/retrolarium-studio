@@ -1,0 +1,50 @@
+--- a/src/osd/windows/winmain.cpp
++++ b/src/osd/windows/winmain.cpp
+@@ -203,6 +203,12 @@
+ 	std::setlocale(LC_ALL, "");
+ #endif // defined(_UCRT)
+ 
++#if defined(RETROLARIUM_MAME_XP)
++	// The legacy CRT locale bridge does not honour the classic stream locale.
++	// Machine-readable options and file formats use a decimal point.
++	std::setlocale(LC_NUMERIC, "C");
++#endif
++
+ 	std::vector<std::string> args = osd_get_command_line(argc, argv);
+ 	bool const is_console = !win_is_gui_application() && !is_double_click_start(args.size());
+ 
+--- a/src/frontend/mame/infoxml.cpp
++++ b/src/frontend/mame/infoxml.cpp
+@@ -47,6 +47,14 @@
+ 
+ 
+ namespace {
++
++#if defined(RETROLARIUM_MAME_XP)
++// Metadata generation is deterministic and synchronous on the legacy runtime.
++constexpr std::launch info_xml_task_policy = std::launch::deferred;
++#else
++constexpr std::launch info_xml_task_policy = std::launch::async;
++#endif
++
+ 
+ //**************************************************************************
+ //  ANONYMOUS NAMESPACE PROTOTYPES
+@@ -543,7 +551,7 @@
+ 
+ 			// add this task to the queue
+ 			active_task_count++;
+-			tasks.emplace(std::async(std::launch::async, std::move(task_proc)));
++			tasks.emplace(std::async(info_xml_task_policy, std::move(task_proc)));
+ 		}
+ 
+ 		// we've put as many outstanding tasks out as we can; are there any tasks outstanding?
+@@ -949,7 +957,7 @@
+ 
+ 						// add this task to the queue
+ 						active_task_count++;
+-						tasks.emplace(std::async(std::launch::async, std::move(task_proc)));
++						tasks.emplace(std::async(info_xml_task_policy, std::move(task_proc)));
+ 					}
+ 
+ 					// we've put as many outstanding tasks out as we can; are there any tasks outstanding?

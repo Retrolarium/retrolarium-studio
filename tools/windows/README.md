@@ -1,0 +1,95 @@
+# Local Windows packages through Linux LLVM
+
+Run from the Studio checkout, with sibling `retrolarium-core` and
+`retrolarium-kit` checkouts matching `.github/core-ref` and `.github/kit-ref`:
+
+```sh
+python3 tools/build-windows.py --qt-kit /path/to/longreach-qt --out build/windows-llvm
+```
+
+Python 3.11+ is required for the host orchestrator. The command builds x86 and
+x64 concurrently. `--jobs 4` controls compiler processes **per architecture**.
+Docker must run Linux amd64 containers. No Wine, MSBuild, `cl.exe`, MASM or
+Windows host Python installation is needed. `clang-cl` uses Microsoft's C ABI
+and SDK headers/static CRT libraries as build inputs; it is LLVM, not the MSVC
+compiler. libffi assembly uses Clang's integrated assembler. Tkinter, pip,
+Python test modules and test suites are excluded.
+
+## SDK and downloads
+
+First build the Longreach Qt `qt5-win-i386-llvm21` and `qt5-win-amd64-llvm21`
+images matching the IDs in `inputs.lock.json`. Tags are not trusted as identity.
+The supplied Longreach checkout provides the matching CMake toolchain files.
+`inputs.lock.json` pins archives by SHA-256, including MAME 0.289, SDL 2.32.10,
+YY-Thunks 1.2.3, CPython 3.14.6, OpenSSL 3.5.7, native NSIS 3.13 and SCons.
+Downloads and GitHub source fetches require network access on the first build;
+TLS verification remains enabled. Keep at least 16 GiB free for a clean build (4
+GiB for a verified warm cache) on the output and Docker data drives; the Windows
+host preflight checks the Docker Desktop data location as well as `--out`. xwin
+accepts the Microsoft SDK/CRT license when materializing the pinned SDK. Windows
+redistributables are extracted as data on Linux; they are never executed by the
+build.
+
+The Kit assemblers use their existing pinned source revisions. ASL comes from
+the Kit's checked corresponding-source archive, including its checked-copy XP
+compatibility fix. Both architectures rebuild it from that same source; the
+staged Kit manifest is updated to describe the actual bytes and source archive.
+No Kit source checkout or pinned public payload is modified.
+
+## Outputs
+
+Each of `x86/delivery` and `x64/delivery` contains a ZIP, setup EXE and
+`SHA256SUMS.txt`. Package names use `windows-x86` and `windows-x64`; operating
+system versions are minimum runtime requirements, not additional build targets.
+
+- x86: Windows XP SP3 and later, also usable on later 64-bit Windows through
+  WOW64.
+- x64: Windows 7 SP1 and later.
+- Both include NES/Famicom/FDS, Vs. System, SNES and Mega Drive MAME drivers.
+- Both contain a private Python with SSL/CA roots and ctypes, selected-host Kit,
+  native Core helpers, notices and source/build identities.
+
+`provenance.json` records exact checkout commits, dirty-file fingerprints, SDK
+image IDs, recipe hashes and source date epoch. The architecture logs, PE
+inventories, package inventories and `build-result.json` are outside the
+package. The GUI driver is built for acceptance, but is not shipped in the ZIP
+or installer. ROMs and GUI reports are never package inputs.
+
+Generated staging is replaced only inside its marked `package` directory.
+Installers use a separate current-user **Local LLVM** installation identity,
+refuse unrelated nonempty destinations, and uninstall only enumerated owned
+files. Unknown user files remain. This is the existing local NSIS acceptance
+contract, not an update to the styled public-release installer.
+
+## Compatibility patches
+
+`patches/yy-clang.patch` adapts compiler syntax and readonly initializer tables.
+`yy-sdk-types.patch` matches two current SDK declarations.
+`yy-section-order.patch` puts table sentinels in separate COFF subsections:
+Clang may reorder variables inside one subsection, which otherwise leaves some
+cached API pointers outside the initialization bounds. Preloading and normal API
+behavior remain enabled. The x86 client import archive explicitly preserves
+C/stdcall symbol decoration.
+
+The MAME patches supply optional API fallbacks and legacy audio handling. The
+SDL build retains DirectSound/WinMM. Source pins and patches are the same for
+both architecture profiles. YY targets XP for x86 and Win7 for x64. NSIS's
+no-CRT stub is compiled with LLVM after small build-only adaptations in
+`installer.py`; its Linux compiler and native build helpers use LLVM too.
+
+## Acceptance and release boundary
+
+The build command compiles product targets and ordinary configure probes. It
+runs no security, ACL, race, negative-TLS or full test suite. Those tests belong
+on GitHub. ROM-based GUI acceptance is local and separate. Use the generated GUI
+driver against the installed package with `RETROLARIUM_DEV` unset, verify
+approved edited/undo/redo/reopened ROM hashes and silent MAME playtest/Lua on XP
+and Win7; also exercise x64 on Win7 and current Windows. Never add ROMs or
+acceptance reports to Git.
+
+These are **local acceptance packages**, not public-release-qualified artifacts.
+The LLVM SDK attribution and relinking inventory requires its own release
+review; it does not inherit the reviewed GCC SDK image's approval.
+`BUILD-INFO.json` records this explicitly. Do not feed these NSIS packages to
+the older styled installer's release verifier or bypass that verifier's checks.
+No publish, push or tag operation exists in this command.

@@ -1,0 +1,113 @@
+--- a/src/Thunks/YY_Thunks.h
++++ b/src/Thunks/YY_Thunks.h
+@@ -58,26 +58,35 @@
+ #endif
+ 
+ 
+-#pragma section(".YYThu$AAA",    long, read, write) //鸭船模块缓存节点
+-#pragma section(".YYThu$AAB",    long, read, write) //鸭船函数缓存节点
+-#pragma section(".YYThu$AAC",    long, read, write) //保留，暂时用于边界结束
+-
+-#pragma section(".YYThr$AAA",    long, read)        //鸭船函数缓存初始化函数
+-#pragma section(".YYThr$AAB",    long, read)        //鸭船函数反初始化函数
+-#pragma section(".YYThr$AAC",    long, read)        //保留，暂时用于边界结束
++#pragma section(".YYThu$AAA1",    long, read, write) //鸭船模块缓存节点
++#pragma section(".YYThu$AAB1",    long, read, write) //鸭船函数缓存节点
++#pragma section(".YYThu$AAC1",    long, read, write) //保留，暂时用于边界结束
++
++#pragma section(".YYThr$AAA1",    long, read)        //鸭船函数缓存初始化函数
++#pragma section(".YYThr$AAB1",    long, read)        //鸭船函数反初始化函数
++#pragma section(".YYThr$AAC1",    long, read)        //保留，暂时用于边界结束
++
++
++// Separate COFF sentinels from entries: Clang may reorder globals in one subsection.
++#pragma section(".YYThu$AAA0", long, read, write)
++#pragma section(".YYThu$AAB0", long, read, write)
++#pragma section(".YYThu$AAC0", long, read, write)
++#pragma section(".YYThr$AAA0", long, read)
++#pragma section(".YYThr$AAB0", long, read)
++#pragma section(".YYThr$AAC0", long, read)
+ 
+ #pragma comment(linker, "/merge:.YYThu=.data")
+ #pragma comment(linker, "/merge:.YYThr=.rdata")
+ 
+-__declspec(allocate(".YYThu$AAA")) static void* __YY_THUNKS_MODULE_START[] = { nullptr };
+-__declspec(allocate(".YYThu$AAB")) static void* __YY_THUNKS_FUN_START[] = { nullptr }; //鸭船指针缓存开始位置
+-__declspec(allocate(".YYThu$AAC")) static void* __YY_THUNKS_FUN_END[] = { nullptr };   //鸭船指针缓存结束位置
+-
+-__declspec(allocate(".YYThr$AAA")) static void* const __YY_THUNKS_INIT_FUN_START[] = { nullptr }; //鸭船函数初始化开始位置
++__declspec(allocate(".YYThu$AAA0")) static void* __YY_THUNKS_MODULE_START[] = { nullptr };
++__declspec(allocate(".YYThu$AAB0")) static void* __YY_THUNKS_FUN_START[] = { nullptr }; //鸭船指针缓存开始位置
++__declspec(allocate(".YYThu$AAC0")) static void* __YY_THUNKS_FUN_END[] = { nullptr };   //鸭船指针缓存结束位置
++
++__declspec(allocate(".YYThr$AAA0")) static void* const __YY_THUNKS_INIT_FUN_START[] = { nullptr }; //鸭船函数初始化开始位置
+ #define __YY_THUNKS_INIT_FUN_END __YY_THUNKS_UNINIT_FUN_START                               //鸭船函数初始化结束位置
+ 
+-__declspec(allocate(".YYThr$AAB")) static void* const __YY_THUNKS_UNINIT_FUN_START[] = { nullptr }; //鸭船函数反初始化函数开始
+-__declspec(allocate(".YYThr$AAC")) static void* const __YY_THUNKS_UNINIT_FUN_END[] = { nullptr };   //鸭船函数反初始化函数结束位置
++__declspec(allocate(".YYThr$AAB0")) static void* const __YY_THUNKS_UNINIT_FUN_START[] = { nullptr }; //鸭船函数反初始化函数开始
++__declspec(allocate(".YYThr$AAC0")) static void* const __YY_THUNKS_UNINIT_FUN_END[] = { nullptr };   //鸭船函数反初始化函数结束位置
+ 
+ typedef void* (__cdecl* InitFunType)();
+ typedef void (__cdecl* UninitFunType)();
+@@ -378,7 +387,7 @@
+ #define _APPLY(_MODULE, _NAME, _FLAGS)                                                         \
+     static HMODULE __fastcall _CRT_CONCATENATE(try_get_module_, _MODULE)() noexcept            \
+     {                                                                                          \
+-        __declspec(allocate(".YYThu$AAA")) static volatile HMODULE hModule;                    \
++        __declspec(allocate(".YYThu$AAA1")) static volatile HMODULE hModule;                    \
+         return try_get_module(&hModule, _CRT_CONCATENATE(module_name_, _MODULE), _FLAGS);      \
+     }
+ _YY_APPLY_TO_LATE_BOUND_MODULES(_APPLY)
+@@ -517,11 +526,11 @@
+     static _CRT_CONCATENATE(_FUNCTION, _pft) __cdecl _CRT_CONCATENATE(try_get_, _FUNCTION)() noexcept \
+     {                                                                                                 \
+         __CHECK_UNIT_TEST_BOOL(_FUNCTION);                                                            \
+-        __declspec(allocate(".YYThr$AAA")) static void* const _CRT_CONCATENATE(pInit_ ,_FUNCTION) =   \
++        __declspec(allocate(".YYThr$AAA1")) static void* const _CRT_CONCATENATE(pInit_ ,_FUNCTION) =   \
+               reinterpret_cast<void*>(&_CRT_CONCATENATE(try_get_, _FUNCTION));                        \
+         /*为了避免编译器将 YYThr$AAA 节优化掉*/                                                       \
+         __foreinclude(_CRT_CONCATENATE(pInit_ ,_FUNCTION));                                           \
+-        __declspec(allocate(".YYThu$AAB")) static void* _CRT_CONCATENATE( pFun_ ,_FUNCTION);          \
++        __declspec(allocate(".YYThu$AAB1")) static void* _CRT_CONCATENATE( pFun_ ,_FUNCTION);          \
+         static const ProcInfo _ProcInfo =                                                             \
+         {                                                                                             \
+             _CRT_STRINGIZE(_FUNCTION),                                                                \
+--- a/src/Thunks/YY_Thunks.cpp
++++ b/src/Thunks/YY_Thunks.cpp
+@@ -1442,11 +1442,11 @@
+     static auto __cdecl _CRT_CONCATENATE(try_get_, _FUNCTION)() noexcept -> decltype(_CRT_CONCATENATE_(_PREFIX, _FUNCTION))*       \
+     {                                                                                          \
+         __CHECK_UNIT_TEST_BOOL(_FUNCTION);                                                     \
+-        __declspec(allocate(".YYThr$AAA")) static void* const _CRT_CONCATENATE(pInit_ ,_FUNCTION) =  \
++        __declspec(allocate(".YYThr$AAA1")) static void* const _CRT_CONCATENATE(pInit_ ,_FUNCTION) =  \
+               reinterpret_cast<void*>(&_CRT_CONCATENATE(try_get_, _FUNCTION));                 \
+         /*为了避免编译器将 YYThr$AAA 节优化掉*/                                                \
+         __foreinclude(_CRT_CONCATENATE(pInit_ ,_FUNCTION));                                    \
+-        __declspec(allocate(".YYThu$AAB")) static void* _CRT_CONCATENATE(pFun_, _FUNCTION);    \
++        __declspec(allocate(".YYThu$AAB1")) static void* _CRT_CONCATENATE(pFun_, _FUNCTION);    \
+         static const ProcInfo _ProcInfo =                                                      \
+         {                                                                                      \
+             _CRT_STRINGIZE(_FUNCTION),                                                         \
+--- a/src/Shared/HookThunk.h
++++ b/src/Shared/HookThunk.h
+@@ -29,7 +29,7 @@
+ 
+             static HookThunkData* __fastcall Alloc()
+             {
+-                __declspec(allocate(".YYThr$AAB")) static void* s_FreeAllHookThunkData = reinterpret_cast<void*>(&HookThunkData::FreeAll);
++                __declspec(allocate(".YYThr$AAB1")) static void* const s_FreeAllHookThunkData = reinterpret_cast<void*>(&HookThunkData::FreeAll);
+                 __foreinclude(s_FreeAllHookThunkData);
+ 
+                 for (auto _pLast = pFreeRoot; _pLast;)
+--- a/src/Thunks/api-ms-win-core-processthreads.hpp
++++ b/src/Thunks/api-ms-win-core-processthreads.hpp
+@@ -38,7 +38,7 @@
+         static char* volatile* GetPageVirtualProtect()
+         {
+             //注册 m_pPageVirtualProtect 的反初始化工作
+-            __declspec(allocate(".YYThr$AAB")) static void* RunUninitPageVirtualProtect = reinterpret_cast<void*>(&Fallback::UninitPageVirtualProtect);
++            __declspec(allocate(".YYThr$AAB1")) static void* const RunUninitPageVirtualProtect = reinterpret_cast<void*>(&Fallback::UninitPageVirtualProtect);
+ 
+             __foreinclude(RunUninitPageVirtualProtect);
+ 

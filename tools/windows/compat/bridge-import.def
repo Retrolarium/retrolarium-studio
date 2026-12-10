@@ -1,0 +1,16 @@
+LIBRARY retrolarium_yy_xp
+EXPORTS
+ AcquireSRWLockExclusive@4
+ AdjustWindowRectExForDpi@20
+ CancelIoEx@8
+ CreateSymbolicLinkA@12
+ EnableMouseInPointer@4
+ GetDpiForMonitor@16
+ GetDpiForWindow@4
+ GetFinalPathNameByHandleA@16
+ GetPointerInfo@8
+ GetSystemMetricsForDpi@8
+ InitializeSRWLock@4
+ ReleaseSRWLockExclusive@4
+ SHCreateItemFromParsingName@16
+ TryAcquireSRWLockExclusive@4
