@@ -2875,6 +2875,20 @@ private:
                                 colors.insert(image.pixel(x, y));
                         sampledColors = colors.size();
                         if (sampledColors <= 8) return false;
+                        // A GDI child capture can contain only the lower part of
+                        // a frame while MAME is presenting it. Stage 03 has
+                        // coloured content in each third (HUD, room, floor).
+                        // Wait for all three instead of accepting any colourful
+                        // fragment as a complete native frame.
+                        for (int band = 0; band < 3; ++band) {
+                            QSet<QRgb> bandColors;
+                            const int top = image.height() * band / 3;
+                            const int bottom = image.height() * (band + 1) / 3;
+                            for (int y = top; y < bottom; y += 3)
+                                for (int x = 0; x < image.width(); x += 3)
+                                    bandColors.insert(image.pixel(x, y) & 0xffffff);
+                            if (bandColors.size() < 4) return false;
+                        }
                         QSet<QRgb> expected;
                         for (int i = 0; i < 64; ++i) expected.insert(nes::masterColor(i, "nes") & 0xffffff);
                         QSet<QRgb> matched;
@@ -2889,6 +2903,7 @@ private:
                                 if ((image.pixel(x, y) & 0xffffff) != 0) return false;
                         results_.insert(QStringLiteral("mame_studio_palette_verified"), matched.size());
                         results_.insert(QStringLiteral("mame_top_overscan_clear"), true);
+                        results_.insert(QStringLiteral("mame_frame_bands_verified"), 3);
                         return true;
                     });
             const QString nativeFramePath = output_.filePath(QStringLiteral("native-stage-playtest-mame.png"));
@@ -2909,14 +2924,20 @@ private:
                                          {QStringLiteral("mame_path"), mame}};
             begin(QStringLiteral("Stop the native MAME playtest through the GUI"));
             QPushButton* stopButton = nullptr;
-            int stopButtons = 0;
-            for (QPushButton* button : window_->findChildren<QPushButton*>()) {
-                if (button->text() == tr("Stop") && button->isVisibleTo(window_) && button->isEnabled()) {
-                    stopButton = button;
-                    ++stopButtons;
-                }
-            }
-            if (stopButtons != 1) throw std::runtime_error("The Playtest view does not show one enabled Stop button");
+            waitFor(QStringLiteral("the rebuilt Playtest toolbar exposes one enabled Stop button"), 10,
+                    [this, &stopButton] {
+                        if (!window_->emulator_->isRunning())
+                            throw std::runtime_error("MAME exited before the GUI Stop command");
+                        stopButton = nullptr;
+                        int stopButtons = 0;
+                        for (QPushButton* button : window_->findChildren<QPushButton*>()) {
+                            if (button->text() == tr("Stop") && button->isVisibleTo(window_) && button->isEnabled()) {
+                                stopButton = button;
+                                ++stopButtons;
+                            }
+                        }
+                        return stopButtons == 1;
+                    });
             clickButton(stopButton, QStringLiteral("Stop MAME"));
             waitFor(QStringLiteral("MAME stops after the GUI command"), 30,
                     [this] { return !window_->emulator_->isRunning(); });
