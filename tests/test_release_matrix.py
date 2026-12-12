@@ -146,6 +146,11 @@ class PositiveMatrixTests(MatrixFixture):
             mock.patch.object(matrix, "verify_runtime_contract"),
             mock.patch.object(matrix, "verify_windows_installer") as installer,
         ):
+            matrix.public_build_qualification(
+                "windows-x64",
+                self.info["qt_sdk_image"],
+                {name: {"status": "", "commit": commit} for name, commit in self.info["base_commits"].items()},
+            )
             matrix.notes(self.root)
         self.assertEqual(installer.call_count, 2)
         self.assertEqual(len((self.root / "SHA256SUMS.txt").read_text().splitlines()), 6)
@@ -154,6 +159,17 @@ class PositiveMatrixTests(MatrixFixture):
 
 class PublicationRefusalTests(MatrixFixture):
     # Do not run these rejection/guard cases locally; ordinary CI discovers them.
+    def test_public_producer_cannot_qualify_an_unreviewed_sdk(self):
+        sources = {name: {"status": "", "commit": value} for name, value in self.info["base_commits"].items()}
+        with self.assertRaisesRegex(ValueError, "review is pending"):
+            matrix.public_build_qualification("windows-x64", self.info["qt_sdk_image"], sources)
+
+    def test_public_producer_cannot_qualify_dirty_sources(self):
+        sources = {name: {"status": "", "commit": value} for name, value in self.info["base_commits"].items()}
+        sources["studio"]["status"] = "M synthetic.cpp"
+        with self.assertRaisesRegex(ValueError, "clean Studio"):
+            matrix.public_build_qualification("windows-x64", self.info["qt_sdk_image"], sources)
+
     def test_both_acceptance_marker_names_refuse_publication(self):
         for key in ["release_qualified", "public_release_qualified"]:
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "not qualified"):

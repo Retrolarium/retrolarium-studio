@@ -123,3 +123,11 @@ per-SDK qualification record. Both x86 and amd64 VC100 runtimes and the xwin
 static CRT inputs are part of the Windows review. A matching DLL hash or a
 passing GUI test is not a redistribution approval. Keep pending markers until
 the corresponding evidence is complete; do not bypass the legacy verifier.
+
+After the exact SDK reviews are complete, add `--public-release` together with
+`--styled-installer --version <version>` when building new Windows packages. The
+host and container both check the repository review evidence and clean source
+identities before writing qualified metadata. This is a checked build mode, not
+a way to override a pending review. Ordinary local builds retain their
+unqualified markers. The independent release verifier and installed-package
+acceptance are still required afterwards.

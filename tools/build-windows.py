@@ -189,6 +189,7 @@ def main(argv=None):
     p.add_argument("--jobs", type=int, default=4, help="Compiler processes per architecture")
     p.add_argument("--version", default="0.3.0-local")
     p.add_argument("--styled-installer", action="store_true", help="Use the Qt setup UI with a CRT-free bootstrap")
+    p.add_argument("--public-release", action="store_true", help="Require clean sources and completed SDK reviews")
     p.add_argument(
         "--cache-prefix", default="retrolarium-windows-llvm", help="Name prefix for lock/image keyed Docker caches"
     )
@@ -225,6 +226,13 @@ def main(argv=None):
         pin = (ROOT / ".github" / (dependency + "-ref")).read_text().strip()
         if pin != sources[dependency]["commit"]:
             raise ValueError(dependency + " differs from the coordinated source pin")
+    if a.public_release:
+        from release_matrix import public_build_qualification
+
+        if not a.styled_installer or not re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", a.version):
+            raise ValueError("public LLVM builds require the styled installer and an explicit release version")
+        for arch, image in images.items():
+            public_build_qualification("windows-" + arch, image, sources)
     a.epoch = git(ROOT, "show", "-s", "--format=%ct", "HEAD").decode().strip()
     provenance = {
         "version": a.version,
@@ -237,13 +245,14 @@ def main(argv=None):
             for p in sorted(RECIPE.rglob("*"))
             if p.is_file() and "__pycache__" not in p.parts
         },
-        "local_only": True,
+        "local_only": not a.public_release,
+        "release_qualified": a.public_release,
         "security_tests_local": False,
     }
     path = a.out / "provenance.json"
     path.write_text(json.dumps(provenance, indent=2) + "\n")
     result_path = a.out / "build-result.json"
-    result_path.write_text(json.dumps({"status": "RUNNING", "local_only": True}) + "\n")
+    result_path.write_text(json.dumps({"status": "RUNNING", "local_only": not a.public_release}) + "\n")
     fetch_inputs(lock, a.out / "inputs")
 
     # Resolve Git worktree metadata on the host. Windows worktree .git paths
@@ -296,7 +305,7 @@ def main(argv=None):
                 raise ValueError("Artifact is outside its delivery directory")
             deliverables[arch + "/" + file.name] = sha(file)
     (a.out / "build-result.json").write_text(
-        json.dumps({"status": "BUILT", "local_only": True, "files": deliverables}, indent=2) + "\n"
+        json.dumps({"status": "BUILT", "local_only": not a.public_release, "files": deliverables}, indent=2) + "\n"
     )
     print("Built both Windows packages:", a.out, flush=True)
     return 0

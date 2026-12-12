@@ -355,11 +355,17 @@ def verify_review(target: str, package: dict) -> None:
     release.require_release_qualified(package["info"])
     if package["info"].get("release_qualified", package["info"].get("public_release_qualified")) is not True:
         raise ValueError("four-platform package has no explicit public-release qualification")
+    check_sdk_review(target, package["info"]["qt_sdk_image"])
+    verify_notice_files(package)
+
+
+def check_sdk_review(target: str, sdk_image: str) -> None:
+    """Shared by package producers and the independent release verifier."""
     reviews = json.loads((release.STUDIO / "packaging/release-qualification.json").read_text(encoding="utf-8"))
     if reviews.get("schema") != "retrolarium.release-qualification" or reviews.get("schema_version") != 1:
         raise ValueError("unsupported SDK qualification record")
     review = reviews["targets"][target]
-    if review["status"] != "reviewed" or review["sdk_image"] != package["info"]["qt_sdk_image"]:
+    if review["status"] != "reviewed" or review["sdk_image"] != sdk_image:
         raise ValueError(f"{target}: SDK redistribution/relinking review is pending or names another image")
     evidence = review.get("evidence", [])
     if not evidence:
@@ -368,6 +374,18 @@ def verify_review(target: str, package: dict) -> None:
         name = member_name(item["path"])
         if not name.startswith("packaging/reviews/") or release.digest(release.STUDIO / name) != item["sha256"]:
             raise ValueError("SDK review evidence is missing or changed")
+
+
+def public_build_qualification(target: str, image: str, sources: dict) -> None:
+    if set(sources) != {"studio", "core", "kit"} or any(
+        record.get("status") != "" or not re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))
+        for record in sources.values()
+    ):
+        raise ValueError("public LLVM builds require clean Studio, Core and Kit sources")
+    check_sdk_review(target, image)
+
+
+def verify_notice_files(package: dict) -> None:
     for path in (release.STUDIO / "resources/licenses").rglob("*"):
         if path.is_file() and package["files"].get(
             package["base"] + "licenses/" + path.relative_to(release.STUDIO / "resources/licenses").as_posix()

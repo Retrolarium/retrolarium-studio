@@ -23,6 +23,9 @@ packaging a release.
   local acceptance markers explicitly and require independent per-SDK review
   evidence before public release notes. Preserve the legacy release checks.
 
+- Require completed SDK reviews and clean coordinated sources on both sides of a
+  public Windows LLVM build; local acceptance builds remain unqualified.
+
 - Package only the selected Windows x64 Kit payloads and corresponding sources.
   Retain Windows x64, Windows x86 XP/Win7, Linux x64 and macOS x64 as planned
   release targets, subject to each host's runtime and redistribution gates.

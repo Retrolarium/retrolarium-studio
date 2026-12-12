@@ -68,6 +68,13 @@ def stage(
     from package_bootstrap import write_kit_entrypoint
 
     write_kit_entrypoint(app / "kit")
+    qualified = provenance.get("release_qualified") is True
+    if qualified:
+        from release_matrix import public_build_qualification
+
+        if not styled:
+            raise ValueError("Public LLVM packages require the styled installer")
+        public_build_qualification("windows-" + arch, provenance["images"][arch], provenance["sources"])
     tools = app / "kit/retrolarium_kit/core/toolchains"
     manifest = json.loads((tools / "manifest.json").read_text())
     rebuilt = json.loads((out / "toolchains/build.json").read_text())
@@ -157,9 +164,11 @@ def stage(
         qt_sdk_image=provenance["images"][arch],
         architecture=arch,
         host=HOSTS[arch],
-        local_only=True,
-        release_qualified=False,
-        qualification_pending=["LLVM SDK attribution/relinking review", "public release acceptance"],
+        local_only=not qualified,
+        release_qualified=qualified,
+        qualification_pending=[]
+        if qualified
+        else ["LLVM SDK attribution/relinking review", "public release acceptance"],
         compiler="LLVM 21.1.8",
         minimum_windows="XP SP3" if arch == "x86" else "7 SP1",
         components={"python": "3.14.6", "openssl": "3.5.7", "mame": "0.289", "sdl": "2.32.10"},
@@ -182,6 +191,31 @@ def stage(
         + info["minimum_windows"]
         + "\nNo ROMs or test reports are bundled.\nThis package is not qualified for public release; see BUILD-INFO.json.\n"
     )
+    if qualified:
+        urls = "\n".join(
+            "https://github.com/Retrolarium/retrolarium-" + name + "/tree/" + item["commit"]
+            for name, item in provenance["sources"].items()
+        )
+        qt_source = json.loads((studio / "resources/licenses/qt-3rdparty/manifest.json").read_text())["source"]
+        (app / "README.txt").write_text(
+            "Retrolarium Studio "
+            + info["version"]
+            + "\nWindows "
+            + arch
+            + "; minimum "
+            + info["minimum_windows"]
+            + "\nBring your own ROMs.\n\nCorresponding application sources:\n"
+            + urls
+            + "\nSDK build recipe: https://github.com/OpenKaryon/longreach-qt/tree/"
+            + provenance["longreach"]["commit"]
+            + "\nQt source: "
+            + qt_source["url"]
+            + "\nQt source SHA-256: "
+            + qt_source["sha256"]
+            + "\nBuild with tools/build-windows.py --styled-installer --public-release and this version.\n"
+            + "See BUILD-INFO.json, THIRD-PARTY.txt and licenses/ for exact inputs and notices.\n",
+            encoding="utf-8",
+        )
     records = {}
     for p in list(app.rglob("*")):
         if p.suffix.lower() not in {".exe", ".dll", ".pyd"}:
