@@ -429,9 +429,10 @@ class ReleaseVersionTests(unittest.TestCase):
         changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertEqual(version, re.search(r"^## (\d+\.\d+\.\d+)\b", changelog, re.M).group(1))
         self.assertTrue(release.changelog_section(changelog, version))
+        self.assertIn('set(RETROLARIUM_STUDIO_BUILD_VERSION "${PROJECT_VERSION}" CACHE STRING', cmake)
         for name in ("resources/version.rc.in", "installer/win32/retrolarium-setup.rc.in"):
             resource = (root / name).read_text(encoding="utf-8")
-            self.assertIn("@PROJECT_VERSION@", resource)
+            self.assertIn("@RETROLARIUM_STUDIO_BUILD_VERSION@", resource)
             self.assertIn("@PROJECT_VERSION_MAJOR@,@PROJECT_VERSION_MINOR@,@PROJECT_VERSION_PATCH@", resource)
 
 

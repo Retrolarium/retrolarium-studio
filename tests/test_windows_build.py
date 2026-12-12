@@ -20,7 +20,13 @@ class WindowsBuildTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="windows build ") as directory:
             root = Path(directory)
             args = SimpleNamespace(
-                out=root, qt_kit=root / "Qt SDK", cache_prefix="test", epoch="42", jobs=2, version="0.3.0-local"
+                out=root,
+                qt_kit=root / "Qt SDK",
+                cache_prefix="test",
+                epoch="42",
+                jobs=2,
+                version="0.3.0-local",
+                styled_installer=False,
             )
             lock = {"architectures": {"x86": {}, "x64": {}}}
             images = {"x86": "image32", "x64": "image64"}
@@ -31,6 +37,12 @@ class WindowsBuildTests(unittest.TestCase):
                     self.assertIn(images[arch], cmd)
                     self.assertIn("type=bind,source=" + str(root / "Qt SDK") + ",target=/longreach,readonly", cmd)
                     self.assertFalse(any(value in cmd for value in ["--xp", "--win7", "cl.exe", "wine", "msbuild"]))
+                    self.assertNotIn("--styled-installer", cmd)
+                args.styled_installer = True
+                for arch in ["x86", "x64"]:
+                    self.assertIn(
+                        "--styled-installer", build.command(arch, args, lock, images, root / "provenance.json")
+                    )
 
     def test_cached_input_hash_mismatch_stops_before_network(self):
         with tempfile.TemporaryDirectory() as directory:
