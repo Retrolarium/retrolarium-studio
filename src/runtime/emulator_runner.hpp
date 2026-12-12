@@ -22,6 +22,9 @@ class QTimer;
 namespace rl::runtime {
 
 class ProcessTree;
+#ifdef Q_OS_MACOS
+class MacosFrameBridge;
+#endif
 
 // The native child window MAME draws into (-attach_window). MAME cannot read
 // the keyboard of a window it does not own, so while the surface has focus it
@@ -34,6 +37,8 @@ public:
     explicit EmulatorSurface(QWidget* parent = nullptr);
 
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void setFrame(const QImage& frame);
+    QImage frame() const { return frame_; }
 
 signals:
     void clicked();
@@ -46,6 +51,9 @@ protected:
     void focusInEvent(QFocusEvent* event) override;
     void focusOutEvent(QFocusEvent* event) override;
     bool focusNextPrevChild(bool next) override;
+
+private:
+    QImage frame_;
 };
 
 // An input movie a run records or plays from power-on (Run > Movie). A
@@ -169,6 +177,7 @@ public:
 
     // The picture as it is on screen, or null when nothing runs.
     QImage picture() const;
+    quint64 framesReceived() const;
     // Saves the emulator picture as PNG; returns the path or empty.
     QString saveScreenshot(const QString& directory, QString* error);
 
@@ -209,6 +218,9 @@ private:
     std::function<void()> movieFlushed_;
 
     QPointer<EmulatorSurface> surface_;
+#ifdef Q_OS_MACOS
+    std::unique_ptr<MacosFrameBridge> frameBridge_;
+#endif
     void watchStartup();
     void setPhase(Phase phase);
     void writeKeys();

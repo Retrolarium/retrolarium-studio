@@ -1,0 +1,26 @@
+--- a/src/frontend/mame/luaengine.cpp
++++ b/src/frontend/mame/luaengine.cpp
+@@ -32,6 +32,9 @@
+ #include "uiinput.h"
+ #include "vector.h"
+ #include "video.h"
++#ifdef __APPLE__
++#include "frame_publisher.hpp"
++#endif
+ 
+ #include "corestr.h"
+ #include "ioprocsstream.h"
+@@ -2294,6 +2297,13 @@
+ 	auto video_type = sol().registry().new_usertype<video_manager>("video", sol::no_constructor);
+ 	video_type["frame_update"] = [] (video_manager &vm) { vm.frame_update(true); };
+ 	video_type["snapshot"] = &video_manager::save_active_screen_snapshots;
++#ifdef __APPLE__
++	video_type["retrolarium_frame"] = [] (video_manager &vm, const std::string &service)
++	{
++		static retrolarium_frame::Publisher publisher;
++		return publisher.publish(vm, service);
++	};
++#endif
+ 	video_type["begin_recording"] =
+ 		[this] (video_manager &vm, const char *filename, const char *format_string)
+ 		{

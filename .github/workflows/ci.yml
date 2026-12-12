@@ -85,3 +85,19 @@ jobs:
           if sys.platform == "win32":
               os.environ["CMAKE_GENERATOR"] = "Visual Studio 17 2022"
           subprocess.run([sys.executable, "tools/ci_native.py"], check=True)
+
+  mac-frame-protocol:
+    name: macOS frame protocol checks
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: retrolarium-studio
+      - name: Compile and run synthetic Mach frame contract checks
+        run: |
+          import pathlib, subprocess
+          pathlib.Path("build").mkdir(exist_ok=True)
+          binary = "build/mac-frame-protocol"
+          subprocess.run(["xcrun", "clang++", "-std=c++17", "-Wall", "-Wextra",
+                          "-Itools/mame/macos", "tests/mac_frame_protocol_test.cpp", "-o", binary], check=True)
+          subprocess.run([binary], check=True)

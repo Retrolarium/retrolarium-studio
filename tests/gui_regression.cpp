@@ -56,6 +56,7 @@
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScreen>
+#include <QSignalSpy>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSet>
@@ -81,6 +82,7 @@
 namespace rl::shell {
 #ifdef Q_OS_MACOS
 qint64 guiClipboardChangeCount();
+void guiActivateWindow(quintptr nativeView);
 #endif
 namespace {
 
@@ -2814,8 +2816,15 @@ private:
             waitFor(QStringLiteral("MAME is running in the Studio Playtest view"), timeout("playtest_s", 90),
                     [this] { return window_->emulator_->isRunning(); });
             waitFor(QStringLiteral("native Stage %1 initialization marker").arg(playtestStage),
-                    timeout("playtest_s", 90),
-                    [this, readyPath] { return window_->emulator_->isRunning() && QFileInfo(readyPath).isFile(); });
+                    timeout("playtest_s", 90), [this, readyPath] {
+                        if (!window_->emulator_->isRunning()) return false;
+                        QFile file(readyPath);
+                        if (!file.open(QIODevice::ReadOnly)) return false;
+                        QJsonParseError error;
+                        const QJsonDocument marker = QJsonDocument::fromJson(file.readAll(), &error);
+                        return error.error == QJsonParseError::NoError && marker.isObject() &&
+                               !marker.object().isEmpty();
+                    });
             QFile readyFile(readyPath);
             if (!readyFile.open(QIODevice::ReadOnly))
                 throw std::runtime_error("The MAME native-ready marker could not be read");
@@ -2866,7 +2875,12 @@ private:
                         runtime::EmulatorSurface* surface = window_->emulator_->surface();
                         QScreen* screen = window_->windowHandle() ? window_->windowHandle()->screen() : nullptr;
                         if (!surface || !screen) return false;
+#ifdef Q_OS_MACOS
+                        if (window_->emulator_->framesReceived() < 3) return false;
+                        nativeFrame = surface->grab();
+#else
                         nativeFrame = screen->grabWindow(surface->winId());
+#endif
                         if (nativeFrame.isNull()) return false;
                         const QImage image = nativeFrame.toImage();
                         QSet<QRgb> colors;
@@ -2906,6 +2920,70 @@ private:
                         results_.insert(QStringLiteral("mame_frame_bands_verified"), 3);
                         return true;
                     });
+#ifdef Q_OS_MACOS
+            auto* inputSurface = window_->emulator_->surface();
+            // SSH-launched Cocoa applications may be visible but inactive.
+            // Activate the application and click the same surface a player uses.
+            guiActivateWindow(window_->winId());
+            window_->raise();
+            window_->activateWindow();
+            waitFor(QStringLiteral("the active Mac Studio window"), 10, [this] { return window_->isActiveWindow(); });
+            QTest::mouseClick(inputSurface, Qt::LeftButton, Qt::NoModifier, inputSurface->rect().center());
+            waitFor(QStringLiteral("keyboard focus in the Mac Playtest surface"), 10, [this, inputSurface] {
+                results_.insert(
+                    QStringLiteral("macos_playtest_focus"),
+                    QJsonObject{{QStringLiteral("surface"), inputSurface->hasFocus()},
+                                {QStringLiteral("active_window"), window_->isActiveWindow()},
+                                { QStringLiteral("focus_widget"),
+                                  QApplication::focusWidget()
+                                      ? QString::fromLatin1(QApplication::focusWidget()->metaObject()->className())
+                                      : QString() }});
+                return inputSurface->hasFocus();
+            });
+            QSignalSpy forwardedKeys(inputSurface, &runtime::EmulatorSurface::keyChanged);
+            QTest::keyPress(inputSurface, Qt::Key_Right);
+            QTest::qWait(150);
+            QTest::keyRelease(inputSurface, Qt::Key_Right);
+            bool pressed = false, released = false;
+            for (const auto& event : forwardedKeys) {
+                if (event.at(0).toString() == QLatin1String("KEYCODE_RIGHT")) {
+                    pressed |= event.at(1).toBool();
+                    released |= !event.at(1).toBool();
+                }
+            }
+            if (!pressed || !released) throw std::runtime_error("The Mac Playtest surface did not forward arrow keys");
+            const auto clickPlaytestControl = [this](const QString& text) {
+                QPushButton* target = nullptr;
+                waitFor(QStringLiteral("the enabled Playtest %1 control").arg(text), 10, [this, &target, text] {
+                    target = nullptr;
+                    int matches = 0;
+                    for (auto* button : window_->findChildren<QPushButton*>()) {
+                        if (button->text() == text && button->isVisibleTo(window_) && button->isEnabled()) {
+                            target = button;
+                            ++matches;
+                        }
+                    }
+                    return matches == 1;
+                });
+                clickButton(target, text);
+            };
+            clickPlaytestControl(tr("Pause"));
+            waitFor(QStringLiteral("the Mac Playtest pause state"), 10,
+                    [this] { return window_->emulator_->isPaused(); });
+            QTest::qWait(400);  // allow the native action acknowledgement/status poll
+            const int pausedFrame = window_->emulator_->movieFrame();
+            QTest::qWait(200);
+            if (window_->emulator_->movieFrame() != pausedFrame || window_->emulator_->picture().isNull())
+                throw std::runtime_error("The Mac native machine did not remain paused with a captured frame");
+            clickPlaytestControl(tr("Resume"));
+            waitFor(QStringLiteral("native Mac frames advancing after Resume"), 10, [this, pausedFrame] {
+                return !window_->emulator_->isPaused() && window_->emulator_->movieFrame() > pausedFrame;
+            });
+            results_.insert(QStringLiteral("macos_pause_resume_verified"), true);
+            results_.insert(QStringLiteral("macos_forwarded_key_events"), forwardedKeys.count());
+            results_.insert(QStringLiteral("macos_mame_frame_bridge"), true);
+            results_.insert(QStringLiteral("macos_mame_frames_received"), double(window_->emulator_->framesReceived()));
+#endif
             const QString nativeFramePath = output_.filePath(QStringLiteral("native-stage-playtest-mame.png"));
             if (!nativeFrame.save(nativeFramePath, "PNG"))
                 throw std::runtime_error("The native MAME frame capture could not be saved");

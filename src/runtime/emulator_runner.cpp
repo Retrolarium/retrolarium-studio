@@ -1,6 +1,9 @@
 #include "runtime/emulator_runner.hpp"
 
 #include "runtime/mame_config.hpp"
+#ifdef Q_OS_MACOS
+#include "runtime/macos_frame_bridge.hpp"
+#endif
 #include "runtime/process_tree.hpp"
 
 #include <QApplication>
@@ -68,6 +71,7 @@ local cart = [==[@CART@]==]
 local command_file = [==[@COMMAND@]==]
 local keys_file = [==[@KEYS@]==]
 local picture_file = [==[@PICTURE@]==]
+local frame_service = [==[@FRAMEBRIDGE@]==]
 local studio_palette = {@PALETTE@}
 local screen_crop = {@CROP@}
 local ready_file = [==[@READY@]==]
@@ -85,6 +89,12 @@ local environment = {
 @ENVIRONMENT@}
 local machine = manager.machine
 local video, sound = machine.video, machine.sound
+if frame_service ~= "" then
+    local ok, method = pcall(function() return video.retrolarium_frame end)
+    if not ok or method == nil then
+        error("This MAME build lacks the macOS frame bridge. Select the bundled MAME in Settings.")
+    end
+end
 
 -- Frame callbacks outlive the machine: notifiers and the legacy
 -- emu.register_frame_done list survive a hard reset and would run against
@@ -1210,6 +1220,13 @@ on_frame(function()
     control_tick()
 end)
 
+if frame_service ~= "" then
+    _G.retrolarium_draw_hook(function()
+        if _G.retrolarium_generation == generation and not hidden then
+            video:retrolarium_frame(frame_service)
+        end
+    end, "frame")
+end
 for _, script in ipairs(game_scripts) do dofile(script) end
 )LUA";
 
@@ -1217,6 +1234,22 @@ for _, script in ipairs(game_scripts) do dofile(script) end
 // Modifiers come from the scan code, so left and right stay apart (Qt
 // reports the extended-key flag in bit 8 of the native scan code).
 QString mameKey(const QKeyEvent* event) {
+#ifdef Q_OS_MACOS
+    switch (event->nativeVirtualKey()) {
+        case 0x38:
+            return QStringLiteral("KEYCODE_LSHIFT");
+        case 0x3c:
+            return QStringLiteral("KEYCODE_RSHIFT");
+        case 0x3b:
+            return QStringLiteral("KEYCODE_LCONTROL");
+        case 0x3e:
+            return QStringLiteral("KEYCODE_RCONTROL");
+        case 0x3a:
+            return QStringLiteral("KEYCODE_LALT");
+        case 0x3d:
+            return QStringLiteral("KEYCODE_RALT");
+    }
+#else
     switch (event->nativeScanCode()) {
         case 0x2a:
             return QStringLiteral("KEYCODE_LSHIFT");
@@ -1233,6 +1266,7 @@ QString mameKey(const QKeyEvent* event) {
         default:
             break;
     }
+#endif
     const int key = event->key();
     const bool keypad = event->modifiers() & Qt::KeypadModifier;
     if (key >= Qt::Key_A && key <= Qt::Key_Z) {
@@ -1407,9 +1441,20 @@ void EmulatorSurface::mousePressEvent(QMouseEvent* event) {
     QWidget::mousePressEvent(event);
 }
 
-void EmulatorSurface::paintEvent(QPaintEvent*) {
+void EmulatorSurface::paintEvent(QPaintEvent* event) {
+#ifdef Q_OS_MACOS
+    Q_UNUSED(event);
     QPainter painter(this);
     painter.fillRect(rect(), Qt::black);
+    if (!frame_.isNull()) painter.drawImage(rect(), frame_);
+#else
+    QWidget::paintEvent(event);  // Windows/X11 still let the attached MAME window paint.
+#endif
+}
+
+void EmulatorSurface::setFrame(const QImage& frame) {
+    frame_ = frame;
+    update();
 }
 
 EmulatorRunner::EmulatorRunner(QObject* parent) : QObject(parent), startupTimer_(new QTimer(this)) {
@@ -1476,6 +1521,9 @@ void EmulatorRunner::setSurface(EmulatorSurface* surface) {
     }
     surface_ = surface;
     if (surface_) {
+#ifdef Q_OS_MACOS
+        if (frameBridge_) surface_->setFrame(frameBridge_->frame());
+#endif
         connect(surface_, &EmulatorSurface::clicked, this, [this] { focusEmulator(); });
         connect(surface_, &EmulatorSurface::keyChanged, this, &EmulatorRunner::setKey);
         connect(surface_, &EmulatorSurface::focusChanged, this, [this](bool focused) {
@@ -1831,6 +1879,11 @@ bool EmulatorRunner::writeControl(const sdk::ProcessSpec& spec, const QStringLis
         {QStringLiteral("COMMAND"), values.at(1)},
         {QStringLiteral("KEYS"), values.at(3)},
         {QStringLiteral("PICTURE"), picture},
+#ifdef Q_OS_MACOS
+        {QStringLiteral("FRAMEBRIDGE"), frameBridge_ ? frameBridge_->service() : QString()},
+#else
+        {QStringLiteral("FRAMEBRIDGE"), QString()},
+#endif
         {QStringLiteral("PALETTE"), pens.join(QLatin1Char(','))},
         {QStringLiteral("CROP"), QStringLiteral("%1,%2,%3,%4")
                                      .arg(std::max(0, spec.screenCrop.left()))
@@ -1926,6 +1979,24 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
     paused_ = false;
     stopping_ = false;
     finished_ = std::move(finished);
+#ifdef Q_OS_MACOS
+    frameBridge_ = std::make_unique<MacosFrameBridge>();
+    surface_->setFrame({});
+    if (!frameBridge_->error().isEmpty()) {
+        sdk::ProcessResult result;
+        result.error = frameBridge_->error();
+        auto callback = std::move(finished_);
+        if (callback) callback(result);
+        return;
+    }
+    connect(frameBridge_.get(), &MacosFrameBridge::frameReady, this, [this](const QImage& frame) {
+        if (surface_) surface_->setFrame(frame);
+    });
+    connect(frameBridge_.get(), &MacosFrameBridge::failed, this, [this](const QString& error) {
+        append(error);
+        stop();
+    });
+#endif
 
     // MAME keeps the cartridge it runs locked; it gets a copy, so the build can
     // replace the original while the game runs.
@@ -1953,13 +2024,28 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
     // integer steps, and draw into our native surface.
     arguments.removeAll(QStringLiteral("-nounevenstretch"));
     arguments.removeAll(QStringLiteral("-window"));
-    arguments << QStringLiteral("-attach_window") << QString::number(static_cast<qulonglong>(surface_->winId()))
-              << QStringLiteral("-window") << QStringLiteral("-keepaspect")
+#ifdef Q_OS_LINUX
+    // An X11 Qt child is not an OpenGL drawable; use SDL's software renderer.
+    if (QGuiApplication::platformName() == QLatin1String("xcb") && !arguments.contains(QStringLiteral("-video")))
+        arguments << QStringLiteral("-video") << QStringLiteral("soft");
+#endif
+#ifdef Q_OS_MACOS
+    arguments << QStringLiteral("-video") << QStringLiteral("none");
+    // The snapshot renderer retains native palette/crop settings without an
+    // external Cocoa window. Qt owns presentation and forwards game input.
+    arguments << QStringLiteral("-snapview") << QStringLiteral("native") << QStringLiteral("-nosnapbilinear");
+#else
+    arguments << QStringLiteral("-attach_window") << QString::number(static_cast<qulonglong>(surface_->winId()));
+#endif
+    arguments << QStringLiteral("-window") << QStringLiteral("-keepaspect")
               << QStringLiteral("-unevenstretch")
               // A rewind capture pauses MAME for a redraw: at the default
               // pause brightness the picture would dim and flicker each time.
-              << QStringLiteral("-pause_brightness") << QStringLiteral("1.0") << QStringLiteral("-keyboardprovider")
+              << QStringLiteral("-pause_brightness") << QStringLiteral("1.0")
+#ifdef Q_OS_WIN
+              << QStringLiteral("-keyboardprovider")
               << QStringLiteral("win32")
+#endif
               // MAME reads input, game pads included, only while it believes
               // its window has focus. The surface belongs to our process, so
               // it never does: without this the pad stays silent.
@@ -2328,6 +2414,9 @@ void EmulatorRunner::cancelPending() {
 }
 
 void EmulatorRunner::notifyStopped() {
+#ifdef Q_OS_MACOS
+    frameBridge_.reset();
+#endif
     movieFlushTimer_->stop();
     movieFlushed_ = {};
     stopping_ = false;
@@ -2548,6 +2637,14 @@ bool isBlack(const QImage& image) {
 }  // namespace
 #endif
 
+quint64 EmulatorRunner::framesReceived() const {
+#ifdef Q_OS_MACOS
+    return frameBridge_ ? frameBridge_->framesReceived() : 0;
+#else
+    return 0;
+#endif
+}
+
 QImage EmulatorRunner::picture() const {
     QScreen* screen = surface_ && surface_->screen() ? surface_->screen() : QGuiApplication::primaryScreen();
     if (!process_ || !screen || !surface_) {
@@ -2556,6 +2653,9 @@ QImage EmulatorRunner::picture() const {
     if (paused_ && !pausedPicture_.isNull()) {
         return pausedPicture_;
     }
+#ifdef Q_OS_MACOS
+    return frameBridge_ ? frameBridge_->frame() : QImage();
+#endif
     QImage image;
 #ifdef Q_OS_WIN
     // The compositor now and then hands back an empty frame for MAME's

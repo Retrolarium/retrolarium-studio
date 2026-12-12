@@ -161,6 +161,10 @@ target_link_libraries(studio_runtime PUBLIC studio_sdk Qt5::Core Qt5::Gui Qt5::W
 if(WIN32)
     target_link_libraries(studio_runtime PRIVATE winmm)
 endif()
+if(APPLE)
+    target_sources(studio_runtime PRIVATE src/runtime/macos_frame_bridge.cpp src/runtime/macos_frame_bridge.hpp)
+    target_include_directories(studio_runtime PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tools/mame/macos)
+endif()
 studio_enable_warnings(studio_runtime)
 
 add_library(studio_editors STATIC
