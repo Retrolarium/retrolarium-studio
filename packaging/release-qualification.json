@@ -2,7 +2,7 @@
   "schema": "retrolarium.release-qualification",
   "schema_version": 1,
   "targets": {
-    "windows-x86": {
+    "win-i386": {
       "status": "pending",
       "sdk_image": null,
       "evidence": [],
@@ -11,7 +11,7 @@
         "Microsoft VC100 and static CRT redistribution basis"
       ]
     },
-    "windows-x64": {
+    "win-amd64": {
       "status": "pending",
       "sdk_image": null,
       "evidence": [],
@@ -29,7 +29,7 @@
         "Static assembler runtime redistribution review"
       ]
     },
-    "macos-x86_64": {
+    "macos-amd64": {
       "status": "pending",
       "sdk_image": null,
       "evidence": [],

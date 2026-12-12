@@ -34,7 +34,7 @@ def cpio_file(name, data, inode):
 
 
 def write_package(path, target, files):
-    if target.startswith("windows-"):
+    if target.startswith("win-"):
         with zipfile.ZipFile(path, "w") as archive:
             for name, data in files.items():
                 archive.writestr(name, data)
@@ -72,7 +72,7 @@ class MatrixFixture(unittest.TestCase):
     def package(self, target, info=None):
         base = {
             "linux-amd64": "opt/retrolarium-studio/",
-            "macos-x86_64": "Retrolarium Studio.app/Contents/Resources/",
+            "macos-amd64": "Retrolarium Studio.app/Contents/Resources/",
         }.get(target, "RetrolariumStudio/")
         host, suffix = matrix.TARGETS[target]
         payload = f"payloads/{host}/synthetic/assembler"
@@ -95,7 +95,7 @@ class MatrixFixture(unittest.TestCase):
         }
         path = self.root / ("RetrolariumStudio-0.3.0-" + target + suffix)
         write_package(path, target, files)
-        if target.startswith("windows-"):
+        if target.startswith("win-"):
             (self.root / ("RetrolariumStudio-0.3.0-" + target + "-setup.exe")).write_bytes(b"synthetic setup")
         return path, files
 
@@ -147,7 +147,7 @@ class PositiveMatrixTests(MatrixFixture):
             mock.patch.object(matrix, "verify_windows_installer") as installer,
         ):
             matrix.public_build_qualification(
-                "windows-x64",
+                "win-amd64",
                 self.info["qt_sdk_image"],
                 {name: {"status": "", "commit": commit} for name, commit in self.info["base_commits"].items()},
             )
@@ -162,13 +162,13 @@ class PublicationRefusalTests(MatrixFixture):
     def test_public_producer_cannot_qualify_an_unreviewed_sdk(self):
         sources = {name: {"status": "", "commit": value} for name, value in self.info["base_commits"].items()}
         with self.assertRaisesRegex(ValueError, "review is pending"):
-            matrix.public_build_qualification("windows-x64", self.info["qt_sdk_image"], sources)
+            matrix.public_build_qualification("win-amd64", self.info["qt_sdk_image"], sources)
 
     def test_public_producer_cannot_qualify_dirty_sources(self):
         sources = {name: {"status": "", "commit": value} for name, value in self.info["base_commits"].items()}
         sources["studio"]["status"] = "M synthetic.cpp"
         with self.assertRaisesRegex(ValueError, "clean Studio"):
-            matrix.public_build_qualification("windows-x64", self.info["qt_sdk_image"], sources)
+            matrix.public_build_qualification("win-amd64", self.info["qt_sdk_image"], sources)
 
     def test_both_acceptance_marker_names_refuse_publication(self):
         for key in ["release_qualified", "public_release_qualified"]:
@@ -189,23 +189,23 @@ class PublicationRefusalTests(MatrixFixture):
         self.assertFalse((self.root / "release.zip").exists())
 
     def test_archive_qualification_refuses_marker_before_legacy_notices(self):
-        path, _ = self.package("windows-x64", {"release_qualified": False})
+        path, _ = self.package("win-amd64", {"release_qualified": False})
         with zipfile.ZipFile(path) as archive, self.assertRaisesRegex(ValueError, "not qualified"):
-            release.verify_package_notices(archive, "RetrolariumStudio/", "0.3.0")
+            release.verify_archive_qualification(archive, "RetrolariumStudio/")
 
     def test_package_marker_does_not_replace_repository_sdk_review(self):
-        path, _ = self.package("windows-x64")
-        package = matrix.inspect_package(path, "windows-x64")
+        path, _ = self.package("win-amd64")
+        package = matrix.inspect_package(path, "win-amd64")
         with self.assertRaisesRegex(ValueError, "review is pending"):
-            matrix.verify_review("windows-x64", package)
+            matrix.verify_review("win-amd64", package)
 
     def test_changed_kit_payload_is_not_an_inventory(self):
-        path, files = self.package("windows-x64")
+        path, files = self.package("win-amd64")
         name = next(name for name in files if "/payloads/" in name)
         files[name] = b"changed synthetic assembler"
-        write_package(path, "windows-x64", files)
+        write_package(path, "win-amd64", files)
         with self.assertRaisesRegex(ValueError, "payload differs"):
-            matrix.inspect_package(path, "windows-x64")
+            matrix.inspect_package(path, "win-amd64")
 
     def test_path_escape_is_rejected_in_each_container(self):
         for target in matrix.TARGETS:

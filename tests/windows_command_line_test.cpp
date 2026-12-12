@@ -1,5 +1,5 @@
 // Synthetic quoting and size-bound regressions; execution belongs to GitHub CI.
-#include "../tools/python_yy/windows_command_line.h"
+#include "../tools/windows/windows_command_line.h"
 
 #include <QList>
 #include <QPair>

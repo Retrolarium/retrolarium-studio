@@ -28,9 +28,9 @@ if(WIN32)
     add_compile_definitions(NOMINMAX)
 endif()
 
-# The Longreach Qt Windows SDK ships static Qt and a static C++ runtime.
-# CMake does not inherit the final -static flag from the Qt installation.
-if(MINGW)
+# The LLVM GNU-ABI Qt SDK requires static runtime linkage. ClangCL uses the
+# MSVC ABI and the SDK's own runtime selection instead.
+if(WIN32 AND NOT MSVC)
     add_link_options(-static $<$<CONFIG:Release>:-s>)
 endif()
 
@@ -492,7 +492,7 @@ endif()
 
 # The setup program (installer/): an installer in the studio's frame and
 # widgets that carries the package folder after itself and, copied into the
-# installation, uninstalls it. tools/package-win.ps1 attaches the payload.
+# installation, uninstalls it. tools/windows/styled_installer.py attaches the payload.
 option(RETROLARIUM_BUILD_SETUP "Build the standalone Windows installer" ON)
 if(WIN32 AND RETROLARIUM_BUILD_SETUP)
     option(RETROLARIUM_SETUP_PRIVATE_CRT "Bind the LLVM setup worker to its packaged private CRT assembly" OFF)
@@ -538,9 +538,8 @@ if(WIN32 AND RETROLARIUM_BUILD_SETUP)
     target_include_directories(retrolarium-setup PRIVATE installer/src)
     target_compile_definitions(retrolarium-setup PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0601)
     target_link_libraries(retrolarium-setup PRIVATE studio_ui advapi32 ole32 shell32 uuid psapi)
-    # GNU ld has no --dependent-load-flag option. Supply the PE load config
-    # directly for the static MinGW installer; the build verifies the EXE.
-    if(MINGW)
+    if(NOT MSVC)
+        # LLVM's GNU-ABI Windows profile also needs the explicit load config.
         if(CMAKE_SIZEOF_VOID_P EQUAL 8)
             set(studio_load_config_symbol _load_config_used)
         else()
@@ -548,19 +547,6 @@ if(WIN32 AND RETROLARIUM_BUILD_SETUP)
         endif()
         target_sources(retrolarium-setup PRIVATE installer/src/load_config.cpp)
         target_link_options(retrolarium-setup PRIVATE "-Wl,--undefined,${studio_load_config_symbol}")
-        execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -print-prog-name=ld
-            OUTPUT_VARIABLE setup_linker OUTPUT_STRIP_TRAILING_WHITESPACE)
-        execute_process(COMMAND "${setup_linker}" --version
-            OUTPUT_VARIABLE setup_linker_version ERROR_QUIET)
-        if(setup_linker_version MATCHES "GNU ld[^\n]* ([0-9]+\\.[0-9]+)([. \n]|$)")
-            set(setup_linker_number "${CMAKE_MATCH_1}")
-        else()
-            set(setup_linker_number "0")
-        endif()
-        if(setup_linker_number VERSION_LESS "2.45")
-            message(WARNING "The compiler's linker may omit the installer's DependentLoadFlags. "
-                "Use tools/prepare_release_sdk.py and verify the final PE with tools/check_setup_binary.py.")
-        endif()
     endif()
     studio_enable_warnings(retrolarium-setup)
     install(TARGETS retrolarium-setup RUNTIME DESTINATION .)
@@ -583,7 +569,7 @@ if(WIN32 AND RETROLARIUM_BUILD_SETUP)
     if(MSVC)
         set_property(TARGET setup_version_canary PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
         target_link_options(setup_dll_guarded PRIVATE /DEPENDENTLOADFLAG:0x800)
-    elseif(MINGW)
+    else()
         target_sources(setup_dll_guarded PRIVATE installer/src/load_config.cpp)
         target_link_options(setup_dll_guarded PRIVATE "-Wl,--undefined,${studio_load_config_symbol}")
         target_link_options(setup_version_canary PRIVATE -static)

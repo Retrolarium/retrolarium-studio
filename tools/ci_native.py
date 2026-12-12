@@ -61,7 +61,7 @@ def main() -> int:
                 "-y",
                 "--no-install-recommends",
                 "cmake",
-                "g++",
+                "clang",
                 "make",
                 "qtbase5-dev",
                 "libqt5svg5-dev",
@@ -71,6 +71,12 @@ def main() -> int:
         )
     else:
         parser.error("automatic CI SDK setup supports Windows and Linux; use tools/test.py --qt-prefix on other hosts")
+    if sys.platform == "linux":
+        os.environ["CC"] = "clang"
+        os.environ["CXX"] = "clang++"
+    elif sys.platform == "win32":
+        os.environ["CMAKE_GENERATOR"] = "Visual Studio 17 2022"
+        os.environ["CMAKE_GENERATOR_TOOLSET"] = "ClangCL"
     if not args.setup_only:
         command = [sys.executable, str(Path(__file__).with_name("test.py")), "--suite", "native", "--jobs", args.jobs]
         if prefix is not None:

@@ -1,0 +1,28 @@
+{
+  "win-i386": {
+    "host": "windows-x86",
+    "worker_arch": "x86",
+    "suffix": ".zip",
+    "sdk_image": "sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82"
+  },
+  "win-amd64": {
+    "host": "windows-x86_64",
+    "worker_arch": "x64",
+    "suffix": ".zip",
+    "sdk_image": "sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f"
+  },
+  "linux-amd64": {
+    "host": "linux-x86_64",
+    "suffix": ".deb",
+    "sdk_image": "sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31",
+    "toolchain": "/opt/llvm-runtime-lucid/toolchain.cmake",
+    "qt_prefix": "/opt/qt5-linux-amd64-llvm"
+  },
+  "macos-amd64": {
+    "host": "macos-x86_64",
+    "suffix": ".pkg",
+    "sdk_image": "sha256:1a092d89547ddc4b598bdf1bf1a9aaf2c6035f3ff9bc3e172ddd6a03c2e84ea9",
+    "toolchain": "/opt/longreach-llvm/cmake/toolchain.cmake",
+    "qt_prefix": "/usr/local/Qt-5.15"
+  }
+}

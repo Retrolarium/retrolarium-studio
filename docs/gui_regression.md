@@ -333,9 +333,9 @@ Pass either the build root or the folder containing
 `.cmake-build`, and the `Release`, `RelWithDebInfo`, `MinSizeRel` and `Debug`
 subdirectories below both. Thus an MSVC build works with
 `--studio build/gui-native` or the explicit `--studio build/gui-native/Release`.
-For a `tools/build-win.ps1` layout, the runner likewise accepts
-`build/win-amd64` or its `.cmake-build` folder. Keep the Core checkout at
-`.github/core-ref` and the Kit checkout beside Studio.
+For a native CMake build layout, the runner likewise accepts `build/win-amd64`
+or its `.cmake-build` folder. Keep the Core checkout at `.github/core-ref` and
+the Kit checkout beside Studio.
 
 ## Run
 
@@ -423,7 +423,7 @@ the ROM, generated project and build files.
 
 The report includes the last step, stop reason, input/expected/actual hashes,
 Studio messages, build log, stdout/stderr, screenshots, executable hashes,
-`native-build.json` and `BUILD-INFO.txt` when present, Studio/Kit/Core source
+`BUILD-INFO.json` and `BUILD-INFO.txt` when present, Studio/Kit/Core source
 identities, the pinned and verified game-source identity, verification-record
 hash, script count/digest and the selected Kit's NES/Mega Drive toolchain
 manifest. Provenance and the toolchain manifest come from the selected `--kit`

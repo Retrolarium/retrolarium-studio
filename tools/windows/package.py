@@ -3,10 +3,8 @@
 import json
 import shutil
 import sys
-import zipfile
 from pathlib import Path
 from common import sha256
-from msvc import run
 from pe import inspect
 
 HOSTS = {"x86": "windows-x86", "x64": "windows-x86_64"}
@@ -74,7 +72,9 @@ def stage(
 
         if not styled:
             raise ValueError("Public LLVM packages require the styled installer")
-        public_build_qualification("windows-" + arch, provenance["images"][arch], provenance["sources"])
+        from build_targets import windows_target
+
+        public_build_qualification(windows_target(arch), provenance["images"][arch], provenance["sources"])
     tools = app / "kit/retrolarium_kit/core/toolchains"
     manifest = json.loads((tools / "manifest.json").read_text())
     rebuilt = json.loads((out / "toolchains/build.json").read_text())
@@ -110,12 +110,12 @@ def stage(
             sources = tools / "sources"
             if sources.exists():
                 shutil.rmtree(sources)
-            copy(kit / "src/retrolarium_kit/core/toolchains" / source["package_path"], tools / source["package_path"])
+            copy(out / "toolchains/asl-source.tar.gz", tools / source["package_path"])
     manifest["host_build_environments"] = {
         HOSTS[arch]: {
             "compiler": "LLVM 21.1.8",
             "builder_image": provenance["images"][arch],
-            "recipe": "tools/build-windows.py",
+            "recipe": "tools/build/win.py",
             "source_commits": rebuilt["source_commits"],
         }
     }
@@ -184,38 +184,10 @@ def stage(
         + provenance["images"][arch]
         + "\nLocal acceptance package; public-release qualification pending.\n"
     )
-    (app / "README.txt").write_text(
-        "Retrolarium Studio - local Windows LLVM acceptance build\nArchitecture: "
-        + arch
-        + "\nMinimum Windows: "
-        + info["minimum_windows"]
-        + "\nNo ROMs or test reports are bundled.\nThis package is not qualified for public release; see BUILD-INFO.json.\n"
-    )
-    if qualified:
-        urls = "\n".join(
-            "https://github.com/Retrolarium/retrolarium-" + name + "/tree/" + item["commit"]
-            for name, item in provenance["sources"].items()
-        )
-        qt_source = json.loads((studio / "resources/licenses/qt-3rdparty/manifest.json").read_text())["source"]
-        (app / "README.txt").write_text(
-            "Retrolarium Studio "
-            + info["version"]
-            + "\nWindows "
-            + arch
-            + "; minimum "
-            + info["minimum_windows"]
-            + "\nBring your own ROMs.\n\nCorresponding application sources:\n"
-            + urls
-            + "\nSDK build recipe: https://github.com/OpenKaryon/longreach-qt/tree/"
-            + provenance["longreach"]["commit"]
-            + "\nQt source: "
-            + qt_source["url"]
-            + "\nQt source SHA-256: "
-            + qt_source["sha256"]
-            + "\nBuild with tools/build-windows.py --styled-installer --public-release and this version.\n"
-            + "See BUILD-INFO.json, THIRD-PARTY.txt and licenses/ for exact inputs and notices.\n",
-            encoding="utf-8",
-        )
+    from build_targets import windows_target
+    from package_readme import write_readme
+
+    write_readme(app, info, windows_target(arch))
     records = {}
     for p in list(app.rglob("*")):
         if p.suffix.lower() not in {".exe", ".dll", ".pyd"}:
@@ -246,127 +218,3 @@ def stage(
 
 def nsis_escape(value):
     return value.replace("$", "$$").replace('"', '$\\"')
-
-
-def installer(arch, app, inventory, version):
-    out = Path("/out")
-    delivery = out / "delivery"
-    delivery.mkdir(exist_ok=True)
-    filename = "RetrolariumStudio-" + version + "-windows-" + arch
-    archive = delivery / (filename + ".zip")
-    with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-        for rel in sorted(inventory):
-            data = (app / rel).read_bytes()
-            entry = zipfile.ZipInfo("RetrolariumStudio/" + rel, (2000, 1, 1, 0, 0, 0))
-            entry.compress_type = zipfile.ZIP_DEFLATED
-            entry.external_attr = 0o100644 << 16
-            z.writestr(entry, data)
-    exe = delivery / (filename + "-setup.exe")
-    identity = "RetrolariumStudioLocalLLVM" + arch
-    lines = [
-        "Unicode true",
-        "Target " + ("x86-unicode" if arch == "x86" else "amd64-unicode"),
-        "RequestExecutionLevel user",
-        "SetCompressor /SOLID lzma",
-        'Name "Retrolarium Studio ' + nsis_escape(version) + " (" + arch + ')"',
-        'OutFile "' + str(exe) + '"',
-        'InstallDir "$LOCALAPPDATA\\Retrolarium Studio Local LLVM ' + arch + '"',
-        'LicenseData "' + str(app / "LICENSE.txt") + '"',
-        "Page license",
-        "Page directory",
-        "Page instfiles",
-        "UninstPage uninstConfirm",
-        "UninstPage instfiles",
-        'Section "Retrolarium Studio"',
-        "SetShellVarContext current",
-        'IfFileExists "$INSTDIR\\retrolarium-local-llvm.marker" directory_ok',
-        'IfFileExists "$INSTDIR\\*.*" directory_not_empty directory_ok',
-        "directory_not_empty:",
-        'MessageBox MB_OK|MB_ICONSTOP "Choose an empty directory or this local LLVM installation." /SD IDOK',
-        "SetErrorLevel 3",
-        "Abort",
-        "directory_ok:",
-    ]
-    gate = "AtLeastWinXP" if arch == "x86" else "AtLeastWin7"
-    service_pack = "3" if arch == "x86" else "1"
-    exact = "IsWinXP" if arch == "x86" else "IsWin7"
-    lines[0:0] = ['!include "LogicLib.nsh"', '!include "WinVer.nsh"']
-    init = [
-        "Function .onInit",
-        "${IfNot} ${" + gate + "}",
-        'MessageBox MB_OK|MB_ICONSTOP "This Windows version is not supported." /SD IDOK',
-        "SetErrorLevel 2",
-        "Abort",
-        "${EndIf}",
-        "${If} ${" + exact + "}",
-        "${AndIfNot} ${AtLeastServicePack} " + service_pack,
-        'MessageBox MB_OK|MB_ICONSTOP "Install the required Windows service pack first." /SD IDOK',
-        "SetErrorLevel 2",
-        "Abort",
-        "${EndIf}",
-        "FunctionEnd",
-    ]
-    lines[lines.index('Section "Retrolarium Studio"') : lines.index('Section "Retrolarium Studio"')] = init
-    # Enumerate files explicitly; no private data can enter via File /r.
-    for rel in sorted(inventory):
-        path = Path(rel)
-        lines += [
-            'SetOutPath "$INSTDIR\\' + nsis_escape(path.parent.as_posix().replace("/", "\\")) + '"',
-            'File "' + nsis_escape(str(app / rel)) + '"',
-        ]
-    lines += [
-        'FileOpen $0 "$INSTDIR\\retrolarium-local-llvm.marker" w',
-        'FileWrite $0 "Retrolarium local LLVM ' + arch + '"',
-        "FileClose $0",
-        'WriteUninstaller "$INSTDIR\\Uninstall.exe"',
-        'CreateDirectory "$SMPROGRAMS\\Retrolarium Studio Local LLVM ' + arch + '"',
-        'CreateShortCut "$SMPROGRAMS\\Retrolarium Studio Local LLVM '
-        + arch
-        + '\\Retrolarium Studio.lnk" "$INSTDIR\\retrolarium-studio.exe"',
-        'WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\'
-        + identity
-        + '" "DisplayName" "Retrolarium Studio Local LLVM '
-        + arch
-        + '"',
-        'WriteRegStr HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\'
-        + identity
-        + '" "UninstallString" "$\\"$INSTDIR\\Uninstall.exe$\\""',
-        "SectionEnd",
-        'Section "Uninstall"',
-        "SetShellVarContext current",
-    ]
-    for rel in sorted(inventory, reverse=True):
-        lines += ['Delete "$INSTDIR\\' + nsis_escape(rel.replace("/", "\\")) + '"']
-    lines += ['Delete "$INSTDIR\\retrolarium-local-llvm.marker"', 'Delete "$INSTDIR\\Uninstall.exe"']
-    # Normal launches can cache shipped Python modules. These names are owned
-    # by the corresponding shipped module; unrelated user files remain intact.
-    cache_dirs = set()
-    for relative in inventory:
-        path = Path(relative)
-        if path.suffix != ".py":
-            continue
-        cache = path.parent / "__pycache__"
-        cache_dirs.add(cache)
-        for optimization in ["", ".opt-1", ".opt-2"]:
-            name = cache / (path.stem + ".cpython-314" + optimization + ".pyc")
-            lines.append('Delete "$INSTDIR\\' + nsis_escape(name.as_posix().replace("/", "\\")) + '"')
-    for cache in sorted(cache_dirs, key=lambda p: len(p.parts), reverse=True):
-        lines.append('RMDir "$INSTDIR\\' + nsis_escape(cache.as_posix().replace("/", "\\")) + '"')
-    for path in sorted([p for p in app.rglob("*") if p.is_dir()], key=lambda p: len(p.parts), reverse=True):
-        lines += ['RMDir "$INSTDIR\\' + nsis_escape(path.relative_to(app).as_posix().replace("/", "\\")) + '"']
-    lines += [
-        'RMDir "$INSTDIR"',
-        'Delete "$SMPROGRAMS\\Retrolarium Studio Local LLVM ' + arch + '\\Retrolarium Studio.lnk"',
-        'RMDir "$SMPROGRAMS\\Retrolarium Studio Local LLVM ' + arch + '"',
-        'DeleteRegKey HKCU "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\' + identity + '"',
-        "SectionEnd",
-        "",
-    ]
-    script = out / "installer.nsi"
-    script.write_text("\n".join(lines))
-    run("/build/nsis-install/bin/makensis", "-V2", script)
-    if inspect(exe)["bits"] != (32 if arch == "x86" else 64):
-        raise ValueError("Installer bitness mismatch")
-    sums = "".join(sha256(path) + "  " + path.name + "\n" for path in [archive, exe])
-    (delivery / "SHA256SUMS.txt").write_text(sums)
-    return [archive, exe]

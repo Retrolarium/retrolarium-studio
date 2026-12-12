@@ -1,4 +1,4 @@
-"""Linux container worker for one architecture, invoked by build-windows.py."""
+"""Linux container worker for one architecture, invoked by tools/build/win.py."""
 
 import argparse
 import json
@@ -47,15 +47,12 @@ def main():
     from installer import build as setup
 
     setup(a.arch, a.jobs)
-    from package import stage, installer
+    from package import stage
 
-    app, inventory = stage(a.arch, json.loads(a.provenance.read_text()), styled=a.styled_installer)
-    if a.styled_installer:
-        from styled_installer import build as styled
+    app, inventory = stage(a.arch, json.loads(a.provenance.read_text()), styled=True)
+    from styled_installer import build as styled
 
-        files = styled(a.arch, app, inventory, a.version, json.loads(Path("/out/native/artifacts.json").read_text()))
-    else:
-        files = installer(a.arch, app, inventory, a.version)
+    files = styled(a.arch, app, inventory, a.version, json.loads(Path("/out/native/artifacts.json").read_text()))
     Path("/out/success.json").write_text(
         json.dumps(
             {"status": "BUILT", "architecture": a.arch, "files": [str(f.relative_to(Path("/out"))) for f in files]},

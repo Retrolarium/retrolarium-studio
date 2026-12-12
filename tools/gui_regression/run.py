@@ -1088,8 +1088,9 @@ def toolchain_evidence(kit: Path) -> dict:
 
 
 def provenance(studio: Path, kit: Path) -> dict:
-    native_path = studio / "native-build.json"
-    info_path = studio / "BUILD-INFO.txt"
+    package_root = kit.parent if (kit.parent / "BUILD-INFO.json").is_file() else studio
+    native_path = package_root / "BUILD-INFO.json"
+    info_path = package_root / "BUILD-INFO.txt"
     try:
         build_info = info_path.read_text(encoding="utf-8-sig") if info_path.is_file() else None
     except OSError as error:
@@ -1106,8 +1107,8 @@ def provenance(studio: Path, kit: Path) -> dict:
                 )
                 for name in ("rlcore", "retrolarium-flicky-level-writer")
             },
-            "native_build": file_evidence(native_path),
-            "native_build_json": read_json(native_path),
+            "build_info_json": read_json(native_path),
+            "build_info_json_file": file_evidence(native_path),
             "build_info": file_evidence(info_path),
             "build_info_text": build_info,
         },

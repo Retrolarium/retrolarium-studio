@@ -8,7 +8,6 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
 import struct
 import subprocess
 import zipfile
@@ -23,27 +22,6 @@ PAYLOAD_FOOTER = 32
 PAYLOAD_FORMAT = 1
 # One fixed time for every ZIP entry: the same package gives the same ZIP.
 ZIP_TIME = (1980, 1, 1, 0, 0, 0)
-NATIVE_FILES = (
-    "retrolarium-studio.exe",
-    "retrolarium-setup.exe",
-    "tools/retrolarium-flicky-level-writer.exe",
-    "tools/retrolarium-ymfm-renderer.exe",
-    "tools/rlcore.exe",
-)
-REQUIRED_LICENSES = (
-    "LICENSE.txt",
-    "python/LICENSE.txt",
-    "mame/COPYING",
-    "licenses/Qt-LGPL-3.0.txt",
-    "licenses/OFL-Barlow.txt",
-    "licenses/OFL-IBMPlex.txt",
-    "licenses/mingw-w64-runtime.txt",
-    "licenses/ymfm-BSD-3-Clause.txt",
-    "kit/retrolarium_kit/core/toolchains/licenses/AS-GPL-2.0.txt",
-    "kit/retrolarium_kit/core/toolchains/licenses/cc65-Zlib.txt",
-    "kit/retrolarium_kit/core/toolchains/licenses/p2bin-ISC.txt",
-    "kit/retrolarium_kit/core/opendisksys/LICENSE-LGPL-3.0.txt",
-)
 
 
 def git(root: Path, *args: str) -> bytes:
@@ -77,7 +55,10 @@ def sources() -> dict:
 
 def digest(path: Path) -> str:
     with path.open("rb") as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
+        value = hashlib.sha256()
+        for data in iter(lambda: stream.read(1024 * 1024), b""):
+            value.update(data)
+        return value.hexdigest()
 
 
 def verify_core_ref(allow_mismatch: bool = False) -> None:
@@ -125,143 +106,8 @@ def verify_archive_qualification(bundle: zipfile.ZipFile, prefix: str) -> None:
     try:
         raw = bundle.read(prefix + "BUILD-INFO.json")
     except KeyError:
-        return  # Historical packages use the existing native-build.json contract.
+        raise ValueError("Package has no BUILD-INFO.json") from None
     require_release_qualified(json.loads(raw))
-
-
-def package_notices(package: Path, version: str) -> None:
-    """Copy every reviewed runtime notice and write a user-facing source map."""
-    manifest = qt_notices()
-    folder = package / "licenses/qt-3rdparty"
-    folder.mkdir(parents=True, exist_ok=True)
-    for component in manifest["components"]:
-        source = STUDIO / "resources/licenses/qt-3rdparty" / component["notice"]
-        if digest(source) != component["sha256"]:
-            raise ValueError(f"Qt license text differs from its reviewed manifest: {source.name}")
-        shutil.copy2(source, folder / source.name)
-    write(folder / "manifest.json", manifest)
-    shutil.copy2(STUDIO / "THIRD-PARTY.md", package / "THIRD-PARTY.txt")
-    for name in REQUIRED_LICENSES:
-        if not (package / name).is_file() or not (package / name).stat().st_size:
-            raise ValueError(f"required license is missing: {name}")
-    record = json.loads((package / "native-build.json").read_text(encoding="utf-8"))
-    if record.get("qt_image") != manifest["reviewed_sdk_image"]:
-        raise ValueError("Qt SDK differs from the reviewed attribution inventory; review its sources before packaging")
-    info = (package / "BUILD-INFO.txt").read_text(encoding="utf-8-sig")
-    kit = re.search(r"^Kit:\s*([0-9a-f]{40})\s*$", info, re.M)
-    if kit is None:
-        raise ValueError("BUILD-INFO.txt must name the exact Kit commit")
-    urls = {
-        name.lower() + "_url": "https://github.com/Retrolarium/retrolarium-"
-        + name.lower()
-        + "/tree/"
-        + record["sources"][name]["commit"]
-        for name in ("Studio", "Core")
-    }
-    urls["kit_url"] = "https://github.com/Retrolarium/retrolarium-kit/tree/" + kit.group(1)
-    urls["studio_file_url"] = urls["studio_url"].replace("/tree/", "/blob/")
-    urls["kit_file_url"] = urls["kit_url"].replace("/tree/", "/blob/")
-    bios = json.loads((package / "kit/retrolarium_kit/core/opendisksys/manifest.json").read_text(encoding="utf-8"))
-    python = record["package"]["python"]["version"]
-    text = (
-        (STUDIO / "packaging/README.txt.in")
-        .read_text(encoding="utf-8")
-        .format(
-            version=version,
-            **urls,
-            qt_version=manifest["qt_version"],
-            qt_source_url=manifest["source"]["url"],
-            qt_source_sha256=manifest["source"]["sha256"],
-            longreach_url="https://github.com/OpenKaryon/longreach-qt/tree/" + manifest["longreach_commit"],
-            mame_url="https://github.com/mamedev/mame/tree/" + record["package"]["mame"]["commit"],
-            python_version=python,
-            python_url="https://github.com/python/cpython/tree/v" + python,
-            bios_url=bios["source"].removesuffix(".git").rstrip("/") + "/tree/" + bios["commit"],
-        )
-    )
-    (package / "README.txt").write_text(text, encoding="utf-8")
-
-
-def verify_package_notices(bundle: zipfile.ZipFile, prefix: str, version: str) -> None:
-    verify_archive_qualification(bundle, prefix)
-    try:
-        text = bundle.read(prefix + "README.txt").decode("utf-8-sig")
-        if not text.splitlines() or text.splitlines()[0] != f"Retrolarium Studio {version}":
-            raise ValueError("README.txt has a different package version")
-        for url in (
-            "https://github.com/Retrolarium/retrolarium-studio/tree/",
-            "https://github.com/Retrolarium/retrolarium-kit/tree/",
-            "https://github.com/Retrolarium/retrolarium-core/tree/",
-            "https://github.com/OpenKaryon/longreach-qt/tree/",
-            "https://github.com/mamedev/mame/tree/",
-        ):
-            if not re.search(re.escape(url) + r"[0-9a-f]{40}", text):
-                raise ValueError(f"README.txt has no exact corresponding source: {url}")
-        manifest = qt_notices()
-        record = json.loads(bundle.read(prefix + "native-build.json"))
-        if record.get("qt_image") != manifest["reviewed_sdk_image"]:
-            raise ValueError("Qt SDK differs from the reviewed attribution inventory")
-        for component in manifest["components"]:
-            name = "licenses/qt-3rdparty/" + component["notice"]
-            if hashlib.sha256(bundle.read(prefix + name)).hexdigest() != component["sha256"]:
-                raise ValueError(f"release contains a changed Qt notice: {name}")
-        for name in (*REQUIRED_LICENSES, "THIRD-PARTY.txt"):
-            if not bundle.read(prefix + name).strip():
-                raise ValueError(f"required license is empty: {name}")
-    except KeyError as error:
-        raise ValueError(f"release is missing a required README or license: {error}") from error
-
-
-def write(path: Path, value: dict) -> None:
-    path.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
-
-
-def record_build(bin_dir: Path, source_record: Path, qt_image: str | None = None) -> None:
-    state = json.loads(source_record.read_text(encoding="utf-8"))
-    if state != sources():
-        raise ValueError("Studio or Core changed during the native build; rebuild before packaging")
-    files = {name: digest(bin_dir / name) for name in NATIVE_FILES}
-    record = {"schema_version": 1, "sources": state, "files": files}
-    if qt_image:
-        # The Qt SDK image the build ran in (its image ID: a local build has
-        # no registry digest).
-        record["qt_image"] = qt_image
-    write(bin_dir / "native-build.json", record)
-
-
-def mame_commit() -> str:
-    """The MAME commit the package ships: tools/mame/COMMIT, which the MAME builds read too."""
-    commit = (STUDIO / "tools/mame/COMMIT").read_text(encoding="ascii").strip()
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise ValueError(f"tools/mame/COMMIT does not hold a commit: {commit!r}")
-    return commit
-
-
-def record_package(package: Path, python_version: str) -> None:
-    """Adds what the package carries besides the native build to its copy of
-    native-build.json: the private Python's version and hashes, and MAME's
-    commit and hash."""
-    match = re.fullmatch(r"(\d+)\.(\d+)\.\d+\S*", python_version)
-    if not match:
-        raise ValueError(f"not a Python version: {python_version!r}")
-    runtime = package / "python"
-    dll = f"python{match.group(1)}{match.group(2)}.dll"
-    if not (runtime / "python.exe").is_file() or not (runtime / dll).is_file():
-        raise ValueError(f"the package's Python has no python.exe or {dll} for Python {python_version}")
-    python_files = {
-        f"python/{path.name}": digest(path)
-        for path in sorted([*runtime.glob("python*.exe"), *runtime.glob("python3*.dll")])
-    }
-    mame = package / "mame/consoles.exe"
-    if not mame.is_file():
-        raise ValueError("the package has no mame/consoles.exe")
-    record_path = package / "native-build.json"
-    record = json.loads(record_path.read_text(encoding="utf-8"))
-    record["package"] = {
-        "python": {"version": python_version, "files": python_files},
-        "mame": {"commit": mame_commit(), "files": {"mame/consoles.exe": digest(mame)}},
-    }
-    write(record_path, record)
 
 
 def private_game_data(name: str, data: bytes | None = None) -> bool:
@@ -414,156 +260,32 @@ def changelog_section(text: str, version: str) -> str:
     raise ValueError(f"CHANGELOG.md has no section for {version}; add one before releasing")
 
 
-def verify_build(bin_dir: Path, allow_dirty: bool = False) -> None:
-    record = json.loads((bin_dir / "native-build.json").read_text(encoding="utf-8"))
-    if record.get("schema_version") != 1 or record.get("sources") != sources():
-        raise ValueError("native build does not match the current Studio and Core sources; rebuild")
-    if not allow_dirty and any(item["changes"] for item in record["sources"].values()):
-        raise ValueError("native build contains uncommitted source changes")
-    if set(record["files"]) != set(NATIVE_FILES):
-        raise ValueError("native build record does not cover all packaged executables")
-    for name, expected in record["files"].items():
-        if digest(bin_dir / name) != expected:
-            raise ValueError(f"native binary changed after the build: {name}")
-
-
-def release_notes(out: Path) -> None:
-    verify_core_ref()
-    kit_commit = verify_kit_ref()
-    version = re.search(
-        r"project\([^)]*VERSION\s+(\d+\.\d+\.\d+)", (STUDIO / "CMakeLists.txt").read_text(), re.S
-    ).group(1)
-    changes = changelog_section((STUDIO / "CHANGELOG.md").read_text(encoding="utf-8"), version)
-    name = f"RetrolariumStudio-{version}"
-    archive = out / f"{name}-win64.zip"
-    setup = out / f"{name}-setup.exe"
-    prefix = "RetrolariumStudio/"
-    with zipfile.ZipFile(archive) as bundle:
-        verify_archive_qualification(bundle, prefix)
-        names = bundle.namelist()
-        # ZipInfo.filename is normalized on Windows; orig_filename retains
-        # the separators actually stored in the archive.
-        if any("\\" in entry.orig_filename for entry in bundle.infolist()):
-            raise ValueError("release archive has file names with backslashes; build it with release.py zip")
-        for entry in names:
-            if private_game_data(entry, bundle.read(entry) if entry.lower().endswith(".json") else None):
-                raise ValueError(f"private game data cannot enter a release: {entry}")
-        info = bundle.read(prefix + "BUILD-INFO.txt").decode("utf-8-sig")
-        record = json.loads(bundle.read(prefix + "native-build.json"))
-        if record["sources"] != sources() or any(v["changes"] for v in record["sources"].values()):
-            raise ValueError("release archive is from different or uncommitted native sources")
-        zipped = {
-            entry[len(prefix) :]: hashlib.sha256(bundle.read(entry)).hexdigest()
-            for entry in names
-            if entry.startswith(prefix) and not entry.endswith("/")
-        }
-        for name in NATIVE_FILES:
-            if name == "retrolarium-setup.exe":
-                continue
-            if zipped.get(name) != record["files"][name]:
-                raise ValueError(f"release archive contains a different native executable: {name}")
-        # What the package carries besides the native build (record-package).
-        for part in record.get("package", {}).values():
-            for name, expected in part["files"].items():
-                if zipped.get(name) != expected:
-                    raise ValueError(f"release archive contains a different {name} than its record")
-        if not info.startswith(f"Retrolarium Studio {version}"):
-            raise ValueError("release archive has a different version")
-        if re.search(r"^Kit: " + re.escape(kit_commit) + r"\s*$", info, re.M) is None:
-            raise ValueError("release archive's Kit differs from .github/kit-ref")
-        verify_package_notices(bundle, prefix, version)
-    payload_version, payload = read_setup_payload(setup)
-    if payload_version != version:
-        raise ValueError(f"{setup.name} carries version {payload_version}, not {version}")
-    if payload != zipped:
-        differences = sorted(set(payload) ^ set(zipped)) or sorted(n for n in payload if payload[n] != zipped[n])
-        raise ValueError(f"{setup.name} and {archive.name} hold different files, first {differences[0]}")
-    entries = [(setup.name, digest(setup)), (archive.name, digest(archive))]
-    (out / "SHA256SUMS.txt").write_text("".join(f"{sha}  {filename}\n" for filename, sha in entries), encoding="ascii")
-    text = f"""# Retrolarium Studio {version}
-
-{changes}
-
-## Install
-
-Windows 10 or 11, 64-bit. Run the setup for your user, or unpack the ZIP into
-a writable folder. Bring your own ROMs. The package carries Kit, Python, MAME
-and OpenDiskSysROM. The application is unsigned.
-
-[User guide](https://github.com/Retrolarium/retrolarium-studio/blob/v{version}/docs/user_guide.md)
-
-## SHA-256
-
-| File | SHA-256 |
-| --- | --- |
-"""
-    text += "".join(f"| {filename} | {sha} |\n" for filename, sha in entries)
-    text += "\n## Build provenance\n\n~~~text\n" + info.rstrip() + "\n~~~\n"
-    (out / "release-notes.md").write_text(text, encoding="utf-8")
-
-
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description="Verify four-platform packages and prepare qualified release notes.")
     sub = parser.add_subparsers(dest="command", required=True)
-    source = sub.add_parser("record-source")
-    source.add_argument("output", type=Path)
-    build = sub.add_parser("record-build")
-    build.add_argument("bin", type=Path)
-    build.add_argument("source_record", type=Path)
-    build.add_argument("--qt-image", help="the ID of the Qt SDK image the build ran in")
-    verify = sub.add_parser("verify-build")
-    verify.add_argument("bin", type=Path)
-    verify.add_argument("--allow-dirty", action="store_true")
-    package = sub.add_parser("record-package")
-    package.add_argument("package", type=Path)
-    package.add_argument("--python-version", required=True)
-    archive = sub.add_parser("zip")
-    archive.add_argument("package", type=Path)
-    archive.add_argument("output", type=Path)
-    notes = sub.add_parser("notes")
-    notes.add_argument("out", type=Path)
-    notes.add_argument("--sevenzip", default="7zz", help="7-Zip data reader for the styled LLVM bootstrap")
-    matrix = sub.add_parser("matrix", help="inspect all four candidate packages without approving publication")
+    matrix = sub.add_parser("matrix", help="Inspect all four local candidates without approving publication")
     matrix.add_argument("out", type=Path)
     matrix.add_argument("--version", required=True)
-    core_ref = sub.add_parser("verify-core-ref")
-    core_ref.add_argument("--allow-mismatch", action="store_true")
-    kit_ref = sub.add_parser("verify-kit-ref")
-    kit_ref.add_argument("--allow-mismatch", action="store_true")
-    notices = sub.add_parser("package-notices")
-    notices.add_argument("package", type=Path)
-    notices.add_argument("--version", required=True)
+    notes = sub.add_parser("notes", help="Require the exact matrix, clean pins and reviewed SDKs")
+    notes.add_argument("out", type=Path)
+    notes.add_argument("--sevenzip", default="7zz")
+    for dependency in ("core", "kit"):
+        sub.add_parser("verify-" + dependency + "-ref")
     args = parser.parse_args()
     try:
-        if args.command == "record-source":
-            write(args.output, sources())
-        elif args.command == "record-build":
-            record_build(args.bin, args.source_record, args.qt_image)
-        elif args.command == "verify-build":
-            verify_build(args.bin, args.allow_dirty)
-        elif args.command == "record-package":
-            record_package(args.package, args.python_version)
-        elif args.command == "zip":
-            write_zip(args.package, args.output)
-        elif args.command == "verify-core-ref":
-            verify_core_ref(args.allow_mismatch)
+        if args.command == "verify-core-ref":
+            verify_core_ref()
         elif args.command == "verify-kit-ref":
-            verify_kit_ref(args.allow_mismatch)
-        elif args.command == "package-notices":
-            package_notices(args.package, args.version)
-        elif args.command == "matrix":
+            verify_kit_ref()
+        else:
             import release_matrix
 
-            release_matrix.prepare(args.out, args.version)
-        else:
-            if (args.out / "release-manifest.json").exists():
-                import release_matrix
-
-                release_matrix.notes(args.out, args.sevenzip)
+            if args.command == "matrix":
+                release_matrix.prepare(args.out, args.version)
             else:
-                release_notes(args.out)
-    except (OSError, ValueError, KeyError, TypeError, zlib.error, subprocess.CalledProcessError) as exc:
-        parser.exit(1, f"{exc}\n")
+                release_matrix.notes(args.out, args.sevenzip)
+    except (OSError, ValueError, KeyError, TypeError, zlib.error, subprocess.CalledProcessError) as error:
+        parser.exit(1, f"{error}\n")
     return 0
 
 

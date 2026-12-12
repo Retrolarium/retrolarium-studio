@@ -53,7 +53,7 @@ jobs:
           import subprocess, sys
           subprocess.run([sys.executable, "tools/test.py", "--suite", "python"], check=True)
   native:
-    name: Native Qt tests (${{ matrix.os }})
+    name: Native Qt LLVM tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -84,6 +84,7 @@ jobs:
           import os, subprocess, sys
           if sys.platform == "win32":
               os.environ["CMAKE_GENERATOR"] = "Visual Studio 17 2022"
+              os.environ["CMAKE_GENERATOR_TOOLSET"] = "ClangCL"
           subprocess.run([sys.executable, "tools/ci_native.py"], check=True)
 
   mac-frame-protocol:

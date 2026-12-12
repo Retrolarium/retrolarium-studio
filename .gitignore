@@ -1,5 +1,5 @@
 # Build output
-build/
+/build/
 
 # Python
 __pycache__/

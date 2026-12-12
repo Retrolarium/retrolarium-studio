@@ -10,7 +10,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 STUDIO = Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location("windows_build", STUDIO / "tools/build-windows.py")
+spec = importlib.util.spec_from_file_location("windows_build", STUDIO / "tools/build/win.py")
 build = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(build)
 
@@ -99,6 +99,8 @@ class WindowsBuildTests(unittest.TestCase):
                     build, "stage_kit_sources", side_effect=lambda destination, host: destination.mkdir(parents=True)
                 ),
                 patch.object(build, "check_disk_space"),
+                patch.object(build, "fetch_inputs"),
+                patch.object(build, "fetch_asl_source"),
                 patch.object(build, "cache_ready", return_value=True),
                 patch.object(build, "RECIPE", recipe),
                 patch.object(build, "identity", return_value={"commit": "head"}),
@@ -107,9 +109,20 @@ class WindowsBuildTests(unittest.TestCase):
                 patch.object(build, "run", side_effect=fake_run),
                 patch.object(build.subprocess, "check_output", side_effect=image_id),
             ):
-                code = build.main(["--qt-kit", str(sdk), "--out", str(root / "output")])
+                code = build.main(
+                    [
+                        "--arch",
+                        "i386",
+                        "--qt-kit",
+                        str(sdk),
+                        "--work",
+                        str(root / "output"),
+                        "--out",
+                        str(root / "delivery"),
+                    ]
+                )
             self.assertEqual(code, 1)
-            self.assertEqual(set(attempted), {"x86", "x64"})
+            self.assertEqual(set(attempted), {"x86"})
             self.assertEqual(json.loads((root / "output/build-result.json").read_text())["status"], "FAILED")
 
 

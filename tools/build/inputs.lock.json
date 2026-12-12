@@ -1,0 +1,14 @@
+{
+  "downloads": {
+    "python-macos": {
+      "file": "python-3.11.9-macos11.pkg",
+      "url": "https://www.python.org/ftp/python/3.11.9/python-3.11.9-macos11.pkg",
+      "sha256": "b6cfdee2571ca56ee895043ca1e7110fb78a878cee3eb0c21accb2de34d24b55"
+    },
+    "bomutils": {
+      "file": "bomutils.tar.gz",
+      "url": "https://codeload.github.com/hogliux/bomutils/tar.gz/c247002e2f49878bab32dd0fcf805810ae0992cb",
+      "sha256": "286e49560a3f84650b5a60ca0f22f775c0526aa4fb199db7a66f4d310378d4dd"
+    }
+  }
+}

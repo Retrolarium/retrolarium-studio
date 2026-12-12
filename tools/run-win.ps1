@@ -11,10 +11,10 @@ $ErrorActionPreference = "Stop"
 
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 if (-not $Executable) {
-    $Executable = Join-Path $projectRoot "build\win-amd64\retrolarium-studio.exe"
+    $Executable = Join-Path $projectRoot "build\win-amd64\x64\package\RetrolariumStudio\retrolarium-studio.exe"
 }
 if (-not (Test-Path -LiteralPath $Executable -PathType Leaf)) {
-    throw "Executable not found: $Executable. Run tools\build-win.ps1 first."
+    throw "Executable not found: $Executable. Run make build-win-amd64 first."
 }
 
 $arguments = @("--theme", $Theme)

@@ -24,12 +24,9 @@ import zlib
 
 import release
 
-TARGETS = {
-    "windows-x86": ("windows-x86", ".zip"),
-    "windows-x64": ("windows-x86_64", ".zip"),
-    "linux-amd64": ("linux-x86_64", ".deb"),
-    "macos-x86_64": ("macos-x86_64", ".pkg"),
-}
+from build_targets import TARGETS as BUILD_TARGETS
+
+TARGETS = {name: (profile["host"], profile["suffix"]) for name, profile in BUILD_TARGETS.items()}
 MAX_FILE = 512 * 1024**2
 MAX_TOTAL = 8 * 1024**3
 MAX_ENTRIES = 100_000
@@ -153,7 +150,7 @@ def cpio_members(data: bytes):
 
 
 def members(path: Path, target: str):
-    if target.startswith("windows-"):
+    if target.startswith("win-"):
         with zipfile.ZipFile(path) as archive:
             for entry in archive.infolist():
                 if entry.file_size > MAX_FILE:
@@ -191,7 +188,7 @@ def inspect_package(path: Path, target: str) -> dict:
             if not stat.S_ISDIR(mode):
                 raise ValueError("empty package file name")
             continue
-        if name in files or name in directories or (target.startswith("windows-") and name.casefold() in folded):
+        if name in files or name in directories or (target.startswith("win-") and name.casefold() in folded):
             raise ValueError("duplicate package member")
         folded.add(name.casefold())
         if stat.S_ISDIR(mode):
@@ -212,14 +209,14 @@ def inspect_package(path: Path, target: str) -> dict:
             links[name] = resolved
             files[name] = "symlink:" + link
         elif stat.S_ISREG(mode) or not stat.S_IFMT(mode):
-            if target.startswith("windows-") and PurePosixPath(name).suffix.lower() in (".exe", ".dll", ".pyd"):
+            if target.startswith("win-") and PurePosixPath(name).suffix.lower() in (".exe", ".dll", ".pyd"):
                 pe = int.from_bytes(data[60:64], "little") if len(data) >= 64 else 0
                 machine = int.from_bytes(data[pe + 4 : pe + 6], "little")
                 if (
                     data[:2] != b"MZ"
                     or pe < 64
                     or data[pe : pe + 4] != b"PE\0\0"
-                    or machine != (0x14C if target == "windows-x86" else 0x8664)
+                    or machine != (0x14C if target == "win-i386" else 0x8664)
                 ):
                     raise ValueError("package contains a foreign or invalid PE architecture")
             if "retrolarium-gui-regression" in name or release.private_game_data(
@@ -245,7 +242,7 @@ def inspect_package(path: Path, target: str) -> dict:
             raise ValueError("cyclic package symlink")
         if destination not in files and destination not in directories:
             raise ValueError("package symlink refers to an unpackaged file")
-    suffix = "/Contents/Resources/BUILD-INFO.json" if target == "macos-x86_64" else "/BUILD-INFO.json"
+    suffix = "/Contents/Resources/BUILD-INFO.json" if target == "macos-amd64" else "/BUILD-INFO.json"
     infos = [name for name in metadata if name.endswith(suffix)]
     if len(infos) != 1:
         raise ValueError("package must contain exactly one application BUILD-INFO.json")
@@ -311,7 +308,7 @@ def prepare(out: Path, version: str) -> dict:
         name = f"RetrolariumStudio-{version}-{target}"
         package = inspect_package(out / (name + suffix), target)
         entry = {"archive": name + suffix, **record(package)}
-        if target.startswith("windows-"):
+        if target.startswith("win-"):
             installer = name + "-setup.exe"
             entry["installer"] = {"name": installer, "sha256": release.digest(out / installer)}
         result["targets"][target] = entry
@@ -399,14 +396,14 @@ def verify_notice_files(package: dict) -> None:
 
 def verify_runtime_contract(package: dict) -> None:
     target, base, files = package["target"], package["base"], package["files"]
-    executable_base = base.removesuffix("Resources/") + "MacOS/" if target == "macos-x86_64" else base
-    extension = ".exe" if target.startswith("windows-") else ""
+    executable_base = base.removesuffix("Resources/") + "MacOS/" if target == "macos-amd64" else base
+    extension = ".exe" if target.startswith("win-") else ""
     native = [executable_base + "retrolarium-studio" + extension]
     native += [
         executable_base + "tools/" + name + extension
         for name in ("rlcore", "retrolarium-flicky-level-writer", "retrolarium-ymfm-renderer")
     ]
-    mame = base + "mame/consoles" + (".exe" if target.startswith("windows-") or target == "macos-x86_64" else "")
+    mame = base + "mame/consoles" + (".exe" if target.startswith("win-") or target == "macos-amd64" else "")
     for name in [*native, mame, base + "python/python.exe", base + "kit/rltool.py"]:
         if name not in files or files[name].startswith("symlink:"):
             raise ValueError(f"release is missing a required runtime file: {name}")
@@ -456,7 +453,7 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
         ):
             raise ValueError("release package has stale or dirty source provenance")
         assets[entry["archive"]] = entry["sha256"]
-        if target.startswith("windows-"):
+        if target.startswith("win-"):
             setup = entry["installer"]
             if setup["name"] != name + "-setup.exe" or release.digest(out / setup["name"]) != setup["sha256"]:
                 raise ValueError("release installer changed")

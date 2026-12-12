@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def command(root, language, qt_prefix=None, image="qt5-win-amd64:latest"):
+def command(root, language, qt_prefix=None, image="qt5-linux-amd64-llvm21:latest"):
     if re.fullmatch(r"[A-Za-z][A-Za-z0-9_@-]*", language) is None:
         raise ValueError("invalid translation language")
     args = ["-tr-function-alias", "translate+=rlTr"]
@@ -40,7 +40,7 @@ def command(root, language, qt_prefix=None, image="qt5-win-amd64:latest"):
     return [
         *docker,
         "--entrypoint",
-        "/usr/local/Qt-5.15/bin/lupdate",
+        "/opt/qt5-linux-amd64-llvm/bin/lupdate",
         "--mount",
         f"type=bind,source={root.as_posix()},target=/studio",
         "--workdir",
@@ -53,7 +53,7 @@ def command(root, language, qt_prefix=None, image="qt5-win-amd64:latest"):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--qt-prefix", type=Path, help="a host Qt SDK containing bin/lupdate")
-    parser.add_argument("--image", default="qt5-win-amd64:latest")
+    parser.add_argument("--image", default="qt5-linux-amd64-llvm21:latest")
     parser.add_argument("--add", action="append", default=[], help="additional locale (repeatable)")
     args = parser.parse_args(argv)
     languages = {path.stem.removeprefix("retrolarium_studio_") for path in (ROOT / "resources/i18n").glob("*.ts")}

@@ -23,7 +23,7 @@ resources and notices). Components vary by the selected build profile.
 | cc65 (in the kit)                                                                                                    | zlib                                                                                   | `kit/retrolarium_kit/core/toolchains/licenses/cc65-Zlib.txt`                                                          |
 | p2bin (in the kit)                                                                                                   | ISC                                                                                    | `kit/retrolarium_kit/core/toolchains/licenses/p2bin-ISC.txt`                                                          |
 | OpenDiskSysROM (in the kit)                                                                                          | LGPL-3.0                                                                               | `kit/retrolarium_kit/core/opendisksys/LICENSE-LGPL-3.0.txt`                                                           |
-| Python (private runtime for the kit)                                                                                 | PSF License                                                                            | `python/LICENSE.txt`                                                                                                  |
+| Python (private on Windows/macOS; system on Linux)                                                                   | PSF License                                                                            | `python/LICENSE.txt`                                                                                                  |
 | MAME and the libraries built into it                                                                                 | GPL-2.0-or-later; the libraries under their own licenses                               | `mame/COPYING`, `mame/legal/`                                                                                         |
 
 Portions of this software are copyright © The FreeType Project
@@ -38,14 +38,14 @@ was built from. A user may still install their own console's BIOS, which MAME
 then prefers.
 
 MAME uses the upstream source commit `c662f9ca1900ed7462dc4fe8d338a98e8e4ce3c3`,
-with only the NES, Vs. System, SNES and Mega Drive drivers. The original GCC
-Windows recipe builds this source unchanged. The LLVM Windows recipe in
-`tools/windows/` applies the recorded compatibility patches for legacy Windows.
-The macOS recipe in `tools/mame/macos/` applies `frame-bridge.patch` and its
-BSD-licensed headers, adding a Lua method that sends rendered RGB frames to
-Studio through a private Mach channel. It does not contain game code or assets.
-Packaged source locks, patch hashes and `BUILD-INFO.json` identify the selected
-recipe; do not describe these patched builds as unchanged upstream binaries.
+with only the NES, Vs. System, SNES and Mega Drive drivers. The LLVM Linux
+recipe builds this source unchanged. The LLVM Windows recipe in `tools/windows/`
+applies the recorded compatibility patches for legacy Windows. The macOS recipe
+in `tools/mame/macos/` applies `frame-bridge.patch` and its BSD-licensed
+headers, adding a Lua method that sends rendered RGB frames to Studio through a
+private Mach channel. It does not contain game code or assets. Packaged source
+locks, patch hashes and `BUILD-INFO.json` identify the selected recipe; do not
+describe these patched builds as unchanged upstream binaries.
 
 The Vs. System palette ROM MAME loads for Vs. Super Mario Bros. is written by
 the kit from the RP2C04-0004 colour table the NESdev wiki publishes; it is no

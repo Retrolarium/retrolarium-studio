@@ -30,7 +30,7 @@ class TranslationUpdateTests(unittest.TestCase):
 
     def test_docker_calls_lupdate_directly_and_rejects_an_invalid_locale(self):
         command = tool.command(Path("checkout with spaces"), "pt_BR")
-        self.assertEqual("/usr/local/Qt-5.15/bin/lupdate", command[command.index("--entrypoint") + 1])
+        self.assertEqual("/opt/qt5-linux-amd64-llvm/bin/lupdate", command[command.index("--entrypoint") + 1])
         self.assertNotIn("sh", command)
         with self.assertRaises(ValueError):
             tool.command(Path("checkout"), "../bad")

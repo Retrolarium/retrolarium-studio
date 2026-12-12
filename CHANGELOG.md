@@ -6,6 +6,12 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Unified LLVM package commands for Windows x86/x64, Linux x64 and macOS x64,
+  with Linux-hosted DEB/PKG packaging and canonical architecture names.
+
+- Native CI uses Clang/ClangCL; retired the superseded GCC release path while
+  retaining independent four-platform SDK qualification and payload checks.
+
 - Build Windows x86 (XP SP3+) and x64 (7 SP1+) together through Linux LLVM,
   including Python/SSL, assemblers, MAME and the styled Qt installer. Keep
   per-target source identities, notices and pending SDK qualification explicit.
@@ -21,12 +27,12 @@ packaging a release.
 - Prepare and verify one four-platform release set from the actual Windows
   archives/installers, Linux Debian package and macOS component package. Reject
   local acceptance markers explicitly and require independent per-SDK review
-  evidence before public release notes. Preserve the legacy release checks.
+  evidence before public release notes.
 
 - Require completed SDK reviews and clean coordinated sources on both sides of a
   public Windows LLVM build; local acceptance builds remain unqualified.
 
-- Package only the selected Windows x64 Kit payloads and corresponding sources.
+- Package only the selected host's Kit payloads and corresponding sources.
   Retain Windows x64, Windows x86 XP/Win7, Linux x64 and macOS x64 as planned
   release targets, subject to each host's runtime and redistribution gates.
 

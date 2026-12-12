@@ -4,16 +4,16 @@ Run from the Studio checkout, with sibling `retrolarium-core` and
 `retrolarium-kit` checkouts matching `.github/core-ref` and `.github/kit-ref`:
 
 ```sh
-python3 tools/build-windows.py --qt-kit /path/to/longreach-qt --out build/windows-llvm
+make build-win QT_KIT=/path/to/longreach-qt OUT=build/release
 ```
 
-Python 3.11+ is required for the host orchestrator. The command builds x86 and
-x64 concurrently. `--jobs 4` controls compiler processes **per architecture**.
-Docker must run Linux amd64 containers. No Wine, MSBuild, `cl.exe`, MASM or
-Windows host Python installation is needed. `clang-cl` uses Microsoft's C ABI
-and SDK headers/static CRT libraries as build inputs; it is LLVM, not the MSVC
-compiler. libffi assembly uses Clang's integrated assembler. Tkinter, pip,
-Python test modules and test suites are excluded.
+Python 3.11+ is required for the host orchestrator. `make -j2 build-win` builds
+x86 and x64 concurrently. `JOBS=4` controls compiler processes **per
+architecture**. Docker must run Linux amd64 containers. No Wine, MSBuild,
+`cl.exe`, MASM or Windows host Python installation is needed. `clang-cl` uses
+Microsoft's C ABI and SDK headers/static CRT libraries as build inputs; it is
+LLVM, not the MSVC compiler. libffi assembly uses Clang's integrated assembler.
+Tkinter, pip, Python test modules and test suites are excluded.
 
 ## SDK and downloads
 
@@ -38,8 +38,8 @@ No Kit source checkout or pinned public payload is modified.
 
 ## Outputs
 
-Each of `x86/delivery` and `x64/delivery` contains a ZIP, setup EXE and
-`SHA256SUMS.txt`. Package names use `windows-x86` and `windows-x64`; operating
+Deliverables are copied into `build/release`; scratch stays in `build/win-i386`
+and `build/win-amd64`. Package names use `win-i386` and `win-amd64`; operating
 system versions are minimum runtime requirements, not additional build targets.
 
 - x86: Windows XP SP3 and later, also usable on later 64-bit Windows through
@@ -55,20 +55,15 @@ inventories, package inventories and `build-result.json` are outside the
 package. The GUI driver is built for acceptance, but is not shipped in the ZIP
 or installer. ROMs and GUI reports are never package inputs.
 
-Generated staging is replaced only inside its marked `package` directory.
-Installers use a separate current-user **Local LLVM** installation identity,
-refuse unrelated nonempty destinations, and uninstall only enumerated owned
-files. Unknown user files remain. This is the existing local NSIS acceptance
-contract, not an update to the styled public-release installer.
-
-## Styled installer candidate
-
-Add `--styled-installer --version 0.3.0-rc.4` to build the normal Qt setup UI
-with the LLVM toolchain for both architectures. A small CRT-free NSIS bootstrap
-extracts the Qt worker and its private `Retrolarium.Setup.CRT` assembly into a
-per-run temporary directory and forwards the command line. No separate VC++
-Redistributable installation is required. The installed uninstaller uses the
-same private assembly; it defers its two loaded runtime files until exit.
+Generated staging is replaced only inside its marked `package` directory. The
+styled installer is the default for both architectures; the superseded local
+NSIS-only installation mode is removed. Use `VERSION=0.3.0-rc.4` (or an explicit
+`--version` with a per-architecture Python entrypoint) for a candidate. A small
+CRT-free NSIS bootstrap extracts the Qt worker and its private
+`Retrolarium.Setup.CRT` assembly into a per-run temporary directory and forwards
+the command line. No separate VC++ Redistributable installation is required. The
+installed uninstaller uses the same private assembly; it defers its two loaded
+runtime files until exit.
 
 The Linux build writes the existing `RETROLARIUM-PKG1` payload itself and checks
 all unpacked hashes with the independent release reader. It checks
@@ -112,22 +107,22 @@ acceptance reports to Git.
 These are **local acceptance packages**, not public-release-qualified artifacts.
 The LLVM SDK attribution and relinking inventory requires its own release
 review; it does not inherit the reviewed GCC SDK image's approval.
-`BUILD-INFO.json` records this explicitly. Do not feed these NSIS packages to
-the older styled installer's release verifier or bypass that verifier's checks.
-No publish, push or tag operation exists in this command.
+`BUILD-INFO.json` records this explicitly. The independent four-platform
+verifier preserves the qualification refusal. No publish, push or tag operation
+exists in this command.
 
 The four-platform release path is documented in
-[Preparing a release](../../docs/developing.md#four-platform-llvm-release-set).
+[Preparing a release](../../docs/developing.md#four-platform-release-qualification).
 It inspects the actual artifacts and independently checks the repository's
 per-SDK qualification record. Both x86 and amd64 VC100 runtimes and the xwin
 static CRT inputs are part of the Windows review. A matching DLL hash or a
 passing GUI test is not a redistribution approval. Keep pending markers until
-the corresponding evidence is complete; do not bypass the legacy verifier.
+the corresponding evidence is complete; do not bypass the independent verifier.
 
 After the exact SDK reviews are complete, add `--public-release` together with
-`--styled-installer --version <version>` when building new Windows packages. The
-host and container both check the repository review evidence and clean source
-identities before writing qualified metadata. This is a checked build mode, not
-a way to override a pending review. Ordinary local builds retain their
-unqualified markers. The independent release verifier and installed-package
-acceptance are still required afterwards.
+`--version <version>` when building new Windows packages. The host and container
+both check the repository review evidence and clean source identities before
+writing qualified metadata. This is a checked build mode, not a way to override
+a pending review. Ordinary local builds retain their unqualified markers. The
+independent release verifier and installed-package acceptance are still required
+afterwards.

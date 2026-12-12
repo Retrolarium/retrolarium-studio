@@ -152,6 +152,23 @@ def main():
     env = dict(
         os.environ, PATH=str(tools) + ":/opt/llvm-21/bin:" + os.environ["PATH"], MACOSX_DEPLOYMENT_TARGET="10.13"
     )
+    # MAME forwards target MAKEPARAMS when bootstrapping GENie. Build this
+    # executable for the Linux host first, without any Darwin compiler flags.
+    genie = mame / "3rdparty/genie/build/gmake.linux"
+    run("make", "-C", genie, "-f", "genie.make", "clean")
+    run(
+        "make",
+        "-C",
+        genie,
+        "-f",
+        "genie.make",
+        "-j" + str(a.jobs),
+        "CC=/opt/llvm-21/bin/clang",
+        "CXX=/opt/llvm-21/bin/clang++",
+        "AR=/opt/llvm-21/bin/llvm-ar",
+        "LDFLAGS=-fuse-ld=lld",
+        "config=release",
+    )
     run(
         "make",
         "-j" + str(a.jobs),

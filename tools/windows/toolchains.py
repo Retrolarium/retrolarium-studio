@@ -13,7 +13,7 @@ URLS = {"cc65": "https://github.com/cc65/cc65", "p2bin": "https://github.com/Clo
 
 
 def checkout(name, root):
-    os.environ["GIT_SSL_CAINFO"] = "/inputs/cacert.pem"
+    os.environ.setdefault("GIT_SSL_CAINFO", "/inputs/cacert.pem")
     destination = root / name
     if not destination.exists():
         run("git", "clone", "--no-checkout", URLS[name], destination)
@@ -61,41 +61,52 @@ def build(arch, jobs):
     run("cmake", "--build", root / "p2bin-build", "--target", "p2bin", "--parallel", jobs)
     kit = Path("/source/retrolarium-kit/src/retrolarium_kit/core/toolchains")
     manifest = json.loads((kit / "manifest.json").read_text())
-    asl = manifest["components"]["asl"]["corresponding_sources"]["windows-x86"]
-    if sha256(kit / asl["package_path"]) != asl["sha256"]:
-        raise ValueError("ASL source archive mismatch")
-    unpack(kit / asl["package_path"], root / "asl")
+    import sys
+
+    sys.path.insert(0, "/source/retrolarium-studio/tools/build")
+    from sources import asl_source
+
+    original = manifest["components"]["asl"]["corresponding_sources"]["windows-x86_64"]
+    # Download is hash-checked on the host as well; do not rely on an ignored
+    # ASL archive being materialized inside the Kit checkout.
+    archive, asl = asl_source(
+        Path("/source/retrolarium-kit"), root, Path("/inputs") / Path(original["package_path"]).name, windows=True
+    )
+    shutil.copyfile(archive, out / "asl-source.tar.gz")
+    asl_root = root / ("asl-" + asl["sha256"][:16])
+    asl_root.mkdir(exist_ok=True)
+    unpack(archive, asl_root / "source")
     run(
         "cmake",
         "-S",
-        root / "asl",
+        asl_root / "source",
         "-B",
-        root / "asl-host",
+        asl_root / "host",
         "-G",
         "Ninja",
         "-DCMAKE_BUILD_TYPE=Release",
         "-DCMAKE_C_COMPILER=" + str(LLVM / "clang"),
         "-DCMAKE_EXE_LINKER_FLAGS=-fuse-ld=lld",
     )
-    run("cmake", "--build", root / "asl-host", "--target", "rescomp", "--parallel", jobs)
+    run("cmake", "--build", asl_root / "host", "--target", "rescomp", "--parallel", jobs)
     run(
         "cmake",
         "-S",
-        root / "asl",
+        asl_root / "source",
         "-B",
-        root / "asl-build",
+        asl_root / "target",
         *flags,
         "-DCMAKE_C_FLAGS=-D__USE_MINGW_ANSI_STDIO=1",
-        "-DIMPORT_EXECUTABLES=" + str(root / "asl-host/ImportExecutables.cmake"),
+        "-DIMPORT_EXECUTABLES=" + str(asl_root / "host/ImportExecutables.cmake"),
     )
-    run("cmake", "--build", root / "asl-build", "--target", "asl", "--parallel", jobs)
+    run("cmake", "--build", asl_root / "target", "--target", "asl", "--parallel", jobs)
     files = {
         "cc65/ca65.exe": source / "bin/ca65.exe",
         "cc65/ld65.exe": source / "bin/ld65.exe",
         "p2bin/p2bin.exe": root / "p2bin-build/p2bin.exe",
-        "asl/asl.exe": root / "asl-build/asl.exe",
+        "asl/asl.exe": asl_root / "target/asl.exe",
     }
-    files.update({"asl/" + n: root / "asl-build" / n for n in ["as.msg", "cmdarg.msg", "ioerrs.msg"]})
+    files.update({"asl/" + n: asl_root / "target" / n for n in ["as.msg", "cmdarg.msg", "ioerrs.msg"]})
     for rel, path in files.items():
         dest = out / rel
         dest.parent.mkdir(exist_ok=True)

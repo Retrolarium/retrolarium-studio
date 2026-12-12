@@ -72,43 +72,32 @@ to do when Windows warns about that.
 
 ## Building from source
 
-Requires Docker and the static Qt 5.15 SDK for Windows from
-[Longreach Qt](https://github.com/OpenKaryon/longreach-qt) (v0.1.0 or newer),
-cross-compiled with MinGW-w64. Clone it beside this repository and build its
-image `qt5-win-amd64` once, which needs GNU make and Python 3.11 or newer and
-takes an hour or more:
+Requires Python 3.11+, GNU make, Docker with Linux containers and the pinned
+LLVM SDKs from [Longreach Qt](https://github.com/OpenKaryon/longreach-qt). Clone
+[Core](https://github.com/Retrolarium/retrolarium-core) and
+[Kit](https://github.com/Retrolarium/retrolarium-kit) beside Studio at the
+revisions in `.github/core-ref` and `.github/kit-ref`.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/OpenKaryon/longreach-qt.git
-make -C longreach-qt qt5-win-amd64
+make                         # help
+make build-win QT_KIT=../longreach-qt
+make build-linux-amd64
+make build-macos-amd64
 ```
 
-`tools\build-win.ps1` finds `longreach-qt` beside any folder above the studio;
-`-QtKit` or `RETROLARIUM_QT_KIT` names another checkout and `-Image` another
-image. Clone [retrolarium-core](https://github.com/Retrolarium/retrolarium-core)
-and [retrolarium-kit](https://github.com/Retrolarium/retrolarium-kit) beside
-this repository too: the build compiles the core from there, and the studio runs
-the kit for every build and Play.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File tools\build-win.ps1
-python tools/test.py --suite native --bin build/win-amd64 --checks --history
-powershell -ExecutionPolicy Bypass -File tools\run-win.ps1 -Theme dark
-```
-
-The build installs into `build\win-amd64` what the CMake files install: the app,
-the helper programs plugins need next to it and the plugins' test programs. A
-plugin registers a test with `studio_add_test(target fixture...)` (fixtures
-relative to this directory); CTest runs them on a native build and
-`python tools/test.py --suite native --bin build/win-amd64` runs them from the
-generated `tests.json` on Windows; the same runner supports native Linux and
-macOS builds. A test whose game fixture is missing exits with code 77 and counts
-as skipped, not passed.
+These commands cross-build on Linux (or Docker Desktop) and place the x86/x64
+Windows installers/ZIPs, Linux x64 DEB and macOS x64 PKG in `build/release`.
+`make build-all` builds the complete set; `JOBS`, `VERSION` and `OUT` select
+compiler parallelism, package version and delivery directory. No separate
+XP/Win7 builds are required. See [development and packaging](docs/developing.md)
+for immutable SDK IDs, runtime dependencies, private acceptance and public
+release qualification. ROMs and generated GUI reports stay local; security tests
+run on GitHub only.
 
 Open a project directly, optionally at a document:
 
 ```powershell
-build\win-amd64\retrolarium-studio.exe path\to\flicky-ue.rlj --document levels/round-01
+build\win-amd64\x64\package\RetrolariumStudio\retrolarium-studio.exe path\to\flicky-ue.rlj --document levels/round-01
 ```
 
 A Flicky test project is created with the kit (it only reads the source checkout
@@ -125,7 +114,7 @@ The studio and the gallery (`--gallery`) can render themselves off screen, which
 is how the look is checked without opening a window:
 
 ```powershell
-build\win-amd64\retrolarium-studio.exe --theme light --size 1600x2700 --screenshot gallery.png
+build\win-amd64\x64\package\RetrolariumStudio\retrolarium-studio.exe --theme light --size 1600x2700 --screenshot gallery.png
 ```
 
 `Ctrl+Shift+L` or View → Toggle theme switches the theme at runtime.
