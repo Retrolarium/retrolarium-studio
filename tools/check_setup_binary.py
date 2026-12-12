@@ -1,4 +1,4 @@
-"""Verify the standalone x64 installer's pre-main DLL search policy in the PE file."""
+"""Verify the standalone Windows installer's pre-main DLL search policy in the PE file."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ MINIMUM_LOAD_CONFIG = 160  # Through CodeIntegrity; the legacy 112-byte prefix i
 
 
 def dependent_load_flags(data: bytes) -> int:
-    """Read IMAGE_LOAD_CONFIG_DIRECTORY64 without executing the candidate."""
+    """Read the architecture-specific IMAGE_LOAD_CONFIG_DIRECTORY without executing the candidate."""
     try:
         if data[:2] != b"MZ":
             raise ValueError("not a PE file")
@@ -20,12 +20,17 @@ def dependent_load_flags(data: bytes) -> int:
         machine, sections = struct.unpack_from("<HH", data, pe + 4)
         optional_size = struct.unpack_from("<H", data, pe + 20)[0]
         optional = pe + 24
-        if machine != 0x8664 or struct.unpack_from("<H", data, optional)[0] != 0x20B:
-            raise ValueError("not an x64 PE32+ image")
-        if optional_size < 112 + 11 * 8 or struct.unpack_from("<I", data, optional + 108)[0] < 11:
+        magic = struct.unpack_from("<H", data, optional)[0]
+        if machine == 0x8664 and magic == 0x20B:
+            directory, count, minimum, flags_offset = 112, 108, MINIMUM_LOAD_CONFIG, 78
+        elif machine == 0x14C and magic == 0x10B:
+            directory, count, minimum, flags_offset = 96, 92, 104, 54
+        else:
+            raise ValueError("not an x86 or x64 Windows image")
+        if optional_size < directory + 11 * 8 or struct.unpack_from("<I", data, optional + count)[0] < 11:
             raise ValueError("no PE load-config directory")
-        rva, size = struct.unpack_from("<II", data, optional + 112 + 10 * 8)
-        if not rva or size < MINIMUM_LOAD_CONFIG:
+        rva, size = struct.unpack_from("<II", data, optional + directory + 10 * 8)
+        if not rva or size < minimum:
             raise ValueError("no dependent-load flags")
         table = optional + optional_size
         for index in range(sections):
@@ -33,12 +38,12 @@ def dependent_load_flags(data: bytes) -> int:
             virtual_size, start, raw_size, raw = struct.unpack_from("<IIII", data, header + 8)
             if start <= rva < start + max(virtual_size, raw_size):
                 offset = rva - start
-                if offset + MINIMUM_LOAD_CONFIG > raw_size or raw + offset + MINIMUM_LOAD_CONFIG > len(data):
+                if offset + minimum > raw_size or raw + offset + minimum > len(data):
                     raise ValueError("truncated PE load config")
                 config = raw + offset
-                if struct.unpack_from("<I", data, config)[0] < MINIMUM_LOAD_CONFIG:
+                if struct.unpack_from("<I", data, config)[0] < minimum:
                     raise ValueError("short PE load config")
-                return struct.unpack_from("<H", data, config + 78)[0]
+                return struct.unpack_from("<H", data, config + flags_offset)[0]
         raise ValueError("unmapped PE load config")
     except struct.error as error:
         raise ValueError("truncated PE image") from error

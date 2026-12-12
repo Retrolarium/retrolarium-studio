@@ -61,6 +61,28 @@ refuse unrelated nonempty destinations, and uninstall only enumerated owned
 files. Unknown user files remain. This is the existing local NSIS acceptance
 contract, not an update to the styled public-release installer.
 
+## Styled installer candidate
+
+Add `--styled-installer --version 0.3.0-rc.4` to build the normal Qt setup UI
+with the LLVM toolchain for both architectures. A small CRT-free NSIS bootstrap
+extracts the Qt worker and its private `Retrolarium.Setup.CRT` assembly into a
+per-run temporary directory and forwards the command line. No separate VC++
+Redistributable installation is required. The installed uninstaller uses the
+same private assembly; it defers its two loaded runtime files until exit.
+
+The Linux build writes the existing `RETROLARIUM-PKG1` payload itself and checks
+all unpacked hashes with the independent release reader. It checks
+`DependentLoadFlags=0x800` on both PE stages and extracts the final bootstrap as
+data to verify its exact three-file inventory. No target EXE is executed during
+these steps. The ZIP and Qt worker carry the same application payload.
+
+For unattended positive deployment checks use
+`setup.exe --silent --install-dir C:\path\to\Studio` and
+`Uninstall.exe --uninstall --silent`. Normal invocation still opens the Qt UI.
+This mode uses the public application's installation identity, so use an
+isolated VM and installation folder for acceptance. Its SDK licensing/relinking
+review and actual-package acceptance remain required before publication.
+
 ## Compatibility patches
 
 `patches/yy-clang.patch` adapts compiler syntax and readonly initializer tables.

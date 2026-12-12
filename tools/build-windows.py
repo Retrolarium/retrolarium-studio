@@ -175,6 +175,8 @@ def command(arch, args, lock, images, provenance_path):
         "--provenance",
         "/provenance.json",
     ]
+    if args.styled_installer:
+        cmd.append("--styled-installer")
     return cmd
 
 
@@ -186,13 +188,14 @@ def main(argv=None):
     p.add_argument("--out", type=Path, default=ROOT / "build/windows-llvm")
     p.add_argument("--jobs", type=int, default=4, help="Compiler processes per architecture")
     p.add_argument("--version", default="0.3.0-local")
+    p.add_argument("--styled-installer", action="store_true", help="Use the Qt setup UI with a CRT-free bootstrap")
     p.add_argument(
         "--cache-prefix", default="retrolarium-windows-llvm", help="Name prefix for lock/image keyed Docker caches"
     )
     a = p.parse_args(argv)
     if a.jobs < 1 or a.jobs > 32:
         p.error("--jobs must be 1..32")
-    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,80}", a.version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", a.version):
         p.error("Invalid package version")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_.-]{0,60}", a.cache_prefix):
         p.error("Invalid cache prefix")

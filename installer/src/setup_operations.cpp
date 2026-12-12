@@ -14,6 +14,7 @@
 #include <string>
 
 #include <windows.h>
+#include <psapi.h>
 #include <objbase.h>
 #include <shellapi.h>
 #include <shlobj.h>
@@ -49,17 +50,39 @@ QString registryString(const QString& key, const QString& value) {
     DWORD size = sizeof(data);
     const std::wstring keyWide = key.toStdWString();
     const std::wstring valueWide = value.toStdWString();
-    if (RegGetValueW(HKEY_CURRENT_USER, keyWide.c_str(), value.isEmpty() ? nullptr : valueWide.c_str(), RRF_RT_REG_SZ,
-                     nullptr, data, &size) != ERROR_SUCCESS) {
+    HKEY handle = nullptr;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, keyWide.c_str(), 0, KEY_QUERY_VALUE, &handle) != ERROR_SUCCESS) return {};
+    DWORD type = 0;
+    const LONG result = RegQueryValueExW(handle, value.isEmpty() ? nullptr : valueWide.c_str(), nullptr, &type,
+                                         reinterpret_cast<BYTE*>(data), &size);
+    RegCloseKey(handle);
+    if (result != ERROR_SUCCESS || type != REG_SZ || size < sizeof(wchar_t) || size > sizeof(data) ||
+        size % sizeof(wchar_t) || data[size / sizeof(wchar_t) - 1] != L'\0')
         return {};
-    }
     return QString::fromWCharArray(data);
 }
 
-void deleteKey(const QString& key) {
-    RegDeleteTreeW(HKEY_CURRENT_USER, key.toStdWString().c_str());
-    RegDeleteKeyW(HKEY_CURRENT_USER, key.toStdWString().c_str());
+bool deleteSubkey(HKEY parent, const wchar_t* name, unsigned depth = 0) {
+    if (depth > 64) return false;
+    HKEY handle = nullptr;
+    const LONG opened = RegOpenKeyExW(parent, name, 0, KEY_ENUMERATE_SUB_KEYS | KEY_QUERY_VALUE | DELETE, &handle);
+    if (opened == ERROR_FILE_NOT_FOUND) return true;
+    if (opened != ERROR_SUCCESS) return false;
+    bool complete = true;
+    while (true) {
+        wchar_t child[256];
+        DWORD length = 256;
+        const LONG next = RegEnumKeyExW(handle, 0, child, &length, nullptr, nullptr, nullptr, nullptr);
+        if (next == ERROR_NO_MORE_ITEMS) break;
+        if (next != ERROR_SUCCESS || !deleteSubkey(handle, child, depth + 1)) {
+            complete = false;
+            break;
+        }
+    }
+    RegCloseKey(handle);
+    return complete && RegDeleteKeyW(parent, name) == ERROR_SUCCESS;
 }
+void deleteKey(const QString& key) { deleteSubkey(HKEY_CURRENT_USER, key.toStdWString().c_str()); }
 
 // Written through QSettings, which takes the full path.
 QString writable(const QString& key) { return QStringLiteral("HKEY_CURRENT_USER\\") + key; }
@@ -336,12 +359,20 @@ QStringList runningPrograms(const QString& directory) {
     if (Process32FirstW(snapshot, &entry)) {
         do {
             if (entry.th32ProcessID == self) continue;
-            const HANDLE process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID);
+            HANDLE process = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, entry.th32ProcessID);
+            if (!process) process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, entry.th32ProcessID);
             if (!process) continue;
             wchar_t image[MAX_PATH * 2] = {};
             DWORD length = MAX_PATH * 2;
-            if (QueryFullProcessImageNameW(process, 0, image, &length) &&
-                inside(QString::fromWCharArray(image, static_cast<int>(length)), directory)) {
+            using QueryImage = BOOL(WINAPI*)(HANDLE, DWORD, LPWSTR, PDWORD);
+            static const auto queryImage = reinterpret_cast<QueryImage>(
+                GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "QueryFullProcessImageNameW"));
+            bool named = queryImage && queryImage(process, 0, image, &length);
+            if (!named) {
+                length = GetModuleFileNameExW(process, nullptr, image, MAX_PATH * 2);
+                named = length > 0 && length < MAX_PATH * 2;
+            }
+            if (named && inside(QString::fromWCharArray(image, static_cast<int>(length)), directory)) {
                 const QString name = QString::fromWCharArray(entry.szExeFile);
                 if (!running.contains(name, Qt::CaseInsensitive)) running << name;
             }
@@ -503,6 +534,21 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
             progress(20 + i * 60 / qMax(1, entries.size()), rlTr("setup", "Removing %1").arg(entry.fileName()));
         }
         if (sameFile(entry.absoluteFilePath(), self)) continue;
+#ifdef RETROLARIUM_SETUP_PRIVATE_CRT
+        // The uninstaller's private runtime remains mapped until this process
+        // exits. Only its two owned files are deferred; unrelated files survive.
+        if (inside(self, directory) && listed(ours, entry.fileName()) &&
+            entry.fileName() == QLatin1String("Retrolarium.Setup.CRT") && entry.isDir() && !entry.isSymLink()) {
+            const QStringList runtimeFiles =
+                QDir(entry.absoluteFilePath())
+                    .entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
+            for (const QString& name : runtimeFiles) {
+                if (name != QLatin1String("msvcr100.dll") && name != QLatin1String("Retrolarium.Setup.CRT.manifest"))
+                    left << entry.fileName() + '/' + name;
+            }
+            continue;
+        }
+#endif
         if (!listed(ours, entry.fileName()) || !removeTree(entry.absoluteFilePath())) left << entry.fileName();
     }
     if (!left.isEmpty() && warning) {
@@ -574,11 +620,20 @@ bool scheduleSelfRemoval(const QString& self, const QString& directory, QString*
     }
     const QString selfReference = QLatin1Char('%') + QString::fromStdWString(selfVariable) + QLatin1Char('%');
     const QString directoryReference = QLatin1Char('%') + QString::fromStdWString(directoryVariable) + QLatin1Char('%');
+#ifdef RETROLARIUM_SETUP_PRIVATE_CRT
+    const QString runtimeReference = directoryReference + QStringLiteral("\\Retrolarium.Setup.CRT");
+    const QString afterExit = QStringLiteral(
+                                  "del /f /q \"%1\\msvcr100.dll\" \"%1\\Retrolarium.Setup.CRT.manifest\" >nul 2>nul & "
+                                  "if not exist \"%1\\msvcr100.dll\" (rmdir \"%1\" >nul 2>nul & "
+                                  "rmdir \"%2\" >nul 2>nul & exit /b 0)")
+                                  .arg(runtimeReference, directoryReference);
+#else
+    const QString afterExit = QStringLiteral("rmdir \"%1\" >nul 2>nul & exit /b 0").arg(directoryReference);
+#endif
     const QString command = QStringLiteral(
                                 "for /L %i in (1,1,120) do @(del /f /q \"%1\" >nul 2>nul & "
-                                "if not exist \"%1\" (rmdir \"%2\" >nul 2>nul & exit /b 0) & "
-                                "ping 127.0.0.1 -n 2 >nul)")
-                                .arg(selfReference, directoryReference);
+                                "if not exist \"%1\" (%2) & ping 127.0.0.1 -n 2 >nul)")
+                                .arg(selfReference, afterExit);
     const std::wstring parameters = QStringLiteral("/D /C \"%1\"").arg(command).toStdWString();
     const std::wstring program = shell.toStdWString();
     // Not the uninstaller's directory as the working one: Windows would not

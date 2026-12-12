@@ -7,6 +7,11 @@ project(
     LANGUAGES CXX
 )
 
+# Release candidates keep the project version while identifying every binary.
+set(RETROLARIUM_STUDIO_BUILD_VERSION "${PROJECT_VERSION}" CACHE STRING "Version shown by the built application")
+if(NOT RETROLARIUM_STUDIO_BUILD_VERSION MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+(-[A-Za-z0-9.-]+)?$")
+    message(FATAL_ERROR "Invalid application build version")
+endif()
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -380,8 +385,8 @@ studio_add_test(tool_locator_test)
 add_executable(retrolarium-studio WIN32
     src/app/main.cpp
 )
-# The one place the version is set: project(VERSION) above.
-target_compile_definitions(retrolarium-studio PRIVATE RETROLARIUM_STUDIO_VERSION="${PROJECT_VERSION}")
+# The build version defaults to project(VERSION); RC builds can override it.
+target_compile_definitions(retrolarium-studio PRIVATE RETROLARIUM_STUDIO_VERSION="${RETROLARIUM_STUDIO_BUILD_VERSION}")
 if(APPLE)
     set_target_properties(retrolarium-studio PROPERTIES
         MACOSX_BUNDLE TRUE
@@ -442,7 +447,7 @@ if(RETROLARIUM_BUILD_GUI_REGRESSION)
         ${studio_qm}
         ${i18n_sources}
     )
-    target_compile_definitions(retrolarium-gui-regression PRIVATE RETROLARIUM_STUDIO_VERSION="${PROJECT_VERSION}")
+    target_compile_definitions(retrolarium-gui-regression PRIVATE RETROLARIUM_STUDIO_VERSION="${RETROLARIUM_STUDIO_BUILD_VERSION}")
     if(APPLE)
         set_target_properties(retrolarium-gui-regression PROPERTIES
             MACOSX_BUNDLE TRUE
@@ -490,7 +495,19 @@ endif()
 # installation, uninstalls it. tools/package-win.ps1 attaches the payload.
 option(RETROLARIUM_BUILD_SETUP "Build the standalone Windows installer" ON)
 if(WIN32 AND RETROLARIUM_BUILD_SETUP)
-    set(SETUP_MANIFEST "${CMAKE_CURRENT_SOURCE_DIR}/installer/win32/retrolarium-setup.manifest")
+    option(RETROLARIUM_SETUP_PRIVATE_CRT "Bind the LLVM setup worker to its packaged private CRT assembly" OFF)
+    set(SETUP_PRIVATE_CRT_DEPENDENCY "")
+    if(RETROLARIUM_SETUP_PRIVATE_CRT)
+        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(studio_setup_arch amd64)
+        else()
+            set(studio_setup_arch x86)
+        endif()
+        set(SETUP_PRIVATE_CRT_DEPENDENCY
+            "<dependency><dependentAssembly><assemblyIdentity type=\"win32\" name=\"Retrolarium.Setup.CRT\" version=\"1.0.0.0\" processorArchitecture=\"${studio_setup_arch}\"/></dependentAssembly></dependency>")
+    endif()
+    configure_file(installer/win32/retrolarium-setup.manifest.in ${CMAKE_CURRENT_BINARY_DIR}/retrolarium-setup.manifest @ONLY)
+    set(SETUP_MANIFEST "${CMAKE_CURRENT_BINARY_DIR}/retrolarium-setup.manifest")
     if(MSVC)
         # MSVC merges this additional manifest into its generated one. MinGW
         # embeds it through the .rc file; doing both duplicates resource 1.
@@ -515,17 +532,22 @@ if(WIN32 AND RETROLARIUM_BUILD_SETUP)
     if(MSVC)
         target_sources(retrolarium-setup PRIVATE ${SETUP_MANIFEST})
     endif()
+    if(RETROLARIUM_SETUP_PRIVATE_CRT)
+        target_compile_definitions(retrolarium-setup PRIVATE RETROLARIUM_SETUP_PRIVATE_CRT)
+    endif()
     target_include_directories(retrolarium-setup PRIVATE installer/src)
     target_compile_definitions(retrolarium-setup PRIVATE UNICODE _UNICODE _WIN32_WINNT=0x0601)
-    target_link_libraries(retrolarium-setup PRIVATE studio_ui advapi32 ole32 shell32 uuid)
+    target_link_libraries(retrolarium-setup PRIVATE studio_ui advapi32 ole32 shell32 uuid psapi)
     # GNU ld has no --dependent-load-flag option. Supply the PE load config
     # directly for the static MinGW installer; the build verifies the EXE.
     if(MINGW)
-        if(NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
-            message(FATAL_ERROR "The standalone MinGW installer requires an x64 SDK")
+        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(studio_load_config_symbol _load_config_used)
+        else()
+            set(studio_load_config_symbol __load_config_used)
         endif()
         target_sources(retrolarium-setup PRIVATE installer/src/load_config.cpp)
-        target_link_options(retrolarium-setup PRIVATE "-Wl,--undefined,_load_config_used")
+        target_link_options(retrolarium-setup PRIVATE "-Wl,--undefined,${studio_load_config_symbol}")
         execute_process(COMMAND "${CMAKE_CXX_COMPILER}" -print-prog-name=ld
             OUTPUT_VARIABLE setup_linker OUTPUT_STRIP_TRAILING_WHITESPACE)
         execute_process(COMMAND "${setup_linker}" --version
@@ -563,7 +585,7 @@ if(WIN32 AND RETROLARIUM_BUILD_SETUP)
         target_link_options(setup_dll_guarded PRIVATE /DEPENDENTLOADFLAG:0x800)
     elseif(MINGW)
         target_sources(setup_dll_guarded PRIVATE installer/src/load_config.cpp)
-        target_link_options(setup_dll_guarded PRIVATE "-Wl,--undefined,_load_config_used")
+        target_link_options(setup_dll_guarded PRIVATE "-Wl,--undefined,${studio_load_config_symbol}")
         target_link_options(setup_version_canary PRIVATE -static)
     endif()
     install(TARGETS setup_version_canary setup_dll_control setup_dll_guarded

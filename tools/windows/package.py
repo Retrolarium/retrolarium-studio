@@ -28,6 +28,7 @@ def stage(
     build_root=Path("/build"),
     recipe=Path("/recipe"),
     inputs=Path("/inputs"),
+    styled=False,
 ):
     out = Path(out)
     root = out / "package"
@@ -199,6 +200,10 @@ def stage(
                 raise ValueError("Unresolved modern runtime imports: " + str(p) + ": " + str(bad))
             records[p.relative_to(app).as_posix()] = entry
     (out / "pe-inventory.json").write_text(json.dumps(records, indent=2) + "\n")
+    if styled:
+        from styled_installer import stage_runtime
+
+        stage_runtime(app, out / "crt/msvcr100.dll", arch)
     inventory = {p.relative_to(app).as_posix(): sha256(p) for p in sorted(app.rglob("*")) if p.is_file()}
     (out / "package-inventory.json").write_text(json.dumps(inventory, indent=2) + "\n")
     return app, inventory

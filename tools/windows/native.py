@@ -6,7 +6,7 @@ from pathlib import Path
 from msvc import run
 
 
-def build(arch, jobs, gui=True):
+def build(arch, jobs, gui=True, version="0.3.0-local"):
     out = Path("/out/native")
     out.mkdir(exist_ok=True)
     sdk = "i386" if arch == "x86" else "amd64"
@@ -23,13 +23,16 @@ def build(arch, jobs, gui=True):
         "-DCMAKE_PREFIX_PATH=/opt/qt5-win-" + sdk + "-llvm",
         "-DBUILD_TESTING=OFF",
         "-DRETROLARIUM_CORE_BUILD_TESTS=OFF",
-        "-DRETROLARIUM_BUILD_SETUP=OFF",
+        "-DRETROLARIUM_BUILD_SETUP=ON",
+        "-DRETROLARIUM_SETUP_PRIVATE_CRT=ON",
+        "-DRETROLARIUM_STUDIO_BUILD_VERSION=" + version,
         "-DRETROLARIUM_BUILD_GUI_REGRESSION=" + ("ON" if gui else "OFF"),
     ]
     if arch == "x64":
         command += ["-DCMAKE_CXX_FLAGS=-D_WIN32_WINNT=0x0601 -DWINVER=0x0601"]
     run(*command)
     names = ["retrolarium-studio", "retrolarium-flicky-level-writer", "retrolarium-ymfm-renderer", "rlcore"]
+    names += ["retrolarium-setup"]
     if gui:
         names += ["retrolarium-gui-regression"]
     run("cmake", "--build", out, "--target", *names, "--parallel", jobs)

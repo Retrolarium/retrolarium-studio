@@ -10,6 +10,10 @@
 #include "installer_package.hpp"
 #include "sdk/languages.hpp"
 #include "setup_window.hpp"
+#include "setup_operations.hpp"
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include "theme/brand.hpp"
 #include "theme/theme.hpp"
 #include "theme/typography.hpp"
@@ -36,6 +40,16 @@ int main(int argc, char* argv[]) {
         LocalFree(wide);
     }
 
+    if (arguments.contains(QStringLiteral("--runtime-info"))) {
+        QCoreApplication app(argc, argv);
+        wchar_t modulePath[32768] = {};
+        const HMODULE module = GetModuleHandleW(L"msvcr100.dll");
+        const DWORD length = module ? GetModuleFileNameW(module, modulePath, 32768) : 0;
+        QJsonObject info{{QStringLiteral("private_crt"), QString::fromWCharArray(modulePath, int(length))}};
+        QTextStream(stdout) << QJsonDocument(info).toJson(QJsonDocument::Compact) << '\n';
+        return 0;
+    }
+
     const int create = arguments.indexOf(QStringLiteral("--create-package"));
     if (create >= 0) {
         QCoreApplication app(argc, argv);
@@ -58,6 +72,42 @@ int main(int argc, char* argv[]) {
             return 4;
         }
         return 0;
+    }
+
+    // Deployment and positive package acceptance use the same operations as
+    // the GUI. Silence is explicit; user data is always retained in this mode.
+    if (arguments.contains(QStringLiteral("--silent"))) {
+        QCoreApplication app(argc, argv);
+        QCoreApplication::setApplicationName(QStringLiteral("Retrolarium Studio Setup"));
+        QCoreApplication::setOrganizationName(QStringLiteral("Retrolarium"));
+        rl::setup::Request request;
+        request.packagePath = QCoreApplication::applicationFilePath();
+        const bool remove = arguments.contains(QStringLiteral("--uninstall"));
+        const int folder = arguments.indexOf(QStringLiteral("--install-dir"));
+        if (!remove && (folder < 0 || folder + 1 >= arguments.size())) {
+            QTextStream(stderr) << "Silent installation requires --install-dir <directory>.\n";
+            return 2;
+        }
+        request.installDirectory = remove ? QCoreApplication::applicationDirPath() : arguments.at(folder + 1);
+        if (!QFileInfo(request.installDirectory).isAbsolute() ||
+            !rl::setup::runningPrograms(request.installDirectory).isEmpty()) {
+            QTextStream(stderr) << "Choose an absolute installation directory and close its running programs.\n";
+            return 2;
+        }
+        QString error, warning;
+        const rl::setup::Progress progress = [](int, const QString&) {};
+        bool ok;
+        if (remove) {
+            request.mode = rl::setup::Mode::Uninstall;
+            ok = rl::setup::uninstall(request, progress, &error, &warning);
+            if (ok) ok = rl::setup::scheduleSelfRemoval(request.packagePath, request.installDirectory, &error);
+        } else {
+            ok = rl::setup::InstallerPackage::read(request.packagePath, &request.manifest, &error) &&
+                 rl::setup::install(request, progress, &error);
+        }
+        if (!warning.isEmpty()) QTextStream(stderr) << warning << '\n';
+        if (!ok) QTextStream(stderr) << error << '\n';
+        return ok ? 0 : 1;
     }
 
     QApplication::setAttribute(Qt::AA_EnableHighDpiScaling);

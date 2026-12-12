@@ -14,6 +14,7 @@ def main():
     p.add_argument("--jobs", type=int, default=4)
     p.add_argument("--version", required=True)
     p.add_argument("--provenance", type=Path, required=True)
+    p.add_argument("--styled-installer", action="store_true")
     a = p.parse_args()
     os.environ["PATH"] = "/opt/llvm-21/bin:" + os.environ["PATH"]
     os.environ["GIT_CONFIG_COUNT"] = "1"
@@ -26,7 +27,7 @@ def main():
     yy_dll = yy(Compiler(a.arch, a.jobs), Path("/out/runtime"))
     from native import build as native
 
-    native(a.arch, a.jobs)
+    native(a.arch, a.jobs, version=a.version)
     from host_python import build as host
 
     host(a.jobs)
@@ -48,8 +49,13 @@ def main():
     setup(a.arch, a.jobs)
     from package import stage, installer
 
-    app, inventory = stage(a.arch, json.loads(a.provenance.read_text()))
-    files = installer(a.arch, app, inventory, a.version)
+    app, inventory = stage(a.arch, json.loads(a.provenance.read_text()), styled=a.styled_installer)
+    if a.styled_installer:
+        from styled_installer import build as styled
+
+        files = styled(a.arch, app, inventory, a.version, json.loads(Path("/out/native/artifacts.json").read_text()))
+    else:
+        files = installer(a.arch, app, inventory, a.version)
     Path("/out/success.json").write_text(
         json.dumps(
             {"status": "BUILT", "architecture": a.arch, "files": [str(f.relative_to(Path("/out"))) for f in files]},

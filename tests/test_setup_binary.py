@@ -65,3 +65,33 @@ class SetupBinaryTests(unittest.TestCase):
         struct.pack_into("<I", data, 512, 112)
         with self.assertRaises(ValueError):
             binary.dependent_load_flags(data)
+
+
+class SetupBinaryX86Tests(unittest.TestCase):
+    def image(self, flags=0x800, size=104):
+        data = bytearray(1024)
+        data[:2] = b"MZ"
+        struct.pack_into("<I", data, 0x3C, 0x80)
+        data[0x80:0x84] = b"PE\0\0"
+        struct.pack_into("<HH", data, 0x84, 0x14C, 1)
+        struct.pack_into("<H", data, 0x94, 224)
+        struct.pack_into("<H", data, 0x98, 0x10B)
+        struct.pack_into("<I", data, 0x98 + 92, 16)
+        struct.pack_into("<II", data, 0x98 + 96 + 80, 0x1000, size)
+        struct.pack_into("<IIII", data, 0x98 + 224 + 8, size, 0x1000, 512, 512)
+        struct.pack_into("<I", data, 512, size)
+        struct.pack_into("<H", data, 512 + 54, flags)
+        return data
+
+    def test_reads_x86_code_integrity_directory(self):
+        self.assertEqual(0x800, binary.dependent_load_flags(self.image()))
+
+    def test_short_x86_prefix_and_incorrect_policy_are_not_release_ready(self):
+        for size in [56, 64, 72, 92, 100]:
+            with self.subTest(size=size), self.assertRaises(ValueError):
+                binary.dependent_load_flags(self.image(size=size))
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "setup.exe"
+            path.write_bytes(self.image(flags=0))
+            with self.assertRaisesRegex(ValueError, "expected 0x800"):
+                binary.check(path)

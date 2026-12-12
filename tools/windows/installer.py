@@ -35,7 +35,7 @@ def build(arch, jobs):
         text = path.read_text()
         if 'extern "C"' not in text:
             path.write_text('#ifdef __cplusplus\nextern "C" {\n#endif\n' + text + "\n#ifdef __cplusplus\n}\n#endif\n")
-    tools = B / "nsis-llvm-tools"
+    tools = B / "nsis-llvm-setup-tools"
     tools.mkdir(exist_ok=True)
     from runtime import unzip
 
@@ -61,6 +61,18 @@ def build(arch, jobs):
     run("cmake", "--build", B / "zlib-host", "--parallel", jobs)
     run("cmake", "--install", B / "zlib-host")
     triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
+    # Both the bootstrap and the Qt worker carry the loader policy. Compile
+    # its freestanding data with LLVM and add it only when linking target stubs.
+    load_config = tools / "load_config.o"
+    run(
+        Path("/opt/llvm-runtime-xp/bin") / (triple + "-clang++"),
+        "-std=c++17",
+        "-c",
+        "/source/retrolarium-studio/installer/src/load_config.cpp",
+        "-o",
+        load_config,
+    )
+    symbol = "__load_config_used" if arch == "x86" else "_load_config_used"
     for name, target in [("gcc", triple + "-clang"), ("g++", triple + "-clang++"), ("windres", triple + "-windres")]:
         path = tools / ("llvm-" + name)
         sdk_tool = Path("/opt/llvm-runtime-xp/bin") / target
@@ -73,6 +85,13 @@ def build(arch, jobs):
             for value in ["/opt/sysroot-xp/lib/tls-lld.o", "-lmsvcr100", "-lpsapi"]:
                 text = text.replace(value, "")
             text = text.replace(" -static ", " -ffreestanding -fno-builtin -static ")
+            insert = (
+                'case " $* " in\n'
+                '  *" -c "*|*" -E "*|*" -S "*) ;;\n'
+                '  *) set -- "$@" ' + str(load_config) + " -Wl,--undefined=" + symbol + " ;;\n"
+                "esac\n"
+            )
+            text = text.replace("exec ", insert + "exec ", 1)
             path.write_text(text)
         path.chmod(0o755)
     for name, target in [("ar", "llvm-ar"), ("ranlib", "llvm-ranlib"), ("as", "clang")]:

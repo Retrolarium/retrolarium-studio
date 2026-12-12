@@ -19,11 +19,11 @@ BEGIN
         BEGIN
             VALUE "CompanyName",      "Retrolarium"
             VALUE "FileDescription",  "Retrolarium Studio Setup"
-            VALUE "FileVersion",      "@PROJECT_VERSION@"
+            VALUE "FileVersion",      "@RETROLARIUM_STUDIO_BUILD_VERSION@"
             VALUE "InternalName",     "retrolarium-setup"
             VALUE "OriginalFilename", "retrolarium-setup.exe"
             VALUE "ProductName",      "Retrolarium Studio"
-            VALUE "ProductVersion",   "@PROJECT_VERSION@"
+            VALUE "ProductVersion",   "@RETROLARIUM_STUDIO_BUILD_VERSION@"
         END
     END
     BLOCK "VarFileInfo"
