@@ -115,3 +115,11 @@ review; it does not inherit the reviewed GCC SDK image's approval.
 `BUILD-INFO.json` records this explicitly. Do not feed these NSIS packages to
 the older styled installer's release verifier or bypass that verifier's checks.
 No publish, push or tag operation exists in this command.
+
+The four-platform release path is documented in
+[Preparing a release](../../docs/developing.md#four-platform-llvm-release-set).
+It inspects the actual artifacts and independently checks the repository's
+per-SDK qualification record. Both x86 and amd64 VC100 runtimes and the xwin
+static CRT inputs are part of the Windows review. A matching DLL hash or a
+passing GUI test is not a redistribution approval. Keep pending markers until
+the corresponding evidence is complete; do not bypass the legacy verifier.

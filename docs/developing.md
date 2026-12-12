@@ -107,7 +107,68 @@ The setup program:
   that again, together with the kit's unpacked assemblers. Your games in
   `Documents\Retrolarium` stay unless you ask.
 
-## Preparing a release
+## Four-platform LLVM release set
+
+Keep all four targets: Windows x86 (XP SP3+), Windows x64 (7 SP1+), Linux x64
+and macOS x64. Successful private acceptance does not itself qualify their SDKs
+or runtime dependencies for public redistribution.
+
+Place the actual deliverables in one output folder, using these names:
+
+| Target      | Files                                                                                              |
+| ----------- | -------------------------------------------------------------------------------------------------- |
+| Windows x86 | `RetrolariumStudio-<version>-windows-x86.zip`, `RetrolariumStudio-<version>-windows-x86-setup.exe` |
+| Windows x64 | `RetrolariumStudio-<version>-windows-x64.zip`, `RetrolariumStudio-<version>-windows-x64-setup.exe` |
+| Linux x64   | `RetrolariumStudio-<version>-linux-amd64.deb`                                                      |
+| macOS x64   | `RetrolariumStudio-<version>-macos-x86_64.pkg`                                                     |
+
+From clean coordinated Studio, Core and Kit checkouts:
+
+```sh
+python3 tools/release.py matrix build/release --version 0.3.0
+python3 tools/release.py notes build/release --sevenzip 7zz
+```
+
+`matrix` reads the real ZIP, Debian ar/tar and flat macOS xar/gzip/odc-cpio
+payloads without installing or executing them. It checks private-data guards,
+the selected Kit host, payload/source hashes and internal symlinks. It writes
+`release-manifest.json`, binding all six artifacts, full payload inventories,
+source identities and SDK images. This inspection is also allowed for private
+RCs; it does not approve their publication. The parser accepts the component
+package produced by `pkgbuild`, not arbitrary product installers or scripts.
+
+`notes` requires explicit package qualification and the independent per-target
+record in [release-qualification.json](../packaging/release-qualification.json).
+The [review evidence guide](../packaging/reviews/README.md) describes the
+source, notice, CRT and relinking material needed for that record. Pending
+reviews are publication refusals. Do not edit an RC's marker to make it
+publishable or remove targets to evade a pending review; build a newly qualified
+package after the review is actually complete. The current records deliberately
+remain pending where evidence is missing.
+
+The verifier re-reads the artifacts, requires clean matching source pins and
+exact license texts, and uses 7-Zip only as a data reader for the Windows
+bootstrap. Its three extracted members must be the worker and private CRT
+assembly. Both PE loader configurations are checked; every compressed worker
+file must match the portable ZIP. The application, helpers, Python, Kit and MAME
+must be present. No target binary is executed. There is no qualification bypass.
+
+After verification, upload the six deliverables and `SHA256SUMS.txt`; use
+`release-notes.md` as the release description. The generated manifest, build
+logs, ROMs and GUI reports stay out of public release assets and Git. Set the
+CHANGELOG's final date only when selecting the actual release, update Kit/Core
+pins first, and create tags only after CI and package acceptance pass.
+
+Security/ACL/race/negative-input checks and broad suites containing them run on
+GitHub only. Local real-ROM GUI acceptance remains separate and private.
+
+## Legacy Windows x64 release path
+
+The existing PowerShell/GCC path below remains available with its original
+checks. It is not the producer or verifier of the four LLVM packages above. It
+also explicitly refuses any supplied `BUILD-INFO.json` marking an artifact as
+local or unqualified. Historical packages without that file retain their
+existing native provenance and attribution checks.
 
 Use clean Studio, Kit and Core checkouts. The native build records their source
 identity and hashes of the app, installer and helpers in

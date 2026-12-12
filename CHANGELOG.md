@@ -4,7 +4,24 @@ What each Retrolarium Studio release brings. `tools/release.py notes` takes the
 section of the version it packages for the release description; add it before
 packaging a release.
 
-## 0.3.0 — 2026-12-09
+## 0.3.0 — Unreleased
+
+- Build Windows x86 (XP SP3+) and x64 (7 SP1+) together through Linux LLVM,
+  including Python/SSL, assemblers, MAME and the styled Qt installer. Keep
+  per-target source identities, notices and pending SDK qualification explicit.
+
+- Embed macOS MAME Playtest through a bounded frame bridge, with keyboard,
+  Pause/Resume and Stop inside Studio. Build its patched MAME and SDL from
+  pinned sources through the Longreach Qt SDK.
+
+- Keep packaged Kit imports available to isolated Python. Verify complete MAME
+  frames and rebuilt controls in GUI acceptance, and allow bounded source
+  preparation time when reopening Alien Soldier.
+
+- Prepare and verify one four-platform release set from the actual Windows
+  archives/installers, Linux Debian package and macOS component package. Reject
+  local acceptance markers explicitly and require independent per-SDK review
+  evidence before public release notes. Preserve the legacy release checks.
 
 - Package only the selected Windows x64 Kit payloads and corresponding sources.
   Retain Windows x64, Windows x86 XP/Win7, Linux x64 and macOS x64 as planned
