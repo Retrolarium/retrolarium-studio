@@ -1,0 +1,39 @@
+{
+  "schema": "retrolarium.release-qualification",
+  "schema_version": 1,
+  "targets": {
+    "windows-x86": {
+      "status": "pending",
+      "sdk_image": null,
+      "evidence": [],
+      "remaining": [
+        "Exact LLVM SDK attribution and relinking materials",
+        "Microsoft VC100 and static CRT redistribution basis"
+      ]
+    },
+    "windows-x64": {
+      "status": "pending",
+      "sdk_image": null,
+      "evidence": [],
+      "remaining": [
+        "Exact LLVM SDK attribution and relinking materials",
+        "Microsoft VC100 amd64 and static CRT redistribution basis"
+      ]
+    },
+    "linux-amd64": {
+      "status": "pending",
+      "sdk_image": null,
+      "evidence": [],
+      "remaining": [
+        "Exact LLVM SDK attribution and relinking materials",
+        "Static assembler runtime redistribution review"
+      ]
+    },
+    "macos-x86_64": {
+      "status": "pending",
+      "sdk_image": null,
+      "evidence": [],
+      "remaining": ["Exact LLVM SDK attribution and relinking materials", "Minimum deployment OS acceptance"]
+    }
+  }
+}

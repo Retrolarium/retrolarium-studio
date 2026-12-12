@@ -49,7 +49,10 @@ REQUIRED_LICENSES = (
 def git(root: Path, *args: str) -> bytes:
     return subprocess.run(
         ["git", "--no-optional-locks", "-C", str(root), *args],
-        env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
+        env={
+            **{key: value for key, value in os.environ.items() if not key.startswith("GIT_")},
+            "GIT_OPTIONAL_LOCKS": "0",
+        },
         check=True,
         capture_output=True,
     ).stdout
@@ -103,6 +106,27 @@ def verify_kit_ref(allow_mismatch: bool = False) -> str:
 
 def qt_notices() -> dict:
     return json.loads((STUDIO / "resources/licenses/qt-3rdparty/manifest.json").read_text(encoding="utf-8"))
+
+
+def require_release_qualified(info: object) -> None:
+    """An acceptance marker is a publication refusal, regardless of packaging format."""
+    if not isinstance(info, dict):
+        raise ValueError("BUILD-INFO.json must contain an object")
+    for key in ("release_qualified", "public_release_qualified"):
+        if key in info and not isinstance(info[key], bool):
+            raise ValueError(f"BUILD-INFO.json {key} must be a boolean")
+        if info.get(key) is False:
+            raise ValueError("local acceptance package; not qualified for public release")
+    if info.get("local_only") or info.get("qualification_pending"):
+        raise ValueError("local acceptance package; not qualified for public release")
+
+
+def verify_archive_qualification(bundle: zipfile.ZipFile, prefix: str) -> None:
+    try:
+        raw = bundle.read(prefix + "BUILD-INFO.json")
+    except KeyError:
+        return  # Historical packages use the existing native-build.json contract.
+    require_release_qualified(json.loads(raw))
 
 
 def package_notices(package: Path, version: str) -> None:
@@ -159,6 +183,7 @@ def package_notices(package: Path, version: str) -> None:
 
 
 def verify_package_notices(bundle: zipfile.ZipFile, prefix: str, version: str) -> None:
+    verify_archive_qualification(bundle, prefix)
     try:
         text = bundle.read(prefix + "README.txt").decode("utf-8-sig")
         if not text.splitlines() or text.splitlines()[0] != f"Retrolarium Studio {version}":
@@ -261,6 +286,9 @@ def private_game_data(name: str, data: bytes | None = None) -> bool:
 def write_zip(package: Path, output: Path) -> None:
     """The package folder as a ZIP under its own name, reproducibly: sorted
     entries, '/' separators and one fixed time. Empty folders are kept."""
+    info = package / "BUILD-INFO.json"
+    if info.exists():
+        require_release_qualified(json.loads(info.read_text(encoding="utf-8")))
     entries = []
     for path in package.rglob("*"):
         relative = path.relative_to(package).as_posix()
@@ -411,6 +439,7 @@ def release_notes(out: Path) -> None:
     setup = out / f"{name}-setup.exe"
     prefix = "RetrolariumStudio/"
     with zipfile.ZipFile(archive) as bundle:
+        verify_archive_qualification(bundle, prefix)
         names = bundle.namelist()
         # ZipInfo.filename is normalized on Windows; orig_filename retains
         # the separators actually stored in the archive.
@@ -493,6 +522,10 @@ def main() -> int:
     archive.add_argument("output", type=Path)
     notes = sub.add_parser("notes")
     notes.add_argument("out", type=Path)
+    notes.add_argument("--sevenzip", default="7zz", help="7-Zip data reader for the styled LLVM bootstrap")
+    matrix = sub.add_parser("matrix", help="inspect all four candidate packages without approving publication")
+    matrix.add_argument("out", type=Path)
+    matrix.add_argument("--version", required=True)
     core_ref = sub.add_parser("verify-core-ref")
     core_ref.add_argument("--allow-mismatch", action="store_true")
     kit_ref = sub.add_parser("verify-kit-ref")
@@ -518,8 +551,17 @@ def main() -> int:
             verify_kit_ref(args.allow_mismatch)
         elif args.command == "package-notices":
             package_notices(args.package, args.version)
+        elif args.command == "matrix":
+            import release_matrix
+
+            release_matrix.prepare(args.out, args.version)
         else:
-            release_notes(args.out)
+            if (args.out / "release-manifest.json").exists():
+                import release_matrix
+
+                release_matrix.notes(args.out, args.sevenzip)
+            else:
+                release_notes(args.out)
     except (OSError, ValueError, KeyError, TypeError, zlib.error, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"{exc}\n")
     return 0

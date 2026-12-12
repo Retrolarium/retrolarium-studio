@@ -1,0 +1,204 @@
+"""Synthetic package contracts; refusal cases run in GitHub CI only."""
+
+import gzip
+import io
+import json
+from pathlib import Path
+import stat
+import struct
+import sys
+import tarfile
+import tempfile
+import unittest
+from unittest import mock
+import zipfile
+import zlib
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import release
+import release_matrix as matrix
+
+
+def ar_member(name, data):
+    header = f"{name + '/':<16}{0:<12}{0:<6}{0:<6}{'100644':<8}{len(data):<10}`\n".encode()
+    return header + data + (b"\n" if len(data) % 2 else b"")
+
+
+def cpio_file(name, data, inode):
+    name = name.encode() + b"\0"
+    return (
+        f"070707{0:06o}{inode:06o}{stat.S_IFREG | 0o644:06o}{0:06o}{0:06o}{1:06o}{0:06o}{0:011o}{len(name):06o}{len(data):011o}".encode()
+        + name
+        + data
+    )
+
+
+def write_package(path, target, files):
+    if target.startswith("windows-"):
+        with zipfile.ZipFile(path, "w") as archive:
+            for name, data in files.items():
+                archive.writestr(name, data)
+    elif target == "linux-amd64":
+        stream = io.BytesIO()
+        with tarfile.open(fileobj=stream, mode="w:gz") as archive:
+            for name, data in files.items():
+                entry = tarfile.TarInfo(name)
+                entry.size = len(data)
+                archive.addfile(entry, io.BytesIO(data))
+        path.write_bytes(
+            b"!<arch>\n" + ar_member("debian-binary", b"2.0\n") + ar_member("data.tar.gz", stream.getvalue())
+        )
+    else:
+        cpio = b"".join(cpio_file(name, data, i) for i, (name, data) in enumerate(files.items(), 1))
+        payload = gzip.compress(cpio + cpio_file("TRAILER!!!", b"", len(files) + 1))
+        toc = f'<xar><toc><file><name>Payload</name><data><offset>0</offset><length>{len(payload)}</length><archived-checksum style="sha256">{matrix.sha(payload)}</archived-checksum></data></file></toc></xar>'.encode()
+        compressed = zlib.compress(toc)
+        path.write_bytes(struct.pack(">4sHHQQI", b"xar!", 28, 1, len(compressed), len(toc), 0) + compressed + payload)
+
+
+class MatrixFixture(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.info = {
+            "version": "0.3.0",
+            "base_commits": {"studio": "1" * 40, "core": "2" * 40, "kit": "3" * 40},
+            "qt_sdk_image": "sha256:" + "4" * 64,
+            "source_changes": {"studio": "", "core": "", "kit": ""},
+            "release_qualified": True,
+        }
+
+    def package(self, target, info=None):
+        base = {
+            "linux-amd64": "opt/retrolarium-studio/",
+            "macos-x86_64": "Retrolarium Studio.app/Contents/Resources/",
+        }.get(target, "RetrolariumStudio/")
+        host, suffix = matrix.TARGETS[target]
+        payload = f"payloads/{host}/synthetic/assembler"
+        toolchain = {
+            "components": {
+                "synthetic": {
+                    "hosts": {
+                        host: {"files": [{"package_path": payload, "sha256": matrix.sha(b"synthetic assembler")}]}
+                    }
+                }
+            }
+        }
+        files = {
+            base + "BUILD-INFO.json": json.dumps(self.info if info is None else info).encode(),
+            base + "kit/retrolarium_kit/core/toolchains/manifest.json": json.dumps(toolchain).encode(),
+            base + "kit/retrolarium_kit/core/toolchains/" + payload: b"synthetic assembler",
+            base + "licenses/synthetic.txt": b"synthetic notice",
+            base + "LICENSE.txt": b"synthetic license",
+            base + "THIRD-PARTY.txt": b"synthetic attribution",
+        }
+        path = self.root / ("RetrolariumStudio-0.3.0-" + target + suffix)
+        write_package(path, target, files)
+        if target.startswith("windows-"):
+            (self.root / ("RetrolariumStudio-0.3.0-" + target + "-setup.exe")).write_bytes(b"synthetic setup")
+        return path, files
+
+
+class PositiveMatrixTests(MatrixFixture):
+    def test_reads_all_four_package_formats_without_execution(self):
+        for target in matrix.TARGETS:
+            with self.subTest(target=target):
+                path, files = self.package(target)
+                actual = matrix.inspect_package(path, target)
+                self.assertEqual(actual["files"], {name: matrix.sha(data) for name, data in files.items()})
+
+    def test_qualified_matrix_notes_cover_six_actual_assets(self):
+        for target in matrix.TARGETS:
+            self.package(target)
+        matrix.prepare(self.root, "0.3.0")
+        studio = self.root / "checkout"
+        (studio / "resources/licenses").mkdir(parents=True)
+        (studio / "resources/licenses/synthetic.txt").write_bytes(b"synthetic notice")
+        (studio / "LICENSE").write_bytes(b"synthetic license")
+        (studio / "THIRD-PARTY.md").write_bytes(b"synthetic attribution")
+        (studio / "CHANGELOG.md").write_text("## 0.3.0\n\nSynthetic release.\n")
+        (studio / "CMakeLists.txt").write_text("project(retrolarium VERSION 0.3.0)")
+        evidence = studio / "packaging/reviews/synthetic.md"
+        evidence.parent.mkdir(parents=True)
+        evidence.write_bytes(b"synthetic review")
+        review = {
+            "status": "reviewed",
+            "sdk_image": self.info["qt_sdk_image"],
+            "evidence": [{"path": "packaging/reviews/synthetic.md", "sha256": matrix.sha(evidence.read_bytes())}],
+        }
+        (studio / "packaging/release-qualification.json").write_text(
+            json.dumps(
+                {
+                    "schema": "retrolarium.release-qualification",
+                    "schema_version": 1,
+                    "targets": {target: review for target in matrix.TARGETS},
+                }
+            )
+        )
+        sources = {"Studio": {"commit": "1" * 40, "changes": None}, "Core": {"commit": "2" * 40, "changes": None}}
+        with (
+            mock.patch.object(release, "STUDIO", studio),
+            mock.patch.object(release, "verify_core_ref"),
+            mock.patch.object(release, "verify_kit_ref", return_value="3" * 40),
+            mock.patch.object(release, "sources", return_value=sources),
+            mock.patch.object(release, "git", return_value=b""),
+            mock.patch.object(matrix, "verify_runtime_contract"),
+            mock.patch.object(matrix, "verify_windows_installer") as installer,
+        ):
+            matrix.notes(self.root)
+        self.assertEqual(installer.call_count, 2)
+        self.assertEqual(len((self.root / "SHA256SUMS.txt").read_text().splitlines()), 6)
+        self.assertIn("macOS x64", (self.root / "release-notes.md").read_text())
+
+
+class PublicationRefusalTests(MatrixFixture):
+    # Do not run these rejection/guard cases locally; ordinary CI discovers them.
+    def test_both_acceptance_marker_names_refuse_publication(self):
+        for key in ["release_qualified", "public_release_qualified"]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "not qualified"):
+                release.require_release_qualified({key: False})
+
+    def test_marker_types_and_pending_review_cannot_approve_a_package(self):
+        for info in [{"release_qualified": "true"}, {"local_only": True}, {"qualification_pending": ["SDK"]}]:
+            with self.subTest(info=info), self.assertRaises(ValueError):
+                release.require_release_qualified(info)
+
+    def test_release_zip_refuses_local_package_before_writing(self):
+        folder = self.root / "package"
+        folder.mkdir()
+        (folder / "BUILD-INFO.json").write_text('{"release_qualified":false}')
+        with self.assertRaisesRegex(ValueError, "not qualified"):
+            release.write_zip(folder, self.root / "release.zip")
+        self.assertFalse((self.root / "release.zip").exists())
+
+    def test_archive_qualification_refuses_marker_before_legacy_notices(self):
+        path, _ = self.package("windows-x64", {"release_qualified": False})
+        with zipfile.ZipFile(path) as archive, self.assertRaisesRegex(ValueError, "not qualified"):
+            release.verify_package_notices(archive, "RetrolariumStudio/", "0.3.0")
+
+    def test_package_marker_does_not_replace_repository_sdk_review(self):
+        path, _ = self.package("windows-x64")
+        package = matrix.inspect_package(path, "windows-x64")
+        with self.assertRaisesRegex(ValueError, "review is pending"):
+            matrix.verify_review("windows-x64", package)
+
+    def test_changed_kit_payload_is_not_an_inventory(self):
+        path, files = self.package("windows-x64")
+        name = next(name for name in files if "/payloads/" in name)
+        files[name] = b"changed synthetic assembler"
+        write_package(path, "windows-x64", files)
+        with self.assertRaisesRegex(ValueError, "payload differs"):
+            matrix.inspect_package(path, "windows-x64")
+
+    def test_path_escape_is_rejected_in_each_container(self):
+        for target in matrix.TARGETS:
+            path, files = self.package(target)
+            files["../outside"] = b"synthetic"
+            write_package(path, target, files)
+            with self.subTest(target=target), self.assertRaisesRegex(ValueError, "invalid package member"):
+                matrix.inspect_package(path, target)
+
+
+if __name__ == "__main__":
+    unittest.main()
