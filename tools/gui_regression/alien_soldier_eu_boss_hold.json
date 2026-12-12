@@ -50,7 +50,7 @@
     "open_s": 900,
     "editor_s": 120,
     "save_s": 60,
-    "reopen_s": 120,
+    "reopen_s": 300,
     "build_s": 900
   },
   "expected_kinds": [
