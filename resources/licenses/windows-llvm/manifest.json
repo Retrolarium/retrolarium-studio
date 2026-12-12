@@ -1,0 +1,33 @@
+{
+  "scope": "Additional notices for the existing LLVM Windows SDK runtime inputs, not an SDK release approval",
+  "sdk_crt_package": "mingw-w64 5.0.3-1; GCC MinGW runtime 7.3.0-11ubuntu1+20.2build1",
+  "components": [
+    {
+      "notice": "GCC-Runtime-Exception.txt",
+      "source_url": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-7.3.0/COPYING.RUNTIME",
+      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    {
+      "notice": "GCC-GPL-3.0.txt",
+      "source_url": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-7.3.0/COPYING3",
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "notice": "MinGW-w64-5.0.3-COPYING.txt",
+      "source_url": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/v5.0.3/COPYING",
+      "sha256": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f"
+    },
+    {
+      "notice": "MinGW-w64-5.0.3-AUTHORS.txt",
+      "source_url": "https://raw.githubusercontent.com/mingw-w64/mingw-w64/v5.0.3/AUTHORS",
+      "sha256": "ad347cb393fb19f7015dcec58bc18185d0267810b1b343727606575fb20254c6"
+    },
+    {
+      "notice": "GCC-stack-probe-notice.txt",
+      "source_url": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-7.3.0/libgcc/config/i386/cygwin.S",
+      "source_sha256": "078762a494f7120874c6ea88c79d129ab4becad0a76f5a9372cd342ffbcbfc64",
+      "sha256": "9d4d77733fb2cb865199ca301cb3ee26c3a390ffaa4496aa9329fa02ffd2753e",
+      "scope": "Copyright/license header only; the SDK links the prebuilt _chkstk_ms.o entry object"
+    }
+  ]
+}
