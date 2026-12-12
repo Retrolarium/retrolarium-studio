@@ -64,9 +64,10 @@ def stage(
     for name in filter(None, names):
         copy(core / name, app / "kit" / Path(name).relative_to("python"))
     copy(out / native["rlcore"]["path"], app / "kit/retrolarium_core/_core" / HOSTS[arch] / "rlcore.exe")
-    (app / "kit/rltool.py").write_text(
-        'from retrolarium_kit.cli import main\nif __name__ == "__main__": raise SystemExit(main())\n'
-    )
+    sys.path.insert(0, str(studio / "tools"))
+    from package_bootstrap import write_kit_entrypoint
+
+    write_kit_entrypoint(app / "kit")
     tools = app / "kit/retrolarium_kit/core/toolchains"
     manifest = json.loads((tools / "manifest.json").read_text())
     rebuilt = json.loads((out / "toolchains/build.json").read_text())
