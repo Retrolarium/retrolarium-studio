@@ -6,6 +6,7 @@ import stat
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -13,9 +14,105 @@ sys.path.insert(0, str(ROOT / "tools/build"))
 from build_targets import TARGETS, windows_target  # noqa: E402
 from posix_package import odc_payload  # noqa: E402
 from release_matrix import cpio_members  # noqa: E402
+from package_readme import write_readme  # noqa: E402
+from elf_requirements import versions, check  # noqa: E402
 
 
 class PositiveBuildTests(unittest.TestCase):
+    def test_package_readmes_use_the_target_requirements(self):
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory)
+            for target, profile in TARGETS.items():
+                info = {
+                    "version": "0.3.0",
+                    "base_commits": {name: "a" * 40 for name in ("studio", "kit", "core")},
+                    "qt_sdk_image": profile["sdk_image"],
+                }
+                write_readme(destination, info, target)
+                self.assertIn(profile["minimum_os"], (destination / "README.txt").read_text())
+
+    def test_elf_requirements_ignore_provided_symbol_versions(self):
+        requirements = versions(
+            "Version definition section: GLIBC_9.99\nVersion needs section: GLIBC_2.9 GLIBC_2.34 GLIBCXX_3.4.30 CXXABI_1.3.13"
+        )
+        self.assertEqual(requirements, TARGETS["linux-amd64"]["minimum_abi"])
+        check(requirements, TARGETS["linux-amd64"]["minimum_abi"])
+
+    def test_private_linux_python_preserves_notices_and_prunes_development_files(self):
+        import linux_python
+        import tarfile
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            inputs = root / "inputs"
+            inputs.mkdir()
+            source = root / "source"
+            source.mkdir()
+            files = [
+                "bin/python3.11",
+                "lib/python3.11/LICENSE.txt",
+                "lib/python3.11/lib-dynload/_tkinter.synthetic.so",
+                "lib/python3.11/lib-dynload/_testsynthetic.so",
+                "lib/python3.11/tkinter/test.py",
+                "lib/python3.11/test/test.py",
+                "lib/python3.11/site-packages/pip.py",
+                "include/Python.h",
+                "lib/libpython3.11.a",
+                "lib/libtcl9.0.so",
+                "lib/tcl9.0/clock.tcl",
+                "lib/thread3.0.7/worker.tcl",
+            ]
+            for name in files:
+                path = source / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"synthetic runtime data")
+            (source / "bin/python3").write_bytes(b"synthetic interpreter")
+            with tarfile.open(inputs / "python.tar.gz", "w:gz") as archive:
+                archive.add(source, arcname="python")
+            notices = root / "notice-source"
+            notices.mkdir()
+            for name in ("LICENSE", "LICENSE.openssl-3.txt", "python-licenses.rst"):
+                (notices / name).write_bytes(b"synthetic notice")
+            with tarfile.open(inputs / "notices.tar.gz", "w:gz") as archive:
+                archive.add(notices, arcname="notices")
+            for name in ("cacert.pem", "certifi-LICENSE.txt"):
+                (inputs / name).write_bytes(b"synthetic CA notice")
+            records = {
+                "python-linux": {
+                    "file": "python.tar.gz",
+                    "version": "3.11.18",
+                    "provider": "python-build-standalone",
+                    "sha256": "a" * 64,
+                    "url": "https://example.invalid/python",
+                },
+                "python-linux-notices": {"file": "notices.tar.gz", "sha256": "b" * 64},
+            }
+            (root / "provenance.json").write_text(json.dumps({"inputs": records}))
+            destination = root / "python"
+            with (
+                mock.patch.object(linux_python, "OUT", root),
+                mock.patch.object(linux_python, "CACHE", root),
+                mock.patch.object(linux_python, "relocate_shim", return_value={"path": "lib/libpython3.so"}),
+            ):
+                info = linux_python.stage(destination)
+            self.assertEqual(info["sha256"], records["python-linux"]["sha256"])
+            self.assertTrue((destination / "bin/python3").is_file())
+            self.assertEqual((destination / "licenses/LICENSE.openssl-3.txt").read_bytes(), b"synthetic notice")
+            for removed in (
+                "include",
+                "lib/libpython3.11.a",
+                "lib/python3.11/tkinter",
+                "lib/python3.11/test",
+                "lib/python3.11/site-packages/pip.py",
+                "lib/libtcl9.0.so",
+                "lib/tcl9.0",
+                "lib/thread3.0.7",
+                "lib/python3.11/lib-dynload/_tkinter.synthetic.so",
+                "lib/python3.11/lib-dynload/_testsynthetic.so",
+            ):
+                self.assertFalse((destination / removed).exists())
+            self.assertIn('exec "$base/bin/python3" -I', (destination / "python.exe").read_text())
+
     def test_four_targets_keep_the_existing_kit_hosts(self):
         self.assertEqual(set(TARGETS), {"win-i386", "win-amd64", "linux-amd64", "macos-amd64"})
         self.assertEqual([windows_target(arch) for arch in ("x86", "x64")], ["win-i386", "win-amd64"])
@@ -42,6 +139,17 @@ class PositiveBuildTests(unittest.TestCase):
             mode, data = files["./Applications/Synthetic.app/Contents/Resources/sample.txt"]
             self.assertTrue(stat.S_ISREG(mode))
             self.assertEqual(data, b"synthetic package data")
+
+
+class BuildRefusalTests(unittest.TestCase):
+    # Rejection cases run in GitHub CI, not local acceptance.
+    def test_abi_increase_requires_an_explicit_contract_update(self):
+        with self.assertRaisesRegex(ValueError, "exceeds the declared ABI"):
+            check({"GLIBC": "2.35"}, TARGETS["linux-amd64"]["minimum_abi"])
+
+    def test_unlisted_abi_family_is_not_silently_approved(self):
+        with self.assertRaisesRegex(ValueError, "exceeds the declared ABI"):
+            check({"GLIBCXX": "3.4.30"}, {"GLIBC": "2.34"})
 
 
 if __name__ == "__main__":

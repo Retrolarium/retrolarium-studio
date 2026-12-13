@@ -83,12 +83,12 @@ working changes, SDK/build image IDs, input hashes and recipe hashes in
 `BUILD-INFO.json`. The GUI driver is built for private acceptance and excluded
 from installers.
 
-| Target        | Installer / archive                                       | Runtime                                                       |
-| ------------- | --------------------------------------------------------- | ------------------------------------------------------------- |
-| `win-i386`    | `RetrolariumStudio-<version>-win-i386-setup.exe`, `.zip`  | XP SP3+; private Python/SSL with YY-Thunks                    |
-| `win-amd64`   | `RetrolariumStudio-<version>-win-amd64-setup.exe`, `.zip` | Windows 7 SP1+; private Python/SSL with YY-Thunks             |
-| `linux-amd64` | `RetrolariumStudio-<version>-linux-amd64.deb`             | System Python >=3.11; dependencies derived from packaged ELFs |
-| `macos-amd64` | `RetrolariumStudio-<version>-macos-amd64.pkg`             | x86_64; packaged Python 3.11.9, deployment target 10.13       |
+| Target        | Installer / archive                                       | Runtime                                                 |
+| ------------- | --------------------------------------------------------- | ------------------------------------------------------- |
+| `win-i386`    | `RetrolariumStudio-<version>-win-i386-setup.exe`, `.zip`  | XP SP3+; private Python/SSL with YY-Thunks              |
+| `win-amd64`   | `RetrolariumStudio-<version>-win-amd64-setup.exe`, `.zip` | Windows 7 SP1+; private Python/SSL with YY-Thunks       |
+| `linux-amd64` | `RetrolariumStudio-<version>-linux-amd64.deb`             | Private Python 3.11.18; glibc >=2.34, GLIBCXX >=3.4.30  |
+| `macos-amd64` | `RetrolariumStudio-<version>-macos-amd64.pkg`             | x86_64; packaged Python 3.11.9, deployment target 10.13 |
 
 Studio and Core helpers use the static Longreach Qt SDK. Assemblers and MAME/SDL
 are compiled with LLVM; Windows Python, OpenSSL and the installer are also
@@ -97,9 +97,24 @@ dependency** from python.org: its Framework component is extracted as data,
 thinned to x86_64 and relocated. Tcl/Tk, Tkinter, pip, tests and developer files
 are omitted. No target interpreter or installer script is executed while
 cross-building. Its original installer license and stdlib license are retained.
-Linux declares its system Python/CA dependency instead of copying a host
-interpreter. MAME uses Debian's runtime ABI on Linux; the Qt SDK's older glibc
-baseline is not the minimum requirement of the complete package.
+Linux includes a hash-pinned Python 3.11.18 `install_only` distribution from
+python-build-standalone, with its dependency notices and a pinned CA bundle. It
+does not use or require system Python. Runtime tests, Tkinter, pip, headers and
+static libraries are omitted. MAME uses Debian's runtime ABI on Linux; the Qt
+SDK's older glibc baseline is not the minimum of the complete package. Every
+packaged ELF, including Python extensions, contributes to dependency calculation
+and the recorded ABI requirements. A build refuses requirements above the
+declared limits.
+
+Linux Python's ABI3 shim uses a local SONAME and `$ORIGIN` RPATH after staging;
+its relocation and resulting hash are recorded in `BUILD-INFO.json`. This
+preserves the private dependency while allowing Debian's dependency scanner to
+inspect it without ignoring missing libraries.
+
+[`tools/build/targets.json`](../tools/build/targets.json) owns the minimum OS
+contract for all four targets. Package READMEs, `BUILD-INFO.json` and release
+notes use it directly. Linux currently requires glibc 2.34 and GLIBCXX 3.4.30;
+this is an ABI floor, not acceptance of every distribution with those versions.
 
 POSIX packages are generated on Linux. Debian dependencies come from the actual
 binaries via `dpkg-shlibdeps`. The Linux build-tools layer uses a dated,

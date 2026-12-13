@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Bundle a pinned private Python runtime on Linux and publish one minimum-OS
+  contract across package READMEs, provenance and release notes. Check every
+  shipped ELF against the declared ABI and derive its Debian dependencies.
+
 - Unified LLVM package commands for Windows x86/x64, Linux x64 and macOS x64,
   with Linux-hosted DEB/PKG packaging and canonical architecture names.
 

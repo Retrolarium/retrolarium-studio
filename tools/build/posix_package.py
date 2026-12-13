@@ -76,28 +76,23 @@ def package(target, stage, app, provenance, delivery):
         (check / "debian/control").write_text(
             "Source: retrolarium-studio\nSection: editors\nPriority: optional\nMaintainer: Retrolarium\n\nPackage: retrolarium-studio\nArchitecture: amd64\nDescription: Retrolarium Studio\n"
         )
-        # SDL is built and shipped in this package. Its own ELF dependencies
-        # are inspected below; do not require a second, older system SDL.
-        (check / "debian/shlibs.local").write_text("libSDL2-2.0 0 retrolarium-studio\n")
-        executables = [
-            app / "retrolarium-studio",
-            *(app / "tools").iterdir(),
-            app / "mame/consoles",
-            *(app / "mame/lib").glob("*.so*"),
-        ]
+        from elf_requirements import inspect, private_shlibs
+
+        executables, _ = inspect(app)
+        # SDL, Python and ncurses are private package libraries. Inspect their
+        # own dependencies, without requiring duplicate system copies.
+        (check / "debian/shlibs.local").write_text(private_shlibs(executables))
+        control = stage / "DEBIAN"
+        control.mkdir()
+        library_paths = sorted({str(path.parent) for path in executables if ".so" in path.name})
         args = [
             "dpkg-shlibdeps",
             "-O",
             "-xretrolarium-studio",
-            "-l" + str(app / "mame/lib"),
+            *["-l" + directory for directory in library_paths],
             *["-e" + str(path) for path in executables if not path.is_symlink()],
         ]
-        deps = (
-            subprocess.check_output(args, cwd=check, text=True).strip().split("=", 1)[1]
-            + ", python3 (>= 3.11), ca-certificates"
-        )
-        control = stage / "DEBIAN"
-        control.mkdir()
+        deps = subprocess.check_output(args, cwd=check, text=True).strip().split("=", 1)[1] + ", ca-certificates"
         deb_version = version.replace("-rc.", "~rc").replace("-local", "~local")
         (control / "control").write_text(
             f"Package: retrolarium-studio\nVersion: {deb_version}\nArchitecture: amd64\nMaintainer: Retrolarium\nSection: editors\nPriority: optional\nDepends: {deps}\nDescription: Retrolarium Studio\n Built through Longreach Qt with LLVM.\n"

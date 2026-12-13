@@ -177,12 +177,11 @@ def remove_mach_signature(path):
 
 
 def python_runtime(target, destination):
-    destination.mkdir()
     if target == "linux-amd64":
-        launcher = destination / "python.exe"
-        launcher.write_text('#!/bin/sh\nexport PYTHONDONTWRITEBYTECODE=1\nexec /usr/bin/python3 -I "$@"\n')
-        launcher.chmod(0o755)
-        return {"provider": "system", "minimum_version": "3.11", "tkinter_included": False}
+        from linux_python import stage
+
+        return stage(destination)
+    destination.mkdir()
     extracted = CACHE / "python-installer"
     if not extracted.exists():
         extracted.mkdir()

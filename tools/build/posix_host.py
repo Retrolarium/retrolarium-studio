@@ -52,8 +52,11 @@ def main(target, argv=None):
         public_build_qualification(target, image, sources)
     lock = json.loads((ROOT / "tools/windows/inputs.lock.json").read_text())
     inputs = {k: lock["downloads"][k] for k in ("mame", "sdl", "ca", "certifi-license")}
-    if target == "macos-amd64":
-        inputs.update(json.loads(Path(__file__).with_name("inputs.lock.json").read_text())["downloads"])
+    posix_inputs = json.loads(Path(__file__).with_name("inputs.lock.json").read_text())["downloads"]
+    selected_inputs = (
+        ("python-macos", "bomutils") if target == "macos-amd64" else ("python-linux", "python-linux-notices")
+    )
+    inputs.update({name: posix_inputs[name] for name in selected_inputs})
     source = json.loads(
         (ROOT.parent / "retrolarium-kit/src/retrolarium_kit/core/toolchains/manifest.json").read_text()
     )["components"]["asl"]["corresponding_sources"][profile["host"]]
@@ -82,6 +85,7 @@ def main(target, argv=None):
     provenance = {
         "version": a.version,
         "target": target,
+        "minimum_os": profile["minimum_os"],
         "sources": sources,
         "qt_sdk_image": image,
         "builder_image": builder,

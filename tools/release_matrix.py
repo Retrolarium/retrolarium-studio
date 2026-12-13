@@ -443,6 +443,8 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
         if record(package) != {key: entry[key] for key in record(package)}:
             raise ValueError("release package differs from the inspected manifest")
         info = package["info"]
+        if info.get("minimum_os") != BUILD_TARGETS[target]["minimum_os"]:
+            raise ValueError("Package minimum OS differs from the target contract")
         changes = info.get("source_changes")
         if (
             record(package)["sources"] != expected_sources
@@ -465,6 +467,7 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
     (out / "SHA256SUMS.txt").write_text(
         "".join(digest + "  " + name + "\n" for name, digest in sorted(assets.items())), encoding="ascii"
     )
-    text = f"# Retrolarium Studio {version}\n\n{changes}\n\n## Packages\n\nWindows x86 (XP SP3+), Windows x64 (7 SP1+), Linux x64 and macOS x64.\nBring your own ROMs. See each package's README and BUILD-INFO.json for requirements and exact corresponding sources.\n\n## SHA-256\n\n| File | SHA-256 |\n| --- | --- |\n"
+    requirements = "\n".join(f"- `{target}`: {profile['minimum_os']}" for target, profile in BUILD_TARGETS.items())
+    text = f"# Retrolarium Studio {version}\n\n{changes}\n\n## Packages\n\n{requirements}\n\nBring your own ROMs. See each package's README and BUILD-INFO.json for requirements and exact corresponding sources.\n\n## SHA-256\n\n| File | SHA-256 |\n| --- | --- |\n"
     text += "".join(f"| {name} | {digest} |\n" for name, digest in sorted(assets.items()))
     (out / "release-notes.md").write_text(text, encoding="utf-8")

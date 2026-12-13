@@ -86,7 +86,9 @@ class MatrixFixture(unittest.TestCase):
             }
         }
         files = {
-            base + "BUILD-INFO.json": json.dumps(self.info if info is None else info).encode(),
+            base + "BUILD-INFO.json": json.dumps(
+                dict(self.info, minimum_os=matrix.BUILD_TARGETS[target]["minimum_os"]) if info is None else info
+            ).encode(),
             base + "kit/retrolarium_kit/core/toolchains/manifest.json": json.dumps(toolchain).encode(),
             base + "kit/retrolarium_kit/core/toolchains/" + payload: b"synthetic assembler",
             base + "licenses/synthetic.txt": b"synthetic notice",
@@ -154,7 +156,8 @@ class PositiveMatrixTests(MatrixFixture):
             matrix.notes(self.root)
         self.assertEqual(installer.call_count, 2)
         self.assertEqual(len((self.root / "SHA256SUMS.txt").read_text().splitlines()), 6)
-        self.assertIn("macOS x64", (self.root / "release-notes.md").read_text())
+        for profile in matrix.BUILD_TARGETS.values():
+            self.assertIn(profile["minimum_os"], (self.root / "release-notes.md").read_text())
 
 
 class PublicationRefusalTests(MatrixFixture):

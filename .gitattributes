@@ -1,5 +1,4 @@
-# Sources are LF everywhere; tools/build-win.ps1 runs in bash inside Docker
-# and breaks with CRLF.
+# Sources and container build scripts use LF on every host.
 *.cpp           text eol=lf
 *.hpp           text eol=lf
 *.h             text eol=lf

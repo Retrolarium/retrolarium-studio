@@ -264,6 +264,11 @@ def main():
         if provenance["release_qualified"]
         else ["SDK redistribution/relinking review", "public release acceptance"],
     )
+    if a.target == "linux-amd64":
+        from elf_requirements import inspect, check
+
+        _, info["abi_requirements"] = inspect(app)
+        check(info["abi_requirements"], profile["minimum_abi"])
     (resources / "BUILD-INFO.json").write_text(json.dumps(info, indent=2) + "\n")
     from package_readme import write_readme
 

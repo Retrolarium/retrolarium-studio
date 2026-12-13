@@ -1,17 +1,21 @@
 {
   "win-i386": {
+    "minimum_os": "Windows XP SP3 (x86)",
     "host": "windows-x86",
     "worker_arch": "x86",
     "suffix": ".zip",
     "sdk_image": "sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82"
   },
   "win-amd64": {
+    "minimum_os": "Windows 7 SP1 (x64)",
     "host": "windows-x86_64",
     "worker_arch": "x64",
     "suffix": ".zip",
     "sdk_image": "sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f"
   },
   "linux-amd64": {
+    "minimum_os": "Linux x86_64; glibc >= 2.34; GLIBCXX >= 3.4.30",
+    "minimum_abi": { "GLIBC": "2.34", "GLIBCXX": "3.4.30", "CXXABI": "1.3.13" },
     "host": "linux-x86_64",
     "suffix": ".deb",
     "sdk_image": "sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31",
@@ -19,6 +23,7 @@
     "qt_prefix": "/opt/qt5-linux-amd64-llvm"
   },
   "macos-amd64": {
+    "minimum_os": "macOS 10.13 (x86_64)",
     "host": "macos-x86_64",
     "suffix": ".pkg",
     "sdk_image": "sha256:1a092d89547ddc4b598bdf1bf1a9aaf2c6035f3ff9bc3e172ddd6a03c2e84ea9",

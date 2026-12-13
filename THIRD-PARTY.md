@@ -23,11 +23,19 @@ resources and notices). Components vary by the selected build profile.
 | cc65 (in the kit)                                                                                                    | zlib                                                                                   | `kit/retrolarium_kit/core/toolchains/licenses/cc65-Zlib.txt`                                                          |
 | p2bin (in the kit)                                                                                                   | ISC                                                                                    | `kit/retrolarium_kit/core/toolchains/licenses/p2bin-ISC.txt`                                                          |
 | OpenDiskSysROM (in the kit)                                                                                          | LGPL-3.0                                                                               | `kit/retrolarium_kit/core/opendisksys/LICENSE-LGPL-3.0.txt`                                                           |
-| Python (private on Windows/macOS; system on Linux)                                                                   | PSF License                                                                            | `python/LICENSE.txt`                                                                                                  |
+| Python (private runtime on every platform)                                                                           | PSF License                                                                            | `python/LICENSE.txt`                                                                                                  |
+| python-build-standalone dependencies (Linux)                                                                         | Individual upstream licenses                                                           | `python/licenses/LICENSE*`, `python/licenses/python-licenses.rst`                                                     |
 | MAME and the libraries built into it                                                                                 | GPL-2.0-or-later; the libraries under their own licenses                               | `mame/COPYING`, `mame/legal/`                                                                                         |
 
 Portions of this software are copyright © The FreeType Project
 (https://freetype.org). All rights reserved.
+
+Linux Python is the hash-pinned `install_only` distribution of
+[python-build-standalone](https://github.com/astral-sh/python-build-standalone).
+Its source archive from the same upstream release supplies the dependency
+notices omitted by `install_only`. The package retains a conservative set of
+these notices, including optional components removed from the runtime. Exact
+archive URLs, hashes and Python version are recorded in `BUILD-INFO.json`.
 
 The package holds no game ROMs and no console BIOS dump: the studio downloads
 game disassemblies. Famicom Disk System games play on OpenDiskSysROM, a free

@@ -157,12 +157,17 @@ def stage(
     copy(build_root / "nsis/COPYING", app / "licenses/NSIS-COPYING.txt")
     # Native Qt/library attribution comes from checked-in notices. The image ID
     # differs from the official release inventory: retain that distinction.
+    from build_targets import TARGETS, windows_target
+
+    target = windows_target(arch)
     info = dict(
         provenance,
         base_commits={name: record["commit"] for name, record in provenance["sources"].items()},
         source_changes={name: record["status"] for name, record in provenance["sources"].items()},
         qt_sdk_image=provenance["images"][arch],
         architecture=arch,
+        target=target,
+        minimum_os=TARGETS[target]["minimum_os"],
         host=HOSTS[arch],
         local_only=not qualified,
         release_qualified=qualified,
@@ -170,7 +175,7 @@ def stage(
         if qualified
         else ["LLVM SDK attribution/relinking review", "public release acceptance"],
         compiler="LLVM 21.1.8",
-        minimum_windows="XP SP3" if arch == "x86" else "7 SP1",
+        minimum_windows=TARGETS[target]["minimum_os"].removeprefix("Windows ").split(" (", 1)[0],
         components={"python": "3.14.6", "openssl": "3.5.7", "mame": "0.289", "sdl": "2.32.10"},
         assembler_build=rebuilt,
         security_tests_local=False,
@@ -184,10 +189,9 @@ def stage(
         + provenance["images"][arch]
         + "\nLocal acceptance package; public-release qualification pending.\n"
     )
-    from build_targets import windows_target
     from package_readme import write_readme
 
-    write_readme(app, info, windows_target(arch))
+    write_readme(app, info, target)
     records = {}
     for p in list(app.rglob("*")):
         if p.suffix.lower() not in {".exe", ".dll", ".pyd"}:

@@ -1,5 +1,17 @@
 {
   "downloads": {
+    "python-linux": {
+      "file": "cpython-3.11.18+20261211-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.11.18%2B20261211-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "e038c7241118a5a659c95520bd342a455268e2b4e1c59c0e03ff2dca98177e45",
+      "version": "3.11.18",
+      "provider": "python-build-standalone"
+    },
+    "python-linux-notices": {
+      "file": "python-build-standalone-sources.tar.gz",
+      "url": "https://codeload.github.com/astral-sh/python-build-standalone/tar.gz/8e4de408f39222dad5101bdc04cf8bab9e8e49b5",
+      "sha256": "b8f4c41d7af038fff8ca05b7486b25e98c3360bc5586b0395e3660805bd6dd49"
+    },
     "python-macos": {
       "file": "python-3.11.9-macos11.pkg",
       "url": "https://www.python.org/ftp/python/3.11.9/python-3.11.9-macos11.pkg",
