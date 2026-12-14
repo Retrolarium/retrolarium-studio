@@ -132,6 +132,16 @@ adds shortcuts/file association, and provides uninstall. The active
 `installer/src/load_config.cpp` is still compiled into the LLVM-built NSIS
 bootstrap; it must not be deleted with the superseded GCC producers.
 
+### Windows setup timing
+
+For a private measurement, append `--timings C:\Temp\setup.jsonl` to a silent
+installation with `--silent --install-dir <absolute directory>`. Choose a new
+absolute log path outside the installation. Each JSON line records a phase,
+elapsed milliseconds since the Qt worker started measuring, a file count and
+cumulative unpack/hash and write times. The enclosing NSIS launcher starts
+earlier. Measure the whole process separately to include bootstrap and cleanup.
+The normal installer writes no timing log.
+
 ## Four-platform release qualification
 
 Local builds deliberately retain `local_only: true` and

@@ -119,7 +119,10 @@ def build(
                 "RequestExecutionLevel user",
                 "SilentInstall silent",
                 "AutoCloseWindow true",
-                "SetCompressor /SOLID lzma",
+                # Worker data is already compressed per file. A solid outer
+                # archive writes an additional temporary stream before Qt opens.
+                "SetCompressor lzma",
+                "SetCompress off",
                 'Name "Retrolarium Studio Setup"',
                 "OutFile " + quoted(executable),
                 "Var Arguments",

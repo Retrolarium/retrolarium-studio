@@ -11,6 +11,8 @@
 #include "sdk/languages.hpp"
 #include "setup_window.hpp"
 #include "setup_operations.hpp"
+#include <QElapsedTimer>
+#include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -95,7 +97,35 @@ int main(int argc, char* argv[]) {
             return 2;
         }
         QString error, warning;
-        const rl::setup::Progress progress = [](int, const QString&) {};
+        // The outer NSIS launcher runs before this clock starts. Keep the
+        // optional log free of filenames, user data and translated messages.
+        QFile log;
+        QElapsedTimer clock;
+        rl::setup::ExtractionTiming extraction;
+        const int timing = arguments.indexOf(QStringLiteral("--timings"));
+        if (timing >= 0) {
+            if (remove || timing + 1 >= arguments.size()) return 2;
+            log.setFileName(arguments.at(timing + 1));
+            if (!QFileInfo(log).isAbsolute() || !log.open(QIODevice::WriteOnly | QIODevice::NewOnly)) return 2;
+            request.timing = &extraction;
+            clock.start();
+        }
+        auto record = [&](const char* phase) {
+            if (!log.isOpen()) return;
+            QJsonObject sample{{QStringLiteral("phase"), QString::fromLatin1(phase)},
+                               {QStringLiteral("elapsed_ms"), double(clock.elapsed())},
+                               {QStringLiteral("files"), extraction.files},
+                               {QStringLiteral("unpack_and_hash_ms"), extraction.unpackNs / 1e6},
+                               {QStringLiteral("write_ms"), extraction.writeNs / 1e6}};
+            log.write(QJsonDocument(sample).toJson(QJsonDocument::Compact) + '\n');
+            log.flush();
+        };
+        record("start");
+        const rl::setup::Progress progress = [&](int percent, const QString&) {
+            if (percent == 80) record("staged");
+            if (percent == 88) record("shortcuts");
+            if (percent == 94) record("registration");
+        };
         bool ok;
         if (remove) {
             request.mode = rl::setup::Mode::Uninstall;
@@ -105,6 +135,7 @@ int main(int argc, char* argv[]) {
             ok = rl::setup::InstallerPackage::read(request.packagePath, &request.manifest, &error) &&
                  rl::setup::install(request, progress, &error);
         }
+        record(ok ? "complete" : "failed");
         if (!warning.isEmpty()) QTextStream(stderr) << warning << '\n';
         if (!ok) QTextStream(stderr) << error << '\n';
         return ok ? 0 : 1;

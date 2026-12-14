@@ -4,6 +4,7 @@
 #include <QDataStream>
 #include <QDir>
 #include <QDirIterator>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -289,7 +290,7 @@ bool InstallerPackage::verify(const QString& packagePath, QString* error) {
 }
 
 bool InstallerPackage::extract(const QString& packagePath, const PayloadManifest& manifest, const QString& destination,
-                               const Progress& progress, QString* error) {
+                               const Progress& progress, QString* error, ExtractionTiming* timing) {
     QFile source(packagePath);
     if (!source.open(QIODevice::ReadOnly)) {
         if (error) *error = QStringLiteral("could not open the setup package: %1").arg(source.errorString());
@@ -300,14 +301,33 @@ bool InstallerPackage::extract(const QString& packagePath, const PayloadManifest
     quint64 completed = 0;
     const QDir root(destination);
     for (const PayloadEntry& entry : manifest.files) {
+        QElapsedTimer timer;
+        if (timing) timer.start();
         QByteArray plain;
         if (!unpackEntry(&source, entry, &plain, error)) return false;
+        if (timing) {
+            timing->unpackNs += timer.nsecsElapsed();
+            timer.restart();
+        }
         const QString path = root.filePath(entry.path);
         QDir().mkpath(QFileInfo(path).absolutePath());
-        QSaveFile output(path);
-        if (!output.open(QIODevice::WriteOnly) || output.write(plain) != plain.size() || !output.commit()) {
+        // setup_operations publishes the private QTemporaryDir in one rename.
+        // Committing a QSaveFile per entry forces a disk sync for every small
+        // Python module. Keep exclusive creation and check buffered writes.
+        QFile output(path);
+        if (!output.open(QIODevice::WriteOnly | QIODevice::NewOnly) || output.write(plain) != plain.size() ||
+            !output.flush()) {
             if (error) *error = QStringLiteral("could not write %1: %2").arg(entry.path, output.errorString());
             return false;
+        }
+        output.close();
+        if (output.error() != QFileDevice::NoError) {
+            if (error) *error = QStringLiteral("could not close %1: %2").arg(entry.path, output.errorString());
+            return false;
+        }
+        if (timing) {
+            timing->writeNs += timer.nsecsElapsed();
+            ++timing->files;
         }
         completed += entry.size;
         if (progress) progress(completed, total, entry.path);

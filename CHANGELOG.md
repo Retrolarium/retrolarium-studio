@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Avoid compressing the Windows installer payload twice and publish the verified
+  files together from a fresh staging directory. Add opt-in installation timing.
+
 - Bundle a pinned private Python runtime on Linux and publish one minimum-OS
   contract across package READMEs, provenance and release notes. Check every
   shipped ELF against the declared ABI and derive its Debian dependencies.

@@ -23,6 +23,7 @@ struct Request {
     QString installDirectory;
     bool desktopShortcut = false;
     bool removeUserData = false;
+    ExtractionTiming* timing = nullptr;
 };
 
 using Progress = std::function<void(int percent, const QString& message)>;

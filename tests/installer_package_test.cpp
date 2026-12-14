@@ -156,14 +156,18 @@ int main(int argc, char** argv) {
     expect(InstallerPackage::verify(setup, &error), "the package verifies");
     const QString installed = dir.filePath(QStringLiteral("installed"));
     quint64 reported = 0;
+    rl::setup::ExtractionTiming timing;
     expect(InstallerPackage::extract(
                setup, manifest, installed,
-               [&reported](quint64 completed, quint64, const QString&) { reported = completed; }, &error),
+               [&reported](quint64 completed, quint64, const QString&) { reported = completed; }, &error, &timing),
            "the package unpacks");
     expect(readFile(QDir(installed).filePath(QStringLiteral("kit/rltool.py"))) == "print('kit')\n",
            "an unpacked file holds its bytes");
     expect(QFileInfo::exists(QDir(installed).filePath(QStringLiteral("mame/empty.txt"))), "an empty file unpacks");
+    expect(timing.files == manifest.files.size(), "timing accounts for each file");
     expect(reported == 6 + 13, "progress counts every byte");
+    expect(!InstallerPackage::extract(setup, manifest, installed, {}, &error),
+           "extraction refuses an occupied staging directory");
     const QString uninstaller = dir.filePath(QStringLiteral("Uninstall.exe"));
     expect(InstallerPackage::copyStub(setup, manifest.stubSize, uninstaller, &error) && readFile(uninstaller) == stub(),
            "the stub alone is the uninstaller");

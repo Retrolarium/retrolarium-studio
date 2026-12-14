@@ -419,7 +419,7 @@ bool install(const Request& request, const Progress& progress, QString* error) {
                              rlTr("setup", "Unpacking %1").arg(nativePath(path)));
                 }
             },
-            error) ||
+            error, request.timing) ||
         !InstallerPackage::copyStub(request.packagePath, request.manifest.stubSize,
                                     QDir(staging.path()).filePath(kUninstallerName), error)) {
         return false;
