@@ -40,7 +40,18 @@ def odc_payload(root, output, epoch):
             stream.write(header.encode() + encoded + body)
 
 
+def link_studio_resources(target, app):
+    """Match ToolLocator's executable-relative paths without duplicating payloads."""
+    if target == "linux-amd64":
+        (app / "mame/consoles.exe").symlink_to("consoles")
+    elif target == "macos-amd64":
+        executable_dir = app / "Contents/MacOS"
+        for name in ("kit", "python", "mame", "THIRD-PARTY.txt"):
+            (executable_dir / name).symlink_to("../Resources/" + name)
+
+
 def package(target, stage, app, provenance, delivery):
+    link_studio_resources(target, app)
     version = provenance["version"]
     epoch = int(provenance["source_date_epoch"])
     # Windows bind mounts commonly expose checkout sources as mode 0777.

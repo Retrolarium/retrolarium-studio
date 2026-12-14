@@ -413,6 +413,15 @@ def verify_runtime_contract(package: dict) -> None:
     for name in [*native, mame, base + "python/python.exe", base + "kit/rltool.py"]:
         if name not in files or files[name].startswith("symlink:"):
             raise ValueError(f"release is missing a required runtime file: {name}")
+    # Studio resolves bundled resources from the executable directory.
+    # Check aliases in the delivered archive, independently of staging.
+    if target == "linux-amd64":
+        if files.get(base + "mame/consoles.exe") != "symlink:consoles":
+            raise ValueError("Studio cannot locate the bundled Linux emulator")
+    elif target == "macos-amd64":
+        for name in ("kit", "python", "mame", "THIRD-PARTY.txt"):
+            if files.get(executable_base + name) != "symlink:../Resources/" + name:
+                raise ValueError(f"Studio cannot locate the bundled macOS resource: {name}")
 
 
 def notes(out: Path, sevenzip: str = "7zz") -> None:

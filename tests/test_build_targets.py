@@ -12,13 +12,30 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools/build"))
 from build_targets import TARGETS, windows_target  # noqa: E402
-from posix_package import odc_payload  # noqa: E402
+from posix_package import link_studio_resources, odc_payload  # noqa: E402
 from release_matrix import cpio_members  # noqa: E402
 from package_readme import write_readme  # noqa: E402
 from elf_requirements import versions, check  # noqa: E402
 
 
 class PositiveBuildTests(unittest.TestCase):
+    @unittest.skipIf(sys.platform == "win32", "POSIX packaging runs in Linux")
+    def test_installed_studio_finds_the_packaged_resources(self):
+        for target in ("linux-amd64", "macos-amd64"):
+            with self.subTest(target=target), tempfile.TemporaryDirectory() as directory:
+                app = Path(directory)
+                mac = target == "macos-amd64"
+                binary = app / "Contents/MacOS" if mac else app
+                resources = app / "Contents/Resources" if mac else app
+                binary.mkdir(parents=True, exist_ok=True)
+                for name in ("kit/rltool.py", "python/python.exe", "mame/consoles.exe", "THIRD-PARTY.txt"):
+                    actual = resources / (name.removesuffix(".exe") if not mac and name.startswith("mame/") else name)
+                    actual.parent.mkdir(parents=True, exist_ok=True)
+                    actual.write_text(name)
+                link_studio_resources(target, app)
+                for name in ("kit/rltool.py", "python/python.exe", "mame/consoles.exe", "THIRD-PARTY.txt"):
+                    self.assertEqual((binary / name).read_text(), name)
+
     def test_package_readmes_use_the_target_requirements(self):
         with tempfile.TemporaryDirectory() as directory:
             destination = Path(directory)
