@@ -1,0 +1,167 @@
+--- a/3rdparty/lua/src/lauxlib.c
++++ b/3rdparty/lua/src/lauxlib.c
+@@ -25,6 +25,7 @@
+ #include "lua.h"
+ 
+ #include "lauxlib.h"
++#include "studio_files.h"
+ 
+ 
+ #if !defined(MAX_SIZET)
+@@ -794,7 +795,7 @@
+   else {
+     lua_pushfstring(L, "@%s", filename);
+     errno = 0;
+-    lf.f = fopen(filename, "r");
++    lf.f = rl_open(filename, "r", NULL);
+     if (lf.f == NULL) return errfile(L, "open", fnameindex);
+   }
+   lf.n = 0;
+@@ -804,7 +805,7 @@
+     lf.n = 0;  /* remove possible newline */
+     if (filename) {  /* "real" file? */
+       errno = 0;
+-      lf.f = freopen(filename, "rb", lf.f);  /* reopen in binary mode */
++      lf.f = rl_open(filename, "rb", lf.f);  /* reopen in binary mode */
+       if (lf.f == NULL) return errfile(L, "reopen", fnameindex);
+       skipcomment(lf.f, &c);  /* re-read initial portion */
+     }
+--- a/3rdparty/lua/src/liolib.c
++++ b/3rdparty/lua/src/liolib.c
+@@ -20,6 +20,7 @@
+ #include "lua.h"
+ 
+ #include "lauxlib.h"
++#include "studio_files.h"
+ #include "lualib.h"
+ 
+ 
+@@ -260,7 +261,7 @@
+ 
+ static void opencheck (lua_State *L, const char *fname, const char *mode) {
+   LStream *p = newfile(L);
+-  p->f = fopen(fname, mode);
++  p->f = rl_open(fname, mode, NULL);
+   if (l_unlikely(p->f == NULL))
+     luaL_error(L, "cannot open file '%s' (%s)", fname, strerror(errno));
+ }
+@@ -273,7 +274,7 @@
+   const char *md = mode;  /* to traverse/check mode */
+   luaL_argcheck(L, l_checkmode(md), 2, "invalid mode");
+   errno = 0;
+-  p->f = fopen(filename, mode);
++  p->f = rl_open(filename, mode, NULL);
+   return (p->f == NULL) ? luaL_fileresult(L, 0, filename) : 1;
+ }
+ 
+--- a/3rdparty/lua/src/loadlib.c
++++ b/3rdparty/lua/src/loadlib.c
+@@ -21,6 +21,7 @@
+ #include "lua.h"
+ 
+ #include "lauxlib.h"
++#include "studio_files.h"
+ #include "lualib.h"
+ 
+ 
+@@ -423,7 +424,7 @@
+ 
+ 
+ static int readable (const char *filename) {
+-  FILE *f = fopen(filename, "r");  /* try to open file */
++  FILE *f = rl_open(filename, "r", NULL);  /* try to open file */
+   if (f == NULL) return 0;  /* open failed */
+   fclose(f);
+   return 1;
+--- a/3rdparty/lua/src/loslib.c
++++ b/3rdparty/lua/src/loslib.c
+@@ -19,6 +19,7 @@
+ #include "lua.h"
+ 
+ #include "lauxlib.h"
++#include "studio_files.h"
+ #include "lualib.h"
+ 
+ 
+@@ -156,7 +157,7 @@
+ static int os_remove (lua_State *L) {
+   const char *filename = luaL_checkstring(L, 1);
+   errno = 0;
+-  return luaL_fileresult(L, remove(filename) == 0, filename);
++  return luaL_fileresult(L, rl_change(filename, NULL) == 0, filename);
+ }
+ 
+ 
+@@ -164,7 +165,7 @@
+   const char *fromname = luaL_checkstring(L, 1);
+   const char *toname = luaL_checkstring(L, 2);
+   errno = 0;
+-  return luaL_fileresult(L, rename(fromname, toname) == 0, NULL);
++  return luaL_fileresult(L, rl_change(fromname, toname) == 0, NULL);
+ }
+ 
+ 
+--- /dev/null
++++ b/3rdparty/lua/src/studio_files.h
+@@ -0,0 +1,61 @@
++/* MAME passes UTF-8 filenames to Lua. The Windows CRT expects wide paths. */
++#ifndef RETROLARIUM_LUA_FILES_H
++#define RETROLARIUM_LUA_FILES_H
++
++#include <errno.h>
++#include <io.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <windows.h>
++
++static inline wchar_t *rl_wide (const char *s) {
++  int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, NULL, 0);
++  wchar_t *result;
++  if (n <= 0) {
++    errno = EILSEQ;
++    return NULL;
++  }
++  result = (wchar_t *)malloc((size_t)n * sizeof(wchar_t));
++  if (!result) {
++    errno = ENOMEM;
++    return NULL;
++  }
++  if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, s, -1, result, n)) {
++    free(result);
++    errno = EILSEQ;
++    return NULL;
++  }
++  return result;
++}
++
++static inline FILE *rl_open (const char *path, const char *mode, FILE *stream) {
++  wchar_t *name = rl_wide(path);
++  wchar_t *flags = name ? rl_wide(mode) : NULL;
++  FILE *fp = NULL;
++  int saved;
++  if (flags)
++    fp = stream ? _wfreopen(name, flags, stream) : _wfopen(name, flags);
++  saved = errno;
++  if (!flags && stream)
++    fclose(stream);
++  free(flags);
++  free(name);
++  errno = saved;
++  return fp;
++}
++
++static inline int rl_change (const char *from, const char *to) {
++  wchar_t *src = rl_wide(from);
++  wchar_t *dst = (src && to) ? rl_wide(to) : NULL;
++  int status = -1;
++  int saved;
++  if (src && (!to || dst))
++    status = to ? _wrename(src, dst) : _wremove(src);
++  saved = errno;
++  free(dst);
++  free(src);
++  errno = saved;
++  return status;
++}
++
++#endif

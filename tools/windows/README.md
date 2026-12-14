@@ -89,8 +89,20 @@ behavior remain enabled. The x86 client import archive explicitly preserves
 C/stdcall symbol decoration.
 
 The MAME patches supply optional API fallbacks and legacy audio handling. The
-SDL build retains DirectSound/WinMM. Source pins and patches are the same for
-both architecture profiles. YY targets XP for x86 and Win7 for x64. NSIS's
+bundled Lua runtime converts UTF-8 filenames to wide Windows paths when loading
+scripts and opening, renaming or deleting control files. Test Playtest with both
+the project and the temporary directory under a path such as `Мой тест`. Verify
+a changing frame, pause, resume and stop. A successful ROM build alone does not
+exercise the Lua control script. Run the focused check with a local NES
+cartridge on each Windows VM. It runs without sound in an isolated directory and
+verifies script loading and a control file round trip.
+
+```powershell
+python tools/windows/check_lua_paths.py C:\Studio\mame\consoles.exe "D:\Private\game.nes"
+```
+
+The SDL build retains DirectSound/WinMM. Source pins and patches are the same
+for both architecture profiles. YY targets XP for x86 and Win7 for x64. NSIS's
 no-CRT stub is compiled with LLVM after small build-only adaptations in
 `installer.py`; its Linux compiler and native build helpers use LLVM too.
 

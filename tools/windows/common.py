@@ -61,7 +61,10 @@ def prepare(arch, lock):
         unpack(INPUTS / lock["downloads"][name]["file"], destination)
     for name, patches in [
         ("yy-source", ["yy-clang.patch", "yy-sdk-types.patch", "yy-section-order.patch"]),
-        ("mame", ["mame-xp-audio.patch", "mame-xp-task-dialog.patch", "mame-xp-runtime.patch"]),
+        (
+            "mame",
+            ["mame-xp-audio.patch", "mame-xp-task-dialog.patch", "mame-xp-runtime.patch", "mame-lua-utf8.patch"],
+        ),
     ]:
         source = B / name
         for patch in patches:
