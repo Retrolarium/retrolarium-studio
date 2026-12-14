@@ -438,6 +438,7 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
     ):
         raise ValueError("release requires clean coordinated Studio, Core and Kit sources")
     assets = {}
+    sdk_revisions = set()
     for target, (_, suffix) in TARGETS.items():
         entry = manifest["targets"][target]
         name = f"RetrolariumStudio-{version}-{target}"
@@ -462,18 +463,25 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
             raise ValueError("release package has stale or dirty source provenance")
         assets[entry["archive"]] = entry["sha256"]
         if target.startswith("win-"):
+            sdk_revisions.add(info["longreach"]["commit"])
             setup = entry["installer"]
             if setup["name"] != name + "-setup.exe" or release.digest(out / setup["name"]) != setup["sha256"]:
                 raise ValueError("release installer changed")
             verify_windows_installer(out / setup["name"], package, version, sevenzip)
             assets[setup["name"]] = setup["sha256"]
+    if len(sdk_revisions) != 1 or not re.fullmatch(r"[a-f0-9]{40}", next(iter(sdk_revisions))):
+        raise ValueError("Both Windows packages must name the same Longreach revision")
+    from package_sources import source_index
+
+    sources_md = source_index(expected_sources, sdk_revisions.pop())
     changes = release.changelog_section(
         (release.STUDIO / "CHANGELOG.md").read_text(encoding="utf-8"), version.split("-")[0]
     )
+    (out / "SOURCES.md").write_text(sources_md, encoding="utf-8", newline="\n")
     (out / "SHA256SUMS.txt").write_text(
         "".join(digest + "  " + name + "\n" for name, digest in sorted(assets.items())), encoding="ascii"
     )
     requirements = "\n".join(f"- `{target}`: {profile['minimum_os']}" for target, profile in BUILD_TARGETS.items())
-    text = f"# Retrolarium Studio {version}\n\n{changes}\n\n## Packages\n\n{requirements}\n\nBring your own ROMs. See each package's README and BUILD-INFO.json for requirements and exact corresponding sources.\n\n## SHA-256\n\n| File | SHA-256 |\n| --- | --- |\n"
+    text = f"# Retrolarium Studio {version}\n\n{changes}\n\n## Packages\n\n{requirements}\n\nBring your own ROMs. See SOURCES.md for build inputs and each package’s README and BUILD-INFO.json for runtime requirements.\n\n## SHA-256\n\n| File | SHA-256 |\n| --- | --- |\n"
     text += "".join(f"| {name} | {digest} |\n" for name, digest in sorted(assets.items()))
     (out / "release-notes.md").write_text(text, encoding="utf-8")

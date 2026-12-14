@@ -1,0 +1,61 @@
+"""Write the corresponding-source index for a coordinated Studio build."""
+
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def read(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+def source_index(commits, longreach):
+    lines = [
+        "# Retrolarium Studio build sources",
+        "",
+        "Use these revisions together. Keep the three Retrolarium checkouts side by side.",
+        "",
+    ]
+    for name in ("studio", "kit", "core"):
+        commit = commits[name]
+        lines.append(f"- [{name} at `{commit}`](https://github.com/Retrolarium/retrolarium-{name}/tree/{commit})")
+    base = f"https://github.com/Retrolarium/retrolarium-studio/tree/{commits['studio']}"
+    lines.extend(
+        [
+            f"- [Longreach Qt recipes and patches](https://github.com/OpenKaryon/longreach-qt/tree/{longreach})",
+            f"- [Build and relink instructions]({base}/docs/developing.md)",
+            f"- [SDK reviews and remaining prerequisites]({base}/packaging/reviews)",
+            f"- [Windows runtime and MAME adaptations]({base}/tools/windows)",
+            f"- [macOS MAME frame bridge]({base}/tools/mame/macos)",
+            "",
+            "## Pinned downloads",
+            "",
+            "Hashes identify the downloaded files. The list includes build tools and binary inputs. "
+            "See the SDK reviews for corresponding sources and redistribution requirements.",
+            "",
+            "| Input | SHA-256 |",
+            "| --- | --- |",
+        ]
+    )
+    downloads = read("tools/windows/inputs.lock.json")["downloads"]
+    downloads.update(read("tools/build/inputs.lock.json")["downloads"])
+    for name, path in (("Qt", "qt-llvm-extra"), ("LLVM", "llvm-runtime")):
+        archive = read(f"resources/licenses/{path}/manifest.json")
+        downloads[name] = {"url": archive["archive_url"], "sha256": archive["archive_sha256"]}
+    for name, item in sorted(downloads.items()):
+        lines.append(f"| [{name}]({item['url']}) | `{item['sha256']}` |")
+    kit = read("../retrolarium-kit/src/retrolarium_kit/core/toolchains/manifest.json")
+    lines.extend(["", "## Assemblers", ""])
+    for name, item in kit["components"].items():
+        lines.append(f"- [{name} {item['version']}]({item['source']})")
+    lines.extend(
+        [
+            "",
+            "Fetch p2bin submodules recursively at their recorded gitlinks. The installed Kit "
+            "toolchain manifest identifies the host-specific AS source archive and SHA-256. "
+            "The archive is distributed alongside its tools.",
+            "",
+        ]
+    )
+    return "\n".join(lines)

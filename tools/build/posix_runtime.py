@@ -84,6 +84,7 @@ def mame(target, jobs, cmake):
         "SUBTARGET=consoles",
         "SOURCES=src/mame/nintendo/nes.cpp,src/mame/nintendo/vsnes.cpp,src/mame/nintendo/snes.cpp,src/mame/sega/mdconsole.cpp",
         "TARGETOS=linux",
+        "LDOPTS=-Wl,-Map,/out/mame.map",
         "PTR64=1",
         "OSD=sdl",
         "USE_QTDEBUG=0",

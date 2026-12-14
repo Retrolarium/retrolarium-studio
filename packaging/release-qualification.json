@@ -4,36 +4,59 @@
   "targets": {
     "win-i386": {
       "status": "pending",
-      "sdk_image": null,
-      "evidence": [],
+      "sdk_image": "sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82",
+      "evidence": [
+        {
+          "path": "packaging/reviews/win-i386.md",
+          "sha256": "1272e5ce994f09880918955a703d928b944843cfa6cd7bafdec45c0cff824636"
+        }
+      ],
       "remaining": [
-        "Exact LLVM SDK attribution and relinking materials",
-        "Microsoft VC100 and static CRT redistribution basis"
+        "Confirm SDK origin, component notices and clean relink",
+        "Document VC100, static CRT and Windows SDK redistribution basis"
       ]
     },
     "win-amd64": {
       "status": "pending",
-      "sdk_image": null,
-      "evidence": [],
+      "sdk_image": "sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f",
+      "evidence": [
+        {
+          "path": "packaging/reviews/win-amd64.md",
+          "sha256": "2051a62e3bfacb77e234880ecbe01f4d1f847acccef670613b29165145268245"
+        }
+      ],
       "remaining": [
-        "Exact LLVM SDK attribution and relinking materials",
-        "Microsoft VC100 amd64 and static CRT redistribution basis"
+        "Confirm SDK origin, component notices and clean relink",
+        "Document VC100, static CRT and Windows SDK redistribution basis"
       ]
     },
     "linux-amd64": {
       "status": "pending",
-      "sdk_image": null,
-      "evidence": [],
+      "sdk_image": "sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31",
+      "evidence": [
+        {
+          "path": "packaging/reviews/linux-amd64.md",
+          "sha256": "a875e5e70cd1f5935948f6cb03dbdf1088f7439fe09e8e559442541a94642cea"
+        }
+      ],
       "remaining": [
-        "Exact LLVM SDK attribution and relinking materials",
-        "Static assembler runtime redistribution review"
+        "Confirm XCB SDK origin, component notices and clean relink",
+        "Review private runtime sources and installed package acceptance"
       ]
     },
     "macos-amd64": {
       "status": "pending",
-      "sdk_image": null,
-      "evidence": [],
-      "remaining": ["Exact LLVM SDK attribution and relinking materials", "Minimum deployment OS acceptance"]
+      "sdk_image": "sha256:1a092d89547ddc4b598bdf1bf1a9aaf2c6035f3ff9bc3e172ddd6a03c2e84ea9",
+      "evidence": [
+        {
+          "path": "packaging/reviews/macos-amd64.md",
+          "sha256": "10e9445a630a5aeb7c04060b217c988d06a3742017322f4cc4b4288725added3"
+        }
+      ],
+      "remaining": [
+        "Confirm SDK origin, component notices and clean relink",
+        "Build on reviewed Mac hardware and accept installed package on minimum OS"
+      ]
     }
   }
 }

@@ -22,6 +22,7 @@ def build(arch, jobs, gui=True, version="0.3.0-local"):
         "-DCMAKE_TOOLCHAIN_FILE=/longreach/cmake/qt5/toolchain-win-" + sdk + "-llvm.cmake",
         "-DCMAKE_PREFIX_PATH=/opt/qt5-win-" + sdk + "-llvm",
         "-DBUILD_TESTING=OFF",
+        "-DRETROLARIUM_PACKAGE_LINK_MAPS=ON",
         "-DRETROLARIUM_CORE_BUILD_TESTS=OFF",
         "-DRETROLARIUM_BUILD_SETUP=ON",
         "-DRETROLARIUM_SETUP_PRIVATE_CRT=ON",

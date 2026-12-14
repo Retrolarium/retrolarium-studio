@@ -96,6 +96,7 @@ class MatrixFixture(unittest.TestCase):
             "qt_sdk_image": "sha256:" + "4" * 64,
             "source_changes": {"studio": "", "core": "", "kit": ""},
             "release_qualified": True,
+            "longreach": {"commit": "5" * 40},
         }
 
     def package(self, target, info=None):
@@ -191,6 +192,10 @@ class PositiveMatrixTests(MatrixFixture):
             )
             matrix.notes(self.root)
         self.assertEqual(installer.call_count, 2)
+        source_index = (self.root / "SOURCES.md").read_text(encoding="utf-8")
+        for rev in ("1", "2", "3", "5"):
+            self.assertIn(rev * 40, source_index)
+        self.assertIn("MAME", source_index)
         self.assertEqual(len((self.root / "SHA256SUMS.txt").read_text().splitlines()), 6)
         for profile in matrix.BUILD_TARGETS.values():
             self.assertIn(profile["minimum_os"], (self.root / "release-notes.md").read_text())

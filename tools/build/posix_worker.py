@@ -64,6 +64,7 @@ def native(profile, jobs, version):
         *flags,
         "-DCMAKE_BUILD_TYPE=Release",
         "-DBUILD_TESTING=OFF",
+        "-DRETROLARIUM_PACKAGE_LINK_MAPS=ON",
         "-DRETROLARIUM_CORE_BUILD_TESTS=OFF",
         "-DRETROLARIUM_BUILD_GUI_REGRESSION=ON",
         "-DRETROLARIUM_STUDIO_BUILD_VERSION=" + version,

@@ -102,7 +102,7 @@ set(CMAKE_CXX_FLAGS_INIT "-I/build/compat")
         "WINDRES=/opt/llvm-runtime-xp/bin/" + triple + "-windres",
         "MAKEPARAMS=CC=/build/target-clang CXX=/build/target-clang++ LD=/build/target-clang++ AR=/opt/llvm-21/bin/llvm-ar",
         "ARCHOPTS_CXX=-DBGFX_CONFIG_RENDERER_DIRECT3D9=1 -DRETROLARIUM_MAME_XP=1 -I/build/compat -I/build/sdl-install/include",
-        "LDOPTS=/build/compat/utime-msvcr100.o -L/build/yybridge -lyybridge -L/build/sdl-install/lib -lsetupapi -lhid -Wl,--gc-sections,--exclude-all-symbols,--error-limit=0",
+        "LDOPTS=-Wl,-Map,/out/mame.map /build/compat/utime-msvcr100.o -L/build/yybridge -lyybridge -L/build/sdl-install/lib -lsetupapi -lhid -Wl,--gc-sections,--exclude-all-symbols,--error-limit=0",
         "SYMBOLS=0",
         "OPTIMIZE=2",
         "NOWERROR=1",

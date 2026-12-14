@@ -437,6 +437,18 @@ target_link_libraries(retrolarium-studio PRIVATE studio_shell studio_builtin_plu
 studio_enable_warnings(retrolarium-studio)
 install(TARGETS retrolarium-studio RUNTIME DESTINATION . BUNDLE DESTINATION .)
 
+option(RETROLARIUM_PACKAGE_LINK_MAPS "Keep private link maps for LLVM package review" OFF)
+function(studio_package_link_map target)
+    if(RETROLARIUM_PACKAGE_LINK_MAPS)
+        if(APPLE)
+            target_link_options(${target} PRIVATE "LINKER:-map,${CMAKE_BINARY_DIR}/${target}.map")
+        else()
+            target_link_options(${target} PRIVATE "LINKER:-Map,${CMAKE_BINARY_DIR}/${target}.map")
+        endif()
+    endif()
+endfunction()
+studio_package_link_map(retrolarium-studio)
+
 # A private, opt-in GUI regression. It is neither installed nor registered
 # with CTest: the scenario needs a local ROM and shows real widget windows.
 option(RETROLARIUM_BUILD_GUI_REGRESSION "Build the private real-widget GUI regression" OFF)
@@ -548,6 +560,7 @@ if(WIN32 AND RETROLARIUM_BUILD_SETUP)
         target_sources(retrolarium-setup PRIVATE installer/src/load_config.cpp)
         target_link_options(retrolarium-setup PRIVATE "-Wl,--undefined,${studio_load_config_symbol}")
     endif()
+    studio_package_link_map(retrolarium-setup)
     studio_enable_warnings(retrolarium-setup)
     install(TARGETS retrolarium-setup RUNTIME DESTINATION .)
 

@@ -189,6 +189,7 @@ def main():
         "OVERRIDE_AR=" + prefix + "ar",
         "MAKEPARAMS=CC=" + prefix + "clang CXX=" + prefix + "clang++ LD=" + prefix + "clang++ AR=" + prefix + "ar",
         "ARCHOPTS=-mmacosx-version-min=10.13",
+        "LDOPTS=-Wl,-map," + str(a.out.parent / "mame.map"),
         "NOWERROR=1",
         "REGENIE=1",
         cwd=mame,
