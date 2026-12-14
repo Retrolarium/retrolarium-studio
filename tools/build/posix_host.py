@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import platform
 import re
 import shutil
 import subprocess
@@ -17,6 +18,30 @@ ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("windows_host", Path(__file__).with_name("win.py"))
 host = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(host)
+
+
+def mac_build_host(public):
+    """Describe the command host separately from the container SDK."""
+    host = {"system": platform.system(), "architecture": platform.machine()}
+    if host["system"] != "Darwin":
+        if public:
+            raise ValueError("Run the public macOS recipe on the reviewed Mac build host")
+        return host
+
+    def query(*args):
+        return subprocess.check_output(args, text=True).strip()
+
+    host.update(
+        model=query("sysctl", "-n", "hw.model"),
+        macos=platform.mac_ver()[0],
+        docker_server=query("docker", "info", "--format", "{{.OSType}}/{{.Architecture}}"),
+    )
+    if shutil.which("xcode-select") and subprocess.run(["xcode-select", "-p"], capture_output=True).returncode == 0:
+        host["host_sdk"] = query("xcrun", "--sdk", "macosx", "--show-sdk-version")
+        xcode = subprocess.run(["xcodebuild", "-version"], text=True, capture_output=True)
+        if xcode.returncode == 0:
+            host["xcode"] = xcode.stdout.strip()
+    return host
 
 
 def main(target, argv=None):
@@ -100,6 +125,8 @@ def main(target, argv=None):
         "release_qualified": a.public_release,
         "security_tests_local": False,
     }
+    if target == "macos-amd64":
+        provenance["build_host"] = mac_build_host(a.public_release)
     (work / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     # Source trees and compiler flags are immutable within a cache. Packaging
     # changes alone do not require rebuilding large runtime dependencies.

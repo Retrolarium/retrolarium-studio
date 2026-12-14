@@ -71,9 +71,8 @@ def stage(destination):
     launcher = destination / "python.exe"
     launcher.write_text("""#!/bin/sh
 base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-export PYTHONDONTWRITEBYTECODE=1
 export SSL_CERT_FILE="$base/cacert.pem"
-exec "$base/bin/python3" -I "$@"
+exec "$base/bin/python3" -I -B "$@"
 """)
     launcher.chmod(0o755)
     relocation = relocate_shim(destination, ".".join(record["version"].split(".")[:2]))

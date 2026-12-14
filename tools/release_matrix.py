@@ -23,6 +23,7 @@ import zipfile
 import zlib
 
 import release
+from macho_requirements import Deployment
 
 from build_targets import TARGETS as BUILD_TARGETS
 
@@ -177,6 +178,7 @@ def members(path: Path, target: str):
 
 
 def inspect_package(path: Path, target: str) -> dict:
+    deployment = Deployment(BUILD_TARGETS[target]["minimum_os"].split()[1]) if target == "macos-amd64" else None
     before = release.digest(path)
     files, metadata, directories, links, folded = {}, {}, set(), {}, set()
     total = 0
@@ -223,6 +225,8 @@ def inspect_package(path: Path, target: str) -> dict:
                 name, data if name.lower().endswith(".json") else None
             ):
                 raise ValueError(f"private game data cannot enter a release: {name}")
+            if deployment:
+                deployment.add(name, data)
             files[name] = sha(data)
             if name.endswith(".json") and len(data) <= 8 * 1024**2:
                 metadata[name] = data
@@ -251,6 +255,8 @@ def inspect_package(path: Path, target: str) -> dict:
     info = json.loads(metadata[info_path])
     if not isinstance(info, dict):
         raise ValueError("BUILD-INFO.json must contain an object")
+    if deployment and info.get("mach_o") != deployment.result():
+        raise ValueError("Mach-O deployment evidence differs from the package")
     toolchains = base + "kit/retrolarium_kit/core/toolchains/manifest.json"
     manifest = json.loads(metadata[toolchains])
     host = TARGETS[target][0]

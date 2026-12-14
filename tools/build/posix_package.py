@@ -78,7 +78,7 @@ def package(target, stage, app, provenance, delivery):
         )
         from elf_requirements import inspect, private_shlibs
 
-        executables, _ = inspect(app)
+        executables, _, _ = inspect(app)
         # SDL, Python and ncurses are private package libraries. Inspect their
         # own dependencies, without requiring duplicate system copies.
         (check / "debian/shlibs.local").write_text(private_shlibs(executables))
@@ -107,7 +107,7 @@ def package(target, stage, app, provenance, delivery):
     bundle_info.update(
         CFBundleShortVersionString=version.split("-")[0],
         CFBundleVersion=version.replace("-rc.", "fc") if "-rc." in version else version.split("-")[0],
-        LSMinimumSystemVersion="10.13",
+        LSMinimumSystemVersion=provenance["minimum_os"].split()[1],
         NSHighResolutionCapable=True,
     )
     (contents / "Info.plist").write_bytes(plistlib.dumps(bundle_info))

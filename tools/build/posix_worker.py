@@ -267,8 +267,13 @@ def main():
     if a.target == "linux-amd64":
         from elf_requirements import inspect, check
 
-        _, info["abi_requirements"] = inspect(app)
+        _, info["abi_requirements"], info["abi_providers"] = inspect(app)
         check(info["abi_requirements"], profile["minimum_abi"])
+    else:
+        from macho_requirements import inspect as inspect_macos
+
+        info["compiler_sdk"] = next(Path("/usr/local/osxcross/SDK").glob("MacOSX*.sdk")).name
+        info["mach_o"] = inspect_macos(stage, profile["minimum_os"].split()[1])
     (resources / "BUILD-INFO.json").write_text(json.dumps(info, indent=2) + "\n")
     from package_readme import write_readme
 

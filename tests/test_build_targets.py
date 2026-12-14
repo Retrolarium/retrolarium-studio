@@ -31,6 +31,42 @@ class PositiveBuildTests(unittest.TestCase):
                 write_readme(destination, info, target)
                 self.assertIn(profile["minimum_os"], (destination / "README.txt").read_text())
 
+    def test_remote_mac_records_host_separately_from_compiler_sdk(self):
+        import posix_host
+
+        with (
+            mock.patch.object(posix_host.platform, "system", return_value="Darwin"),
+            mock.patch.object(posix_host.platform, "machine", return_value="x86_64"),
+            mock.patch.object(posix_host.platform, "mac_ver", return_value=("13.6", (), "")),
+            mock.patch.object(posix_host.shutil, "which", return_value=None),
+            mock.patch.object(posix_host.subprocess, "check_output", side_effect=["Mac-example", "linux/x86_64"]),
+        ):
+            host = posix_host.mac_build_host(True)
+            self.assertEqual(host["model"], "Mac-example")
+            self.assertEqual(host["macos"], "13.6")
+            self.assertEqual(host["docker_server"], "linux/x86_64")
+
+    def test_isolated_python_launchers_disable_bytecode(self):
+        for name in ("posix_runtime", "linux_python"):
+            script = (ROOT / "tools/build" / (name + ".py")).read_text()
+            self.assertIn(' -I -B "$@"', script)
+            self.assertNotIn("PYTHONDONTWRITEBYTECODE", script)
+
+    def test_elf_maxima_report_relative_paths(self):
+        import elf_requirements
+
+        with tempfile.TemporaryDirectory() as directory:
+            for name in ("a", "b", "c"):
+                (Path(directory) / name).write_bytes(b"\x7fELF")
+            with mock.patch.object(
+                elf_requirements.subprocess,
+                "check_output",
+                side_effect=["Version needs section GLIBC_" + v for v in ("2.9", "2.34", "2.34")],
+            ):
+                _, requirements, providers = elf_requirements.inspect(Path(directory))
+            self.assertEqual(requirements, {"GLIBC": "2.34"})
+            self.assertEqual(providers, {"GLIBC": ["b", "c"]})
+
     def test_elf_requirements_ignore_provided_symbol_versions(self):
         requirements = versions(
             "Version definition section: GLIBC_9.99\nVersion needs section: GLIBC_2.9 GLIBC_2.34 GLIBCXX_3.4.30 CXXABI_1.3.13"
@@ -111,7 +147,7 @@ class PositiveBuildTests(unittest.TestCase):
                 "lib/python3.11/lib-dynload/_testsynthetic.so",
             ):
                 self.assertFalse((destination / removed).exists())
-            self.assertIn('exec "$base/bin/python3" -I', (destination / "python.exe").read_text())
+            self.assertIn('exec "$base/bin/python3" -I -B', (destination / "python.exe").read_text())
 
     def test_four_targets_keep_the_existing_kit_hosts(self):
         self.assertEqual(set(TARGETS), {"win-i386", "win-amd64", "linux-amd64", "macos-amd64"})

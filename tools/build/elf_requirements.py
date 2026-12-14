@@ -18,7 +18,7 @@ def versions(text):
 
 
 def inspect(root):
-    files, requirements = [], {}
+    files, requirements, providers = [], {}, {}
     for path in sorted(Path(root).rglob("*")):
         if path.is_symlink() or not path.is_file():
             continue
@@ -31,10 +31,14 @@ def inspect(root):
         required = versions(text)
         files.append(path)
         for kind, version in required.items():
+            relative = path.relative_to(root).as_posix()
             previous = requirements.get(kind, "0")
             if tuple(map(int, version.split("."))) > tuple(map(int, previous.split("."))):
                 requirements[kind] = version
-    return files, requirements
+                providers[kind] = [relative]
+            elif previous == version and len(providers[kind]) < 3:
+                providers[kind].append(relative)
+    return files, requirements, providers
 
 
 def check(requirements, declared):

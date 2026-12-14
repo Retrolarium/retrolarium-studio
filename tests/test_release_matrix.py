@@ -56,6 +56,35 @@ def write_package(path, target, files):
         path.write_bytes(struct.pack(">4sHHQQI", b"xar!", 28, 1, len(compressed), len(toc), 0) + compressed + payload)
 
 
+def thin_macho(minimum, modern=True):
+    command = struct.pack("<6I", 0x32, 24, 1, minimum, 0, 0) if modern else struct.pack("<4I", 0x24, 16, minimum, 0)
+    return struct.pack("<8I", 0xFEEDFACF, 0x1000007, 3, 2, 1, len(command), 0, 0) + command
+
+
+def universal(second):
+    first = thin_macho(0x0A0900, False)
+    return (
+        struct.pack(">II", 0xCAFEBABE, 2)
+        + struct.pack(">5I", 0x1000007, 3, 48, len(first), 0)
+        + struct.pack(">5I", 0x1000007, 3, 48 + len(first), len(second), 0)
+        + first
+        + second
+    )
+
+
+class DeploymentTests(unittest.TestCase):
+    def test_both_deployment_commands(self):
+        scan = matrix.Deployment("10.13")
+        scan.add("framework", universal(thin_macho(0x0A0D00)))
+        self.assertEqual(scan.result(), {"minos": "10.13", "slices": 2, "path": "framework"})
+
+    def test_newer_thin_or_second_slice_is_rejected(self):
+        newer = thin_macho(0x0B0000)
+        for data in (newer, universal(newer)):
+            with self.assertRaisesRegex(ValueError, "library.*11.0"):
+                matrix.Deployment("10.13").add("library", data)
+
+
 class MatrixFixture(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()
@@ -95,6 +124,13 @@ class MatrixFixture(unittest.TestCase):
             base + "LICENSE.txt": b"synthetic license",
             base + "THIRD-PARTY.txt": b"synthetic attribution",
         }
+        if target == "macos-amd64":
+            name = base + "library"
+            files[name] = thin_macho(0x0A0D00)
+            key = base + "BUILD-INFO.json"
+            files[key] = json.dumps(
+                dict(json.loads(files[key]), mach_o={"minos": "10.13", "slices": 1, "path": name})
+            ).encode()
         path = self.root / ("RetrolariumStudio-0.3.0-" + target + suffix)
         write_package(path, target, files)
         if target.startswith("win-"):

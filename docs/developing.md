@@ -116,12 +116,22 @@ contract for all four targets. Package READMEs, `BUILD-INFO.json` and release
 notes use it directly. Linux currently requires glibc 2.34 and GLIBCXX 3.4.30;
 this is an ABI floor, not acceptance of every distribution with those versions.
 
-POSIX packages are generated on Linux. Debian dependencies come from the actual
-binaries via `dpkg-shlibdeps`. The Linux build-tools layer uses a dated,
-signature-checked Debian snapshot plus a hash-pinned CA bundle and records its
-package inventory. macOS uses the SDK's `xar`, pinned source-built `mkbom`, and
-gzip/odc-cpio for a component package with a real BOM. It requires no Apple
-`pkgbuild` host. Local Mac candidates are unsigned and not notarized. Setting a
+Both private Python launchers pass `-I -B` explicitly. The Linux build records
+up to three package-relative paths for each maximum in `abi_providers`. The
+macOS build scans every Mach-O slice and records the highest deployment
+requirement, file path and slice count in `mach_o`. The package reader repeats
+the scan on the final installed payload and compares those fields.
+
+POSIX packages are generated in Linux containers. Debian dependencies come from
+the actual binaries via `dpkg-shlibdeps`. The Linux build-tools layer uses a
+dated, signature-checked Debian snapshot plus a hash-pinned CA bundle and
+records its package inventory. macOS uses the SDK's `xar`, pinned source-built
+`mkbom`, and gzip/odc-cpio for a component package with a real BOM. For a public
+Mac build, run `make build-macos-amd64` on the reviewed Mac with its local
+Docker engine and the exact pinned x86_64 image. The recipe records the host
+model, system and available Xcode information separately from the container
+compiler SDK. The host check alone cannot certify hardware, provenance or
+redistribution. Local Mac candidates are unsigned and not notarized. Setting a
 deployment target does not qualify support for that OS: accept the actual
 installed package on each declared system before publishing it.
 

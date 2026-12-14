@@ -276,8 +276,7 @@ def python_runtime(target, destination):
     launcher.write_text("""#!/bin/sh
 base=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 export SSL_CERT_FILE="$base/Python.framework/Versions/3.11/etc/openssl/cert.pem"
-export PYTHONDONTWRITEBYTECODE=1
-exec "$base/Python.framework/Versions/3.11/bin/python3.11" -I "$@"
+exec "$base/Python.framework/Versions/3.11/bin/python3.11" -I -B "$@"
 """)
     launcher.chmod(0o755)
     info = {

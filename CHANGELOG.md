@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Check macOS deployment requirements across every binary slice, record the
+  Linux libraries responsible for ABI requirements and keep private Python
+  launches from leaving bytecode in installed directories.
+
 - Avoid compressing the Windows installer payload twice and publish the verified
   files together from a fresh staging directory. Add opt-in installation timing.
 
