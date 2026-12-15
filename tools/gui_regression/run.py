@@ -30,6 +30,7 @@ import subprocess
 import sys
 import time
 import tempfile
+import unicodedata
 import uuid
 import importlib.util
 
@@ -510,6 +511,25 @@ def reference_delete_state(before: dict, edit: dict) -> dict:
     return expected
 
 
+def relative_to_run(path: Path, root: Path) -> Path:
+    """Return a resolved relative path, preserving the on-disk spelling of its suffix."""
+    path = path.resolve()
+    root = root.resolve()
+    try:
+        return path.relative_to(root)
+    except ValueError:
+        # Qt and Python may disagree on Unicode composition on the same volume.
+        # Compare whole components and confirm identity on disk. Two directories
+        # with canonically equivalent names can be distinct on other volumes.
+        depth = len(root.parts)
+        prefix = Path(*path.parts[:depth])
+        if unicodedata.normalize("NFC", str(prefix)) != unicodedata.normalize("NFC", str(root)):
+            raise
+        if not root.is_dir() or not prefix.samefile(root):
+            raise
+        return Path(*path.parts[depth:])
+
+
 def verify_workflow_result(report: dict, scenario: dict, rom: Path, run_dir: Path) -> None:
     """Re-read workflow evidence; a native success flag alone is insufficient."""
     workflow = scenario.get("workflow")
@@ -523,7 +543,7 @@ def verify_workflow_result(report: dict, scenario: dict, rom: Path, run_dir: Pat
 
     def local_file(value) -> Path:
         path = Path(value).resolve()
-        path.relative_to(run_dir.resolve())
+        relative_to_run(path, run_dir)
         if not path.is_file():
             raise ValueError("Workflow evidence file is missing")
         return path
@@ -1295,7 +1315,7 @@ def validate_result(
     if artifact_value:
         artifact = Path(artifact_value).resolve()
         try:
-            artifact.relative_to(run_dir.resolve())
+            relative_to_run(artifact, run_dir)
             artifact_digest = sha256_file(artifact)
             actual_size = artifact.stat().st_size
         except (OSError, ValueError) as error:
@@ -1403,7 +1423,7 @@ def verify_game_source(kit: Path, repository: Path, scenario: dict, env: dict[st
             )
     record = Path(evidence["record_path"]).resolve()
     try:
-        record.relative_to(Path(env["RETROLARIUM_VERIFIED_HOME"]).resolve())
+        relative_to_run(record, Path(env["RETROLARIUM_VERIFIED_HOME"]))
     except ValueError as error:
         raise RuntimeError(f"The Kit verification record is outside this run's isolated home: {record}") from error
     return {
@@ -1562,13 +1582,11 @@ def main(argv: list[str] | None = None) -> int:
             project = Path(native["project_path"]).resolve()
             report["game_source"]["prepared_project"] = str(project)
             try:
-                project.relative_to(run_dir.resolve())
+                relative = relative_to_run(project, run_dir)
             except ValueError:
                 pass
             else:
-                for parent in project.parents:
-                    if parent == run_dir.parent:
-                        break
+                for parent in project.parents[: len(relative.parts)]:
                     descriptor = parent / scenario["source"]["descriptor"]
                     if descriptor.is_file():
                         report["game_source"]["repository_path"] = str(parent)
@@ -1617,4 +1635,9 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    # Suite logs are UTF-8 even when the parent redirects output through a
+    # legacy Windows code page. A report path must not change the exit status.
+    for stream in (sys.stdout, sys.stderr):
+        if stream is not None and not stream.isatty():
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     sys.exit(main())

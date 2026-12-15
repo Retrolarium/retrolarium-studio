@@ -240,6 +240,11 @@ produces a reviewed controlled edit without the GUI.
 - Use one session undo stack, coherent dirty state and save/reopen.
   Multi-document edits have atomic Undo/Redo. Build, preview and play plans use
   Kit and `sdk::Host`, with normal cancellation/diagnostics/consent.
+- Resolve project-relative paths with `ProjectFile::resolve()` and save
+  documents and build records with `ProjectFile::writeFile()`. Use
+  `ProjectFile::directory()` for the working directory. Qt and native dialogs
+  can spell the same Unicode directory differently on macOS. Include a
+  [Unicode workspace run](gui_regression.md#run) in local acceptance.
 - Expose implemented operations and native limits honestly. Keep text
   translatable, use shared theme/widgets, and give interactive controls stable
   identities. Check small windows, fonts/scaling and inspector/card overlap.

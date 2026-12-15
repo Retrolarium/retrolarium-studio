@@ -7,7 +7,10 @@ import io
 import json
 import os
 from pathlib import Path, PureWindowsPath
+import subprocess
+import sys
 import tempfile
+import unicodedata
 import unittest
 from unittest import mock
 
@@ -40,6 +43,70 @@ class GuiRegressionRunnerTests(unittest.TestCase):
             return_value={"method": "synthetic verified source"},
         ).start()
         self.addCleanup(mock.patch.stopall)
+
+    def test_unicode_artifact_hash(self):
+        rom = self.roms / "Игра 日本語.nes"
+        rom.write_bytes(self.rom_bytes)
+        digest = hashlib.sha256(b"edited").hexdigest()
+        for form in ("NFC", "NFD"):
+            with self.subTest(form=form):
+                root = self.out / form / unicodedata.normalize(form, "Мой тест Café 日本語")
+                root.mkdir(parents=True)
+                artifact = root / "Новый файл.bin"
+                artifact.write_bytes(b"edited")
+                report = {
+                    "status": "PASS",
+                    "input_sha256": self.input_sha256,
+                    "artifact_path": str(artifact),
+                    "actual_sha256": digest,
+                    "library_layout_contract": 2,
+                }
+                runner.validate_result(report, {"exit": 0, "timed_out": False}, digest, rom, root, artifact_size=6)
+                self.assertEqual(report["status"], "PASS", report.get("stop_reason"))
+
+    @unittest.skipUnless(os.name == "nt", "Windows interpreter startup")
+    def test_windows_child_keeps_unicode_paths(self):
+        # Also run with the packaged interpreter on each Windows architecture.
+        home = self.out / "Мой тест Café 日本語"
+        home.mkdir(parents=True)
+        env = runner.environment(self.studio, home, home)
+        child = subprocess.check_output(
+            [
+                sys.executable,
+                "-B",
+                "-c",
+                "import json, os; print(json.dumps([os.environ[k] for k in "
+                "('RETROLARIUM_STUDIO_HOME', 'RETROLARIUM_VERIFIED_HOME', 'TEMP')]))",
+            ],
+            env=env,
+        )
+        self.assertEqual(
+            json.loads(child), [str(home.resolve()), str(home.resolve() / "verified"), str(home.resolve())]
+        )
+
+    def test_redirected_report_path_is_utf8(self):
+        self.out /= "Мой тест Café 日本語"
+        self.write_scenario()
+        result = subprocess.run(
+            [sys.executable, "-B", runner.__file__, *self.arguments()],
+            env=dict(os.environ, PYTHONIOENCODING="cp1251"),
+            capture_output=True,
+            timeout=30,
+        )
+        self.assertEqual(result.returncode, runner.STATUS_EXIT["MISSING_INPUT"], result.stderr)
+        self.assertIn(self.out.name, result.stdout.decode("utf-8"))
+
+    def test_native_and_runner_directory_spellings(self):
+        root = self.out / "Мой тест Café 日本語"
+        native = self.out / unicodedata.normalize("NFD", root.name)
+        root.mkdir(parents=True)
+        if not native.is_dir() or not native.samefile(root):
+            self.skipTest("This volume keeps NFC and NFD names distinct")
+        suffix = Path("build/уровень.bin")
+        (root / suffix).parent.mkdir()
+        (root / suffix).write_bytes(b"edited")
+        self.assertEqual(runner.relative_to_run(native / suffix, root), suffix)
+        self.assertEqual(runner.relative_to_run(root / suffix, native), suffix)
 
     def test_output_inside_a_checkout_is_limited_to_build(self):
         (self.root / ".git").mkdir()

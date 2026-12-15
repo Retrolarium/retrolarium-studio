@@ -56,7 +56,7 @@ def verify_roundtrip(report: dict, recipe: dict, run_dir: Path) -> dict:
     images = {}
     for stage, item in by_stage.items():
         path = Path(item["path"]).resolve()
-        path.relative_to(run_dir.resolve())
+        gui.relative_to_run(path, run_dir)
         data = path.read_bytes()
         if len(data) != recipe["artifact_size"] or gui.sha256_file(path) != item["sha256"]:
             raise ValueError(f"Retained {stage} ROM differs from native evidence")

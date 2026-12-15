@@ -372,6 +372,23 @@ marks partial coverage. An unfinished series cannot claim full coverage.
 Differing hashes between completed repeats fail the suite, including when a
 scenario is still `BASELINE_PENDING`.
 
+For Unicode coverage, run a save/reopen and build scenario with an output
+directory such as `Мой тест Café 日本語`. Check the build record and the artifact
+hash. On macOS, the native path can use decomposed characters for `й` and `é`.
+Use `relative_to_run` for evidence paths. It resolves links and requires the two
+spellings of the run directory to identify the same directory on disk. Keep
+distinct directories separate on volumes that distinguish them.
+
+On each Windows architecture, use the installed interpreter for the two ROM-free
+checks below. The first checks the paths inherited by Kit. The second copies
+ASL, its message files and p2bin to a Unicode directory, assembles three known
+bytes and checks the output. A skipped test does not qualify a package.
+
+```powershell
+& "$app\python\python.exe" -B tests/test_gui_regression_runner.py GuiRegressionRunnerTests.test_windows_child_keeps_unicode_paths
+& "$app\python\python.exe" -B tests/test_windows_unicode_tools.py
+```
+
 Private-ROM GUI runs are local only. Do not add them, private inputs, generated
 projects, outputs or screenshots to GitHub Actions. Only ROM-free runner/matrix
 unit tests run in general CI. Security/race suites are run on GitHub, not as a
