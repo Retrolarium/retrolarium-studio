@@ -310,12 +310,7 @@ def stage(destination, yy_dll):
     shutil.copyfile(P / "LICENSE", destination / "LICENSE.txt")
     shutil.copyfile(INPUTS / "cacert.pem", destination / "cacert.pem")
     (destination / "python314._pth").write_text("Lib\nDLLs\n.\n../kit\nimport site\n")
-    (
-        destination / "sitecustomize.py"
-    ).write_text('''"""Process-local trust roots for Retrolarium's isolated private interpreter."""
-import os
-os.environ.setdefault("SSL_CERT_FILE", os.path.join(os.path.dirname(__file__), "cacert.pem"))
-''')
+    shutil.copyfile(Path(__file__).with_name("runtime_site.py"), destination / "sitecustomize.py")
     run(
         B / "python-host/python",
         "-m",

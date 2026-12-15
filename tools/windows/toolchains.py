@@ -57,7 +57,16 @@ def build(arch, jobs):
         "-DCMAKE_TOOLCHAIN_FILE=" + str(profile),
         "-DCMAKE_EXE_LINKER_FLAGS=-static -s -Wl,--no-insert-timestamp",
     ]
-    run("cmake", "-S", p2bin, "-B", root / "p2bin-build", *flags, "-DCMAKE_C_FLAGS=-Dinline=__inline")
+    run(
+        "cmake",
+        "-S",
+        p2bin,
+        "-B",
+        root / "p2bin-build",
+        *flags,
+        "-DCMAKE_PROJECT_INCLUDE=" + str(Path(__file__).parent / "compat/tool_paths.cmake"),
+        "-DCMAKE_C_FLAGS=-Dinline=__inline",
+    )
     run("cmake", "--build", root / "p2bin-build", "--target", "p2bin", "--parallel", jobs)
     kit = Path("/source/retrolarium-kit/src/retrolarium_kit/core/toolchains")
     manifest = json.loads((kit / "manifest.json").read_text())
@@ -96,6 +105,7 @@ def build(arch, jobs):
         "-B",
         asl_root / "target",
         *flags,
+        "-DCMAKE_PROJECT_INCLUDE=" + str(asl_root / "source/tool_paths.cmake"),
         "-DCMAKE_C_FLAGS=-D__USE_MINGW_ANSI_STDIO=1",
         "-DIMPORT_EXECUTABLES=" + str(asl_root / "host/ImportExecutables.cmake"),
     )

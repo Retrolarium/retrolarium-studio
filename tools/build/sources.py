@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+from pathlib import Path
 import shutil
 
 
@@ -27,6 +28,14 @@ def asl_source(kit, cache, upstream, *, windows=False):
     patch = root / "tools/toolchains/asl-x86-crt.patch"
     patch.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(kit / "tools/toolchains/asl-x86-crt.patch", patch)
+    # Kit archives the applied patch and every resulting source. Include the
+    # Windows path adapter and its build rules in that same deterministic step.
+    compat = Path(__file__).resolve().parents[1] / "windows/compat"
+    with patch.open("a", encoding="utf-8", newline="\n") as stream:
+        for name in ("tool_paths.c", "tool_paths.h", "tool_paths.cmake"):
+            lines = (compat / name).read_text(encoding="utf-8").splitlines()
+            stream.write(f"--- /dev/null\n+++ b/{name}\n@@ -0,0 +1,{len(lines)} @@\n")
+            stream.writelines(f"+{line}\n" for line in lines)
     spec = importlib.util.spec_from_file_location("kit_asl_source", kit / "tools/toolchains/prepare_asl_x86_sources.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -38,7 +47,7 @@ def asl_source(kit, cache, upstream, *, windows=False):
         sha256=digest,
         size=output.stat().st_size,
         source_url="package:sources/asl-llvm-compat.tar.gz",
-        revision=component["corresponding_sources"]["windows-x86"]["revision"],
+        revision=component["corresponding_sources"]["windows-x86"]["revision"] + "-unicode",
         upstream_source_url=record["source_url"],
     )
     return output, record
