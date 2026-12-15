@@ -12,6 +12,7 @@
 #include "runtime/emulator_runner.hpp"
 #include "sdk/editor_model.hpp"
 #include "sdk/kit_session.hpp"
+#include "sdk/path_spelling.hpp"
 #include "shell/main_window.hpp"
 #include "shell/settings_dialog.hpp"
 #include "theme/brand.hpp"
@@ -519,8 +520,8 @@ private:
                 note(QStringLiteral("file-dialog-input"), selected.join(QLatin1Char('|')));
                 writeResults(QStringLiteral("RUNNING"), QString());
                 // Qt may move the directory part into its location control.
-                if (selected.size() != 1 ||
-                    QFileInfo(selected.front()).absoluteFilePath() != QFileInfo(path).absoluteFilePath())
+                if (selected.size() != 1 || !sdk::samePathSpelling(QFileInfo(selected.front()).absoluteFilePath(),
+                                                                   QFileInfo(path).absoluteFilePath()))
                     throw std::runtime_error("The file dialog did not retain the exact requested filename");
                 auto* box = dialog->findChild<QDialogButtonBox*>();
                 const bool saving = dialog->acceptMode() == QFileDialog::AcceptSave;
@@ -4523,9 +4524,9 @@ private:
             if (usesSourceProject()) {
                 waitFor(QStringLiteral("fresh maintained source project open"), timeout("open_s", 900), [this] {
                     return window_->session_ &&
-                           window_->projectPath_ ==
-                               QFileInfo(scenario_.value(QStringLiteral("project_path")).toString())
-                                   .absoluteFilePath() &&
+                           sdk::samePathSpelling(window_->projectPath_,
+                                                 QFileInfo(scenario_.value(QStringLiteral("project_path")).toString())
+                                                     .absoluteFilePath()) &&
                            !window_->isBusy() && !QApplication::activeModalWidget();
                 });
             } else {

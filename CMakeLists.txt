@@ -346,6 +346,11 @@ target_link_libraries(project_descriptor_test PRIVATE studio_sdk)
 studio_enable_warnings(project_descriptor_test)
 studio_add_test(project_descriptor_test)
 
+add_executable(project_unicode_test tests/project_unicode_test.cpp)
+target_link_libraries(project_unicode_test PRIVATE studio_sdk)
+studio_enable_warnings(project_unicode_test)
+studio_add_test(project_unicode_test)
+
 # The project file reader against 100 deterministic mutations of a project.
 add_executable(project_file_fuzz_test tests/project_file_fuzz_test.cpp)
 target_link_libraries(project_file_fuzz_test PRIVATE studio_sdk)
