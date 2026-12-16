@@ -36,11 +36,18 @@ def mac_build_host(public):
         macos=platform.mac_ver()[0],
         docker_server=query("docker", "info", "--format", "{{.OSType}}/{{.Architecture}}"),
     )
+    virtualized = subprocess.run(["sysctl", "-n", "kern.hv_vmm_present"], text=True, capture_output=True)
+    if virtualized.returncode == 0 and virtualized.stdout.strip() in {"0", "1"}:
+        host["virtualized"] = virtualized.stdout.strip() == "1"
     if shutil.which("xcode-select") and subprocess.run(["xcode-select", "-p"], capture_output=True).returncode == 0:
         host["host_sdk"] = query("xcrun", "--sdk", "macosx", "--show-sdk-version")
         xcode = subprocess.run(["xcodebuild", "-version"], text=True, capture_output=True)
         if xcode.returncode == 0:
             host["xcode"] = xcode.stdout.strip()
+    if public:
+        from release_matrix import sdk_record, verify_mac_host
+
+        verify_mac_host(sdk_record("macos-amd64").get("build_host"), host)
     return host
 
 
@@ -71,10 +78,14 @@ def main(target, argv=None):
     ).strip()
     if image != profile["sdk_image"]:
         raise ValueError("SDK image identity mismatch")
-    if a.public_release:
-        from release_matrix import public_build_qualification
+    from release_matrix import public_build_qualification, sdk_revision
 
-        public_build_qualification(target, image, sources)
+    # These pinned cross SDKs have no recipe revision label. Resolve the
+    # mapping only after verifying the immutable image ID above.
+    longreach = {"commit": sdk_revision(target, image)}
+    build_host = mac_build_host(a.public_release) if target == "macos-amd64" else None
+    if a.public_release:
+        public_build_qualification(target, image, sources, longreach, build_host)
     lock = json.loads((ROOT / "tools/windows/inputs.lock.json").read_text())
     inputs = {k: lock["downloads"][k] for k in ("mame", "sdl", "ca", "certifi-license")}
     posix_inputs = json.loads(Path(__file__).with_name("inputs.lock.json").read_text())["downloads"]
@@ -113,6 +124,7 @@ def main(target, argv=None):
         "minimum_os": profile["minimum_os"],
         "sources": sources,
         "qt_sdk_image": image,
+        "longreach": longreach,
         "builder_image": builder,
         "inputs": inputs,
         "source_date_epoch": host.git(ROOT, "show", "-s", "--format=%ct", "HEAD").decode().strip(),
@@ -126,7 +138,7 @@ def main(target, argv=None):
         "security_tests_local": False,
     }
     if target == "macos-amd64":
-        provenance["build_host"] = mac_build_host(a.public_release)
+        provenance["build_host"] = build_host
     (work / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
     # Source trees and compiler flags are immutable within a cache. Packaging
     # changes alone do not require rebuilding large runtime dependencies.

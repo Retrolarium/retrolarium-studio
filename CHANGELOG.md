@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Record the Longreach Qt revision for each SDK image. Check the macOS build
+  host against the approved configuration before public packaging and again when
+  generating release notes.
+
 - Resolve relative ASL includes from Unicode working directories on Windows,
   including non-ASCII parent folders and assembler message paths.
 

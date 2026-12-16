@@ -97,6 +97,15 @@ class MatrixFixture(unittest.TestCase):
             "source_changes": {"studio": "", "core": "", "kit": ""},
             "release_qualified": True,
             "longreach": {"commit": "5" * 40},
+            "build_host": {
+                "system": "Darwin",
+                "model": "Mac-example",
+                "macos": "13.6",
+                "architecture": "x86_64",
+                "virtualized": False,
+                "host_sdk": "13.3",
+                "xcode": "Xcode 14.3",
+            },
         }
 
     def package(self, target, info=None):
@@ -147,6 +156,15 @@ class PositiveMatrixTests(MatrixFixture):
                 actual = matrix.inspect_package(path, target)
                 self.assertEqual(actual["files"], {name: matrix.sha(data) for name, data in files.items()})
 
+    def test_source_index_lists_distinct_target_revisions(self):
+        from package_sources import source_index
+
+        revisions = dict.fromkeys(matrix.TARGETS, "5" * 40)
+        revisions["linux-amd64"] = "6" * 40
+        text = source_index(self.info["base_commits"], revisions)
+        for target, rev in revisions.items():
+            self.assertIn(f"Longreach Qt for {target} at {rev}", text)
+
     def test_qualified_matrix_notes_cover_six_actual_assets(self):
         for target in matrix.TARGETS:
             self.package(target)
@@ -163,6 +181,8 @@ class PositiveMatrixTests(MatrixFixture):
         evidence.write_bytes(b"synthetic review")
         review = {
             "status": "reviewed",
+            "longreach_commit": self.info["longreach"]["commit"],
+            "build_host": self.info["build_host"],
             "sdk_image": self.info["qt_sdk_image"],
             "evidence": [{"path": "packaging/reviews/synthetic.md", "sha256": matrix.sha(evidence.read_bytes())}],
         }
@@ -189,6 +209,7 @@ class PositiveMatrixTests(MatrixFixture):
                 "win-amd64",
                 self.info["qt_sdk_image"],
                 {name: {"status": "", "commit": commit} for name, commit in self.info["base_commits"].items()},
+                self.info["longreach"],
             )
             matrix.notes(self.root)
         self.assertEqual(installer.call_count, 2)
@@ -203,6 +224,29 @@ class PositiveMatrixTests(MatrixFixture):
 
 class PublicationRefusalTests(MatrixFixture):
     # Do not run these rejection/guard cases locally; ordinary CI discovers them.
+    def test_package_must_match_reviewed_sdk_revision(self):
+        for target in matrix.TARGETS:
+            for value in (None, {"commit": "9" * 40}):
+                with (
+                    self.subTest(target=target, longreach=value),
+                    mock.patch.object(matrix, "check_sdk_review", return_value={"longreach_commit": "5" * 40}),
+                    self.assertRaisesRegex(ValueError, "Longreach revision"),
+                ):
+                    matrix.verify_review(target, {"info": dict(self.info, longreach=value)})
+
+    def test_mac_requires_matching_reviewed_host(self):
+        host = self.info["build_host"]
+        review = {"longreach_commit": "5" * 40, "build_host": host}
+        for actual in (None, dict(host, model="VMware7,1"), dict(host, virtualized=True), dict(host, host_sdk="14")):
+            with (
+                self.subTest(actual=actual),
+                mock.patch.object(matrix, "check_sdk_review", return_value=review),
+                self.assertRaisesRegex(ValueError, "build host"),
+            ):
+                matrix.verify_review("macos-amd64", {"info": dict(self.info, build_host=actual)})
+        with self.assertRaisesRegex(ValueError, "build host"):
+            matrix.verify_mac_host(None, host)
+
     def test_public_producer_cannot_qualify_an_unreviewed_sdk(self):
         sources = {name: {"status": "", "commit": value} for name, value in self.info["base_commits"].items()}
         with self.assertRaisesRegex(ValueError, "review is pending"):

@@ -196,10 +196,14 @@ def main():
     profile = TARGETS[a.target]
     if provenance["target"] != a.target or provenance["qt_sdk_image"] != profile["sdk_image"]:
         raise ValueError("Worker provenance differs from selected target")
-    if provenance.get("release_qualified") is True:
-        from release_matrix import public_build_qualification
+    from release_matrix import public_build_qualification, sdk_revision
 
-        public_build_qualification(a.target, profile["sdk_image"], provenance["sources"])
+    if provenance.get("longreach") != {"commit": sdk_revision(a.target, profile["sdk_image"])}:
+        raise ValueError("Worker Longreach revision differs from selected target")
+    if provenance.get("release_qualified") is True:
+        public_build_qualification(
+            a.target, profile["sdk_image"], provenance["sources"], provenance["longreach"], provenance.get("build_host")
+        )
     os.environ.update(
         PATH=LLVM + ":/usr/local/osxcross/bin:" + os.environ["PATH"],
         SSL_CERT_FILE=str(OUT / "inputs/cacert.pem"),

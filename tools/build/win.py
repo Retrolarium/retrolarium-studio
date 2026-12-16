@@ -255,19 +255,20 @@ def main(argv=None):
         pin = (ROOT / ".github" / (dependency + "-ref")).read_text().strip()
         if pin != sources[dependency]["commit"]:
             raise ValueError(dependency + " differs from the coordinated source pin")
+    longreach = identity(a.qt_kit)
     if a.public_release:
         from release_matrix import public_build_qualification
 
         if not a.styled_installer or not re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", a.version):
             raise ValueError("public LLVM builds require the styled installer and an explicit release version")
         for arch, image in images.items():
-            public_build_qualification(windows_target(arch), image, sources)
+            public_build_qualification(windows_target(arch), image, sources, longreach)
     a.epoch = git(ROOT, "show", "-s", "--format=%ct", "HEAD").decode().strip()
     provenance = {
         "version": a.version,
         "images": images,
         "sources": sources,
-        "longreach": identity(a.qt_kit),
+        "longreach": longreach,
         "source_date_epoch": a.epoch,
         "recipe_sha256": {
             p.relative_to(RECIPE).as_posix(): sha(p)

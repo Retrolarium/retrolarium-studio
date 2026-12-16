@@ -358,16 +358,57 @@ def verify_review(target: str, package: dict) -> None:
     release.require_release_qualified(package["info"])
     if package["info"].get("release_qualified", package["info"].get("public_release_qualified")) is not True:
         raise ValueError("four-platform package has no explicit public-release qualification")
-    check_sdk_review(target, package["info"]["qt_sdk_image"])
+    info = package["info"]
+    review = check_sdk_review(target, info["qt_sdk_image"])
+    verify_build_identity(target, review, info.get("longreach"), info.get("build_host"))
     verify_notice_files(package)
 
 
-def check_sdk_review(target: str, sdk_image: str) -> None:
-    """Shared by package producers and the independent release verifier."""
+def sdk_record(target: str) -> dict:
+    """The image-to-recipe mapping is available even for a local, pending RC."""
     reviews = json.loads((release.STUDIO / "packaging/release-qualification.json").read_text(encoding="utf-8"))
     if reviews.get("schema") != "retrolarium.release-qualification" or reviews.get("schema_version") != 1:
         raise ValueError("unsupported SDK qualification record")
-    review = reviews["targets"][target]
+    return reviews["targets"][target]
+
+
+def sdk_revision(target: str, image: str) -> str:
+    review = sdk_record(target)
+    revision = review.get("longreach_commit")
+    if review.get("sdk_image") != image or not isinstance(revision, str) or not re.fullmatch(r"[a-f0-9]{40}", revision):
+        raise ValueError(f"{target}: missing Longreach revision or different SDK image")
+    return revision
+
+
+def verify_mac_host(expected: dict | None, actual: dict | None) -> None:
+    if not isinstance(expected, dict) or not isinstance(actual, dict) or actual.get("system") != "Darwin":
+        raise ValueError("Missing approved macOS build host or actual Darwin host")
+    for key in ("model", "architecture", "macos", "xcode", "host_sdk"):
+        value = expected.get(key)
+        if not isinstance(value, str) or not value.strip() or actual.get(key) != value:
+            raise ValueError(f"macOS build host differs from qualification: {key}")
+    vm = expected.get("virtualized")
+    if not isinstance(vm, bool) or actual.get("virtualized") is not vm:
+        raise ValueError("macOS build host virtualization differs from qualification")
+
+
+def verify_build_identity(target: str, review: dict, longreach: dict | None, build_host: dict | None) -> None:
+    commit = longreach.get("commit") if isinstance(longreach, dict) else None
+    if (
+        not isinstance(commit, str)
+        or not re.fullmatch(r"[a-f0-9]{40}", commit)
+        or commit != review.get("longreach_commit")
+    ):
+        raise ValueError(f"{target}: missing or mismatched Longreach revision")
+    if longreach.get("status"):
+        raise ValueError(f"{target}: Longreach checkout has local changes")
+    if target == "macos-amd64":
+        verify_mac_host(review.get("build_host"), build_host)
+
+
+def check_sdk_review(target: str, sdk_image: str) -> dict:
+    """Shared by package producers and the independent release verifier."""
+    review = sdk_record(target)
     if review["status"] != "reviewed" or review["sdk_image"] != sdk_image:
         raise ValueError(f"{target}: SDK redistribution/relinking review is pending or names another image")
     evidence = review.get("evidence", [])
@@ -377,15 +418,18 @@ def check_sdk_review(target: str, sdk_image: str) -> None:
         name = member_name(item["path"])
         if not name.startswith("packaging/reviews/") or release.digest(release.STUDIO / name) != item["sha256"]:
             raise ValueError("SDK review evidence is missing or changed")
+    return review
 
 
-def public_build_qualification(target: str, image: str, sources: dict) -> None:
+def public_build_qualification(
+    target: str, image: str, sources: dict, longreach: dict | None = None, build_host: dict | None = None
+) -> None:
     if set(sources) != {"studio", "core", "kit"} or any(
         record.get("status") != "" or not re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))
         for record in sources.values()
     ):
         raise ValueError("public LLVM builds require clean Studio, Core and Kit sources")
-    check_sdk_review(target, image)
+    verify_build_identity(target, check_sdk_review(target, image), longreach, build_host)
 
 
 def verify_notice_files(package: dict) -> None:
@@ -447,7 +491,7 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
     ):
         raise ValueError("release requires clean coordinated Studio, Core and Kit sources")
     assets = {}
-    sdk_revisions = set()
+    sdk_revisions = {}
     for target, (_, suffix) in TARGETS.items():
         entry = manifest["targets"][target]
         name = f"RetrolariumStudio-{version}-{target}"
@@ -471,18 +515,16 @@ def notes(out: Path, sevenzip: str = "7zz") -> None:
         ):
             raise ValueError("release package has stale or dirty source provenance")
         assets[entry["archive"]] = entry["sha256"]
+        sdk_revisions[target] = info["longreach"]["commit"]
         if target.startswith("win-"):
-            sdk_revisions.add(info["longreach"]["commit"])
             setup = entry["installer"]
             if setup["name"] != name + "-setup.exe" or release.digest(out / setup["name"]) != setup["sha256"]:
                 raise ValueError("release installer changed")
             verify_windows_installer(out / setup["name"], package, version, sevenzip)
             assets[setup["name"]] = setup["sha256"]
-    if len(sdk_revisions) != 1 or not re.fullmatch(r"[a-f0-9]{40}", next(iter(sdk_revisions))):
-        raise ValueError("Both Windows packages must name the same Longreach revision")
     from package_sources import source_index
 
-    sources_md = source_index(expected_sources, sdk_revisions.pop())
+    sources_md = source_index(expected_sources, sdk_revisions)
     changes = release.changelog_section(
         (release.STUDIO / "CHANGELOG.md").read_text(encoding="utf-8"), version.split("-")[0]
     )

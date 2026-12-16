@@ -55,10 +55,35 @@ class PositiveBuildTests(unittest.TestCase):
             mock.patch.object(posix_host.platform, "system", return_value="Darwin"),
             mock.patch.object(posix_host.platform, "machine", return_value="x86_64"),
             mock.patch.object(posix_host.platform, "mac_ver", return_value=("13.6", (), "")),
-            mock.patch.object(posix_host.shutil, "which", return_value=None),
-            mock.patch.object(posix_host.subprocess, "check_output", side_effect=["Mac-example", "linux/x86_64"]),
+            mock.patch.object(posix_host.shutil, "which", return_value="/usr/bin/xcode-select"),
+            mock.patch.object(
+                posix_host.subprocess, "check_output", side_effect=["Mac-example", "linux/x86_64", "13.3"]
+            ),
+            mock.patch.object(
+                posix_host.subprocess,
+                "run",
+                side_effect=[
+                    mock.Mock(returncode=0, stdout="0"),
+                    mock.Mock(returncode=0),
+                    mock.Mock(returncode=0, stdout="Xcode 14.3"),
+                ],
+            ),
+            mock.patch(
+                "release_matrix.sdk_record",
+                return_value={
+                    "build_host": {
+                        "model": "Mac-example",
+                        "architecture": "x86_64",
+                        "macos": "13.6",
+                        "host_sdk": "13.3",
+                        "xcode": "Xcode 14.3",
+                        "virtualized": False,
+                    }
+                },
+            ),
         ):
             host = posix_host.mac_build_host(True)
+            self.assertIs(host["virtualized"], False)
             self.assertEqual(host["model"], "Mac-example")
             self.assertEqual(host["macos"], "13.6")
             self.assertEqual(host["docker_server"], "linux/x86_64")

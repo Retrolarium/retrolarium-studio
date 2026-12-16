@@ -21,9 +21,14 @@ def source_index(commits, longreach):
         commit = commits[name]
         lines.append(f"- [{name} at `{commit}`](https://github.com/Retrolarium/retrolarium-{name}/tree/{commit})")
     base = f"https://github.com/Retrolarium/retrolarium-studio/tree/{commits['studio']}"
+    url = "https://github.com/OpenKaryon/longreach-qt/tree/"
+    if len(set(longreach.values())) == 1:
+        lines.append(f"- [Longreach Qt recipes and patches]({url}{next(iter(longreach.values()))})")
+    else:
+        for target, commit in sorted(longreach.items()):
+            lines.append(f"- [Longreach Qt for {target} at {commit}]({url}{commit})")
     lines.extend(
         [
-            f"- [Longreach Qt recipes and patches](https://github.com/OpenKaryon/longreach-qt/tree/{longreach})",
             f"- [Build and relink instructions]({base}/docs/developing.md)",
             f"- [SDK reviews and remaining prerequisites]({base}/packaging/reviews)",
             f"- [Windows runtime and MAME adaptations]({base}/tools/windows)",

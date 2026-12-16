@@ -74,7 +74,9 @@ def stage(
             raise ValueError("Public LLVM packages require the styled installer")
         from build_targets import windows_target
 
-        public_build_qualification(windows_target(arch), provenance["images"][arch], provenance["sources"])
+        public_build_qualification(
+            windows_target(arch), provenance["images"][arch], provenance["sources"], provenance["longreach"]
+        )
     tools = app / "kit/retrolarium_kit/core/toolchains"
     manifest = json.loads((tools / "manifest.json").read_text())
     rebuilt = json.loads((out / "toolchains/build.json").read_text())

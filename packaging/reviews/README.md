@@ -3,6 +3,21 @@
 `../release-qualification.json` records the four intended release targets. A
 pending entry is a publication refusal, not an instruction to drop that target.
 
+Each target pairs `sdk_image` with `longreach_commit`. The pinned Linux and
+macOS images lack a recipe revision label. Their builders look up the commit by
+verified image ID. Windows records the checkout used for compilation. Public
+builds and the release verifier require a matching revision for each target.
+When revisions differ, `SOURCES.md` lists them by target.
+
+Keep the macOS `build_host` field null until the owner approves a build machine.
+Then record `model` (hw.model), `architecture`, `macos`, the complete
+`xcodebuild -version` output in `xcode`, the `host_sdk` version returned by
+xcrun and a boolean `virtualized` from kern.hv_vmm_present. Use the actual guest
+configuration for an approved VM. Record the basis for host approval in the
+review document. The build compares these fields to the running Mac and the
+verifier checks them again in BUILD-INFO.json. The cross compiler's
+`compiler_sdk` is tracked separately.
+
 For each exact SDK image, record the source/build identity, linked runtime
 libraries, required notices, complete corresponding sources and any required
 relinking materials. Record the distributor's basis for using Microsoft

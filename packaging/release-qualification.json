@@ -14,7 +14,8 @@
       "remaining": [
         "Confirm SDK origin, component notices and clean relink",
         "Document VC100, static CRT and Windows SDK redistribution basis"
-      ]
+      ],
+      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707"
     },
     "win-amd64": {
       "status": "pending",
@@ -28,7 +29,8 @@
       "remaining": [
         "Confirm SDK origin, component notices and clean relink",
         "Document VC100, static CRT and Windows SDK redistribution basis"
-      ]
+      ],
+      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707"
     },
     "linux-amd64": {
       "status": "pending",
@@ -42,7 +44,8 @@
       "remaining": [
         "Confirm XCB SDK origin, component notices and clean relink",
         "Review private runtime sources and installed package acceptance"
-      ]
+      ],
+      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707"
     },
     "macos-amd64": {
       "status": "pending",
@@ -56,7 +59,9 @@
       "remaining": [
         "Confirm SDK origin, component notices and clean relink",
         "Build on reviewed Mac hardware and accept installed package on minimum OS"
-      ]
+      ],
+      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707",
+      "build_host": null
     }
   }
 }
