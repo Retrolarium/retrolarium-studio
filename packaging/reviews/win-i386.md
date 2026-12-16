@@ -4,6 +4,29 @@ Pending owner review. The supported baseline under evaluation is Windows XP SP3
 (x86). SDK image
 `sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82`.
 
+## Pinned image evidence
+
+The image has no configuration labels. Its history records `XP_ARCH=i386`,
+`XP_CROSS=i686-w64-mingw32`, `XP_OPENSSL_LIBDIR=lib`, the matching Qt install
+prefix and the final example build. The SDK stage in
+`docker/qt5/windows/Dockerfile` and the selected CMake file match the versions
+in
+[bd615d7](https://github.com/OpenKaryon/longreach-qt/commit/bd615d702dbd277374690b01ec417ec43a595ddc).
+
+Read the history with `docker history --no-trunc IMAGE_ID` and inspect
+`Config.Labels` by immutable ID. For each file below, compare the recipe at
+`2c5327f` with the installed bytes from
+`docker run --rm --network none --entrypoint /bin/cat IMAGE_ID PATH`. The
+SHA-256 values matched on both sides.
+
+| Recipe input                              | Installed path                         | SHA-256                                                            |
+| ----------------------------------------- | -------------------------------------- | ------------------------------------------------------------------ |
+| `cmake/qt5/toolchain-win-i386-llvm.cmake` | `/opt/llvm-runtime-xp/toolchain.cmake` | `4579347156c580ece052a3cdf21d096ee14e93208cb2abbbfd9d9271fd0bf8d9` |
+
+The image predates the reference commit and carries no Git revision label. These
+checks establish agreement for the listed inputs. The original build checkout
+and the full Qt patch set cannot be inferred from that agreement.
+
 ## Rebuild and compare
 
 Use

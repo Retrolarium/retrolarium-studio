@@ -4,6 +4,33 @@ Pending owner review. The supported baseline under evaluation is Linux x86_64;
 glibc >= 2.34; GLIBCXX >= 3.4.30. SDK image
 `sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31`.
 
+## Pinned image evidence
+
+The image history and labels identify the Ubuntu Lucid amd64 sysroot, glibc
+2.11, the gpl-enabled example build and the `bundled-xinput-str-sizeof-v1`
+overlay. The final COPY and RUN entries match
+`docker/qt5/linux/Dockerfile-xcb-compat` from
+[ce6f1b4](https://github.com/OpenKaryon/longreach-qt/commit/ce6f1b4a4a47c0d2c9c81493f9474f9a8cc9c749).
+This is a derived image. Reproduce the overlay on its base SDK when comparing
+the bundled XInput repair. The overlay recipe, both C files and the toolchain
+did not change between that revision and the reference below.
+
+Read the history with `docker history --no-trunc IMAGE_ID` and inspect
+`Config.Labels` by immutable ID. For each file below, compare the recipe at
+`2c5327f` with the installed bytes from
+`docker run --rm --network none --entrypoint /bin/cat IMAGE_ID PATH`. The
+SHA-256 values matched on both sides.
+
+| Recipe input                                 | Installed path                                   | SHA-256                                                            |
+| -------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
+| `scripts/tests/qt5-xcb-lucid-link.c`         | `/opt/longreach-xcb-compat/qt5-xcb-lucid-link.c` | `782fd7dfe988ba2124f524caaa5978fc9ef58e3699096108d9d21eea409b22b3` |
+| `scripts/build/qt5-lucid/xcb-lucid-compat.c` | `/opt/longreach-xcb-compat/xcb-lucid-compat.c`   | `29924ba1623a51c252ad3d0a4f395688367679c5345c6a7f849b4f14d31bc82f` |
+| `cmake/qt5/toolchain-linux-lucid-llvm.cmake` | `/opt/llvm-runtime-lucid/toolchain.cmake`        | `09f2cae101e5df446040f87095d0fdcc56efd9a0b67a5d4a0a7d5ffe8194d4da` |
+
+The image predates the reference commit and carries no Git revision label. These
+checks establish agreement for the listed inputs. The original build checkout
+and the full Qt patch set cannot be inferred from that agreement.
+
 ## Rebuild and compare
 
 Use

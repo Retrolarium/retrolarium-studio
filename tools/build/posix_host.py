@@ -22,7 +22,7 @@ spec.loader.exec_module(host)
 
 def mac_build_host(public):
     """Describe the command host separately from the container SDK."""
-    host = {"system": platform.system(), "architecture": platform.machine()}
+    host = {"system": platform.system(), "architecture": platform.machine(), "recipe": "docker"}
     if host["system"] != "Darwin":
         if public:
             raise ValueError("Run the public macOS recipe on the reviewed Mac build host")
@@ -39,11 +39,6 @@ def mac_build_host(public):
     virtualized = subprocess.run(["sysctl", "-n", "kern.hv_vmm_present"], text=True, capture_output=True)
     if virtualized.returncode == 0 and virtualized.stdout.strip() in {"0", "1"}:
         host["virtualized"] = virtualized.stdout.strip() == "1"
-    if shutil.which("xcode-select") and subprocess.run(["xcode-select", "-p"], capture_output=True).returncode == 0:
-        host["host_sdk"] = query("xcrun", "--sdk", "macosx", "--show-sdk-version")
-        xcode = subprocess.run(["xcodebuild", "-version"], text=True, capture_output=True)
-        if xcode.returncode == 0:
-            host["xcode"] = xcode.stdout.strip()
     if public:
         from release_matrix import sdk_record, verify_mac_host
 
@@ -73,16 +68,11 @@ def main(target, argv=None):
     for dependency in ("core", "kit"):
         if (ROOT / ".github" / (dependency + "-ref")).read_text().strip() != sources[dependency]["commit"]:
             raise ValueError("Use the coordinated " + dependency + " pin")
-    image = subprocess.check_output(
-        ["docker", "image", "inspect", "--format", "{{.Id}}", profile["sdk_image"]], text=True
-    ).strip()
-    if image != profile["sdk_image"]:
-        raise ValueError("SDK image identity mismatch")
-    from release_matrix import public_build_qualification, sdk_revision
+    from release_matrix import check_sdk_image, public_build_qualification, sdk_revision
 
-    # These pinned cross SDKs have no recipe revision label. Resolve the
-    # mapping only after verifying the immutable image ID above.
+    image = profile["sdk_image"]
     longreach = {"commit": sdk_revision(target, image)}
+    check_sdk_image(image, longreach["commit"])
     build_host = mac_build_host(a.public_release) if target == "macos-amd64" else None
     if a.public_release:
         public_build_qualification(target, image, sources, longreach, build_host)

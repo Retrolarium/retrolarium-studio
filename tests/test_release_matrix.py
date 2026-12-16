@@ -103,6 +103,7 @@ class MatrixFixture(unittest.TestCase):
                 "macos": "13.6",
                 "architecture": "x86_64",
                 "virtualized": False,
+                "recipe": "native",
                 "host_sdk": "13.3",
                 "xcode": "Xcode 14.3",
             },
@@ -155,6 +156,21 @@ class PositiveMatrixTests(MatrixFixture):
                 path, files = self.package(target)
                 actual = matrix.inspect_package(path, target)
                 self.assertEqual(actual["files"], {name: matrix.sha(data) for name, data in files.items()})
+
+    def test_sdk_image_matches_pinned_identity_and_optional_revision(self):
+        image = self.info["qt_sdk_image"]
+        revision = self.info["longreach"]["commit"]
+        for labels in (None, {}, {"org.opencontainers.image.revision": revision}):
+            output = json.dumps([{"Id": image, "Config": {"Labels": labels}}])
+            with mock.patch.object(matrix.subprocess, "check_output", return_value=output):
+                matrix.check_sdk_image(image, revision)
+
+    def test_host_version_range_includes_both_endpoints(self):
+        host = self.info["build_host"]
+        review = dict(host, macos_min="13.9", macos_max="13.10.2")
+        del review["macos"]
+        for version in ("13.9.0", "13.10", "13.10.2"):
+            matrix.verify_mac_host(review, dict(host, macos=version))
 
     def test_source_index_lists_distinct_target_revisions(self):
         from package_sources import source_index
@@ -224,6 +240,17 @@ class PositiveMatrixTests(MatrixFixture):
 
 class PublicationRefusalTests(MatrixFixture):
     # Do not run these rejection/guard cases locally; ordinary CI discovers them.
+    def test_sdk_label_must_match_the_selected_recipe(self):
+        image = self.info["qt_sdk_image"]
+        for value in ("", "9" * 40):
+            labels = {"org.opencontainers.image.revision": value}
+            output = json.dumps([{"Id": image, "Config": {"Labels": labels}}])
+            with (
+                mock.patch.object(matrix.subprocess, "check_output", return_value=output),
+                self.assertRaisesRegex(ValueError, "Longreach revision"),
+            ):
+                matrix.check_sdk_image(image, self.info["longreach"]["commit"])
+
     def test_package_must_match_reviewed_sdk_revision(self):
         for target in matrix.TARGETS:
             for value in (None, {"commit": "9" * 40}):
@@ -233,6 +260,30 @@ class PublicationRefusalTests(MatrixFixture):
                     self.assertRaisesRegex(ValueError, "Longreach revision"),
                 ):
                     matrix.verify_review(target, {"info": dict(self.info, longreach=value)})
+
+    def test_mac_requires_recipe_specific_inputs(self):
+        native = self.info["build_host"]
+        docker = dict(native, recipe="docker", docker_server="linux/x86_64")
+        for review, actual in (
+            (docker, native),
+            (docker, dict(docker, docker_server=None)),
+            (docker, dict(docker, docker_server="linux/arm64")),
+            (native, dict(native, xcode="")),
+            (native, dict(native, host_sdk=None)),
+            (native, dict(native, recipe="docker")),
+            (native, dict(native, macos="13.6.1")),
+            (dict(native, recipe="other"), dict(native, recipe="other")),
+        ):
+            with self.subTest(actual=actual), self.assertRaisesRegex(ValueError, "build host"):
+                matrix.verify_mac_host(review, actual)
+        review = dict(native, macos_min="13.9", macos_max="13.10.2")
+        del review["macos"]
+        for version in ("13.8.9", "13.10.3"):
+            with self.assertRaisesRegex(ValueError, "build host"):
+                matrix.verify_mac_host(review, dict(native, macos=version))
+        del review["macos_min"]
+        with self.assertRaisesRegex(ValueError, "build host"):
+            matrix.verify_mac_host(review, native)
 
     def test_mac_requires_matching_reviewed_host(self):
         host = self.info["build_host"]

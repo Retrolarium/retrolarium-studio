@@ -3,6 +3,11 @@
 `../release-qualification.json` records the four intended release targets. A
 pending entry is a publication refusal, not an instruction to drop that target.
 
+Both build commands compare the Docker image ID with its pin. When
+`org.opencontainers.image.revision` is present they also require that revision
+to match the selected Longreach recipe. The four original SDKs predate the
+label. Their target reviews document the independent history and file checks.
+
 Each target pairs `sdk_image` with `longreach_commit`. The pinned Linux and
 macOS images lack a recipe revision label. Their builders look up the commit by
 verified image ID. Windows records the checkout used for compilation. Public
@@ -10,13 +15,19 @@ builds and the release verifier require a matching revision for each target.
 When revisions differ, `SOURCES.md` lists them by target.
 
 Keep the macOS `build_host` field null until the owner approves a build machine.
-Then record `model` (hw.model), `architecture`, `macos`, the complete
-`xcodebuild -version` output in `xcode`, the `host_sdk` version returned by
-xcrun and a boolean `virtualized` from kern.hv_vmm_present. Use the actual guest
-configuration for an approved VM. Record the basis for host approval in the
-review document. The build compares these fields to the running Mac and the
-verifier checks them again in BUILD-INFO.json. The cross compiler's
-`compiler_sdk` is tracked separately.
+Record the approved model (hw.model), architecture, boolean `virtualized` from
+kern.hv_vmm_present and recipe. Pin the exact `macos` version by default. To
+approve an inclusive version range instead, replace `macos` with both
+`macos_min` and `macos_max`. Use major.minor or major.minor.patch for each
+endpoint.
+
+For the current `docker` recipe, record `docker_server` as the OS and
+architecture from Docker info. The SDK image ID is pinned separately. A `native`
+recipe requires the full `xcodebuild -version` output in `xcode` and the SDK
+version reported by xcrun in `host_sdk`. The current builder always declares
+Docker. Use the actual guest configuration for an approved VM and document the
+basis for host approval. Check the same fields against BUILD-INFO.json during
+release verification.
 
 For each exact SDK image, record the source/build identity, linked runtime
 libraries, required notices, complete corresponding sources and any required

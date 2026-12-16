@@ -372,6 +372,17 @@ def sdk_record(target: str) -> dict:
     return reviews["targets"][target]
 
 
+def check_sdk_image(image: str, revision: str) -> None:
+    """Check the immutable image ID and any revision recorded by its producer."""
+    data = json.loads(subprocess.check_output(["docker", "image", "inspect", image]))[0]
+    if data["Id"] != image:
+        raise ValueError("SDK image identity mismatch")
+    labels = data["Config"].get("Labels") or {}
+    key = "org.opencontainers.image.revision"
+    if key in labels and labels[key] != revision:
+        raise ValueError("SDK image Longreach revision differs from the selected recipe")
+
+
 def sdk_revision(target: str, image: str) -> str:
     review = sdk_record(target)
     revision = review.get("longreach_commit")
@@ -380,10 +391,32 @@ def sdk_revision(target: str, image: str) -> str:
     return revision
 
 
+def _mac_version(value: str) -> tuple[int, int, int]:
+    if not isinstance(value, str) or not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", value):
+        raise ValueError("Invalid macOS build host version")
+    parts = value.split(".")
+    return int(parts[0]), int(parts[1]), int(parts[2]) if len(parts) == 3 else 0
+
+
 def verify_mac_host(expected: dict | None, actual: dict | None) -> None:
     if not isinstance(expected, dict) or not isinstance(actual, dict) or actual.get("system") != "Darwin":
         raise ValueError("Missing approved macOS build host or actual Darwin host")
-    for key in ("model", "architecture", "macos", "xcode", "host_sdk"):
+    recipe = expected.get("recipe")
+    if recipe == "docker":
+        fields = ("docker_server",)
+    elif recipe == "native":
+        fields = ("xcode", "host_sdk")
+    else:
+        raise ValueError("Unknown macOS build host recipe")
+    current = _mac_version(actual.get("macos"))
+    if "macos_min" in expected or "macos_max" in expected:
+        lower = _mac_version(expected.get("macos_min"))
+        upper = _mac_version(expected.get("macos_max"))
+        if "macos" in expected or not lower <= current <= upper:
+            raise ValueError("macOS build host version differs from qualification")
+    else:
+        fields += ("macos",)
+    for key in ("model", "architecture", "recipe", *fields):
         value = expected.get(key)
         if not isinstance(value, str) or not value.strip() or actual.get(key) != value:
             raise ValueError(f"macOS build host differs from qualification: {key}")

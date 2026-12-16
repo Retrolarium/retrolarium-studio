@@ -55,18 +55,11 @@ class PositiveBuildTests(unittest.TestCase):
             mock.patch.object(posix_host.platform, "system", return_value="Darwin"),
             mock.patch.object(posix_host.platform, "machine", return_value="x86_64"),
             mock.patch.object(posix_host.platform, "mac_ver", return_value=("13.6", (), "")),
-            mock.patch.object(posix_host.shutil, "which", return_value="/usr/bin/xcode-select"),
-            mock.patch.object(
-                posix_host.subprocess, "check_output", side_effect=["Mac-example", "linux/x86_64", "13.3"]
-            ),
+            mock.patch.object(posix_host.subprocess, "check_output", side_effect=["Mac-example", "linux/x86_64"]),
             mock.patch.object(
                 posix_host.subprocess,
                 "run",
-                side_effect=[
-                    mock.Mock(returncode=0, stdout="0"),
-                    mock.Mock(returncode=0),
-                    mock.Mock(returncode=0, stdout="Xcode 14.3"),
-                ],
+                return_value=mock.Mock(returncode=0, stdout="0"),
             ),
             mock.patch(
                 "release_matrix.sdk_record",
@@ -75,8 +68,8 @@ class PositiveBuildTests(unittest.TestCase):
                         "model": "Mac-example",
                         "architecture": "x86_64",
                         "macos": "13.6",
-                        "host_sdk": "13.3",
-                        "xcode": "Xcode 14.3",
+                        "recipe": "docker",
+                        "docker_server": "linux/x86_64",
                         "virtualized": False,
                     }
                 },
@@ -87,6 +80,9 @@ class PositiveBuildTests(unittest.TestCase):
             self.assertEqual(host["model"], "Mac-example")
             self.assertEqual(host["macos"], "13.6")
             self.assertEqual(host["docker_server"], "linux/x86_64")
+            self.assertEqual(host["recipe"], "docker")
+            self.assertNotIn("host_sdk", host)
+            self.assertNotIn("xcode", host)
 
     def test_isolated_python_launchers_disable_bytecode(self):
         for name in ("posix_runtime", "linux_python"):

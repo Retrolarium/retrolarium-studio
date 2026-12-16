@@ -4,6 +4,30 @@ Pending owner review. The supported baseline under evaluation is macOS 10.13
 (x86_64). SDK image
 `sha256:1a092d89547ddc4b598bdf1bf1a9aaf2c6035f3ff9bc3e172ddd6a03c2e84ea9`.
 
+## Pinned image evidence
+
+The base OS label is 22.04. The history names x86_64 osxcross
+`27d21e4977c9751d01199c7a226a6faf494c3dd9`, MacOSX11.3.sdk and the legacy
+MacOSX10.7.sdk. The SDK stage in `docker/qt5/macos/amd64/Dockerfile` copies the
+CMake file and appends the emulated TLS and forced snow TLS archive flags.
+Reproduce this printf step before hashing. The Dockerfile and toolchain source
+match the versions in
+[bd615d7](https://github.com/OpenKaryon/longreach-qt/commit/bd615d702dbd277374690b01ec417ec43a595ddc).
+
+Read the history with `docker history --no-trunc IMAGE_ID` and inspect
+`Config.Labels` by immutable ID. For each file below, compare the recipe at
+`2c5327f` with the installed bytes from
+`docker run --rm --network none --entrypoint /bin/cat IMAGE_ID PATH`. The
+SHA-256 values matched on both sides.
+
+| Recipe input                            | Installed path                              | SHA-256                                                            |
+| --------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------ |
+| `cmake/qt5/toolchain-macos-amd64.cmake` | `/opt/longreach-llvm/cmake/toolchain.cmake` | `30e5dea398b18d340ffee2543a7455930de8454362881cc48aeb8807224a0185` |
+
+The image predates the reference commit and carries no Git revision label. These
+checks establish agreement for the listed inputs. The original build checkout
+and the full Qt patch set cannot be inferred from that agreement.
+
 ## Rebuild and compare
 
 Use

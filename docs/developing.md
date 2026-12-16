@@ -129,11 +129,12 @@ records its package inventory. macOS uses the SDK's `xar`, pinned source-built
 `mkbom`, and gzip/odc-cpio for a component package with a real BOM. For a public
 Mac build, run `make build-macos-amd64` on the reviewed Mac with its local
 Docker engine and the exact pinned x86_64 image. The recipe records the host
-model, system and available Xcode information separately from the container
-compiler SDK. The host check alone cannot certify hardware, provenance or
-redistribution. Local Mac candidates are unsigned and not notarized. Setting a
-deployment target does not qualify support for that OS: accept the actual
-installed package on each declared system before publishing it.
+model, system, virtualization and Docker server platform separately from the
+container compiler SDK. The Docker recipe does not use host Xcode. The host
+check alone cannot certify hardware, provenance or redistribution. Local Mac
+candidates are unsigned and not notarized. Setting a deployment target does not
+qualify support for that OS: accept the actual installed package on each
+declared system before publishing it.
 
 The [Windows recipe](../tools/windows/README.md) describes the compatibility
 runtime and styled current-user installer. Its CRT-free bootstrap carries only

@@ -4,6 +4,29 @@ Pending owner review. The supported baseline under evaluation is Windows 7 SP1
 (x64). SDK image
 `sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f`.
 
+## Pinned image evidence
+
+The image has no configuration labels. Its history records `XP_ARCH=amd64`,
+`XP_CROSS=x86_64-w64-mingw32`, `XP_OPENSSL_LIBDIR=lib64`, the matching Qt
+install prefix and the final example build. The SDK stage in
+`docker/qt5/windows/Dockerfile` and the selected CMake file match the versions
+in
+[bd615d7](https://github.com/OpenKaryon/longreach-qt/commit/bd615d702dbd277374690b01ec417ec43a595ddc).
+
+Read the history with `docker history --no-trunc IMAGE_ID` and inspect
+`Config.Labels` by immutable ID. For each file below, compare the recipe at
+`2c5327f` with the installed bytes from
+`docker run --rm --network none --entrypoint /bin/cat IMAGE_ID PATH`. The
+SHA-256 values matched on both sides.
+
+| Recipe input                               | Installed path                         | SHA-256                                                            |
+| ------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------ |
+| `cmake/qt5/toolchain-win-amd64-llvm.cmake` | `/opt/llvm-runtime-xp/toolchain.cmake` | `f86ee76b68f3501afdefb55f3a1c2d86e90b728eea0978971d037eca88d21f27` |
+
+The image predates the reference commit and carries no Git revision label. These
+checks establish agreement for the listed inputs. The original build checkout
+and the full Qt patch set cannot be inferred from that agreement.
+
 ## Rebuild and compare
 
 Use

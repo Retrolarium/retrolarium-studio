@@ -235,19 +235,18 @@ def main(argv=None):
         p.error("Output must be a dedicated generated directory")
     check_disk_space(a.out, minimum=4 * 1024**3)
     lock = json.loads((RECIPE / "inputs.lock.json").read_text())
+    from release_matrix import check_sdk_image, public_build_qualification
+
+    longreach = identity(a.qt_kit)
     images = {}
     for arch in selected:
         profile = lock["architectures"][arch]
         image = profile["sdk_image"]
-        actual = subprocess.check_output(
-            ["docker", "image", "inspect", "--format", "{{.Id}}", image], text=True
-        ).strip()
-        if actual != image:
-            raise ValueError("SDK image identity mismatch: " + arch)
+        check_sdk_image(image, longreach["commit"])
         toolchain = a.qt_kit / "cmake/qt5" / ("toolchain-win-" + profile["sdk_profile"] + "-llvm.cmake")
         if not toolchain.is_file():
             raise ValueError("Missing LLVM toolchain " + str(toolchain))
-        images[arch] = actual
+        images[arch] = image
     warm = all(cache_ready(arch, a, lock, images) for arch in selected)
     check_disk_space(a.out, minimum=(4 if warm else 16) * 1024**3)
     sources = {name: identity(ROOT.parent / ("retrolarium-" + name)) for name in ["studio", "core", "kit"]}
@@ -255,10 +254,7 @@ def main(argv=None):
         pin = (ROOT / ".github" / (dependency + "-ref")).read_text().strip()
         if pin != sources[dependency]["commit"]:
             raise ValueError(dependency + " differs from the coordinated source pin")
-    longreach = identity(a.qt_kit)
     if a.public_release:
-        from release_matrix import public_build_qualification
-
         if not a.styled_installer or not re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", a.version):
             raise ValueError("public LLVM builds require the styled installer and an explicit release version")
         for arch, image in images.items():
