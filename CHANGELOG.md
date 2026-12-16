@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep the selected ASL locale valid while searching for message files through
+  Unicode paths on Windows.
+
 - Record the Longreach Qt revision for each SDK image. Check the macOS build
   host against the approved configuration before public packaging and again when
   generating release notes.

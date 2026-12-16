@@ -11,6 +11,41 @@ import unittest
 
 class WindowsUnicodeToolsTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows package")
+    def test_locale_survives_message_lookup_by_name(self):
+        app = Path(sys.executable).resolve().parents[1]
+        if not (app / "kit/rltool.py").is_file():
+            self.skipTest("Run with the packaged interpreter")
+        host = "windows-x86" if sys.maxsize < 2**32 else "windows-x86_64"
+        tools = app / "kit/retrolarium_kit/core/toolchains/payloads" / host
+        with tempfile.TemporaryDirectory() as temporary:
+            project = Path(temporary)
+            messages = project / "Файлы сообщений"
+            messages.mkdir()
+            for catalog in (tools / "asl").glob("*.msg"):
+                shutil.copy2(catalog, messages)
+            env = dict(os.environ, LANG="ru_RU.UTF-8", AS_MSGPATH=str(messages), PATH=str(tools / "asl"))
+            for key in ("LC_MESSAGES", "LC_ALL"):
+                env.pop(key, None)
+            # Windows resolves the executable before applying the child PATH.
+            # Resolve it explicitly and leave argv[0] bare to require AS_MSGPATH.
+            exe = shutil.which("asl.exe", path=env["PATH"])
+            self.assertIsNotNone(exe)
+            (project / "main.asm").write_text("    cpu Z80\n    org 0\n    db 1,2,3\n", encoding="ascii")
+            result = subprocess.run(
+                ["asl.exe", "-q", "-n", "-o", "main.p", "main.asm"],
+                executable=exe,
+                env=env,
+                cwd=project,
+                check=True,
+                capture_output=True,
+                timeout=30,
+            )
+            self.assertEqual(result.stderr, b"")
+            self.assertEqual(result.stdout.strip(), b"")
+            subprocess.run([tools / "p2bin/p2bin.exe", "main.p", "out.bin"], cwd=project, check=True, timeout=30)
+            self.assertEqual((project / "out.bin").read_bytes(), bytes([1, 2, 3]))
+
+    @unittest.skipUnless(os.name == "nt", "Windows package")
     def test_relative_includes_from_unicode_working_directory(self):
         app = Path(sys.executable).resolve().parents[1]
         if not (app / "kit/rltool.py").is_file():

@@ -59,17 +59,35 @@ char* rl_getdcwd(int drive, char* buffer, int capacity) {
     return result;
 }
 
-// ASL reads each value before requesting the next (including AS_MSGPATH,
-// PATH and command options). Keep the result alive until the next lookup.
+// ASL retains the locale while it looks up AS_MSGPATH and PATH. Neither
+// tool changes its environment, so keep one UTF-8 copy per variable until exit.
 char* rl_getenv(const char* name) {
-    static char* result;
+    struct entry {
+        wchar_t* key;
+        char* value;
+        struct entry* next;
+    };
+    static struct entry* cache;
     wchar_t* key = wide_path(name);
     if (!key) return NULL;
+    struct entry* item;
+    for (item = cache; item; item = item->next) {
+        if (!_wcsicmp(item->key, key)) {
+            free(key);
+            return item->value;
+        }
+    }
     const wchar_t* value = _wgetenv(key);
-    free(key);
-    free(result);
-    result = value ? utf8(value, NULL, 0) : NULL;
-    return result;
+    item = value ? malloc(sizeof(*item)) : NULL;
+    if (!item || !(item->value = utf8(value, NULL, 0))) {
+        free(key);
+        free(item);
+        return NULL;
+    }
+    item->key = key;
+    item->next = cache;
+    cache = item;
+    return item->value;
 }
 
 FILE* rl_fopen(const char* path, const char* mode) {
