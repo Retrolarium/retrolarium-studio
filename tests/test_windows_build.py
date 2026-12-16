@@ -90,8 +90,9 @@ class WindowsBuildTests(unittest.TestCase):
                 if args[-1] == "x86":
                     raise subprocess.CalledProcessError(1, args)
 
-            def image_id(command, **kwargs):
-                return command[-1]
+            def inspect_image(command, **kwargs):
+                self.assertEqual(command, ["docker", "image", "inspect", "image-x86"])
+                return json.dumps([{"Id": command[-1], "Config": {"Labels": None}}]).encode()
 
             with (
                 patch.object(build, "ROOT", studio),
@@ -107,7 +108,7 @@ class WindowsBuildTests(unittest.TestCase):
                 patch.object(build, "git", return_value=b"42"),
                 patch.object(build, "command", side_effect=docker_command),
                 patch.object(build, "run", side_effect=fake_run),
-                patch.object(build.subprocess, "check_output", side_effect=image_id),
+                patch.object(build.subprocess, "check_output", side_effect=inspect_image),
             ):
                 code = build.main(
                     [
