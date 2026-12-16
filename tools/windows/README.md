@@ -15,6 +15,19 @@ Microsoft's C ABI and SDK headers/static CRT libraries as build inputs; it is
 LLVM, not the MSVC compiler. libffi assembly uses Clang's integrated assembler.
 Tkinter, pip, Python test modules and test suites are excluded.
 
+## Assembler paths
+
+ASL and p2bin receive UTF-8 arguments through their wide startup entry point.
+The adapter in `compat/tool_paths.c` also handles file opens, removals and
+environment lookups (including `AS_MSGPATH` and `PATH`). ASL expands relative
+include paths in `bpemu.c` using the current directory for the selected drive.
+Keep this directory in UTF-8 too. The narrow `stat` call in `MyGetFileTime`
+belongs to the native message compiler `rescomp`, which runs on the build host.
+
+Run `tests/test_windows_unicode_tools.py` with the installed Python on x86 and
+x64. It checks both absolute tool paths and the relative wrapper, nested
+includes and binary input used by the Kit assembler recipe.
+
 ## SDK and downloads
 
 First build the Longreach Qt `qt5-win-i386-llvm21` and `qt5-win-amd64-llvm21`

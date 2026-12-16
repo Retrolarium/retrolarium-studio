@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Resolve relative ASL includes from Unicode working directories on Windows,
+  including non-ASCII parent folders and assembler message paths.
+
 - Check macOS deployment requirements across every binary slice, record the
   Linux libraries responsible for ABI requirements and keep private Python
   launches from leaving bytecode in installed directories.

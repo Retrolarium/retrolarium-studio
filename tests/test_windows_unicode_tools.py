@@ -11,6 +11,38 @@ import unittest
 
 class WindowsUnicodeToolsTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows package")
+    def test_relative_includes_from_unicode_working_directory(self):
+        app = Path(sys.executable).resolve().parents[1]
+        if not (app / "kit/rltool.py").is_file():
+            self.skipTest("Run with the packaged interpreter")
+        host = "windows-x86" if sys.maxsize < 2**32 else "windows-x86_64"
+        tools = app / "kit/retrolarium_kit/core/toolchains/payloads" / host
+        with tempfile.TemporaryDirectory() as temporary:
+            for folder in ("with spaces", "Мой проект", "日本語", "Иван/project"):
+                with self.subTest(folder=folder):
+                    project = Path(temporary) / folder
+                    for part in ("src", "other", "data", "build"):
+                        (project / part).mkdir(parents=True)
+                    wrapper = "build/retrolarium-main.68k"
+                    (project / wrapper).write_text(
+                        '    cpu 68000\n    include "src/main.asm"\n    end\n', encoding="ascii"
+                    )
+                    (project / "src/main.asm").write_text(
+                        '    org 0\n    dc.b 1,2\n    include "other/extra.asm"\n    binclude "data/test.bin"\n',
+                        encoding="ascii",
+                    )
+                    (project / "other/extra.asm").write_text("    dc.b 3,4\n", encoding="ascii")
+                    (project / "data/test.bin").write_bytes(bytes([5, 6, 7, 8]))
+                    obj = "build/main.p"
+                    binary = "build/result.bin"
+                    flags = ["-xx", "-n", "-q", "-A", "-L", "-U", "-i", ".", "-o", obj]
+                    subprocess.run([tools / "asl/asl.exe", *flags, wrapper], cwd=project, check=True, timeout=30)
+                    subprocess.run(
+                        [tools / "p2bin/p2bin.exe", obj, binary, "-p=FF"], cwd=project, check=True, timeout=30
+                    )
+                    self.assertEqual((project / binary).read_bytes(), bytes(range(1, 9)))
+
+    @unittest.skipUnless(os.name == "nt", "Windows package")
     def test_assemble_in_unicode_directory(self):
         app = Path(sys.executable).resolve().parents[1]
         if not (app / "kit/rltool.py").is_file():

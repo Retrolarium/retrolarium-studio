@@ -2,6 +2,7 @@
 // assembler arguments in UTF-8 and use the wide CRT for filesystem calls.
 #include <windows.h>
 
+#include <direct.h>
 #include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,6 +20,55 @@ static wchar_t* wide_path(const char* text) {
         errno = EINVAL;
         return NULL;
     }
+    return result;
+}
+
+// capacity is in bytes, including the terminator. A null destination asks
+// the CRT for an allocated buffer of at least the requested size.
+static char* utf8(const wchar_t* text, char* buffer, int capacity) {
+    const int size = WideCharToMultiByte(CP_UTF8, 0, text, -1, NULL, 0, NULL, NULL);
+    if (!size) {
+        errno = EINVAL;
+        return NULL;
+    }
+    if (buffer && size > capacity) {
+        errno = ERANGE;
+        return NULL;
+    }
+    char* result = buffer ? buffer : malloc(size > capacity ? size : capacity);
+    if (!result) return NULL;
+    if (!WideCharToMultiByte(CP_UTF8, 0, text, -1, result, size, NULL, NULL)) {
+        if (!buffer) free(result);
+        errno = EINVAL;
+        return NULL;
+    }
+    return result;
+}
+
+char* rl_getdcwd(int drive, char* buffer, int capacity) {
+    if (capacity < 0 || (buffer && !capacity)) {
+        errno = EINVAL;
+        return NULL;
+    }
+    // FExpand reuses a static buffer and ignores the CRT return value.
+    if (buffer) buffer[0] = '\0';
+    wchar_t* directory = _wgetdcwd(drive, NULL, 0);
+    if (!directory) return NULL;
+    char* result = utf8(directory, buffer, capacity);
+    free(directory);
+    return result;
+}
+
+// ASL reads each value before requesting the next (including AS_MSGPATH,
+// PATH and command options). Keep the result alive until the next lookup.
+char* rl_getenv(const char* name) {
+    static char* result;
+    wchar_t* key = wide_path(name);
+    if (!key) return NULL;
+    const wchar_t* value = _wgetenv(key);
+    free(key);
+    free(result);
+    result = value ? utf8(value, NULL, 0) : NULL;
     return result;
 }
 
@@ -48,11 +98,8 @@ int wmain(int argc, wchar_t** args) {
     if (!argv) return EXIT_FAILURE;
     int i;
     for (i = 0; i < argc; ++i) {
-        const int size = WideCharToMultiByte(CP_UTF8, 0, args[i], -1, NULL, 0, NULL, NULL);
-        if (!size || !(argv[i] = malloc(size)) ||
-            !WideCharToMultiByte(CP_UTF8, 0, args[i], -1, argv[i], size, NULL, NULL)) {
-            return EXIT_FAILURE;
-        }
+        argv[i] = utf8(args[i], NULL, 0);
+        if (!argv[i]) return EXIT_FAILURE;
     }
     return rl_tool_main(argc, argv);
 }
