@@ -91,10 +91,6 @@ protected:
         std::function<void(const QString& path)> recorded;
         // The game's colours, a ready condition: changes to the command.
         std::function<void(ProcessSpec&)> prepare;
-        // A plan kept from an earlier run instead of asking the kit, and
-        // where to keep the kit's.
-        std::function<bool(ProcessSpec*)> cached;
-        std::function<void(const ProcessSpec&)> remember;
     };
     // Builds the ROM, asks the kit how to start it and starts the emulator
     // in the Playtest view.

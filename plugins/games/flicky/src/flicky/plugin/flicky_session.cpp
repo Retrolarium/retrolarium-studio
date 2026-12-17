@@ -1226,40 +1226,13 @@ void FlickySession::loadBuildRecord() {
     const QJsonObject record = QJsonDocument::fromJson(file.readAll()).object();
     builtInputs_ = QByteArray::fromHex(record.value(QStringLiteral("inputs")).toString().toLatin1());
     builtRom_ = record.value(QStringLiteral("rom")).toString();
-    const QJsonObject plans = record.value(QStringLiteral("plans")).toObject();
-    for (auto it = plans.constBegin(); it != plans.constEnd(); ++it) {
-        const QJsonObject plan = it.value().toObject();
-        sdk::ProcessSpec spec;
-        spec.program = plan.value(QStringLiteral("program")).toString();
-        for (const QJsonValue& argument : plan.value(QStringLiteral("arguments")).toArray()) {
-            spec.arguments << argument.toString();
-        }
-        spec.workingDirectory = plan.value(QStringLiteral("working_directory")).toString();
-        const QJsonObject environment = plan.value(QStringLiteral("environment")).toObject();
-        for (auto variable = environment.constBegin(); variable != environment.constEnd(); ++variable) {
-            spec.environment.insert(variable.key(), variable.value().toString());
-        }
-        if (!spec.program.isEmpty()) {
-            plans_.insert(it.key(), spec);
-        }
-    }
 }
 
 void FlickySession::saveBuildRecord() const {
-    QJsonObject plans;
-    for (auto it = plans_.constBegin(); it != plans_.constEnd(); ++it) {
-        QJsonObject environment;
-        for (auto variable = it->environment.constBegin(); variable != it->environment.constEnd(); ++variable) {
-            environment.insert(variable.key(), variable.value());
-        }
-        plans.insert(it.key(), QJsonObject{{QStringLiteral("program"), it->program},
-                                           {QStringLiteral("arguments"), QJsonArray::fromStringList(it->arguments)},
-                                           {QStringLiteral("working_directory"), it->workingDirectory},
-                                           {QStringLiteral("environment"), environment}});
-    }
+    // Only build freshness survives a session. Kit supplies the command,
+    // environment and working directory for each playtest.
     const auto bytes = QJsonDocument(QJsonObject{{QStringLiteral("inputs"), QString::fromLatin1(builtInputs_.toHex())},
-                                                 {QStringLiteral("rom"), builtRom_},
-                                                 {QStringLiteral("plans"), plans}})
+                                                 {QStringLiteral("rom"), builtRom_}})
                            .toJson();
     QString error;
     if (!project_.writeFile(buildRecordPath(), bytes, &error)) {
@@ -1286,7 +1259,6 @@ bool FlickySession::prepareBuild(BuildStep& step, QString* error) {
 void FlickySession::built(const BuildStep& step, const QJsonObject& artifact) {
     builtInputs_ = step.inputs;
     builtRom_ = QDir(project_.directory()).absoluteFilePath(artifact.value(QStringLiteral("path")).toString());
-    plans_.clear();
     saveBuildRecord();
 }
 
@@ -1455,28 +1427,6 @@ void FlickySession::launch(int round) {
         plan.label = tr("Plan playtest from power-on");
         plan.title = tr("Flicky · power-on");
     }
-    // The kit's plan for an unchanged ROM is kept (build/studio-build.json):
-    // asking again costs a second or two.
-    const QString key = fromRound ? QStringLiteral("round:%1").arg(round) : QStringLiteral("power-on");
-    const auto keyed = [this, key] {
-        return key + QLatin1Char('|') + (host() ? host()->emulatorPath(QStringLiteral("mame")) : QString());
-    };
-    plan.cached = [this, keyed](sdk::ProcessSpec* spec) {
-        const auto planned = plans_.constFind(keyed());
-        if (planned == plans_.constEnd()) return false;
-        // The record is a file in the project: a plan whose program is not
-        // the MAME chosen in Settings is asked for again, never run.
-        const QString mame = host() ? host()->emulatorPath(QStringLiteral("mame")) : QString();
-        if (mame.isEmpty() || QFileInfo(planned->program).canonicalFilePath() != QFileInfo(mame).canonicalFilePath()) {
-            return false;
-        }
-        *spec = *planned;
-        return true;
-    };
-    plan.remember = [this, keyed](const sdk::ProcessSpec& spec) {
-        plans_.insert(keyed(), spec);
-        saveBuildRecord();
-    };
     launchPlanned(plan);
 }
 

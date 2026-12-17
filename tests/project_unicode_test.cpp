@@ -5,6 +5,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 
 #include <iostream>
@@ -20,7 +21,9 @@ bool checkProject(const QString& folder) {
     }
     // The source-project driver compares the file selected by Qt with the
     // requested file before it starts editing.
-    if (!rl::sdk::samePathSpelling(project.path(), project.resolve(QStringLiteral("game.rlj")))) return false;
+    if (!rl::sdk::samePathSpelling(QFileInfo(project.path()).canonicalFilePath(),
+                                   project.resolve(QStringLiteral("game.rlj"))))
+        return false;
     // Flicky writes its build record using directory() after Kit creates build/.
     const QString relative = QStringLiteral("build/studio-build.json");
     const QString record = QDir(project.directory()).filePath(relative);
@@ -46,6 +49,15 @@ int main(int argc, char** argv) {
         if (!descriptor.open(QIODevice::WriteOnly) || descriptor.write(text) != text.size()) return 1;
         descriptor.close();
         if (!checkProject(folder)) return 1;
+#ifdef Q_OS_UNIX
+        const QString alias = tmp.filePath(QStringLiteral("alias-%1").arg(int(form)));
+        if (!QFile::link(folder + QStringLiteral("/../.."), alias)) return 1;
+        const QString viaAlias = alias + QStringLiteral("/.retrolarium/ue");
+        if (!checkProject(viaAlias)) return 1;
+        QString error;
+        const auto project = rl::sdk::ProjectFile::load(viaAlias + QStringLiteral("/game.rlj"), &error);
+        if (!project.isValid() || project.writeFile(tmp.filePath(QStringLiteral("outside")), "x", &error)) return 1;
+#endif
     }
     return 0;
 }

@@ -215,11 +215,9 @@ private:
     QHash<QString, QSet<int>> muted_;
     int playRound_ = 0;
     int paletteRound_ = 0;
-    // The last successful build, and the emulator commands planned for it
-    // (by start point), so an unchanged project plays without the kit.
+    // Reuse a current build. Kit plans every launch, including a replay.
     QByteArray builtInputs_;
     QString builtRom_;
-    QHash<QString, sdk::ProcessSpec> plans_;
     int bonusPhase_ = 60;
     int demoEditors_ = 0;
     int demo_ = 0;

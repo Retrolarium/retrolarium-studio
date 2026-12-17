@@ -1,7 +1,6 @@
 #include "sdk/project_file.hpp"
 
 #include "sdk/i18n.hpp"
-#include "sdk/path_spelling.hpp"
 #include "sdk/project_writer.hpp"
 #include "sdk/native_handle_path.hpp"
 
@@ -570,10 +569,9 @@ ProjectFile ProjectFile::parse(const QString& text, const QString& path, QString
 }
 
 QString ProjectFile::directory() const {
-    const QString parent = QFileInfo(path_).absolutePath();
-    // Keep derived paths consistent with resolve(), including build records.
-    if (!canonicalDirectory_.isEmpty() && samePathSpelling(parent, canonicalDirectory_)) return canonicalDirectory_;
-    return parent;
+    // Derived paths must use the same root as resolve(), even through a
+    // symlinked parent. path() keeps the name selected in the dialog.
+    return canonicalDirectory_.isEmpty() ? QFileInfo(path_).absolutePath() : canonicalDirectory_;
 }
 
 QVariant ProjectFile::value(const QString& dottedKey) const { return lookup(root_, dottedKey); }

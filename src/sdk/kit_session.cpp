@@ -217,13 +217,11 @@ QStringList KitSession::planCommand(const EmulatorPlan& plan, const QString& mam
 }
 
 void KitSession::launchPlanned(EmulatorPlan plan) {
-    // Unless an earlier run's plan is kept, the kit plans in the build's own
-    // process; a build the plugin skips (the ROM is current) plans apart.
+    // Kit plans in the build process or, for a current ROM, in a separate call.
     Host* h = host();
     const QString mame = h ? h->emulatorPath(QStringLiteral("mame")) : QString();
-    ProcessSpec kept;
     QStringList withBuild;
-    if (!mame.isEmpty() && !(plan.cached && plan.cached(&kept))) {
+    if (!mame.isEmpty()) {
         withBuild = planCommand(plan, mame);
         if (withBuild.isEmpty()) return;
     }
@@ -249,11 +247,6 @@ void KitSession::launchPlanned(EmulatorPlan plan) {
                     return;
                 }
                 planned(plan, answer->plan);
-                return;
-            }
-            ProcessSpec cached;
-            if (plan.cached && plan.cached(&cached)) {
-                startEmulator(plan, cached);
                 return;
             }
             QString error;
@@ -288,9 +281,6 @@ void KitSession::planned(const EmulatorPlan& plan, const QJsonObject& document) 
     if (game.program.isEmpty()) {
         report(Severity::Error, QStringLiteral("playtest"), tr("The kit returned no emulator command."));
         return;
-    }
-    if (plan.remember) {
-        plan.remember(game);
     }
     startEmulator(plan, game);
 }
