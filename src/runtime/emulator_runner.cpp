@@ -2121,11 +2121,12 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
     QTimer::singleShot(kDescribeTimeoutMs, probe, [probe] { probe->kill(); });
     phase_ = Phase::Starting;
     emit stateChanged();
+    probe->setWorkingDirectory(spec.workingDirectory);
     probe->start(spec.program, {QStringLiteral("-listxml"), system});
 }
 
 void EmulatorRunner::launchProcess(const sdk::ProcessSpec& spec, const QStringList& arguments) {
-    process_ = new QProcess(this);
+    process_ = ProcessTree::createProcess(this);
     process_->setProgram(spec.program);
     process_->setArguments(arguments);
     process_->setWorkingDirectory(spec.workingDirectory);
@@ -2304,8 +2305,9 @@ void EmulatorRunner::acknowledgeWarnings(const sdk::ProcessSpec& spec, const QSt
     }
     QString error;
     const int option = spec.arguments.indexOf(QStringLiteral("-cfg_directory"));
-    const QString configDirectory =
-        QDir(spec.workingDirectory).filePath(option >= 0 ? spec.arguments.value(option + 1) : QStringLiteral("cfg"));
+    const QString cfg = option >= 0 ? spec.arguments.value(option + 1) : QStringLiteral("cfg");
+    const QDir working(spec.workingDirectory);
+    const QString configDirectory = QDir::isAbsolutePath(cfg) ? cfg : working.filePath(cfg);
     QStringList names;
     for (const mame::Feature& feature : features) {
         names << QStringLiteral("%1 %2").arg(feature.status, feature.type);
@@ -2319,7 +2321,12 @@ void EmulatorRunner::acknowledgeWarnings(const sdk::ProcessSpec& spec, const QSt
     }
     // The mark counts only with MAME's skip_warnings option on.
     bool changed = false;
-    if (!mame::enableSkipWarnings(spec.workingDirectory, &changed, &error)) {
+    // Kit places the writable user ini directory first. Never write into
+    // the installation directories that follow it in the lookup path.
+    const int ini = spec.arguments.indexOf(QStringLiteral("-inipath"));
+    const QString first = ini < 0 ? QString() : spec.arguments.value(ini + 1).section(QLatin1Char(';'), 0, 0);
+    const QString uiRoot = first.isEmpty() ? spec.workingDirectory : working.absoluteFilePath(first);
+    if (!mame::enableSkipWarnings(uiRoot, &changed, &error)) {
         append(tr("MAME warning setup: %1").arg(error));
     } else if (changed) {
         append(tr("MAME's skip_warnings option is turned on in its ui.ini, so it honours that mark."));

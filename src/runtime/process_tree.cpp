@@ -12,6 +12,11 @@
 #include <windows.h>
 
 #include <vector>
+#else
+#include <QThread>
+
+#include <signal.h>
+#include <unistd.h>
 #endif
 
 namespace rl::runtime {
@@ -62,8 +67,32 @@ struct ProcessTree::Native {
     }
 };
 #else
-struct ProcessTree::Native {};
+namespace {
+class GroupProcess final : public QProcess {
+public:
+    using QProcess::QProcess;
+
+protected:
+    void setupChildProcess() override {
+        // Between fork and exec only async-signal-safe calls are allowed.
+        if (::setpgid(0, 0) != 0) ::_exit(127);
+    }
+};
+}  // namespace
+
+struct ProcessTree::Native {
+    pid_t group = 0;
+    QMetaObject::Connection onStarted;
+};
 #endif
+
+QProcess* ProcessTree::createProcess(QObject* parent) {
+#ifdef Q_OS_WIN
+    return new QProcess(parent);
+#else
+    return new GroupProcess(parent);
+#endif
+}
 
 ProcessTree::ProcessTree() : native_(new Native) {
 #ifdef Q_OS_WIN
@@ -86,6 +115,9 @@ ProcessTree::~ProcessTree() {
         // KILL_ON_JOB_CLOSE: whatever still runs in the tree ends here.
         CloseHandle(native_->job);
     }
+#else
+    QObject::disconnect(native_->onStarted);
+    terminate();
 #endif
 }
 
@@ -133,7 +165,7 @@ void ProcessTree::prepare(QProcess* process) {
         native->inJob = true;
     });
 #else
-    Q_UNUSED(process);
+    native_->onStarted = QObject::connect(process, &QProcess::started, process, [this, process] { started(process); });
 #endif
 }
 
@@ -157,7 +189,7 @@ void ProcessTree::started(QProcess* process) {
         CloseHandle(handle);
     }
 #else
-    Q_UNUSED(process);
+    if (process && process->processId() > 1) native_->group = static_cast<pid_t>(process->processId());
 #endif
 }
 
@@ -166,6 +198,17 @@ void ProcessTree::terminate() {
     if (native_->job) {
         TerminateJobObject(native_->job, kKilledExitCode);
     }
+#else
+    const pid_t group = native_->group;
+    native_->group = 0;
+    if (group <= 1 || group == ::getpgrp() || ::kill(-group, SIGTERM) != 0) return;
+    // QProcess reaps the direct child. Allow its helpers a bounded grace
+    // period without dispatching callbacks into a closing session.
+    for (int attempt = 0; attempt < 10; ++attempt) {
+        if (::kill(-group, 0) != 0) return;
+        QThread::msleep(10);
+    }
+    ::kill(-group, SIGKILL);
 #endif
 }
 

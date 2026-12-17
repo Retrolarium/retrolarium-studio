@@ -43,7 +43,9 @@ ui::Label* hint(const QString& text, QWidget* parent) {
 // a set archive. The kit's fds_bios looks in the same places.
 QString biosPath(const QString& mame) {
     if (mame.isEmpty()) return {};
-    const QDir roms(QFileInfo(mame).absoluteDir().filePath(QStringLiteral("roms")));
+    const QString home = runtime::ToolLocator::mameHome();
+    const QDir root = home.isEmpty() ? QFileInfo(mame).absoluteDir() : QDir(home);
+    const QDir roms(root.filePath(QStringLiteral("roms")));
     for (const QString& name :
          {QStringLiteral("fds/rp2c33a-01a.bin"), QStringLiteral("fds.zip"), QStringLiteral("fds.7z")}) {
         if (QFileInfo(roms.filePath(name)).isFile()) return roms.filePath(name);

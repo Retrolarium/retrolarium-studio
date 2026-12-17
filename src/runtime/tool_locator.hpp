@@ -24,6 +24,7 @@ public:
     // when no kit is found. The environment carries RETROLARIUM_CORE and the
     // repository scripts the user consented to (RepositoryConsent).
     static sdk::ProcessSpec kitCommand(const QStringList& arguments, const QString& workingDirectory, QString* error);
+    static QString mameHome();
     static QString emulatorPath(const QString& id);
     static QString toolPath(const QString& name);
 

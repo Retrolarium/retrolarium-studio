@@ -1,7 +1,7 @@
 // The process runner the kit runs through: `done` is called exactly once
 // (also when the runner is busy), one run at a time, cancel and the timeout
-// end the program, abandon drops `done`, and on Windows a cancelled
-// program's own children end with it (the job object). The child is a
+// end the program, abandon drops `done`, and a cancelled
+// program's own children end with it. The child is a
 // Python script; without a Python on PATH the test is skipped.
 //   process_runner_test <retrolarium-studio>/tests/data/process_child.py
 
@@ -21,6 +21,9 @@
 
 #ifdef Q_OS_WIN
 #include <windows.h>
+#else
+#include <cerrno>
+#include <signal.h>
 #endif
 
 using rl::runtime::ProcessRunner;
@@ -75,6 +78,23 @@ bool processGone(qint64 pid) {
     const bool gone = WaitForSingleObject(handle, 5000) == WAIT_OBJECT_0;
     CloseHandle(handle);
     return gone;
+}
+#else
+bool processGone(qint64 pid) {
+    return waitFor(
+        [pid] {
+            if (::kill(static_cast<pid_t>(pid), 0) == -1 && errno == ESRCH) return true;
+#ifdef Q_OS_LINUX
+            // Some container init processes leave exited orphans as zombies.
+            QFile stat(QStringLiteral("/proc/%1/stat").arg(pid));
+            if (stat.open(QIODevice::ReadOnly)) {
+                const QByteArray fields = stat.readAll();
+                return fields.mid(fields.lastIndexOf(')') + 2, 1) == "Z";
+            }
+#endif
+            return false;
+        },
+        5000);
 }
 #endif
 
@@ -204,12 +224,7 @@ int main(int argc, char** argv) {
         expect(grandchild > 0, "the grandchild's process id is written");
         runner.cancel();
         expect(waitFor([&] { return outcome.calls > 0; }, 10000), "the cancelled child ends");
-#ifdef Q_OS_WIN
         expect(grandchild > 0 && processGone(grandchild), "the grandchild ends with the child");
-#else
-        std::cout << "grandchild check skipped: only Windows runs the kit in a job object\n";
-        if (grandchild > 0) QProcess::execute(QStringLiteral("kill"), {QString::number(grandchild)});
-#endif
     }
 
     if (failures != 0) return 1;

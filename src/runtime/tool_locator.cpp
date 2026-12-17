@@ -176,10 +176,29 @@ sdk::ProcessSpec ToolLocator::kitCommand(const QStringList& arguments, const QSt
     if (!core.isEmpty() && qEnvironmentVariableIsEmpty("RETROLARIUM_CORE")) {
         spec.environment.insert(QStringLiteral("RETROLARIUM_CORE"), core);
     }
+    const QString home = mameHome();
+    if (!home.isEmpty()) {
+        // Kit reports errors preparing individual subdirectories when MAME
+        // is actually requested. Other Kit commands can still run.
+        QDir().mkpath(home);
+        spec.environment.insert(QStringLiteral("RETROLARIUM_MAME_HOME"), home);
+    }
     // The downloaded repositories whose scripts the user let run.
     QSettings settings;
     RepositoryConsent::apply(settings, &spec);
     return spec;
+}
+
+QString ToolLocator::mameHome() {
+#ifdef Q_OS_WIN
+    // A standard Windows installation keeps MAME data beside the executable.
+    const QString custom = qEnvironmentVariable("RETROLARIUM_MAME_HOME");
+    return custom.isEmpty() ? QString() : QFileInfo(custom).absoluteFilePath();
+#else
+    QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+    if (base.isEmpty()) base = QDir::home().filePath(QStringLiteral(".retrolarium"));
+    return QDir(base).absoluteFilePath(QStringLiteral("mame"));
+#endif
 }
 
 QString ToolLocator::emulatorPath(const QString& id) {

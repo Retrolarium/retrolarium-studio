@@ -28,6 +28,12 @@ outright, and the studio cannot run there until it is signed.
 
 ## Where your files are
 
+On Linux and macOS the studio keeps MAME settings, saves and your Disk System
+BIOS under the current user's application data folder, in the `mame` subfolder.
+The packaged emulator and its resources stay in the installation folder.
+
+On Windows the default locations are as follows.
+
 | What                                                        | Where                                                                        |
 | ----------------------------------------------------------- | ---------------------------------------------------------------------------- |
 | The studio, the kit, Python and MAME                        | `%LOCALAPPDATA%\Programs\Retrolarium Studio` (or where you unpacked the zip) |

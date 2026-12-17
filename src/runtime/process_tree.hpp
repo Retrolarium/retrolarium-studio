@@ -2,6 +2,7 @@
 
 #include <memory>
 
+class QObject;
 class QProcess;
 
 namespace rl::runtime {
@@ -9,11 +10,11 @@ namespace rl::runtime {
 // A program and every process it starts, ended together. On Windows the
 // program starts inside a job object: terminate() ends every process in it,
 // and so does destroying the tree (the job kills its processes when its last
-// handle closes, also when the studio itself goes down). Elsewhere (builds
-// for development) only the program itself is ended by its QProcess: Qt 5
-// offers no hook to start it in a process group of its own.
+// handle closes). On Linux and macOS createProcess() starts a separate
+// process group before exec. The group is ended even if the leader exited.
 class ProcessTree final {
 public:
+    static QProcess* createProcess(QObject* parent);
     ProcessTree();
     ~ProcessTree();
     ProcessTree(const ProcessTree&) = delete;

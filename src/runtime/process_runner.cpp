@@ -47,7 +47,7 @@ bool ProcessRunner::run(const sdk::ProcessSpec& spec, std::function<void(const s
     cancelled_ = false;
     timedOut_ = false;
 
-    process_ = new QProcess(this);
+    process_ = ProcessTree::createProcess(this);
     process_->setProgram(spec.program);
     process_->setArguments(spec.arguments);
     if (!spec.workingDirectory.isEmpty()) {
@@ -85,8 +85,8 @@ bool ProcessRunner::run(const sdk::ProcessSpec& spec, std::function<void(const s
         }
     });
     const int timeout = timeoutMs_;
-    QTimer::singleShot(timeout, process_, [this, timeout] {
-        if (process_) {
+    QTimer::singleShot(timeout, process_, [this, timeout, running = process_] {
+        if (process_ == running) {
             emit outputLine(tr("Timed out after %1 minutes.").arg(timeout / 60000));
             timedOut_ = true;
             cancel();
@@ -110,8 +110,8 @@ void ProcessRunner::cancel() {
     }
     cancelled_ = true;
     process_->terminate();
-    QTimer::singleShot(1500, process_, [this] {
-        if (process_ && process_->state() != QProcess::NotRunning) {
+    QTimer::singleShot(1500, process_, [this, running = process_] {
+        if (process_ == running && process_->state() != QProcess::NotRunning) {
             // The program's children go with it.
             if (tree_) tree_->terminate();
             process_->kill();
@@ -131,7 +131,7 @@ void ProcessRunner::abandon() {
     // finished arrives from within the wait and completes the run; a
     // process that outlives it is let go here. The one wait in the UI
     // thread: a project closing or the studio exiting must not leave the
-    // kit writing its folder; the job has ended the tree already.
+    // kit writing its folder; the process tree has already been stopped.
     process_->waitForFinished(2000);
     if (process_) {
         sdk::ProcessResult result;

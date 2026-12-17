@@ -9,6 +9,7 @@
 #include "sdk/kit_session.hpp"
 
 #include <QCoreApplication>
+#include <QStandardPaths>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -45,6 +46,7 @@ bool sameFile(const QString& a, const QString& b) {
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
+    QStandardPaths::setTestModeEnabled(true);
     rl::sdk::ProcessResult identified;
     identified.started = true;
     identified.exitCode = 0;
@@ -89,6 +91,11 @@ int main(int argc, char** argv) {
     if (spec.program.isEmpty()) {
         std::cout << "kit order part skipped: " << error.toStdString() << '\n';
     } else {
+#ifdef Q_OS_UNIX
+        const QString home = spec.environment.value(QStringLiteral("RETROLARIUM_MAME_HOME"));
+        expect(QDir::isAbsolutePath(home) && QDir(home).exists() && home == ToolLocator::mameHome(),
+               "Kit and Settings share a writable user MAME directory");
+#endif
         expect(spec.arguments.size() == 3, "the kit gets its script and the two arguments");
         expect(sameFile(spec.arguments.value(0), script), "RETROLARIUM_KIT names the kit that runs");
         expect(
