@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,20 @@ spec.loader.exec_module(build)
 
 
 class WindowsBuildTests(unittest.TestCase):
+    def test_build_info_reports_the_same_qualification_as_json(self):
+        recipe = STUDIO / "tools/windows"
+        with patch.object(sys, "path", [str(recipe), *sys.path]), patch.dict(sys.modules):
+            spec = importlib.util.spec_from_file_location("windows_package", recipe / "package.py")
+            package = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(package)
+        info = {"version": "sample", "base_commits": {"studio": "abcd"}, "qt_sdk_image": "qt"}
+        for qualified in (False, True):
+            with self.subTest(qualified=qualified):
+                text = package.build_info_text(dict(info, release_qualified=qualified))
+                self.assertIn("studio: abcd\nLLVM SDK: qt\n", text)
+                self.assertEqual("public-release qualification pending" in text, not qualified)
+                self.assertEqual("Public release package." in text, qualified)
+
     def test_command_keeps_architectures_and_spaced_paths_separate(self):
         with tempfile.TemporaryDirectory(prefix="windows build ") as directory:
             root = Path(directory)

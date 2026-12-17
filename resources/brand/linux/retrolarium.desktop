@@ -1,7 +1,7 @@
 [Desktop Entry]
 Type=Application
 Name=Retrolarium
-Comment=Level, graphics, text and music editor for NES, Mega Drive and SNES games
+Comment=Level, graphics, text and music editor for NES and Mega Drive games
 Exec=retrolarium %F
 Icon=retrolarium
 Categories=Development;Graphics;

@@ -1,4 +1,4 @@
-"""Assemble an architecture-only local Windows package from build outputs."""
+"""Assemble an single-architecture Windows package from build outputs."""
 
 import json
 import shutil
@@ -14,6 +14,18 @@ NATIVE = ["retrolarium-studio", "retrolarium-flicky-level-writer", "retrolarium-
 def copy(source, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, destination)
+
+
+def build_info_text(info):
+    status = (
+        "Public release package."
+        if info["release_qualified"]
+        else "Local acceptance package; public-release qualification pending."
+    )
+    lines = [info["version"]]
+    lines.extend(name + ": " + commit for name, commit in info["base_commits"].items())
+    lines.extend(["LLVM SDK: " + info["qt_sdk_image"], status])
+    return "\n".join(lines) + "\n"
 
 
 def stage(
@@ -183,14 +195,7 @@ def stage(
         security_tests_local=False,
     )
     (app / "BUILD-INFO.json").write_text(json.dumps(info, indent=2) + "\n")
-    (app / "BUILD-INFO.txt").write_text(
-        info["version"]
-        + "\n"
-        + "\n".join(name + ": " + record["commit"] for name, record in provenance["sources"].items())
-        + "\nLLVM SDK: "
-        + provenance["images"][arch]
-        + "\nLocal acceptance package; public-release qualification pending.\n"
-    )
+    (app / "BUILD-INFO.txt").write_text(build_info_text(info), encoding="utf-8")
     from package_readme import write_readme
 
     write_readme(app, info, target)
