@@ -16320,4 +16320,15 @@ Kaynak dosyalar olmadan normal bir ROM projesi olarak açılsın mı?</translati
         <translation> · düzenlendi</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Yazı tipi eksik</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>%1 dilini kullanmak için dil paketini veya %2 gibi bir yazı tipini yükleyip uygulamayı yeniden başlatın.</translation>
+    </message>
+</context>
 </TS>

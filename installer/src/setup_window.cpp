@@ -8,15 +8,16 @@
 #include "widgets/brand_mark.hpp"
 #include "widgets/budget_bar.hpp"
 #include "widgets/label.hpp"
+#include "widgets/language_picker.hpp"
 #include "widgets/primary_button.hpp"
 
 #include <QCheckBox>
-#include <QComboBox>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileDialog>
 #include <QHBoxLayout>
+#include <QKeyEvent>
 #include <QLineEdit>
 #include <QPointer>
 #include <QPushButton>
@@ -97,13 +98,7 @@ LanguageDialog::LanguageDialog(std::function<void(const QString&)> use)
     prompt_ = paragraph(QString(), body());
     prompt_->setFixedWidth(340);
     content->addWidget(prompt_);
-    language_ = new QComboBox(body());
-    language_->setFont(theme::font(theme::TextRole::Body, 13.0));
-    const QString system = systemInterfaceLanguage();
-    for (const InterfaceLanguage& language : interfaceLanguages()) {
-        language_->addItem(language.name, language.code);
-        if (language.code == system) language_->setCurrentIndex(language_->count() - 1);
-    }
+    language_ = new ui::LanguagePicker(systemInterfaceLanguage(), body());
     language_->setFixedWidth(220);
     content->addWidget(language_);
     content->addSpacing(10);
@@ -117,11 +112,17 @@ LanguageDialog::LanguageDialog(std::function<void(const QString&)> use)
     connect(ok_, &QAbstractButton::clicked, this, &QDialog::accept);
     buttons->addWidget(ok_);
     content->addLayout(buttons);
-    for (const auto key : {Qt::Key_Return, Qt::Key_Enter}) {
-        connect(new QShortcut(QKeySequence(key), this), &QShortcut::activated, ok_, &QAbstractButton::click);
-    }
-    connect(language_, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this] { retranslate(); });
+    connect(language_, &ui::LanguagePicker::languageSelected, this, [this] { retranslate(); });
     retranslate();
+}
+
+void LanguageDialog::keyPressEvent(QKeyEvent* event) {
+    // Let the open list consume Enter before considering it a confirmation.
+    if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+        ok_->click();
+        return;
+    }
+    StudioDialog::keyPressEvent(event);
 }
 
 QString LanguageDialog::chosen() const { return language_->currentData().toString(); }

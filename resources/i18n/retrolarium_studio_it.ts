@@ -16438,4 +16438,15 @@ Aprirla come un normale progetto ROM senza file sorgente?</translation>
         <translation>Il file system non può verificare i percorsi del progetto. Apri il progetto da un disco locale.</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Carattere mancante</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Per usare la lingua %1, installa il language pack o un carattere come %2, quindi riavvia l’applicazione.</translation>
+    </message>
+</context>
 </TS>

@@ -16504,4 +16504,15 @@ Otworzyć go jako zwykły projekt ROM bez plików źródłowych?</translation>
         <translation>System plików nie może zweryfikować ścieżek projektu. Otwórz projekt z dysku lokalnego.</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Brak czcionki</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Aby wybrać język %1, zainstaluj pakiet językowy lub czcionkę, np. %2, a następnie uruchom aplikację ponownie.</translation>
+    </message>
+</context>
 </TS>

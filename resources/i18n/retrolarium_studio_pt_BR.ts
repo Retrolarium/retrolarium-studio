@@ -16438,4 +16438,15 @@ Abri-la como um projeto ROM comum sem arquivos-fonte?</translation>
         <translation>O sistema de arquivos não pode verificar os caminhos do projeto. Abra o projeto em um disco local.</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Fonte ausente</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Para usar o idioma %1, instale o pacote de idiomas ou uma fonte como %2 e reinicie o aplicativo.</translation>
+    </message>
+</context>
 </TS>

@@ -22,6 +22,9 @@ void loadFonts();
 // Russian and Ukrainian use Plex. CJK, Thai and Arabic use system UI fonts.
 // Call before installing the theme or set the application font again afterwards.
 void setInterfaceLanguage(const QString& code);
+// Probe the system-backed scripts without changing the active UI font.
+bool hasInterfaceFont(const QString& code);
+QString readableLanguage(const QString& code);
 
 // True when every bundled family registered; false means fallbacks are used.
 bool fontsLoaded();

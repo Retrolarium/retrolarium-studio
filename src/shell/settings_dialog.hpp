@@ -2,7 +2,6 @@
 
 #include "frame/studio_dialog.hpp"
 
-class QComboBox;
 class QPushButton;
 
 namespace rl::runtime {
@@ -30,7 +29,7 @@ public:
     static constexpr const char* kMameKey = "tools/mame";
 
     // The interface language: the one chosen here, else the system's when
-    // the studio has it, else English.
+    // supported. Fall back to English without overwriting a saved choice.
     static QString language();
 
 signals:
@@ -44,7 +43,6 @@ private:
     void refresh();
 
     runtime::ProcessRunner* processes_;
-    QComboBox* language_;
     ui::Label* mame_;
     ui::Label* bios_;
     QPushButton* chooseBios_ = nullptr;

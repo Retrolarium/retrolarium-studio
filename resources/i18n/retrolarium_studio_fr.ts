@@ -16438,4 +16438,15 @@ L’ouvrir comme un projet ROM ordinaire sans fichiers sources ?</translation>
         <translation>Le système de fichiers ne peut pas vérifier les chemins du projet. Ouvrez le projet depuis un disque local.</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Police manquante</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Pour utiliser la langue %1, installez le module linguistique ou une police comme %2, puis redémarrez l’application.</translation>
+    </message>
+</context>
 </TS>

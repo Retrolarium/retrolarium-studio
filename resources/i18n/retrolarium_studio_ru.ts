@@ -16504,4 +16504,15 @@ Open it as a regular ROM project without source files?</source>
         <translation>Файловая система не может проверить пути проекта. Откройте проект с локального диска.</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Отсутствует шрифт</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Чтобы выбрать язык %1, установите языковой пакет или подходящий шрифт, например %2. Затем перезапустите приложение.</translation>
+    </message>
+</context>
 </TS>

@@ -16452,4 +16452,15 @@ Open it as a regular ROM project without source files?</source>
         <translation> · змінено</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Немає шрифту</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Щоб вибрати мову %1, установіть мовний пакет або відповідний шрифт, наприклад %2. Потім перезапустіть програму.</translation>
+    </message>
+</context>
 </TS>

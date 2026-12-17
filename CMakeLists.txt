@@ -97,6 +97,8 @@ add_library(studio_ui STATIC
     src/widgets/document_list.hpp
     src/widgets/label.cpp
     src/widgets/label.hpp
+    src/widgets/language_picker.cpp
+    src/widgets/language_picker.hpp
     src/widgets/panel_tabs.cpp
     src/widgets/panel_tabs.hpp
     src/widgets/primary_button.cpp

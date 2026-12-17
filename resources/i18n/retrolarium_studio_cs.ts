@@ -16452,4 +16452,15 @@ Otevřít jako běžný ROM projekt bez zdrojových souborů?</translation>
         <translation> · upraveno</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Chybí písmo</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Chcete-li používat jazyk %1, nainstalujte jazykovou sadu nebo písmo, například %2. Poté aplikaci restartujte.</translation>
+    </message>
+</context>
 </TS>

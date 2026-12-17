@@ -6,7 +6,6 @@
 #include <functional>
 
 class QCheckBox;
-class QComboBox;
 class QLineEdit;
 class QPushButton;
 class QRadioButton;
@@ -15,6 +14,7 @@ class QStackedWidget;
 namespace rl::ui {
 class BudgetBar;
 class Label;
+class LanguagePicker;
 class PrimaryButton;
 }  // namespace rl::ui
 
@@ -30,11 +30,12 @@ public:
     QString chosen() const;
 
 private:
+    void keyPressEvent(QKeyEvent* event) override;
     void retranslate();
 
     std::function<void(const QString&)> use_;
     ui::Label* prompt_;
-    QComboBox* language_;
+    ui::LanguagePicker* language_;
     QPushButton* cancel_;
     ui::PrimaryButton* ok_;
 };

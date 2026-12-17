@@ -77,11 +77,19 @@ traditional).
 
 Studio uses the system language until you choose one in File → Settings. Restart
 Studio to apply the change. Arabic mirrors the shell while game maps, timelines
-and playtest screens keep their original orientation. The system provides the
-fonts for Arabic, Chinese, Japanese, Korean and Thai. Some standard dialogs
+and playtest screens keep their original orientation. Some standard dialogs
 depend on the translations included with Qt or the operating system. Names from
 the games themselves (areas, enemies, versions) stay as the disassembly writes
 them.
+
+Studio and Windows Setup use system fonts for Arabic, Chinese, Japanese, Korean
+and Thai. If the required characters are missing, the language list shows the
+English name. Selecting it keeps your current language and suggests a font.
+Install the language pack or font and restart. For Chinese, Japanese and Korean
+on Debian, the package is `fonts-noto-cjk`.
+
+If the system or saved language lacks a suitable font at startup, Studio uses
+English for that session and keeps your saved preference.
 
 ## Opening a game
 

@@ -16386,4 +16386,15 @@ Open it as a regular ROM project without source files?</source>
         <translation> · editado</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Falta una fuente</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Para usar el idioma %1, instala el paquete de idioma o una fuente como %2 y reinicia la aplicación.</translation>
+    </message>
+</context>
 </TS>

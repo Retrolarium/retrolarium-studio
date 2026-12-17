@@ -156,7 +156,7 @@ int main(int argc, char* argv[]) {
     QApplication::setOrganizationName(QStringLiteral("Retrolarium"));
 
     // The language question itself is set for the system's language.
-    rl::theme::setInterfaceLanguage(rl::systemInterfaceLanguage());
+    rl::theme::setInterfaceLanguage(rl::theme::readableLanguage(rl::systemInterfaceLanguage()));
     rl::theme::Theme::instance().install(app, rl::theme::Mode::Dark);
     QApplication::setWindowIcon(rl::theme::brand::appIcon(rl::theme::Mode::Dark));
 

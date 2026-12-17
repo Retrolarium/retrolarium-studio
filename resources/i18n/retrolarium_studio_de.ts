@@ -16438,4 +16438,15 @@ Als normales ROM-Projekt ohne Quelldateien öffnen?</translation>
         <translation>Das Dateisystem kann Projektpfade nicht überprüfen. Öffnen Sie das Projekt von einem lokalen Laufwerk.</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Schriftart fehlt</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Installieren Sie für %1 das Sprachpaket oder eine Schriftart wie %2 und starten Sie die Anwendung neu.</translation>
+    </message>
+</context>
 </TS>

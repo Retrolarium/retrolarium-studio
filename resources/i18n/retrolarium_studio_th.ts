@@ -16320,4 +16320,15 @@ Open it as a regular ROM project without source files?</source>
         <translation> · แก้ไขแล้ว</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>ไม่พบแบบอักษร</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>หากต้องการใช้ภาษา %1 ให้ติดตั้งชุดภาษาหรือแบบอักษร เช่น %2 แล้วเริ่มแอปพลิเคชันใหม่</translation>
+    </message>
+</context>
 </TS>

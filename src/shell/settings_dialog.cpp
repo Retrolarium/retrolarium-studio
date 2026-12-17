@@ -5,9 +5,9 @@
 #include "sdk/languages.hpp"
 #include "theme/typography.hpp"
 #include "widgets/label.hpp"
+#include "widgets/language_picker.hpp"
 #include "widgets/primary_button.hpp"
 
-#include <QComboBox>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -57,7 +57,7 @@ QString biosPath(const QString& mame) {
 
 QString SettingsDialog::language() {
     const QString chosen = QSettings().value(QString::fromLatin1(kLanguageKey)).toString();
-    return isInterfaceLanguage(chosen) ? chosen : systemInterfaceLanguage();
+    return theme::readableLanguage(isInterfaceLanguage(chosen) ? chosen : systemInterfaceLanguage());
 }
 
 SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processes)
@@ -72,19 +72,14 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
 
     content->addSpacing(6);
     content->addWidget(new ui::Label(tr("Language"), ui::Label::Role::Caps, body()));
-    language_ = new QComboBox(body());
-    language_->setFont(theme::font(theme::TextRole::Body, 13.0));
     const QString current = language();
-    for (const InterfaceLanguage& language : interfaceLanguages()) {
-        language_->addItem(language.name, language.code);
-        if (language.code == current) language_->setCurrentIndex(language_->count() - 1);
-    }
-    language_->setMinimumWidth(220);
+    auto* picker = new ui::LanguagePicker(current, body());
+    picker->setMinimumWidth(220);
     // The interface is built in its language once: a new one shows after a
     // restart, which the button does at once, reopening the project.
     auto* languageRow = new QHBoxLayout;
     languageRow->setSpacing(12);
-    languageRow->addWidget(language_);
+    languageRow->addWidget(picker);
     auto* restartNow = button(tr("Restart now"), body());
     restartNow->setVisible(false);
     connect(restartNow, &QPushButton::clicked, this, [this] {
@@ -97,13 +92,11 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
     auto* restart = hint(tr("The studio shows the new language the next time it starts."), body());
     restart->setVisible(false);
     content->addWidget(restart);
-    connect(language_, QOverload<int>::of(&QComboBox::activated), this,
-            [this, restart, restartNow, current](int index) {
-                const QString code = language_->itemData(index).toString();
-                QSettings().setValue(QString::fromLatin1(kLanguageKey), code);
-                restart->setVisible(code != current);
-                restartNow->setVisible(code != current);
-            });
+    connect(picker, &ui::LanguagePicker::languageSelected, this, [restart, restartNow, current](const QString& code) {
+        QSettings().setValue(QString::fromLatin1(kLanguageKey), code);
+        restart->setVisible(code != current);
+        restartNow->setVisible(code != current);
+    });
 
     content->addSpacing(10);
     content->addWidget(new ui::Label(tr("Emulator"), ui::Label::Role::Caps, body()));

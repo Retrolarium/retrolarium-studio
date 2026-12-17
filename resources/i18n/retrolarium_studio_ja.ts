@@ -16372,4 +16372,15 @@ Open it as a regular ROM project without source files?</source>
         <translation>ファイルシステムでプロジェクトのパスを確認できません。ローカル ディスクからプロジェクトを開いてください。</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>フォントがありません</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>%1 を使用するには、言語パックまたは %2 などのフォントをインストールし、アプリケーションを再起動してください。</translation>
+    </message>
+</context>
 </TS>

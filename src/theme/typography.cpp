@@ -2,6 +2,7 @@
 
 #include <QFontDatabase>
 #include <QStringList>
+#include <QTextLayout>
 
 namespace rl::theme {
 
@@ -117,6 +118,38 @@ void loadFonts() {
         }
     }
 }
+
+bool hasInterfaceFont(const QString& code) {
+    // Latin and Cyrillic use the bundled faces. Test representative UI text
+    // for the other scripts, including both kana and the two Chinese variants.
+    QString sample;
+    if (code == QLatin1String("ja")) sample = QString::fromUtf8("日本語ゲームを開く");
+    else if (code == QLatin1String("ko")) sample = QString::fromUtf8("한국어게임열기설정");
+    else if (code == QLatin1String("zh_CN")) sample = QString::fromUtf8("简体中文打开游戏设置");
+    else if (code == QLatin1String("zh_TW")) sample = QString::fromUtf8("繁體中文開啟遊戲設定");
+    else if (code == QLatin1String("ar")) sample = QString::fromUtf8("العربيةفتحاللعبة");
+    else if (code == QLatin1String("th")) sample = QString::fromUtf8("ภาษาไทยเปิดเกม");
+    else return true;
+
+    // Shape with Qt's fallback fonts. Glyph zero is the missing-glyph
+    // marker. A family name alone says nothing about character coverage.
+    QFont face(systemFamily(code));
+    face.setStyleHint(QFont::SansSerif);
+    face.setPixelSize(13);
+    QTextLayout layout(sample, face);
+    layout.beginLayout();
+    auto line = layout.createLine();
+    if (line.isValid()) line.setLineWidth(4096);
+    layout.endLayout();
+    const auto runs = layout.glyphRuns();
+    for (const auto& run : runs) {
+        const auto glyphs = run.glyphIndexes();
+        if (glyphs.isEmpty() || glyphs.contains(0)) return false;
+    }
+    return !runs.isEmpty();
+}
+
+QString readableLanguage(const QString& code) { return hasInterfaceFont(code) ? code : QStringLiteral("en"); }
 
 void setInterfaceLanguage(const QString& code) {
     gCyrillic = code == QLatin1String("ru") || code == QLatin1String("uk");

@@ -16320,4 +16320,15 @@ Mở như dự án ROM thông thường không có tệp nguồn?</translation>
         <translation> · đã chỉnh sửa</translation>
     </message>
 </context>
+<context>
+    <name>rl::ui::LanguagePicker</name>
+    <message>
+        <source>Missing font</source>
+        <translation>Thiếu phông chữ</translation>
+    </message>
+    <message>
+        <source>To use %1, install the language pack or a font such as %2, then restart the application.</source>
+        <translation>Để dùng ngôn ngữ %1, hãy cài đặt gói ngôn ngữ hoặc phông chữ như %2, rồi khởi động lại ứng dụng.</translation>
+    </message>
+</context>
 </TS>
