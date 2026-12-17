@@ -15309,6 +15309,10 @@ Open it as a regular ROM project without source files?</source>
 <context>
     <name>setup</name>
     <message>
+        <source>Could not read the installed file list. Run Setup to repair Studio before uninstalling.</source>
+        <translation>インストール済みファイルの一覧を読み取れません。セットアップで Studio を修復してからアンインストールしてください。</translation>
+    </message>
+    <message>
         <source>Could not create the shortcut %1.</source>
         <translation>ショートカット %1 を作成できませんでした。</translation>
     </message>

@@ -443,7 +443,11 @@ void SetupWindow::prepareReady() {
     removeUserData_->setChecked(false);
     if (mode_ == Mode::Install) {
         title_->setText(rlTr("setup", "Ready to install"));
-        subtitle_->setText(rlTr("setup", "An earlier version in that folder is replaced; what you added to it stays."));
+        const bool updating =
+            QFileInfo::exists(QDir(installDirectory_).filePath(QStringLiteral("retrolarium-studio.exe")));
+        subtitle_->setText(
+            updating ? rlTr("setup", "An earlier version in that folder is replaced; what you added to it stays.")
+                     : QString());
         summary_->setText(
             rlTr("setup", "Retrolarium Studio %1 goes into<br>%2<br><br>Shortcuts go to the Start menu%3.")
                 .arg(manifest_.version, emphasis(nativePath(installDirectory_)),

@@ -84,6 +84,7 @@ int main(int argc, char* argv[]) {
         QCoreApplication::setOrganizationName(QStringLiteral("Retrolarium"));
         rl::setup::Request request;
         request.packagePath = QCoreApplication::applicationFilePath();
+        request.desktopShortcut = QFileInfo::exists(rl::setup::desktopShortcutPath());
         const bool remove = arguments.contains(QStringLiteral("--uninstall"));
         const int folder = arguments.indexOf(QStringLiteral("--install-dir"));
         if (!remove && (folder < 0 || folder + 1 >= arguments.size())) {

@@ -15375,6 +15375,10 @@ Abri-la como um projeto ROM comum sem arquivos-fonte?</translation>
 <context>
     <name>setup</name>
     <message>
+        <source>Could not read the installed file list. Run Setup to repair Studio before uninstalling.</source>
+        <translation>Não foi possível ler a lista de arquivos instalados. Use o instalador para reparar o Studio antes de desinstalá-lo.</translation>
+    </message>
+    <message>
         <source>Could not create the shortcut %1.</source>
         <translation>Não foi possível criar o atalho %1.</translation>
     </message>

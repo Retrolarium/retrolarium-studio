@@ -1,4 +1,5 @@
 #include "setup_operations.hpp"
+#include "installed_files.hpp"
 #include "user_data_paths.hpp"
 
 #include "sdk/i18n.hpp"
@@ -8,7 +9,9 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QSettings>
+#include <QVector>
 #include <QTemporaryDir>
 
 #include <string>
@@ -37,12 +40,6 @@ const QString kExtensionKey = QStringLiteral("Software\\Classes\\.rlj");
 const QString kProjectTypeKey = QStringLiteral("Software\\Classes\\Retrolarium.Project");
 const QString kSettingsKey = QStringLiteral("Software\\Retrolarium\\Retrolarium Studio");
 const QString kProjectType = QStringLiteral("Retrolarium.Project");
-// What the studio writes in the user's MAME beside it: kept across updates.
-const QStringList kKeptPaths{QStringLiteral("mame/roms"), QStringLiteral("mame/cfg"), QStringLiteral("mame/nvram")};
-// The installation's own top-level entries, one name per line: updating and
-// uninstalling remove only these and leave anything else the user put there.
-const QString kInstallListName = QStringLiteral("installed-files.txt");
-
 QString nativePath(const QString& path) { return QDir::toNativeSeparators(QDir::cleanPath(path)); }
 
 QString registryString(const QString& key, const QString& value) {
@@ -122,24 +119,6 @@ QStringList topLevelEntries(const QString& directory) {
     return QDir(directory).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
 }
 
-// The names an installation lists as its own; empty when it has no list
-// (made before setup wrote one).
-QStringList installList(const QString& directory) {
-    QFile file(QDir(directory).filePath(kInstallListName));
-    if (!file.open(QIODevice::ReadOnly)) return {};
-    QStringList names;
-    for (const QByteArray& line : file.readAll().split('\n')) {
-        const QString name = QString::fromUtf8(line).trimmed();
-        // One plain name each: nothing that reaches outside the directory.
-        if (name.isEmpty() || name == QLatin1String(".") || name == QLatin1String("..") ||
-            name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name.contains(QLatin1Char(':'))) {
-            continue;
-        }
-        names << name;
-    }
-    return names;
-}
-
 bool writeInstallList(const QString& directory, const PayloadManifest& manifest) {
     QStringList names{kUninstallerName, kInstallListName};
     for (const PayloadEntry& entry : manifest.files) {
@@ -149,7 +128,7 @@ bool writeInstallList(const QString& directory, const PayloadManifest& manifest)
     QFile file(QDir(directory).filePath(kInstallListName));
     if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
     const QByteArray text = names.join(QLatin1Char('\n')).toUtf8() + '\n';
-    return file.write(text) == text.size();
+    return file.write(text) == text.size() && file.flush();
 }
 
 bool listed(const QStringList& names, const QString& name) { return names.contains(name, Qt::CaseInsensitive); }
@@ -223,45 +202,59 @@ bool keyExists(const QString& key) {
     return true;
 }
 
+// Register only the fields we own. Remember existing values even when
+// this is an update in another directory and the keys already exist.
+struct RegistryChange {
+    QString key;
+    QVariantMap before;
+    bool existed = false;
+};
+
 bool registerInstallation(const QString& directory, const QString& version, quint64 bytes, QString* error) {
-    // The keys this call creates go again when it fails halfway, newest
-    // first; keys an earlier installation made stay, as they name it.
-    QStringList created;
-    for (const QString& key : {kUninstallKey, kExtensionKey, kProjectTypeKey}) {
-        if (!keyExists(key)) created << key;
-    }
-    bool written = true;
-    {
-        QSettings uninstall(writable(kUninstallKey), QSettings::NativeFormat);
-        uninstall.setValue(QStringLiteral("DisplayName"), kProduct);
-        uninstall.setValue(QStringLiteral("DisplayVersion"), version);
-        uninstall.setValue(QStringLiteral("Publisher"), QStringLiteral("Retrolarium"));
-        uninstall.setValue(QStringLiteral("InstallLocation"), nativePath(directory));
-        uninstall.setValue(QStringLiteral("DisplayIcon"), nativePath(QDir(directory).filePath(kStudioName)));
-        uninstall.setValue(
-            QStringLiteral("UninstallString"),
-            QStringLiteral("\"%1\" --uninstall").arg(nativePath(QDir(directory).filePath(kUninstallerName))));
-        uninstall.setValue(QStringLiteral("EstimatedSize"), static_cast<quint32>((bytes + 1023) / 1024));
-        uninstall.setValue(QStringLiteral("NoModify"), 1);
-        uninstall.sync();
-        written = uninstall.status() == QSettings::NoError;
-    }
-    if (written) {
-        // A game's .rlj opens in the studio.
-        const QString studio = nativePath(QDir(directory).filePath(kStudioName));
-        QSettings extension(writable(kExtensionKey), QSettings::NativeFormat);
-        extension.setValue(QStringLiteral("Default"), kProjectType);
-        extension.sync();
-        QSettings type(writable(kProjectTypeKey), QSettings::NativeFormat);
-        type.setValue(QStringLiteral("Default"), rlTr("setup", "Retrolarium project"));
-        type.setValue(QStringLiteral("DefaultIcon/Default"), studio + QStringLiteral(",0"));
-        type.setValue(QStringLiteral("shell/open/command/Default"),
-                      QStringLiteral("\"%1\" \"%2\"").arg(studio, QStringLiteral("%1")));
-        type.sync();
-        written = extension.status() == QSettings::NoError && type.status() == QSettings::NoError;
-    }
+    QVector<RegistryChange> changes;
+    const auto apply = [&](const QString& key, const QVariantMap& fields) {
+        RegistryChange change{key, {}, keyExists(key)};
+        QSettings settings(writable(key), QSettings::NativeFormat);
+        for (auto it = fields.cbegin(); it != fields.cend(); ++it) {
+            change.before.insert(it.key(), settings.value(it.key()));
+        }
+        if (settings.status() != QSettings::NoError) return false;
+        changes.append(change);
+        for (auto it = fields.cbegin(); it != fields.cend(); ++it) settings.setValue(it.key(), it.value());
+        settings.sync();
+        return settings.status() == QSettings::NoError;
+    };
+
+    const QString studio = nativePath(QDir(directory).filePath(kStudioName));
+    const bool written =
+        apply(kUninstallKey,
+              {{QStringLiteral("DisplayName"), kProduct},
+               {QStringLiteral("DisplayVersion"), version},
+               {QStringLiteral("Publisher"), QStringLiteral("Retrolarium")},
+               {QStringLiteral("InstallLocation"), nativePath(directory)},
+               {QStringLiteral("DisplayIcon"), studio},
+               {QStringLiteral("UninstallString"),
+                QStringLiteral("\"%1\" --uninstall").arg(nativePath(QDir(directory).filePath(kUninstallerName)))},
+               {QStringLiteral("EstimatedSize"), static_cast<quint32>((bytes + 1023) / 1024)},
+               {QStringLiteral("NoModify"), 1}}) &&
+        apply(kExtensionKey, {{QStringLiteral("Default"), kProjectType}}) &&
+        apply(kProjectTypeKey, {{QStringLiteral("Default"), rlTr("setup", "Retrolarium project")},
+                                {QStringLiteral("DefaultIcon/Default"), studio + QStringLiteral(",0")},
+                                {QStringLiteral("shell/open/command/Default"),
+                                 QStringLiteral("\"%1\" \"%2\"").arg(studio, QStringLiteral("%1"))}});
     if (!written) {
-        for (auto key = created.crbegin(); key != created.crend(); ++key) deleteKey(*key);
+        for (auto change = changes.crbegin(); change != changes.crend(); ++change) {
+            if (!change->existed) {
+                deleteKey(change->key);
+                continue;
+            }
+            QSettings settings(writable(change->key), QSettings::NativeFormat);
+            for (auto it = change->before.cbegin(); it != change->before.cend(); ++it) {
+                if (it.value().isValid()) settings.setValue(it.key(), it.value());
+                else settings.remove(it.key());
+            }
+            settings.sync();
+        }
     }
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, nullptr, nullptr);
     if (!written) {
@@ -291,8 +284,15 @@ void unregisterInstallation(const QString& directory) {
 // the old installation, which still has it, must stay.
 bool keepUserFiles(const QString& from, const QString& to) {
     bool all = true;
-    for (const QString& kept : kKeptPaths) {
+    for (const QString& kept : keptMamePaths()) {
         const QString source = QDir(from).filePath(kept);
+        if (QFileInfo(source).isFile()) {
+            const QString target = QDir(to).filePath(kept);
+            if (!QFile::exists(target) &&
+                (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(source, target)))
+                all = false;
+            continue;
+        }
         if (!QDir(source).exists()) continue;
         QDirIterator it(source, QDir::Files | QDir::Hidden | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
         while (it.hasNext()) {
@@ -311,7 +311,7 @@ bool keepUserFiles(const QString& from, const QString& to) {
 }  // namespace
 
 namespace {
-QString gLanguage = QStringLiteral("en");
+QString gLanguage;
 }  // namespace
 
 void setLanguage(const QString& code) { gLanguage = code; }
@@ -429,6 +429,10 @@ bool install(const Request& request, const Progress& progress, QString* error) {
         return false;
     }
     const QStringList ours = installList(staging.path());
+    if (ours.isEmpty()) {
+        if (error) *error = rlTr("setup", "Could not move the new files into place.");
+        return false;
+    }
     quint64 bytes = request.manifest.stubSize;
     for (const PayloadEntry& entry : request.manifest.files) bytes += entry.size;
 
@@ -461,17 +465,46 @@ bool install(const Request& request, const Progress& progress, QString* error) {
         if (error) *error = rlTr("setup", "Could not move the new files into place.");
         return false;
     }
+    QMap<QString, QByteArray> savedLinks;
     auto rollback = [&] {
         removeTree(target);
         if (update) QDir().rename(previous, target);
+        removeShortcuts();
+        for (auto it = savedLinks.cbegin(); it != savedLinks.cend(); ++it) {
+            QDir().mkpath(QFileInfo(it.key()).absolutePath());
+            QSaveFile file(it.key());
+            if (file.open(QIODevice::WriteOnly) && file.write(it.value()) == it.value().size()) file.commit();
+        }
     };
 
     if (progress) progress(88, rlTr("setup", "Creating shortcuts"));
     const QString menu = startMenuDirectory();
     const QString studio = QDir(target).filePath(kStudioName);
+    const auto saveLink = [&](const QString& path) {
+        if (path.isEmpty() || !QFileInfo::exists(path)) return true;
+        QFile file(path);
+        if (!file.open(QIODevice::ReadOnly)) return false;
+        savedLinks.insert(path, file.readAll());
+        return file.error() == QFileDevice::NoError;
+    };
+    bool captured = !menu.isEmpty() && saveLink(desktopShortcutPath());
+    if (captured) {
+        const QDir shortcuts(menu);
+        for (const QString& name : shortcuts.entryList({QStringLiteral("*.lnk")}, QDir::Files | QDir::Hidden)) {
+            if (!saveLink(shortcuts.filePath(name))) {
+                captured = false;
+                break;
+            }
+        }
+    }
+    if (!captured) {
+        removeTree(target);
+        if (update) QDir().rename(previous, target);
+        if (error) *error = rlTr("setup", "Could not register Retrolarium Studio with Windows.");
+        return false;
+    }
     removeShortcuts();
-    if (menu.isEmpty() ||
-        !createShortcut(QDir(menu).filePath(kProduct + QStringLiteral(".lnk")), studio, {}, kProduct, error) ||
+    if (!createShortcut(QDir(menu).filePath(kProduct + QStringLiteral(".lnk")), studio, {}, kProduct, error) ||
         !createShortcut(QDir(menu).filePath(rlTr("setup", "Uninstall Retrolarium Studio.lnk")),
                         QDir(target).filePath(kUninstallerName), QStringLiteral("--uninstall"),
                         rlTr("setup", "Uninstall Retrolarium Studio"), error) ||
@@ -485,8 +518,10 @@ bool install(const Request& request, const Progress& progress, QString* error) {
         return false;
     }
     // The studio starts in the language setup ran in.
-    QSettings studioSettings(writable(kSettingsKey), QSettings::NativeFormat);
-    studioSettings.setValue(QStringLiteral("ui/language"), language());
+    if (!language().isEmpty()) {
+        QSettings studioSettings(writable(kSettingsKey), QSettings::NativeFormat);
+        studioSettings.setValue(QStringLiteral("ui/language"), language());
+    }
 
     if (update) {
         bool kept = true;
@@ -507,17 +542,19 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
         if (error) *error = rlTr("setup", "Retrolarium Studio is still running. Close it and try again.");
         return false;
     }
-    // Only an installation's own files are removed; a folder without its
-    // list must at least hold one of its programs.
-    QStringList ours = installList(directory);
-    const bool hasList = !ours.isEmpty();
-    if (request.installDirectory.trimmed().isEmpty() || QDir(directory).isRoot() ||
-        (!hasList && !QFile::exists(QDir(directory).filePath(kStudioName)) &&
-         !QFile::exists(QDir(directory).filePath(kUninstallerName)))) {
+    // A missing list is not proof of ownership. Stop before changing
+    // shortcuts or the registry; the user can repair the installation first.
+    const QStringList ours = installList(directory);
+    if (request.installDirectory.trimmed().isEmpty() || QDir(directory).isRoot()) {
         if (error) *error = rlTr("setup", "Could not find the installed studio.");
         return false;
     }
-    if (!hasList) ours = topLevelEntries(directory);
+    if (ours.isEmpty()) {
+        if (error)
+            *error = rlTr("setup",
+                          "Could not read the installed file list. Run Setup to repair Studio before uninstalling.");
+        return false;
+    }
     if (progress) progress(10, rlTr("setup", "Removing shortcuts"));
     // Shortcuts and the Windows entry belong to the installation Windows
     // knows; an older copy elsewhere leaves them alone.
@@ -549,7 +586,23 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
             continue;
         }
 #endif
-        if (!listed(ours, entry.fileName()) || !removeTree(entry.absoluteFilePath())) left << entry.fileName();
+        if (!listed(ours, entry.fileName())) {
+            left << entry.fileName();
+            continue;
+        }
+        if (entry.fileName().compare(QStringLiteral("mame"), Qt::CaseInsensitive) == 0) {
+            const DWORD attributes = GetFileAttributesW(nativePath(entry.absoluteFilePath()).toStdWString().c_str());
+            if (attributes == INVALID_FILE_ATTRIBUTES) {
+                left << entry.fileName();
+                continue;
+            }
+            if ((attributes & FILE_ATTRIBUTE_DIRECTORY) && !(attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
+                if (!removeMameProgramFiles(entry.absoluteFilePath(), request.removeUserData, removeTree))
+                    left << entry.fileName();
+                continue;
+            }
+        }
+        if (!removeTree(entry.absoluteFilePath())) left << entry.fileName();
     }
     if (!left.isEmpty() && warning) {
         *warning = rlTr("setup", "Some files stayed in %1: %2. Delete them by hand.")

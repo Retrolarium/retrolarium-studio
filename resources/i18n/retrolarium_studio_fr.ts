@@ -15375,6 +15375,10 @@ L’ouvrir comme un projet ROM ordinaire sans fichiers sources ?</translation>
 <context>
     <name>setup</name>
     <message>
+        <source>Could not read the installed file list. Run Setup to repair Studio before uninstalling.</source>
+        <translation>Impossible de lire la liste des fichiers installés. Réparez Studio avec le programme d’installation avant de le désinstaller.</translation>
+    </message>
+    <message>
         <source>Could not create the shortcut %1.</source>
         <translation>Impossible de créer le raccourci %1.</translation>
     </message>

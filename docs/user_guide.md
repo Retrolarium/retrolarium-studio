@@ -40,10 +40,15 @@ outright, and the studio cannot run there until it is signed.
 | Your Disk System BIOS, if you chose one                     | `mame\roms\fds` in the studio's folder                                       |
 | The studio's own settings (language, MAME, recent projects) | the registry, `HKEY_CURRENT_USER\Software\Retrolarium`                       |
 
-Updates keep all of these. Uninstalling removes the studio and the unpacked
-assemblers. It also removes your games, settings, additional saves/movies and
-verification records, but only if you tick that option. Custom projects and ROMs
-outside these application data folders are not selected for removal.
+Updates keep all of these. If Windows Setup cannot read the installation's
+`installed-files.txt`, run Setup again to repair the installation before
+uninstalling. The uninstaller keeps MAME settings, saves and your FDS BIOS
+unless you select the option to delete your data.
+
+Uninstalling removes the studio and the unpacked assemblers. It also removes
+your games, settings, additional saves/movies and verification records, but only
+if you tick that option. Custom projects and ROMs outside these application data
+folders are not selected for removal.
 
 Famicom Disk System games (Super Mario Bros. 2, the Disk System Super Mario
 Bros.) play on OpenDiskSysROM. If one misbehaves on it, choose your dump of the

@@ -6,6 +6,7 @@
 // folders, which this test cannot redirect; they are checked by hand.
 //   installer_package_test
 
+#include "installed_files.hpp"
 #include "installer_package.hpp"
 #include "user_data_paths.hpp"
 
@@ -116,6 +117,35 @@ bool reads(const QTemporaryDir& dir, const QByteArray& package, QString* error =
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
+    {
+        QTemporaryDir install;
+        const QDir root(install.path());
+        expect(install.isValid(), "temporary installation");
+        if (!install.isValid()) return 1;
+        const auto list = root.filePath(rl::setup::kInstallListName);
+        expect(rl::setup::installList(root.path()).isEmpty(), "missing ownership list blocks removal");
+        expect(writeFile(list, "mame\n"), "write incomplete list");
+        expect(rl::setup::installList(root.path()).isEmpty(), "incomplete ownership list blocks removal");
+        expect(writeFile(list, "installed-files.txt\nretrolarium-studio.exe\nmame\n"), "write installation list");
+        expect(rl::setup::installList(root.path()).size() == 3, "read the complete list");
+        const auto mame = root.filePath(QStringLiteral("mame"));
+        for (const auto& kept : rl::setup::keptMamePaths()) {
+            const auto file = kept.endsWith(QStringLiteral(".ini")) ? kept : kept + QStringLiteral("/example");
+            expect(writeFile(root.filePath(file), "mine"), "write user data");
+        }
+        expect(writeFile(root.filePath(QStringLiteral("mame/consoles.exe")), "program"), "write emulator");
+        expect(rl::setup::removeMameProgramFiles(mame, false, [](const QString& name) { return QFile::remove(name); }),
+               "remove just the MAME program");
+        expect(!root.exists(QStringLiteral("mame/consoles.exe")), "emulator removed");
+        for (const auto& kept : rl::setup::keptMamePaths()) {
+            const auto file = kept.endsWith(QStringLiteral(".ini")) ? kept : kept + QStringLiteral("/example");
+            expect(readFile(root.filePath(file)) == "mine", "MAME data retained");
+        }
+        expect(rl::setup::removeMameProgramFiles(mame, true,
+                                                 [](const QString& name) { return QDir(name).removeRecursively(); }) &&
+                   !root.exists(QStringLiteral("mame")),
+               "explicit removal includes MAME data");
+    }
     QTemporaryDir dataPaths;
     const QString documents = dataPaths.path() + QStringLiteral("/Documents");
     const QString local = dataPaths.path() + QStringLiteral("/Local");
