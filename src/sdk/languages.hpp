@@ -18,14 +18,24 @@ inline const QVector<InterfaceLanguage>& interfaceLanguages() {
     static const QVector<InterfaceLanguage> languages{
         {QStringLiteral("en"), QStringLiteral("English")},
         {QStringLiteral("pt_BR"), QString::fromUtf8("Português (Brasil)")},
-        {QStringLiteral("es"), QString::fromUtf8("Español")},
+        {QStringLiteral("es"), QString::fromUtf8("Español (España)")},
+        {QStringLiteral("es_419"), QString::fromUtf8("Español (Latinoamérica)")},
         {QStringLiteral("zh_CN"), QString::fromUtf8("简体中文")},
+        {QStringLiteral("zh_TW"), QString::fromUtf8("繁體中文")},
         {QStringLiteral("ja"), QString::fromUtf8("日本語")},
         {QStringLiteral("fr"), QString::fromUtf8("Français")},
         {QStringLiteral("de"), QStringLiteral("Deutsch")},
         {QStringLiteral("it"), QStringLiteral("Italiano")},
         {QStringLiteral("pl"), QStringLiteral("Polski")},
         {QStringLiteral("ru"), QString::fromUtf8("Русский")},
+        {QStringLiteral("uk"), QString::fromUtf8("Українська")},
+        {QStringLiteral("ko"), QString::fromUtf8("한국어")},
+        {QStringLiteral("tr"), QString::fromUtf8("Türkçe")},
+        {QStringLiteral("cs"), QString::fromUtf8("Čeština")},
+        {QStringLiteral("vi"), QString::fromUtf8("Tiếng Việt")},
+        {QStringLiteral("id"), QString::fromUtf8("Bahasa Indonesia")},
+        {QStringLiteral("th"), QString::fromUtf8("ไทย")},
+        {QStringLiteral("ar"), QString::fromUtf8("العربية")},
     };
     return languages;
 }
@@ -37,31 +47,47 @@ inline bool isInterfaceLanguage(const QString& code) {
     return false;
 }
 
-// The interface language the system asks for, when there is one: any
-// Portuguese gets Brazilian Portuguese, any Chinese simplified Chinese.
-inline QString systemInterfaceLanguage() {
-    switch (QLocale::system().language()) {
+// Respect the script even when it differs from the region's default.
+inline QString interfaceLanguageForLocale(const QLocale& locale) {
+    switch (locale.language()) {
         case QLocale::Portuguese:
             return QStringLiteral("pt_BR");
-        case QLocale::Spanish:
-            return QStringLiteral("es");
         case QLocale::Chinese:
-            return QStringLiteral("zh_CN");
-        case QLocale::Japanese:
-            return QStringLiteral("ja");
-        case QLocale::French:
-            return QStringLiteral("fr");
-        case QLocale::German:
-            return QStringLiteral("de");
-        case QLocale::Italian:
-            return QStringLiteral("it");
-        case QLocale::Polish:
-            return QStringLiteral("pl");
-        case QLocale::Russian:
-            return QStringLiteral("ru");
+            return locale.script() == QLocale::TraditionalHanScript ? QStringLiteral("zh_TW") : QStringLiteral("zh_CN");
+        case QLocale::Spanish:
+            switch (locale.country()) {
+                case QLocale::LatinAmerica:
+                case QLocale::Argentina:
+                case QLocale::Bolivia:
+                case QLocale::Brazil:
+                case QLocale::Chile:
+                case QLocale::Colombia:
+                case QLocale::CostaRica:
+                case QLocale::Cuba:
+                case QLocale::DominicanRepublic:
+                case QLocale::Ecuador:
+                case QLocale::ElSalvador:
+                case QLocale::Guatemala:
+                case QLocale::Honduras:
+                case QLocale::Mexico:
+                case QLocale::Nicaragua:
+                case QLocale::Panama:
+                case QLocale::Paraguay:
+                case QLocale::Peru:
+                case QLocale::PuertoRico:
+                case QLocale::UnitedStates:
+                case QLocale::Uruguay:
+                case QLocale::Venezuela:
+                    return QStringLiteral("es_419");
+                default:
+                    return QStringLiteral("es");
+            }
         default:
-            return QStringLiteral("en");
+            const QString code = locale.name().section(QLatin1Char('_'), 0, 0);
+            return isInterfaceLanguage(code) ? code : QStringLiteral("en");
     }
 }
+
+inline QString systemInterfaceLanguage() { return interfaceLanguageForLocale(QLocale::system()); }
 
 }  // namespace rl

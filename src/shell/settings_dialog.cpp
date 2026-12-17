@@ -79,7 +79,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
         language_->addItem(language.name, language.code);
         if (language.code == current) language_->setCurrentIndex(language_->count() - 1);
     }
-    language_->setFixedWidth(200);
+    language_->setMinimumWidth(220);
     // The interface is built in its language once: a new one shows after a
     // restart, which the button does at once, reopening the project.
     auto* languageRow = new QHBoxLayout;
@@ -131,6 +131,9 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
                              "BIOS, usually called disksys.rom: disk games then play on that."),
                           body());
     biosNote->setFixedWidth(560);
+    // The grid may make the dialog wider than this fixed-width note. Keep
+    // the height for the note's own line breaks, including its last line.
+    biosNote->setMinimumHeight(biosNote->heightForWidth(biosNote->width()));
     content->addWidget(biosNote);
 
     content->addSpacing(10);

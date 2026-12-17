@@ -3,6 +3,7 @@
 #include "shell/autotest.hpp"
 #include "shell/main_window.hpp"
 #include "theme/brand.hpp"
+#include "theme/interface_translations.hpp"
 #include "theme/theme.hpp"
 #include "theme/typography.hpp"
 
@@ -20,7 +21,6 @@
 #include <QStandardPaths>
 #include <QStyle>
 #include <QTimer>
-#include <QTranslator>
 
 #include <exception>
 #include <memory>
@@ -102,15 +102,8 @@ int main(int argc, char* argv[]) {
     // The interface language: the studio's own text, then Qt's dialogs.
     const QString language = rl::shell::SettingsDialog::language();
     rl::theme::setInterfaceLanguage(language);
-    QTranslator studioTranslator;
-    QTranslator qtTranslator;
-    // English loads its file too: it holds the plural forms of counted text.
-    if (studioTranslator.load(QStringLiteral(":/i18n/retrolarium_studio_%1").arg(language))) {
-        QApplication::installTranslator(&studioTranslator);
-        if (language != QLatin1String("en") && qtTranslator.load(QStringLiteral(":/i18n/qtbase_%1").arg(language))) {
-            QApplication::installTranslator(&qtTranslator);
-        }
-    }
+    rl::theme::InterfaceTranslations translations;
+    translations.use(language);
 
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("Retrolarium Studio"));

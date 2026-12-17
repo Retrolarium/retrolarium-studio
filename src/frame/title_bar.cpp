@@ -25,6 +25,24 @@ constexpr int kPaddingLeft = 14;
 constexpr int kMarkSize = 16;
 constexpr int kTitleGap = 24;
 
+// On Qt 5 an RTL menu bar's size hint can cover just the first action.
+// Measure from its leading edge to the last action before the layout shrinks it.
+class TitleMenuBar final : public QMenuBar {
+public:
+    using QMenuBar::QMenuBar;
+
+    QSize sizeHint() const override {
+        QSize hint = QMenuBar::sizeHint();
+        if (isRightToLeft()) {
+            for (QAction* action : actions()) {
+                const QRect area = actionGeometry(action);
+                if (!area.isEmpty()) hint.setWidth(std::max(hint.width(), width() - area.left()));
+            }
+        }
+        return hint;
+    }
+};
+
 // Windows' own close-button red, so the most destructive button reads the
 // same as in every other application.
 const QColor kCloseHover(0xc4, 0x2b, 0x1c);
@@ -55,7 +73,7 @@ TitleBar::TitleBar(QWidget* window)
       window_(window),
       layout_(new QHBoxLayout(this)),
       mark_(new AppMark(this)),
-      menuBar_(new QMenuBar(this)),
+      menuBar_(new TitleMenuBar(this)),
       trailing_(new QWidget(this)),
       trailingLayout_(new QHBoxLayout(trailing_)) {
     setFixedHeight(kHeight);
@@ -310,10 +328,16 @@ void TitleBar::paintEvent(QPaintEvent*) {
         const QFont secondaryFont = theme::font(theme::TextRole::Body, 13.0);
         const QFontMetrics pm(primaryFont);
         const QFontMetrics sm(secondaryFont);
-        const int left = dialog_ ? mark_->geometry().right() + 12 : menuBar_->geometry().right() + kTitleGap;
-        const int right = (trailing_->isVisible() && trailing_->width() > 6 ? trailing_->geometry().left()
-                                                                            : width() - buttonsWidth()) -
-                          kTitleGap;
+        // The layout mirrors the menu and the trailing tools. The frame's
+        // native-style window controls keep their physical right-hand margin.
+        const QRect leading = dialog_ ? mark_->geometry() : menuBar_->geometry();
+        const int gap = dialog_ ? 12 : kTitleGap;
+        const bool trailing = trailing_->isVisible() && trailing_->width() > 6;
+        const int left = isRightToLeft() ? (trailing ? trailing_->geometry().right() : kPaddingLeft) + kTitleGap
+                                         : leading.right() + gap;
+        const int right = isRightToLeft()
+                              ? leading.left() - gap
+                              : (trailing ? trailing_->geometry().left() : width() - buttonsWidth()) - kTitleGap;
         const int available = right - left;
         if (available > 40) {
             QString first = primary_;
@@ -324,7 +348,7 @@ void TitleBar::paintEvent(QPaintEvent*) {
                 first = pm.elidedText(primary_, Qt::ElideRight, available);
                 total = pm.horizontalAdvance(first);
             }
-            int x = dialog_ ? left : (width() - total) / 2;
+            int x = dialog_ ? (isRightToLeft() ? right - total : left) : (width() - total) / 2;
             x = std::max(left, std::min(x, right - total));
             const QRect band(0, 0, width(), height() - 1);
             painter.setFont(primaryFont);
@@ -332,6 +356,8 @@ void TitleBar::paintEvent(QPaintEvent*) {
             painter.drawText(QRect(x, band.top(), pm.horizontalAdvance(first) + 1, band.height()),
                              Qt::AlignVCenter | Qt::AlignLeft, first);
             if (!second.isEmpty()) {
+                // Keep the separator between the title and the product name.
+                painter.setLayoutDirection(Qt::LeftToRight);
                 painter.setFont(secondaryFont);
                 painter.setPen(active ? t.muted : t.faint);
                 painter.drawText(

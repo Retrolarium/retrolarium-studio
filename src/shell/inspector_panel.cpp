@@ -23,6 +23,7 @@
 #include <QPainter>
 #include <QScrollArea>
 #include <QScrollBar>
+#include <QStyle>
 #include <QTimer>
 #include <QVBoxLayout>
 
@@ -151,7 +152,7 @@ protected:
             painter.fillRect(rect(), t.accentSoft);
         }
         theme::paint::hairlineRect(painter, rect(), current_ || hovered_ ? t.accent : t.line);
-        const QRect glyph(6, (height() - 24) / 2, 24, 24);
+        const QRect glyph = QStyle::visualRect(layoutDirection(), rect(), QRect(6, (height() - 24) / 2, 24, 24));
         if (icon_.isNull()) {
             theme::paint::hatch(painter, glyph, t.lineStrong, 5.0, 2.0);
         } else {
@@ -162,7 +163,7 @@ protected:
         theme::paint::hairlineRect(painter, glyph, t.lineStrong);
         painter.setFont(theme::font(theme::TextRole::Body, 12.0));
         painter.setPen(current_ ? t.accentInk : t.text);
-        const QRect text = rect().adjusted(38, 0, -6, 0);
+        const QRect text = QStyle::visualRect(layoutDirection(), rect(), rect().adjusted(38, 0, -6, 0));
         painter.drawText(text, Qt::AlignVCenter,
                          painter.fontMetrics().elidedText(item_.label, Qt::ElideRight, text.width()));
     }
@@ -425,9 +426,15 @@ void InspectorPanel::rebuild() {
         QWidget* libBox = block(content_, QMargins(14, 12, 14, 16), 8, &lib);
         auto* header = new QHBoxLayout;
         header->addWidget(new ui::Label(tr("Library"), ui::Label::Role::Caps, libBox));
-        header->addStretch(1);
-        if (!inspection.library.hint.isEmpty()) {
-            header->addWidget(new ui::Label(inspection.library.hint, ui::Label::Role::Meta, libBox));
+        if (inspection.library.hint.isEmpty()) {
+            header->addStretch(1);
+        } else {
+            // A long hint must wrap rather than widen the whole scroll area
+            // and push the second column of cards beyond its viewport.
+            auto* hint = new ui::Label(inspection.library.hint, ui::Label::Role::Meta, libBox);
+            hint->setWordWrap(true);
+            hint->setAlignment(Qt::AlignTrailing | Qt::AlignVCenter);
+            header->addWidget(hint, 1);
         }
         lib->addLayout(header);
         if (inspection.library.grid) {

@@ -33,8 +33,11 @@ sound edits retain the original payload capacities. The game's
 [editing guide](https://github.com/RetrolariumLab/alien_soldier_src/blob/main/docs/retrolarium.md)
 describes verified previews and format limits.
 
-The interface is in English, Brazilian Portuguese, Spanish, simplified Chinese,
-Japanese, French, German, Italian, Polish and Russian.
+Studio and Windows Setup support 20 interface languages and regional variants.
+They include English, Arabic, Brazilian Portuguese, Czech, French, German,
+Indonesian, Italian, Japanese, Korean, Polish, Russian, Spanish (Spain and Latin
+America), Thai, Turkish, Ukrainian, Vietnamese, and Chinese (simplified and
+traditional).
 
 ## Download
 

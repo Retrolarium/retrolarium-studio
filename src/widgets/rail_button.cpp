@@ -60,14 +60,16 @@ void RailButton::paintEvent(QPaintEvent*) {
     const bool on = isChecked();
     if (on) {
         painter.fillRect(rect(), t.hover);
-        painter.fillRect(QRect(0, kBarInset, 2, height() - kBarInset * 2), t.accent);
+        painter.fillRect(QRect(isRightToLeft() ? width() - 2 : 0, kBarInset, 2, height() - kBarInset * 2), t.accent);
     }
     const QColor ink = on || hovered_ || hasFocus() ? t.text : t.muted;
     const QPixmap glyph = theme::iconPixmap(iconName_, kIconSize, ink, devicePixelRatioF());
     painter.drawPixmap((width() - kIconSize) / 2, kPadTop, glyph);
     painter.setFont(labelFont());
     painter.setPen(ink);
-    painter.drawText(QRect(0, kPadTop + kIconSize + kGap, width(), height()), Qt::AlignHCenter | Qt::AlignTop, text());
+    const QRect label(2, kPadTop + kIconSize + kGap, width() - 4, height());
+    painter.drawText(label, Qt::AlignHCenter | Qt::AlignTop,
+                     painter.fontMetrics().elidedText(text(), Qt::ElideRight, label.width()));
 }
 
 }  // namespace rl::ui

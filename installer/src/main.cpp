@@ -17,6 +17,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include "theme/brand.hpp"
+#include "theme/interface_translations.hpp"
 #include "theme/theme.hpp"
 #include "theme/typography.hpp"
 
@@ -24,7 +25,6 @@
 #include <QCoreApplication>
 #include <QLocale>
 #include <QTextStream>
-#include <QTranslator>
 
 #include <windows.h>
 #include <shellapi.h>
@@ -161,25 +161,16 @@ int main(int argc, char* argv[]) {
     QApplication::setWindowIcon(rl::theme::brand::appIcon(rl::theme::Mode::Dark));
 
     // The studio's translations: setup's own text is among them.
-    QTranslator studioTranslator;
-    QTranslator qtTranslator;
+    rl::theme::InterfaceTranslations translations;
     const auto use = [&](const QString& code) {
-        QApplication::removeTranslator(&studioTranslator);
-        QApplication::removeTranslator(&qtTranslator);
-        if (studioTranslator.load(QStringLiteral(":/i18n/retrolarium_studio_%1").arg(code))) {
-            QApplication::installTranslator(&studioTranslator);
-            if (code != QLatin1String("en") && qtTranslator.load(QStringLiteral(":/i18n/qtbase_%1").arg(code))) {
-                QApplication::installTranslator(&qtTranslator);
-            }
-        }
+        translations.use(code);
         QLocale::setDefault(QLocale(code));
+        rl::theme::setInterfaceLanguage(code);
+        QApplication::setFont(rl::theme::font(rl::theme::TextRole::Body, rl::theme::size::kBody));
         rl::setup::setLanguage(code);
     };
     rl::setup::LanguageDialog language(use);
     if (language.exec() != QDialog::Accepted) return 0;
-    // The faces of the chosen language, as the studio will use them.
-    rl::theme::setInterfaceLanguage(language.chosen());
-    QApplication::setFont(rl::theme::font(rl::theme::TextRole::Body, rl::theme::size::kBody));
 
     rl::setup::SetupWindow window(QCoreApplication::applicationFilePath(),
                                   arguments.contains(QStringLiteral("--uninstall"), Qt::CaseInsensitive));

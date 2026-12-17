@@ -69,11 +69,19 @@ game, right Shift drops a coin.
 Building the studio yourself, or running it from a source checkout, is described
 in `developing.md`.
 
-The interface speaks English, Brazilian Portuguese, Spanish, simplified Chinese,
-Japanese, French, German, Italian, Polish and Russian. It follows the system's
-language until you pick one in File → Settings; the change shows at the next
-start. Names from the games themselves (areas, enemies, versions) stay as the
-disassembly writes them.
+Studio and Windows Setup support 20 interface languages and regional variants.
+They include English, Arabic, Brazilian Portuguese, Czech, French, German,
+Indonesian, Italian, Japanese, Korean, Polish, Russian, Spanish (Spain and Latin
+America), Thai, Turkish, Ukrainian, Vietnamese, and Chinese (simplified and
+traditional).
+
+Studio uses the system language until you choose one in File → Settings. Restart
+Studio to apply the change. Arabic mirrors the shell while game maps, timelines
+and playtest screens keep their original orientation. The system provides the
+fonts for Arabic, Chinese, Japanese, Korean and Thai. Some standard dialogs
+depend on the translations included with Qt or the operating system. Names from
+the games themselves (areas, enemies, versions) stay as the disassembly writes
+them.
 
 ## Opening a game
 

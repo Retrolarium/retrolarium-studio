@@ -828,6 +828,9 @@ QWidget* MainWindow::buildCenter() {
     layout->addWidget(new ui::Divider(Qt::Horizontal, ui::Divider::Strength::Line, workspace_));
 
     editorStack_ = new QStackedWidget(workspace_);
+    // Map columns, tile indices, music time and playtest frames follow the
+    // game coordinates even when the surrounding panels are right-to-left.
+    editorStack_->setLayoutDirection(Qt::LeftToRight);
     emptyEditor_ = surface("canvas", editorStack_);
     auto* emptyLayout = new QVBoxLayout(emptyEditor_);
     emptyLayout->setAlignment(Qt::AlignCenter);

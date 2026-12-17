@@ -19,10 +19,8 @@ enum class TextRole {
 
 // Registers the bundled fonts. Call once after QApplication exists.
 void loadFonts();
-// The faces for an interface language: Barlow has Latin only, so Russian
-// sets its text in IBM Plex Sans and Chinese and Japanese in Windows' own UI
-// fonts. Call before the theme is installed, or set the application font
-// again after it.
+// Russian and Ukrainian use Plex. CJK, Thai and Arabic use system UI fonts.
+// Call before installing the theme or set the application font again afterwards.
 void setInterfaceLanguage(const QString& code);
 
 // True when every bundled family registered; false means fallbacks are used.

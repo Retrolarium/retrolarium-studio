@@ -33,63 +33,63 @@
     </message>
     <message>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>Grafica</translation>
     </message>
     <message>
         <source>Levels</source>
-        <translation type="unfinished">Livelli</translation>
+        <translation>Livelli</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished">Musica</translation>
+        <translation>Musica</translation>
     </message>
     <message>
         <source>Animations</source>
-        <translation type="unfinished">Animazioni</translation>
+        <translation>Animazioni</translation>
     </message>
     <message>
         <source>Palettes</source>
-        <translation type="unfinished">Palette</translation>
+        <translation>Palette</translation>
     </message>
     <message>
         <source>Screens</source>
-        <translation type="unfinished">Schermate</translation>
+        <translation>Schermate</translation>
     </message>
     <message>
         <source>Playtest</source>
-        <translation type="unfinished">Test</translation>
+        <translation>Test</translation>
     </message>
     <message>
         <source>Project has no special-actor OAM configuration table.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il progetto non ha una tabella di configurazione OAM per attori speciali.</translation>
     </message>
     <message>
         <source>The OAM configuration table must contain exactly two records.</source>
-        <translation type="unfinished"></translation>
+        <translation>La tabella di configurazione OAM deve contenere esattamente due record.</translation>
     </message>
     <message>
         <source>Configuration %1 needs X in %2 for its initial direction to avoid 8-bit wrap.</source>
-        <translation type="unfinished"></translation>
+        <translation>La configurazione %1 richiede X in %2 per la direzione iniziale per evitare il wrap a 8 bit.</translation>
     </message>
     <message>
         <source>Build and run</source>
-        <translation type="unfinished">Compila ed esegui</translation>
+        <translation>Compila ed esegui</translation>
     </message>
     <message>
         <source>Session</source>
-        <translation type="unfinished">Sessione</translation>
+        <translation>Sessione</translation>
     </message>
     <message>
         <source>Core</source>
-        <translation type="unfinished">Core</translation>
+        <translation>Core</translation>
     </message>
     <message>
         <source>Play from selected builds the current source project and starts the chosen stage through the original title, menu and stage initialization. The one-byte launch-only stage operand does not change the saved ROM.</source>
-        <translation type="unfinished"></translation>
+        <translation>Play from selected compila il progetto sorgente corrente e avvia lo stage scelto tramite titolo originale, menu e inizializzazione dello stage. L&apos;operando di stage a un byte solo per l&apos;avvio non modifica il ROM salvato.</translation>
     </message>
     <message>
         <source>Cannot open Nuts &amp; Milk: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile aprire Nuts &amp; Milk: %1</translation>
     </message>
 </context>
 <context>
@@ -6348,7 +6348,7 @@
     </message>
     <message>
         <source>Drag a note up or down</source>
-        <translation type="unfinished"></translation>
+        <translation>Trascina una nota su o giù</translation>
     </message>
 </context>
 <context>
@@ -8344,925 +8344,925 @@
     <name>rl::nuts_milk::NutsMilkLevelModel</name>
     <message>
         <source>Stage %1</source>
-        <translation type="unfinished">Livello %1</translation>
+        <translation>Livello %1</translation>
     </message>
     <message>
         <source>Objects %1 / 10 · enemies %2 / 3 · springs %3 / 2 · fruit %4 / 5</source>
-        <translation type="unfinished"></translation>
+        <translation>Oggetti %1 / 10 · nemici %2 / 3 · molle %3 / 2 · frutta %4 / 5</translation>
     </message>
     <message>
         <source>NUTS &amp; MILK · JAPAN</source>
-        <translation type="unfinished"></translation>
+        <translation>NUTS &amp; MILK · JAPAN</translation>
     </message>
     <message>
         <source>Terrain is packed as 4-bit RLE. Marker labels identify engine slots only; the original code does not establish their object names.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il terreno è compresso come RLE a 4 bit. Le etichette dei marker identificano solo gli slot del motore; il codice originale non stabilisce i nomi dei loro oggetti.</translation>
     </message>
     <message>
         <source>Stage index</source>
-        <translation type="unfinished"></translation>
+        <translation>Indice fase</translation>
     </message>
     <message>
         <source>1–50</source>
-        <translation type="unfinished"></translation>
+        <translation>1–50</translation>
     </message>
     <message>
         <source>Timer units</source>
-        <translation type="unfinished"></translation>
+        <translation>Unità timer</translation>
     </message>
     <message>
         <source>Shared Stage 6+ bucket · not seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Gruppo condiviso fase 6+ · non secondi</translation>
     </message>
     <message>
         <source>Not seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>Non secondi</translation>
     </message>
     <message>
         <source>Bonus collectible Y step</source>
-        <translation type="unfinished"></translation>
+        <translation>Passo Y bonus raccoglibile</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished">Disattivo</translation>
+        <translation>Disattivo</translation>
     </message>
     <message>
         <source>0=off · 1–4 Y step/update</source>
-        <translation type="unfinished"></translation>
+        <translation>0=off · 1–4 passo Y/aggiornamento</translation>
     </message>
     <message>
         <source>Object slots</source>
-        <translation type="unfinished"></translation>
+        <translation>Slot oggetti</translation>
     </message>
     <message>
         <source>1 player start · 3 enemies · 2 springs · 5 shared fruit slots</source>
-        <translation type="unfinished"></translation>
+        <translation>1 inizio giocatore · 3 nemici · 2 molle · 5 slot frutta condivisi</translation>
     </message>
     <message>
         <source>Collectible type</source>
-        <translation type="unfinished"></translation>
+        <translation>Tipo raccoglibile</translation>
     </message>
     <message>
         <source>Changes only this slot&apos;s A/B selector bit</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifica solo il bit selettore A/B di questo slot</translation>
     </message>
     <message>
         <source>Click the player, then click the map to set a launch-only start</source>
-        <translation type="unfinished"></translation>
+        <translation>Fai clic sul giocatore, poi sulla mappa per impostare un inizio solo di lancio</translation>
     </message>
     <message>
         <source>Playtest player</source>
-        <translation type="unfinished"></translation>
+        <translation>Giocatore di test</translation>
     </message>
     <message>
         <source>Does not modify the saved level</source>
-        <translation type="unfinished"></translation>
+        <translation>Non modifica il livello salvato</translation>
     </message>
     <message>
         <source>Grid</source>
-        <translation type="unfinished">Griglia</translation>
+        <translation>Griglia</translation>
     </message>
     <message>
         <source>Pool</source>
-        <translation type="unfinished"></translation>
+        <translation>Pool</translation>
     </message>
     <message>
         <source>Original record</source>
-        <translation type="unfinished"></translation>
+        <translation>Record originale</translation>
     </message>
     <message>
         <source> bytes</source>
-        <translation type="unfinished"></translation>
+        <translation> byte</translation>
     </message>
     <message>
         <source>Select an existing collectible slot 6–10 first</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona prima uno slot raccoglibile esistente 6–10</translation>
     </message>
     <message>
         <source>Collectible type must be A or B</source>
-        <translation type="unfinished"></translation>
+        <translation>Il tipo raccoglibile deve essere A o B</translation>
     </message>
     <message>
         <source>The selected slot is not a collectible target</source>
-        <translation type="unfinished"></translation>
+        <translation>Lo slot selezionato non è un oggetto raccoglibile</translation>
     </message>
     <message>
         <source>The selected collectible slot is missing or ambiguous</source>
-        <translation type="unfinished"></translation>
+        <translation>Lo slot dell&apos;oggetto raccoglibile selezionato è mancante o ambiguo</translation>
     </message>
     <message>
         <source>Set collectible type</source>
-        <translation type="unfinished"></translation>
+        <translation>Imposta tipo di oggetto raccoglibile</translation>
     </message>
     <message>
         <source>Layout</source>
-        <translation type="unfinished">Layout</translation>
+        <translation>Layout</translation>
     </message>
     <message>
         <source>Objects</source>
-        <translation type="unfinished">Oggetti</translation>
+        <translation>Oggetti</translation>
     </message>
     <message>
         <source>Pick a block to paint; drag to place one</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona un blocco da dipingere; trascina per posizionarlo</translation>
     </message>
     <message>
         <source>Terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocco del terreno %1</translation>
     </message>
     <message>
         <source>Shared 16×16 block · edit its CHR composition in Metatiles</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocco 16×16 condiviso · modifica la sua composizione CHR in Metatiles</translation>
     </message>
     <message>
         <source>3 enemies · 2 springs · 5 shared fruit slots</source>
-        <translation type="unfinished"></translation>
+        <translation>3 nemici · 2 molle · 5 slot frutta condivisi</translation>
     </message>
     <message>
         <source>Enemy</source>
-        <translation type="unfinished">Nemico</translation>
+        <translation>Nemico</translation>
     </message>
     <message>
         <source>Spring</source>
-        <translation type="unfinished"></translation>
+        <translation>Molla</translation>
     </message>
     <message>
         <source>Collectible A</source>
-        <translation type="unfinished"></translation>
+        <translation>Oggetto raccoglibile A</translation>
     </message>
     <message>
         <source>Collectible B</source>
-        <translation type="unfinished"></translation>
+        <translation>Oggetto raccoglibile B</translation>
     </message>
     <message>
         <source>%1 free slots</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 slot liberi</translation>
     </message>
     <message>
         <source>Full · delete an object of this type first</source>
-        <translation type="unfinished"></translation>
+        <translation>Pieno · elimina prima un oggetto di questo tipo</translation>
     </message>
     <message>
         <source> · hidden during bonus gameplay</source>
-        <translation type="unfinished"></translation>
+        <translation> · nascosto durante la modalità bonus</translation>
     </message>
     <message>
         <source>Stage %1 · %2 terrain cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Livello %1 · %2 celle di terreno</translation>
     </message>
     <message>
         <source>Select and move an object</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona e sposta un oggetto</translation>
     </message>
     <message>
         <source>Place the selected object</source>
-        <translation type="unfinished"></translation>
+        <translation>Posiziona l&apos;oggetto selezionato</translation>
     </message>
     <message>
         <source>Remove an object</source>
-        <translation type="unfinished"></translation>
+        <translation>Rimuovi un oggetto</translation>
     </message>
     <message>
         <source>Select an object</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona un oggetto</translation>
     </message>
     <message>
         <source>Paint terrain cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Disegna celle del terreno</translation>
     </message>
     <message>
         <source>Pick terrain code</source>
-        <translation type="unfinished"></translation>
+        <translation>Seleziona codice terreno</translation>
     </message>
     <message>
         <source>0 · code 0</source>
-        <translation type="unfinished"></translation>
+        <translation>0 · codice 0</translation>
     </message>
     <message>
         <source>1 · code 1</source>
-        <translation type="unfinished"></translation>
+        <translation>1 · codice 1</translation>
     </message>
     <message>
         <source>2 · code 2</source>
-        <translation type="unfinished"></translation>
+        <translation>2 · codice 2</translation>
     </message>
     <message>
         <source>3 · code 3</source>
-        <translation type="unfinished"></translation>
+        <translation>3 · codice 3</translation>
     </message>
     <message>
         <source>Paint stage terrain</source>
-        <translation type="unfinished"></translation>
+        <translation>Disegna terreno del livello</translation>
     </message>
     <message>
         <source>Collectible %1 · slot %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Raccolgibile %1 · slot %2</translation>
     </message>
     <message>
         <source>Slot %1 · code %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Slot %1 · codice %2</translation>
     </message>
     <message>
         <source>Playtest player · launch only</source>
-        <translation type="unfinished"></translation>
+        <translation>Giocatore playtest · solo lancio</translation>
     </message>
     <message>
         <source>Place terrain block</source>
-        <translation type="unfinished"></translation>
+        <translation>Posiziona blocco terreno</translation>
     </message>
     <message>
         <source>Choose a cell without another object.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scegli una cella senza altri oggetti.</translation>
     </message>
     <message>
         <source>All 3 enemy slots are used in this stage. Delete an enemy first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tutti e 3 gli slot nemici sono utilizzati in questo livello. Elimina prima un nemico.</translation>
     </message>
     <message>
         <source>All 2 spring slots are used in this stage. Delete a spring first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tutti e 2 gli slot molla sono utilizzati in questo livello. Elimina prima una molla.</translation>
     </message>
     <message>
         <source>All 5 fruit slots are used in this stage. Delete a fruit first; types A and B share these slots.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tutti e 5 gli slot frutta sono utilizzati in questo livello. Elimina prima una frutta; i tipi A e B condividono questi slot.</translation>
     </message>
     <message>
         <source>Move the playtest player away from this cell first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sposta prima il giocatore playtest da questa cella.</translation>
     </message>
     <message>
         <source>Add stage object</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiungi oggetto livello</translation>
     </message>
     <message>
         <source>The player start must remain. Move it instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>L&apos;inizio del giocatore deve rimanere. Spostalo invece.</translation>
     </message>
     <message>
         <source>Remove stage object</source>
-        <translation type="unfinished"></translation>
+        <translation>Rimuovi oggetto livello</translation>
     </message>
     <message>
         <source>Move stage marker</source>
-        <translation type="unfinished"></translation>
+        <translation>Sposta il marcatore del livello</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkMetatileModel</name>
     <message>
         <source>Terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocco del terreno %1</translation>
     </message>
     <message>
         <source>NES · 16×16 terrain metatile</source>
-        <translation type="unfinished"></translation>
+        <translation>NES · Metatile del terreno 16×16</translation>
     </message>
     <message>
         <source>Changes apply to this block in every stage. CHR indexes refer to the background bank. Colours preview Stage %1; collision behaviour stays attached to the terrain code.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le modifiche si applicano a questo blocco in ogni livello. Gli indici CHR si riferiscono alla banca di sfondo. I colori anteprima il livello %1; il comportamento delle collisioni resta associato al codice del terreno.</translation>
     </message>
     <message>
         <source>Background palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Palette di sfondo</translation>
     </message>
     <message>
         <source>BG %1</source>
-        <translation type="unfinished">BG %1</translation>
+        <translation>BG %1</translation>
     </message>
     <message>
         <source>Edit terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifica blocco del terreno %1</translation>
     </message>
     <message>
         <source>Drag a background CHR tile onto a quadrant</source>
-        <translation type="unfinished"></translation>
+        <translation>Trascina un tile CHR di sfondo su un quadrante</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkMotionModel</name>
     <message>
         <source>Helicopter</source>
-        <translation type="unfinished"></translation>
+        <translation>Elicottero</translation>
     </message>
     <message>
         <source>NES native CHR frames</source>
-        <translation type="unfinished"></translation>
+        <translation>Fotogrammi CHR nativi NES</translation>
     </message>
     <message>
         <source>Frame mappings are extracted from the original ROM. Edit their shared pixel artwork in Graphics. State selection and frame order are read only; playback cadence is for inspection.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le mappature dei fotogrammi sono estratte dalla ROM originale. Modifica i pixel condivisi in Grafica. La selezione dello stato e l&apos;ordine dei fotogrammi sono di sola lettura; la cadenza di riproduzione è per ispezione.</translation>
     </message>
     <message>
         <source>NES OAM · 2×2 sprite</source>
-        <translation type="unfinished"></translation>
+        <translation>NES OAM · Sprite 2×2</translation>
     </message>
     <message>
         <source>Update %1 · table index %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiorna %1 · indice tabella %2</translation>
     </message>
     <message>
         <source>Per-update signed Y delta added to the current $0700 OAM Y byte. The canvas normalizes that starting Y to show the full relative path; the game keeps its native 8-bit OAM addition. The selected OAM configuration supplies direction, initial X, sprite tile base, motion cursor and palette. This preview shows the relative Y path and normalizes horizontal position; it does not simulate the actor&apos;s horizontal sweep. Playback uses a normalized inspection cadence, not a measured game-time rate.</source>
-        <translation type="unfinished"></translation>
+        <translation>Delta Y firmato per aggiornamento aggiunto al byte Y OAM corrente a $0700. La tela normalizza quella Y iniziale per mostrare l&apos;intero percorso relativo; il gioco mantiene la sua aggiunta OAM nativa a 8 bit. La configurazione OAM selezionata fornisce direzione, X iniziale, tile base dello sprite, cursore di movimento e palette. Questa anteprima mostra il percorso relativo Y e normalizza la posizione orizzontale; non simula la spazzata orizzontale dell&apos;attore. La riproduzione usa una cadenza di ispezione normalizzata, non un tasso di tempo di gioco misurato.</translation>
     </message>
     <message>
         <source>Initial horizontal direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Direzione orizzontale iniziale</translation>
     </message>
     <message>
         <source>Left (decrement X)</source>
-        <translation type="unfinished"></translation>
+        <translation>Sinistra (decremento X)</translation>
     </message>
     <message>
         <source>Right (increment X)</source>
-        <translation type="unfinished"></translation>
+        <translation>Destra (incremento X)</translation>
     </message>
     <message>
         <source>Initial left-tile OAM X</source>
-        <translation type="unfinished"></translation>
+        <translation>X OAM tile sinistro iniziale</translation>
     </message>
     <message>
         <source>Initial 2×2 sprite base tile</source>
-        <translation type="unfinished"></translation>
+        <translation>Tile base sprite 2×2 iniziale</translation>
     </message>
     <message>
         <source>Sprite palette index</source>
-        <translation type="unfinished"></translation>
+        <translation>Indice palette sprite</translation>
     </message>
     <message>
         <source>Y delta</source>
-        <translation type="unfinished"></translation>
+        <translation>Delta Y</translation>
     </message>
     <message>
         <source>observed values only</source>
-        <translation type="unfinished"></translation>
+        <translation>solo valori osservati</translation>
     </message>
     <message>
         <source>Motion table index</source>
-        <translation type="unfinished"></translation>
+        <translation>Indice tabella movimento</translation>
     </message>
     <message>
         <source>$%1: %2 → %3</source>
-        <translation type="unfinished"></translation>
+        <translation>$%1: %2 → %3</translation>
     </message>
     <message>
         <source>Other changed steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Altri passi modificati</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">Nessuno</translation>
+        <translation>Nessuno</translation>
     </message>
     <message>
         <source>Choose one of the observed signed Y deltas: −4, −2, −1, 0, 1, 2 or 4.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scegli uno dei delta Y firmati osservati: −4, −2, −1, 0, 1, 2 o 4.</translation>
     </message>
     <message>
         <source>No later observed motion step can balance this edit within its 24-update phase.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nessun passo di movimento osservato in seguito può bilanciare questa modifica entro la sua fase di 24 aggiornamenti.</translation>
     </message>
     <message>
         <source>Adjust actor Y motion · balance table index %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Regola il movimento Y dell&apos;attore · indice tabella di bilanciamento %1</translation>
     </message>
     <message>
         <source>Frame %1</source>
-        <translation type="unfinished">Fotogramma %1</translation>
+        <translation>Fotogramma %1</translation>
     </message>
     <message>
         <source>Update %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiornamento %1</translation>
     </message>
     <message>
         <source>OAM configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurazione OAM</translation>
     </message>
     <message>
         <source>Configuration A (anchor OAM X &lt; $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurazione A (ancora OAM X &lt; $78)</translation>
     </message>
     <message>
         <source>Configuration B (anchor OAM X &gt;= $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurazione B (ancora OAM X &gt;= $78)</translation>
     </message>
     <message>
         <source>Native frame %1 of %2 · shared CHR</source>
-        <translation type="unfinished"></translation>
+        <translation>Frame nativo %1 di %2 · CHR condiviso</translation>
     </message>
     <message>
         <source>$CAC0 · 48 signed Y deltas · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>$CAC0 · 48 delta Y con segno · %1</translation>
     </message>
     <message>
         <source>configuration A (anchor OAM X &lt; $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>configurazione A (ancora OAM X &lt; $78)</translation>
     </message>
     <message>
         <source>configuration B (anchor OAM X &gt;= $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>configurazione B (ancora OAM X &gt;= $78)</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkMusicModel</name>
     <message>
         <source>Pulse 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulsante 1</translation>
     </message>
     <message>
         <source>Pulse 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Pulsante 2</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Triangolo</translation>
     </message>
     <message>
         <source>Noise effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Effetto rumore %1</translation>
     </message>
     <message>
         <source>NUTS &amp; MILK · JAPAN</source>
-        <translation type="unfinished"></translation>
+        <translation>NUTS &amp; MILK · JAPAN</translation>
     </message>
     <message>
         <source>Noise effect from the original game&apos;s conditional $F2A4 path. Listen auditions the native LFSR, envelope and length. It is not a continuous music lane. Its register operands are read only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Effetto rumore dal percorso condizionale $F2A4 del gioco originale. Ascolta audiziona il LFSR nativo, l&apos;inviluppo e la lunghezza. Non è una corsia musicale continua. I suoi operandi di registro sono solo di lettura.</translation>
     </message>
     <message>
         <source>Native 2A03 score or sound effect. Stream lengths and driver timing are fixed; pitch edits include shared aliases. Listen renders the current unsaved notes in Kit with pulse sweeps, nonlinear NES mixing and output filters. Conditional noise effects are separate auditions in the document list.</source>
-        <translation type="unfinished"></translation>
+        <translation>Partitura o effetto sonoro nativo 2A03. Le lunghezze dei flussi e i tempi del driver sono fissi; le modifiche al tono includono alias condivisi. Ascolta rende le note correnti non salvate in Kit con spazzate a impulso, miscelazione non lineare NES e filtri di uscita. Gli effetti di rumore condizionali sono audizioni separate nell&apos;elenco dei documenti.</translation>
     </message>
     <message>
         <source>Fixed score steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Passi partitura fissi</translation>
     </message>
     <message>
         <source>Frames per step</source>
-        <translation type="unfinished"></translation>
+        <translation>Fotogrammi per passo</translation>
     </message>
     <message>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Driver entry</source>
-        <translation type="unfinished"></translation>
+        <translation>Punto di ingresso driver</translation>
     </message>
     <message>
         <source>CPU stream</source>
-        <translation type="unfinished"></translation>
+        <translation>Flusso CPU</translation>
     </message>
     <message>
         <source>Pitch table</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabella toni</translation>
     </message>
     <message>
         <source>Choose a pitch supported by the 12-period table.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scegli un tono supportato dalla tabella a 12 periodi.</translation>
     </message>
     <message>
         <source>Fixed native driver timing</source>
-        <translation type="unfinished"></translation>
+        <translation>Tempi driver nativo fissi</translation>
     </message>
     <message>
         <source>Selected %1 · native timing</source>
-        <translation type="unfinished"></translation>
+        <translation>Selezionato %1 · tempi nativi</translation>
     </message>
     <message>
         <source>Audio preview unavailable · Studio host is closed</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima audio non disponibile · host Studio chiuso</translation>
     </message>
     <message>
         <source>Wait for the current Studio task before rendering audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>Attendi il completamento del compito corrente di Studio prima di rendere l&apos;audio.</translation>
     </message>
     <message>
         <source>Preview waiting · Studio is busy</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima in attesa · Studio occupato</translation>
     </message>
     <message>
         <source>Could not create a temporary audio preview directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile creare una directory temporanea per l&apos;anteprima audio.</translation>
     </message>
     <message>
         <source>Audio preview failed · temporary directory unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima audio non riuscita · directory temporanea non disponibile</translation>
     </message>
     <message>
         <source>Could not write the transient music preview input.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile scrivere l&apos;input transitorio dell&apos;anteprima musicale.</translation>
     </message>
     <message>
         <source>Audio preview failed · temporary score could not be written</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima audio non riuscita · impossibile scrivere la partitura temporanea</translation>
     </message>
     <message>
         <source>Audio preview unavailable · Retrolarium Kit was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima audio non disponibile · Retrolarium Kit non trovato</translation>
     </message>
     <message>
         <source>Render current %1 preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Rendi l&apos;anteprima corrente %1</translation>
     </message>
     <message>
         <source>Rendering current %1 · fixed score preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Rendering anteprima corrente %1 · punteggio fisso</translation>
     </message>
     <message>
         <source>Silent test preview active · no device output</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima di test silenziosa attiva · nessun output del dispositivo</translation>
     </message>
     <message>
         <source>Preview sent to audio backend · speaker output is not confirmed</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima inviata al backend audio · output altoparlante non confermato</translation>
     </message>
     <message>
         <source>The WAV rendered, but the Studio audio backend did not start playback.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il WAV è stato renderizzato, ma il backend audio di Studio non ha avviato la riproduzione.</translation>
     </message>
     <message>
         <source>WAV rendered · audio backend unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>WAV renderizzato · backend audio non disponibile</translation>
     </message>
     <message>
         <source>Music preview rendering failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il rendering dell&apos;anteprima musicale è fallito.</translation>
     </message>
     <message>
         <source>Audio preview failed · see Build output</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima audio fallita · vedi output di Build</translation>
     </message>
     <message>
         <source>Audio preview stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima audio arrestata</translation>
     </message>
     <message>
         <source>Preview stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>Anteprima arrestata</translation>
     </message>
     <message>
         <source>Fixed audio pool · %1 / %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>Pool audio fisso · %1 / %1 byte</translation>
     </message>
     <message>
         <source>Rest</source>
-        <translation type="unfinished">Pausa</translation>
+        <translation>Pausa</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Rumore</translation>
+        <translation>Rumore</translation>
     </message>
     <message>
         <source>Native noise period and envelope</source>
-        <translation type="unfinished"></translation>
+        <translation>Periodo e inviluppo del rumore nativo</translation>
     </message>
     <message>
         <source>Native driver cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>Cadenza del driver nativo</translation>
     </message>
     <message>
         <source>Retune %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ritocca %1</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkPaletteModel</name>
     <message>
         <source> This table remains editable. The title screen applies runtime writes at PPU $3F06, $3F07 and $3F0D, so those effective title colors can differ from this table.</source>
-        <translation type="unfinished"></translation>
+        <translation> Questa tabella rimane modificabile. La schermata del titolo applica scritture runtime in PPU $3F06, $3F07 e $3F0D, quindi i colori effettivi del titolo possono differire da questa tabella.</translation>
     </message>
     <message>
         <source> These eight colors replace PPU $3F08-$3F0F for each stage palette set.</source>
-        <translation type="unfinished"></translation>
+        <translation> Questi otto colori sostituiscono PPU $3F08-$3F0F per ogni set di palette dello stage.</translation>
     </message>
     <message>
         <source>Shared CHR recolored with the selected palette row · preview only</source>
-        <translation type="unfinished"></translation>
+        <translation>CHR condiviso ricolorato con la riga di palette selezionata · solo anteprima</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkScreenModel</name>
     <message>
         <source>Only cells written by the title screen&apos;s fixed PPU list are editable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Solo le celle scritte dall&apos;elenco PPU fisso dello schermo del titolo sono modificabili.</translation>
     </message>
     <message>
         <source>Fixed PPU display list · 369 / 369 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>Elenco di visualizzazione PPU fisso · 369 / 369 byte</translation>
     </message>
     <message>
         <source>NUTS &amp; MILK · JAPAN</source>
-        <translation type="unfinished"></translation>
+        <translation>NUTS &amp; MILK · JAPAN</translation>
     </message>
     <message>
         <source>This is the statically loaded title/menu list. The engine clears the nametable to tile $20, initializes the attribute table, loads these 18 packets, and uses background CHR at PPU $1000. Only list-covered cells can be edited; packet addresses and lengths are fixed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Questo è l&apos;elenco titolo/menu caricato staticamente. Il motore azzera la nametable al tile $20, inizializza la tabella degli attributi, carica questi 18 pacchetti e usa il CHR di sfondo a PPU $1000. Solo le celle coperte dall&apos;elenco possono essere modificate; gli indirizzi e le lunghezze dei pacchetti sono fissi.</translation>
     </message>
     <message>
         <source>PPU packets</source>
-        <translation type="unfinished"></translation>
+        <translation>Pacchetti PPU</translation>
     </message>
     <message>
         <source>CPU source</source>
-        <translation type="unfinished"></translation>
+        <translation>Origine CPU</translation>
     </message>
     <message>
         <source>PPU range</source>
-        <translation type="unfinished"></translation>
+        <translation>Intervallo PPU</translation>
     </message>
     <message>
         <source>Palette</source>
-        <translation type="unfinished">Palette</translation>
+        <translation>Palette</translation>
     </message>
     <message>
         <source>Pattern table</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabella dei pattern</translation>
     </message>
     <message>
         <source>Select a cell</source>
-        <translation type="unfinished">Seleziona una cella</translation>
+        <translation>Seleziona una cella</translation>
     </message>
     <message>
         <source>Place a CHR pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>Posiziona un pattern CHR</translation>
     </message>
     <message>
         <source>Choose a CHR pattern and place it on a writable title screen cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Scegli un pattern CHR e posizionalo su una cella scrivibile dello schermo del titolo</translation>
     </message>
     <message>
         <source>Edit title screen tile</source>
-        <translation type="unfinished"></translation>
+        <translation>Modifica tile dello schermo del titolo</translation>
     </message>
     <message>
         <source>Title and menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Titolo e menu</translation>
     </message>
     <message>
         <source>Title screen · fixed 369-byte PPU list</source>
-        <translation type="unfinished"></translation>
+        <translation>Schermo del titolo · elenco PPU fisso da 369 byte</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkSession</name>
     <message>
         <source>Nuts &amp; Milk (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuts &amp; Milk (sperimentale)</translation>
     </message>
     <message>
         <source>Stage %1</source>
-        <translation type="unfinished">Livello %1</translation>
+        <translation>Livello %1</translation>
     </message>
     <message>
         <source> · %1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation> · %1, %2</translation>
     </message>
     <message>
         <source>Play Stage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Gioca al livello %1</translation>
     </message>
     <message>
         <source>Plan Nuts &amp; Milk launch</source>
-        <translation type="unfinished"></translation>
+        <translation>Pianifica l&apos;avvio di Nuts &amp; Milk</translation>
     </message>
     <message>
         <source>Nuts &amp; Milk · Japan</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuts &amp; Milk · Giappone</translation>
     </message>
     <message>
         <source>Prepare native Stage %1 playtest</source>
-        <translation type="unfinished"></translation>
+        <translation>Prepara il playtest nativo della Stage %1</translation>
     </message>
     <message>
         <source>Nuts &amp; Milk · Stage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuts &amp; Milk · Stage %1</translation>
     </message>
     <message>
         <source>Metatiles</source>
-        <translation type="unfinished">Metatile</translation>
+        <translation>Metatile</translation>
     </message>
     <message>
         <source>Terrain blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocchi del terreno</translation>
     </message>
     <message>
         <source>Terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Blocco del terreno %1</translation>
     </message>
     <message>
         <source>16×16</source>
-        <translation type="unfinished"></translation>
+        <translation>16×16</translation>
     </message>
     <message>
         <source>Session</source>
-        <translation type="unfinished">Sessione</translation>
+        <translation>Sessione</translation>
     </message>
     <message>
         <source>Build and run</source>
-        <translation type="unfinished">Compila ed esegui</translation>
+        <translation>Compila ed esegui</translation>
     </message>
     <message>
         <source>built</source>
-        <translation type="unfinished"></translation>
+        <translation>costruiti</translation>
     </message>
     <message>
         <source>CHR patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>Pattern CHR</translation>
     </message>
     <message>
         <source>Sprite patterns · PPU $0000</source>
-        <translation type="unfinished"></translation>
+        <translation>Pattern sprite · PPU $0000</translation>
     </message>
     <message>
         <source>Background patterns · PPU $1000</source>
-        <translation type="unfinished"></translation>
+        <translation>Pattern di sfondo · PPU $1000</translation>
     </message>
     <message>
         <source>256 tiles</source>
-        <translation type="unfinished">256 tile</translation>
+        <translation>256 tile</translation>
     </message>
     <message>
         <source>Japan stages</source>
-        <translation type="unfinished"></translation>
+        <translation>Stage giapponesi</translation>
     </message>
     <message>
         <source>16 × 11 · %1 marker slots</source>
-        <translation type="unfinished"></translation>
+        <translation>16 × 11 · %1 slot per i marker</translation>
     </message>
     <message>
         <source>Stage parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Parametri della stage</translation>
     </message>
     <message>
         <source>Stage timer allotments</source>
-        <translation type="unfinished"></translation>
+        <translation>Assegnazioni del timer della stage</translation>
     </message>
     <message>
         <source>6 rows · Stage 6+ shares the last value</source>
-        <translation type="unfinished"></translation>
+        <translation>6 righe · Stage 6+ condivide l&apos;ultimo valore</translation>
     </message>
     <message>
         <source>Bonus-mode collectible Y steps</source>
-        <translation type="unfinished"></translation>
+        <translation>Passi Y degli oggetti raccoglibili in modalità bonus</translation>
     </message>
     <message>
         <source>50 stages · 0 off, 1–4 OAM-Y step per update</source>
-        <translation type="unfinished"></translation>
+        <translation>50 stage · 0 disattivato, 1–4 passi OAM-Y per aggiornamento</translation>
     </message>
     <message>
         <source>Helicopter settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Impostazioni dell&apos;elicottero</translation>
     </message>
     <message>
         <source>2 records</source>
-        <translation type="unfinished"></translation>
+        <translation>2 record</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished">Musica</translation>
+        <translation>Musica</translation>
     </message>
     <message>
         <source>Sound effects</source>
-        <translation type="unfinished">Effetti sonori</translation>
+        <translation>Effetti sonori</translation>
     </message>
     <message>
         <source>%1 channels · %2 fixed steps</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 canali · %2 passi fissi</translation>
     </message>
     <message>
         <source>Noise effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Effetto rumore %1</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">Rumore</translation>
+        <translation>Rumore</translation>
     </message>
     <message>
         <source>NES palette tables</source>
-        <translation type="unfinished"></translation>
+        <translation>Tabelle palette NES</translation>
     </message>
     <message>
         <source>Main NES palettes</source>
-        <translation type="unfinished"></translation>
+        <translation>Palette principali NES</translation>
     </message>
     <message>
         <source>Stage palette sets</source>
-        <translation type="unfinished"></translation>
+        <translation>Set di palette per livello</translation>
     </message>
     <message>
         <source>32 colors · 8 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>32 colori · 8 righe</translation>
     </message>
     <message>
         <source>OAM animation sequences</source>
-        <translation type="unfinished"></translation>
+        <translation>Sequenze di animazione OAM</translation>
     </message>
     <message>
         <source>%1 frames</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 fotogrammi</translation>
     </message>
     <message>
         <source>Helicopter</source>
-        <translation type="unfinished"></translation>
+        <translation>Elicottero</translation>
     </message>
     <message>
         <source>48 steps</source>
-        <translation type="unfinished"></translation>
+        <translation>48 passi</translation>
     </message>
     <message>
         <source>Title screens</source>
-        <translation type="unfinished"></translation>
+        <translation>Schermate del titolo</translation>
     </message>
     <message>
         <source>Title and menu</source>
-        <translation type="unfinished"></translation>
+        <translation>Titolo e menu</translation>
     </message>
     <message>
         <source>18 PPU packets · 32 × 30</source>
-        <translation type="unfinished"></translation>
+        <translation>18 pacchetti PPU · 32 × 30</translation>
     </message>
     <message>
         <source>The stage-indexed value at $C492 is loaded into $8F. Zero selects the standard round path; a nonzero value enables the bonus round and its stage-entry banner/extra timer display, selects a separate audio setup branch, and uses the faster timer-divider threshold ($0A instead of $64). Values 1–4 are also added to or subtracted from each active collectible record’s OAM Y in $5A by $D15D, then written through $D191 to $0700,Y. These are native counter/step values; real-time cadence and alternate audio semantics are not claimed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il valore indicizzato dal livello in $C492 viene caricato in $8F. Zero seleziona il percorso della round standard; un valore non nullo abilita la bonus round e il relativo banner di ingresso livello/display del timer extra, seleziona un ramo separato per la configurazione audio e utilizza la soglia del divisore del timer più veloce ($0A invece di $64). I valori 1–4 vengono inoltre aggiunti o sottratti dall&apos;OAM Y di ciascun record di oggetto raccoglibile attivo in $5A tramite $D15D, quindi scritti tramite $D191 in $0700,Y. Questi sono valori nativi di contatore/step; non si afferma nulla sulla cadenza in tempo reale e sulla semantica audio alternativa.</translation>
     </message>
     <message>
         <source>Raw timer units, not seconds. Stage 6+ shares this sixth value because the game clamps later stages to the last record. Allowed values are 1–99: the timer is an unsigned byte shown in two HUD digits, and starting at zero would wrap when decremented.</source>
-        <translation type="unfinished"></translation>
+        <translation>Unità grezze del timer, non secondi. Lo stadio 6+ condivide questo sesto valore perché il gioco limita gli stadi successivi all&apos;ultimo record. Valori consentiti da 1 a 99: il timer è un byte senza segno mostrato in due cifre HUD e, partendo da zero, andrebbe in wrap al decremento.</translation>
     </message>
     <message>
         <source>The engine selects A when anchor OAM X is below $78, otherwise B. Direction is applied before the boundary check: left-moving records need X 1–240; right-moving records need X 0–239 to avoid 8-bit wrap. Sprite, cursor and palette are the values stored at $CAB6-$CABF.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il motore seleziona A quando l&apos;X dell&apos;ancora OAM è inferiore a $78, altrimenti B. La direzione viene applicata prima del controllo dei limiti: i record in movimento verso sinistra richiedono X 1–240; i record in movimento verso destra richiedono X 0–239 per evitare il wrap a 8 bit. Spro, cursore e palette sono i valori memorizzati in $CAB6-$CABF.</translation>
     </message>
     <message>
         <source>Sprite palette %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Palette sprite %1</translation>
     </message>
     <message>
         <source>Stage set %1 · background %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Set di stadi %1 · sfondo %2</translation>
     </message>
     <message>
         <source>BG 0</source>
-        <translation type="unfinished"></translation>
+        <translation>BG 0</translation>
     </message>
     <message>
         <source>BG 1</source>
-        <translation type="unfinished"></translation>
+        <translation>BG 1</translation>
     </message>
     <message>
         <source>BG 2</source>
-        <translation type="unfinished"></translation>
+        <translation>BG 2</translation>
     </message>
     <message>
         <source>BG 3</source>
-        <translation type="unfinished"></translation>
+        <translation>BG 3</translation>
     </message>
     <message>
         <source>Sprite 0</source>
-        <translation type="unfinished"></translation>
+        <translation>Sprite 0</translation>
     </message>
     <message>
         <source>Sprite 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sprite 1</translation>
     </message>
     <message>
         <source>Sprite 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Sprite 2</translation>
     </message>
     <message>
         <source>Sprite 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Sprite 3</translation>
     </message>
     <message>
         <source>Stage set %1 · BG 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Set di stadi %1 · BG 2</translation>
     </message>
     <message>
         <source>Stage set %1 · BG 3</source>
-        <translation type="unfinished"></translation>
+        <translation>Set di stadi %1 · BG 3</translation>
     </message>
     <message>
         <source>Stage 01 · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Stadio 01 · %1</translation>
     </message>
     <message>
         <source>Stage 01 · main palette plus its stage override</source>
-        <translation type="unfinished"></translation>
+        <translation>Stadio 01 · palette principale più la sua override di stadio</translation>
     </message>
     <message>
         <source>Title · %1</source>
-        <translation type="unfinished">Titolo · %1</translation>
+        <translation>Titolo · %1</translation>
     </message>
     <message>
         <source>Title/menu · runtime palette writes at $3F06, $3F07 and $3F0D are visible here</source>
-        <translation type="unfinished"></translation>
+        <translation>Titolo/menu · le scritture di palette runtime in $3F06, $3F07 e $3F0D sono visibili qui</translation>
     </message>
     <message>
         <source>CHR sprite-bank tile %1 · palette preview only</source>
-        <translation type="unfinished"></translation>
+        <translation>Tile %1 della sprite-bank CHR · solo anteprima palette</translation>
     </message>
     <message>
         <source>Stage %1 · effective gameplay palette</source>
-        <translation type="unfinished"></translation>
+        <translation>Livello %1 · palette di gameplay effettiva</translation>
     </message>
 </context>
 <context>

@@ -55,6 +55,9 @@ void PropertyField::setMonospace(bool monospace) {
 }
 
 void PropertyField::updateMargins() {
+    // Numeric values and their range hints retain their physical order.
+    if (hint_.isEmpty()) unsetLayoutDirection();
+    else setLayoutDirection(Qt::LeftToRight);
     const int hintWidth = hint_.isEmpty() ? 0 : QFontMetrics(hintFont()).horizontalAdvance(hint_) + kHintGap;
     setTextMargins(0, 0, hintWidth, 0);
 }
@@ -65,10 +68,11 @@ void PropertyField::paintEvent(QPaintEvent* event) {
         return;
     }
     QPainter painter(this);
+    painter.setLayoutDirection(Qt::LeftToRight);
     painter.setFont(hintFont());
     painter.setPen(theme::current().faint);
     // Padding of the style sheet is 8px; the hint sits inside it.
-    painter.drawText(rect().adjusted(0, 0, -8, 0), Qt::AlignVCenter | Qt::AlignRight, hint_);
+    painter.drawText(rect().adjusted(0, 0, -8, 0), Qt::AlignVCenter | Qt::AlignRight | Qt::AlignAbsolute, hint_);
 }
 
 PropertyGrid::PropertyGrid(QWidget* parent) : QWidget(parent), grid_(new QGridLayout(this)) {

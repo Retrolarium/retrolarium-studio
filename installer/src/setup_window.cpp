@@ -128,6 +128,11 @@ QString LanguageDialog::chosen() const { return language_->currentData().toStrin
 
 void LanguageDialog::retranslate() {
     use_(chosen());
+    const QFont bodyFont = theme::font(theme::TextRole::Body, theme::size::kBody);
+    prompt_->setFont(bodyFont);
+    language_->setFont(bodyFont);
+    cancel_->setFont(bodyFont);
+    ok_->setFont(theme::font(theme::TextRole::BodyMedium, 12.5));
     titleBar()->setTitle(rlTr("setup", "Setup language"));
     prompt_->setText(rlTr("setup", "Choose the language of setup. The studio starts in it too."));
     cancel_->setText(rlTr("setup", "Cancel"));
@@ -267,6 +272,7 @@ QWidget* SetupWindow::optionsPage() {
     auto* row = new QHBoxLayout;
     row->setSpacing(8);
     path_ = new QLineEdit(nativePath(installDirectory_), page);
+    path_->setLayoutDirection(Qt::LeftToRight);
     path_->setFont(theme::font(theme::TextRole::Body, 13.0));
     row->addWidget(path_, 1);
     auto* browse = plainButton(rlTr("setup", "Browse…"), page);

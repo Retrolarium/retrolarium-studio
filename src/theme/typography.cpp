@@ -24,8 +24,8 @@ Face gFaces[] = {
     {":/fonts/IBMPlexMono-Regular.ttf", {}},
     {":/fonts/IBMPlexMono-Medium.ttf", {}},
     {":/fonts/IBMPlexMono-SemiBold.ttf", {}},
-    // Barlow has no Cyrillic: a Russian interface sets in IBM Plex Sans, and
-    // Barlow borrows its Cyrillic letters from it everywhere else.
+    // Use IBM Plex Sans for Cyrillic interfaces and as a fallback for
+    // Cyrillic letters in Barlow.
     {":/fonts/IBMPlexSans-Regular.ttf", {}},
     {":/fonts/IBMPlexSans-Medium.ttf", {}},
     {":/fonts/IBMPlexSans-SemiBold.ttf", {}},
@@ -50,10 +50,42 @@ enum FaceIndex {
 };
 
 bool gLoaded = false;
-// Set for Russian: the Plex faces. Set for Chinese or Japanese: a system
-// family for all but the mono text.
 bool gCyrillic = false;
+bool gKeepCase = false;
 QString gSystemFamily;
+
+// Prefer a UI face for the requested script. Let Qt choose its platform
+// fallback when the suggested families aren't installed.
+QString systemFamily(const QString& code) {
+    QStringList choices;
+    if (code == QLatin1String("zh_CN")) {
+        choices << QStringLiteral("Microsoft YaHei UI") << QStringLiteral("PingFang SC")
+                << QStringLiteral("Noto Sans CJK SC") << QStringLiteral("SimSun");
+    } else if (code == QLatin1String("zh_TW")) {
+        choices << QStringLiteral("Microsoft JhengHei UI") << QStringLiteral("PingFang TC")
+                << QStringLiteral("Noto Sans CJK TC") << QStringLiteral("PMingLiU");
+    } else if (code == QLatin1String("ja")) {
+        choices << QStringLiteral("Yu Gothic UI") << QStringLiteral("Hiragino Sans")
+                << QStringLiteral("Noto Sans CJK JP") << QStringLiteral("MS UI Gothic");
+    } else if (code == QLatin1String("ko")) {
+        choices << QStringLiteral("Malgun Gothic") << QStringLiteral("Apple SD Gothic Neo")
+                << QStringLiteral("Noto Sans CJK KR") << QStringLiteral("Gulim");
+    } else if (code == QLatin1String("ar")) {
+        choices << QStringLiteral("Segoe UI") << QStringLiteral("Geeza Pro") << QStringLiteral("Noto Sans Arabic")
+                << QStringLiteral("Tahoma");
+    } else if (code == QLatin1String("th")) {
+        choices << QStringLiteral("Leelawadee UI") << QStringLiteral("Thonburi") << QStringLiteral("Noto Sans Thai")
+                << QStringLiteral("Tahoma");
+    } else {
+        return {};
+    }
+    const QStringList families = QFontDatabase().families();
+    for (const QString& family : choices) {
+        if (families.contains(family)) return family;
+    }
+    return QFontDatabase::systemFont(QFontDatabase::GeneralFont).family();
+}
+
 // Plex Sans is wider than Barlow; this keeps a line close to its Latin length.
 constexpr double kPlexScale = 0.94;
 
@@ -87,10 +119,10 @@ void loadFonts() {
 }
 
 void setInterfaceLanguage(const QString& code) {
-    gCyrillic = code == QLatin1String("ru");
-    gSystemFamily = code == QLatin1String("zh_CN") ? QStringLiteral("Microsoft YaHei UI")
-                    : code == QLatin1String("ja")  ? QStringLiteral("Yu Gothic UI")
-                                                   : QString();
+    gCyrillic = code == QLatin1String("ru") || code == QLatin1String("uk");
+    gSystemFamily = systemFamily(code);
+    // Qt's generic uppercase conversion loses the Turkish dotted i.
+    gKeepCase = !gSystemFamily.isEmpty() || code == QLatin1String("tr");
 }
 
 bool fontsLoaded() { return gLoaded; }
@@ -105,7 +137,10 @@ QString fontReport() {
     return lines.join(QLatin1Char('\n'));
 }
 
-void setLetterSpacingEm(QFont& font, double em) { font.setLetterSpacing(QFont::PercentageSpacing, 100.0 + em * 100.0); }
+void setLetterSpacingEm(QFont& font, double em) {
+    if (!gSystemFamily.isEmpty()) return;
+    font.setLetterSpacing(QFont::PercentageSpacing, 100.0 + em * 100.0);
+}
 
 QFont font(TextRole role, double cssPixels) {
     QFont result;
@@ -127,7 +162,7 @@ QFont font(TextRole role, double cssPixels) {
         case TextRole::Caps:
             result = QFont(familyOr(plex ? kSansCondensedSemiBold : kCondensedSemiBold, "Segoe UI Semibold"));
             result.setWeight(QFont::DemiBold);
-            result.setCapitalization(QFont::AllUppercase);
+            if (!gKeepCase) result.setCapitalization(QFont::AllUppercase);
             setLetterSpacingEm(result, 0.08);
             break;
         case TextRole::Mono:
@@ -143,11 +178,16 @@ QFont font(TextRole role, double cssPixels) {
             result.setWeight(QFont::DemiBold);
             break;
     }
-    if (role == TextRole::Mono || role == TextRole::MonoMedium || role == TextRole::MonoSemiBold) {
+    const bool mono = role == TextRole::Mono || role == TextRole::MonoMedium || role == TextRole::MonoSemiBold;
+    if (mono) {
         result.setStyleHint(QFont::Monospace);
         result.setFixedPitch(true);
+        // Keep Latin numbers and code in Plex, but let UI text in scripts
+        // missing from the mono face use the same fallback as the body.
+        if (!gSystemFamily.isEmpty()) result.setFamilies({result.family(), gSystemFamily});
     } else {
         result.setStyleHint(QFont::SansSerif);
+        if (!gSystemFamily.isEmpty()) result.setFamily(gSystemFamily);
     }
     // Keep fractional CSS sizes in points, using the platform's logical
     // baseline. Qt Cocoa uses 72 dpi, while Windows/X11 use 96 dpi; applying
@@ -157,12 +197,6 @@ QFont font(TextRole role, double cssPixels) {
 #else
     constexpr double pointsPerPixel = 0.75;
 #endif
-    const bool mono = role == TextRole::Mono || role == TextRole::MonoMedium || role == TextRole::MonoSemiBold;
-    if (!mono && !gSystemFamily.isEmpty()) {
-        // Ideographs read small at Barlow's sizes; the system face keeps them.
-        result.setFamily(gSystemFamily);
-        result.setLetterSpacing(QFont::PercentageSpacing, 100.0);
-    }
     result.setPointSizeF(cssPixels * pointsPerPixel * (plex ? kPlexScale : 1.0));
     result.setHintingPreference(QFont::PreferVerticalHinting);
     return result;

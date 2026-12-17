@@ -33,63 +33,63 @@
     </message>
     <message>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>图形</translation>
     </message>
     <message>
         <source>Levels</source>
-        <translation type="unfinished">关卡</translation>
+        <translation>关卡</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished">音乐</translation>
+        <translation>音乐</translation>
     </message>
     <message>
         <source>Animations</source>
-        <translation type="unfinished">动画</translation>
+        <translation>动画</translation>
     </message>
     <message>
         <source>Palettes</source>
-        <translation type="unfinished">调色板</translation>
+        <translation>调色板</translation>
     </message>
     <message>
         <source>Screens</source>
-        <translation type="unfinished">画面</translation>
+        <translation>画面</translation>
     </message>
     <message>
         <source>Playtest</source>
-        <translation type="unfinished">试玩</translation>
+        <translation>试玩</translation>
     </message>
     <message>
         <source>Project has no special-actor OAM configuration table.</source>
-        <translation type="unfinished"></translation>
+        <translation>项目没有特殊角色 OAM 配置表。</translation>
     </message>
     <message>
         <source>The OAM configuration table must contain exactly two records.</source>
-        <translation type="unfinished"></translation>
+        <translation>OAM 配置表必须恰好包含两条记录。</translation>
     </message>
     <message>
         <source>Configuration %1 needs X in %2 for its initial direction to avoid 8-bit wrap.</source>
-        <translation type="unfinished"></translation>
+        <translation>配置 %1 需要在 %2 中设置 X 作为初始方向，以避免 8 位回绕。</translation>
     </message>
     <message>
         <source>Build and run</source>
-        <translation type="unfinished">构建并运行</translation>
+        <translation>构建并运行</translation>
     </message>
     <message>
         <source>Session</source>
-        <translation type="unfinished">会话</translation>
+        <translation>会话</translation>
     </message>
     <message>
         <source>Core</source>
-        <translation type="unfinished">核心</translation>
+        <translation>核心</translation>
     </message>
     <message>
         <source>Play from selected builds the current source project and starts the chosen stage through the original title, menu and stage initialization. The one-byte launch-only stage operand does not change the saved ROM.</source>
-        <translation type="unfinished"></translation>
+        <translation>从选定的构建版本运行当前源项目，并通过原始标题、菜单和关卡初始化启动所选关卡。仅用于启动的单字节关卡操作数不会更改已保存的 ROM。</translation>
     </message>
     <message>
         <source>Cannot open Nuts &amp; Milk: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>无法打开 Nuts &amp; Milk：%1</translation>
     </message>
 </context>
 <context>
@@ -6320,7 +6320,7 @@
     </message>
     <message>
         <source>Drag a note up or down</source>
-        <translation type="unfinished"></translation>
+        <translation>向上或向下拖动音符</translation>
     </message>
 </context>
 <context>
@@ -8307,925 +8307,925 @@
     <name>rl::nuts_milk::NutsMilkLevelModel</name>
     <message>
         <source>Stage %1</source>
-        <translation type="unfinished">关卡 %1</translation>
+        <translation>关卡 %1</translation>
     </message>
     <message>
         <source>Objects %1 / 10 · enemies %2 / 3 · springs %3 / 2 · fruit %4 / 5</source>
-        <translation type="unfinished"></translation>
+        <translation>对象 %1 / 10 · 敌人 %2 / 3 · 弹簧 %3 / 2 · 水果 %4 / 5</translation>
     </message>
     <message>
         <source>NUTS &amp; MILK · JAPAN</source>
-        <translation type="unfinished"></translation>
+        <translation>NUTS &amp; MILK · 日本</translation>
     </message>
     <message>
         <source>Terrain is packed as 4-bit RLE. Marker labels identify engine slots only; the original code does not establish their object names.</source>
-        <translation type="unfinished"></translation>
+        <translation>地形以 4 位 RLE 格式打包。标记标签仅标识引擎槽位；原始代码未定义其对象名称。</translation>
     </message>
     <message>
         <source>Stage index</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡索引</translation>
     </message>
     <message>
         <source>1–50</source>
-        <translation type="unfinished"></translation>
+        <translation>1–50</translation>
     </message>
     <message>
         <source>Timer units</source>
-        <translation type="unfinished"></translation>
+        <translation>计时器单位</translation>
     </message>
     <message>
         <source>Shared Stage 6+ bucket · not seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>6 关及以上共享桶 · 非秒</translation>
     </message>
     <message>
         <source>Not seconds</source>
-        <translation type="unfinished"></translation>
+        <translation>非秒</translation>
     </message>
     <message>
         <source>Bonus collectible Y step</source>
-        <translation type="unfinished"></translation>
+        <translation>奖励收集物 Y 步长</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished">关</translation>
+        <translation>关</translation>
     </message>
     <message>
         <source>0=off · 1–4 Y step/update</source>
-        <translation type="unfinished"></translation>
+        <translation>0=关 · 1–4 Y 步长/更新</translation>
     </message>
     <message>
         <source>Object slots</source>
-        <translation type="unfinished"></translation>
+        <translation>对象槽位</translation>
     </message>
     <message>
         <source>1 player start · 3 enemies · 2 springs · 5 shared fruit slots</source>
-        <translation type="unfinished"></translation>
+        <translation>1 个玩家起点 · 3 个敌人 · 2 个弹簧 · 5 个共享水果槽位</translation>
     </message>
     <message>
         <source>Collectible type</source>
-        <translation type="unfinished"></translation>
+        <translation>收集物类型</translation>
     </message>
     <message>
         <source>Changes only this slot&apos;s A/B selector bit</source>
-        <translation type="unfinished"></translation>
+        <translation>仅更改此槽位的 A/B 选择位</translation>
     </message>
     <message>
         <source>Click the player, then click the map to set a launch-only start</source>
-        <translation type="unfinished"></translation>
+        <translation>点击玩家，然后点击地图以设置仅发射起点</translation>
     </message>
     <message>
         <source>Playtest player</source>
-        <translation type="unfinished"></translation>
+        <translation>试玩玩家</translation>
     </message>
     <message>
         <source>Does not modify the saved level</source>
-        <translation type="unfinished"></translation>
+        <translation>不修改已保存的关卡</translation>
     </message>
     <message>
         <source>Grid</source>
-        <translation type="unfinished">网格</translation>
+        <translation>网格</translation>
     </message>
     <message>
         <source>Pool</source>
-        <translation type="unfinished"></translation>
+        <translation>池</translation>
     </message>
     <message>
         <source>Original record</source>
-        <translation type="unfinished"></translation>
+        <translation>原始记录</translation>
     </message>
     <message>
         <source> bytes</source>
-        <translation type="unfinished"></translation>
+        <translation> 字节</translation>
     </message>
     <message>
         <source>Select an existing collectible slot 6–10 first</source>
-        <translation type="unfinished"></translation>
+        <translation>请先选择现有的收集物槽位 6–10</translation>
     </message>
     <message>
         <source>Collectible type must be A or B</source>
-        <translation type="unfinished"></translation>
+        <translation>收集物类型必须为 A 或 B</translation>
     </message>
     <message>
         <source>The selected slot is not a collectible target</source>
-        <translation type="unfinished"></translation>
+        <translation>所选插槽不是可收集目标</translation>
     </message>
     <message>
         <source>The selected collectible slot is missing or ambiguous</source>
-        <translation type="unfinished"></translation>
+        <translation>所选可收集插槽缺失或存在歧义</translation>
     </message>
     <message>
         <source>Set collectible type</source>
-        <translation type="unfinished"></translation>
+        <translation>设置可收集类型</translation>
     </message>
     <message>
         <source>Layout</source>
-        <translation type="unfinished">布局</translation>
+        <translation>布局</translation>
     </message>
     <message>
         <source>Objects</source>
-        <translation type="unfinished">物件</translation>
+        <translation>物件</translation>
     </message>
     <message>
         <source>Pick a block to paint; drag to place one</source>
-        <translation type="unfinished"></translation>
+        <translation>选择要绘制的方块；拖拽以放置</translation>
     </message>
     <message>
         <source>Terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>地形方块 %1</translation>
     </message>
     <message>
         <source>Shared 16×16 block · edit its CHR composition in Metatiles</source>
-        <translation type="unfinished"></translation>
+        <translation>共享 16×16 方块 · 在 Metatiles 中编辑其 CHR 组合</translation>
     </message>
     <message>
         <source>3 enemies · 2 springs · 5 shared fruit slots</source>
-        <translation type="unfinished"></translation>
+        <translation>3 个敌人 · 2 个弹簧 · 5 个共享水果插槽</translation>
     </message>
     <message>
         <source>Enemy</source>
-        <translation type="unfinished">敌人</translation>
+        <translation>敌人</translation>
     </message>
     <message>
         <source>Spring</source>
-        <translation type="unfinished"></translation>
+        <translation>弹簧</translation>
     </message>
     <message>
         <source>Collectible A</source>
-        <translation type="unfinished"></translation>
+        <translation>可收集物 A</translation>
     </message>
     <message>
         <source>Collectible B</source>
-        <translation type="unfinished"></translation>
+        <translation>可收集物 B</translation>
     </message>
     <message>
         <source>%1 free slots</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 个空闲插槽</translation>
     </message>
     <message>
         <source>Full · delete an object of this type first</source>
-        <translation type="unfinished"></translation>
+        <translation>已满 · 请先删除一个此类型的对象</translation>
     </message>
     <message>
         <source> · hidden during bonus gameplay</source>
-        <translation type="unfinished"></translation>
+        <translation> · 在奖励关卡中隐藏</translation>
     </message>
     <message>
         <source>Stage %1 · %2 terrain cells</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡 %1 · %2 个地形单元格</translation>
     </message>
     <message>
         <source>Select and move an object</source>
-        <translation type="unfinished"></translation>
+        <translation>选择并移动对象</translation>
     </message>
     <message>
         <source>Place the selected object</source>
-        <translation type="unfinished"></translation>
+        <translation>放置所选对象</translation>
     </message>
     <message>
         <source>Remove an object</source>
-        <translation type="unfinished"></translation>
+        <translation>移除对象</translation>
     </message>
     <message>
         <source>Select an object</source>
-        <translation type="unfinished"></translation>
+        <translation>选择对象</translation>
     </message>
     <message>
         <source>Paint terrain cells</source>
-        <translation type="unfinished"></translation>
+        <translation>绘制地形单元格</translation>
     </message>
     <message>
         <source>Pick terrain code</source>
-        <translation type="unfinished"></translation>
+        <translation>选择地形代码</translation>
     </message>
     <message>
         <source>0 · code 0</source>
-        <translation type="unfinished"></translation>
+        <translation>0 · 代码 0</translation>
     </message>
     <message>
         <source>1 · code 1</source>
-        <translation type="unfinished"></translation>
+        <translation>1 · 代码 1</translation>
     </message>
     <message>
         <source>2 · code 2</source>
-        <translation type="unfinished"></translation>
+        <translation>2 · 代码 2</translation>
     </message>
     <message>
         <source>3 · code 3</source>
-        <translation type="unfinished"></translation>
+        <translation>3 · 代码 3</translation>
     </message>
     <message>
         <source>Paint stage terrain</source>
-        <translation type="unfinished"></translation>
+        <translation>绘制关卡地形</translation>
     </message>
     <message>
         <source>Collectible %1 · slot %2</source>
-        <translation type="unfinished"></translation>
+        <translation>收集物 %1 · 槽位 %2</translation>
     </message>
     <message>
         <source>Slot %1 · code %2</source>
-        <translation type="unfinished"></translation>
+        <translation>槽位 %1 · 代码 %2</translation>
     </message>
     <message>
         <source>Playtest player · launch only</source>
-        <translation type="unfinished"></translation>
+        <translation>试玩玩家 · 仅发射</translation>
     </message>
     <message>
         <source>Place terrain block</source>
-        <translation type="unfinished"></translation>
+        <translation>放置地形块</translation>
     </message>
     <message>
         <source>Choose a cell without another object.</source>
-        <translation type="unfinished"></translation>
+        <translation>请选择一个没有其它对象的单元格。</translation>
     </message>
     <message>
         <source>All 3 enemy slots are used in this stage. Delete an enemy first.</source>
-        <translation type="unfinished"></translation>
+        <translation>本关卡的 3 个敌人槽位已用完。请先删除一个敌人。</translation>
     </message>
     <message>
         <source>All 2 spring slots are used in this stage. Delete a spring first.</source>
-        <translation type="unfinished"></translation>
+        <translation>本关卡的 2 个弹簧槽位已用完。请先删除一个弹簧。</translation>
     </message>
     <message>
         <source>All 5 fruit slots are used in this stage. Delete a fruit first; types A and B share these slots.</source>
-        <translation type="unfinished"></translation>
+        <translation>本关卡的 5 个水果槽位已用完。请先删除一个水果；A 型和 B 型共用这些槽位。</translation>
     </message>
     <message>
         <source>Move the playtest player away from this cell first.</source>
-        <translation type="unfinished"></translation>
+        <translation>请先将试玩玩家移开此单元格。</translation>
     </message>
     <message>
         <source>Add stage object</source>
-        <translation type="unfinished"></translation>
+        <translation>添加关卡对象</translation>
     </message>
     <message>
         <source>The player start must remain. Move it instead.</source>
-        <translation type="unfinished"></translation>
+        <translation>玩家起点必须保留。请改为移动它。</translation>
     </message>
     <message>
         <source>Remove stage object</source>
-        <translation type="unfinished"></translation>
+        <translation>移除关卡对象</translation>
     </message>
     <message>
         <source>Move stage marker</source>
-        <translation type="unfinished"></translation>
+        <translation>移动关卡标记</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkMetatileModel</name>
     <message>
         <source>Terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>地形方块 %1</translation>
     </message>
     <message>
         <source>NES · 16×16 terrain metatile</source>
-        <translation type="unfinished"></translation>
+        <translation>NES · 16×16 地形元图块</translation>
     </message>
     <message>
         <source>Changes apply to this block in every stage. CHR indexes refer to the background bank. Colours preview Stage %1; collision behaviour stays attached to the terrain code.</source>
-        <translation type="unfinished"></translation>
+        <translation>更改将应用于所有关卡中的此图块。CHR 索引指向背景库。颜色预览关卡 %1；碰撞行为仍与地形代码绑定。</translation>
     </message>
     <message>
         <source>Background palette</source>
-        <translation type="unfinished"></translation>
+        <translation>背景调色板</translation>
     </message>
     <message>
         <source>BG %1</source>
-        <translation type="unfinished">BG %1</translation>
+        <translation>BG %1</translation>
     </message>
     <message>
         <source>Edit terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑地形图块 %1</translation>
     </message>
     <message>
         <source>Drag a background CHR tile onto a quadrant</source>
-        <translation type="unfinished"></translation>
+        <translation>将背景 CHR 图块拖放到象限</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkMotionModel</name>
     <message>
         <source>Helicopter</source>
-        <translation type="unfinished"></translation>
+        <translation>直升机</translation>
     </message>
     <message>
         <source>NES native CHR frames</source>
-        <translation type="unfinished"></translation>
+        <translation>NES 原生 CHR 帧</translation>
     </message>
     <message>
         <source>Frame mappings are extracted from the original ROM. Edit their shared pixel artwork in Graphics. State selection and frame order are read only; playback cadence is for inspection.</source>
-        <translation type="unfinished"></translation>
+        <translation>帧映射从原始 ROM 中提取。在图形中编辑其共享的像素艺术。状态选择和帧顺序为只读；播放节奏仅供检查。</translation>
     </message>
     <message>
         <source>NES OAM · 2×2 sprite</source>
-        <translation type="unfinished"></translation>
+        <translation>NES OAM · 2×2 精灵</translation>
     </message>
     <message>
         <source>Update %1 · table index %2</source>
-        <translation type="unfinished"></translation>
+        <translation>更新 %1 · 表索引 %2</translation>
     </message>
     <message>
         <source>Per-update signed Y delta added to the current $0700 OAM Y byte. The canvas normalizes that starting Y to show the full relative path; the game keeps its native 8-bit OAM addition. The selected OAM configuration supplies direction, initial X, sprite tile base, motion cursor and palette. This preview shows the relative Y path and normalizes horizontal position; it does not simulate the actor&apos;s horizontal sweep. Playback uses a normalized inspection cadence, not a measured game-time rate.</source>
-        <translation type="unfinished"></translation>
+        <translation>每次更新时加到当前 $0700 OAM Y 字节的带符号 Y 增量。画布会归一化该起始 Y 值以显示完整的相对路径；游戏保留其原生的 8 位 OAM 加法。所选 OAM 配置提供方向、初始 X、精灵图块基址、运动光标和调色板。此预览显示相对 Y 路径并归一化水平位置；它不模拟角色的水平扫描。播放使用归一化的检查节奏，而非测量的游戏时间速率。</translation>
     </message>
     <message>
         <source>Initial horizontal direction</source>
-        <translation type="unfinished"></translation>
+        <translation>初始水平方向</translation>
     </message>
     <message>
         <source>Left (decrement X)</source>
-        <translation type="unfinished"></translation>
+        <translation>向左（X 递减）</translation>
     </message>
     <message>
         <source>Right (increment X)</source>
-        <translation type="unfinished"></translation>
+        <translation>向右（X 递增）</translation>
     </message>
     <message>
         <source>Initial left-tile OAM X</source>
-        <translation type="unfinished"></translation>
+        <translation>初始左图块 OAM X</translation>
     </message>
     <message>
         <source>Initial 2×2 sprite base tile</source>
-        <translation type="unfinished"></translation>
+        <translation>初始 2×2 精灵基图块</translation>
     </message>
     <message>
         <source>Sprite palette index</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵调色板索引</translation>
     </message>
     <message>
         <source>Y delta</source>
-        <translation type="unfinished"></translation>
+        <translation>Y 增量</translation>
     </message>
     <message>
         <source>observed values only</source>
-        <translation type="unfinished"></translation>
+        <translation>仅观察值</translation>
     </message>
     <message>
         <source>Motion table index</source>
-        <translation type="unfinished"></translation>
+        <translation>运动表索引</translation>
     </message>
     <message>
         <source>$%1: %2 → %3</source>
-        <translation type="unfinished"></translation>
+        <translation>$%1: %2 → %3</translation>
     </message>
     <message>
         <source>Other changed steps</source>
-        <translation type="unfinished"></translation>
+        <translation>其他已更改的步骤</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished">无</translation>
+        <translation>无</translation>
     </message>
     <message>
         <source>Choose one of the observed signed Y deltas: −4, −2, −1, 0, 1, 2 or 4.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择一个观察到的带符号 Y 增量：−4、−2、−1、0、1、2 或 4。</translation>
     </message>
     <message>
         <source>No later observed motion step can balance this edit within its 24-update phase.</source>
-        <translation type="unfinished"></translation>
+        <translation>后续观察到的运动步骤无法在其 24 更新周期内平衡此编辑。</translation>
     </message>
     <message>
         <source>Adjust actor Y motion · balance table index %1</source>
-        <translation type="unfinished"></translation>
+        <translation>调整角色 Y 轴运动 · 平衡表索引 %1</translation>
     </message>
     <message>
         <source>Frame %1</source>
-        <translation type="unfinished"></translation>
+        <translation>帧 %1</translation>
     </message>
     <message>
         <source>Update %1</source>
-        <translation type="unfinished"></translation>
+        <translation>更新 %1</translation>
     </message>
     <message>
         <source>OAM configuration</source>
-        <translation type="unfinished"></translation>
+        <translation>OAM 配置</translation>
     </message>
     <message>
         <source>Configuration A (anchor OAM X &lt; $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>配置 A（锚点 OAM X &lt; $78）</translation>
     </message>
     <message>
         <source>Configuration B (anchor OAM X &gt;= $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>配置 B（锚点 OAM X &gt;= $78）</translation>
     </message>
     <message>
         <source>Native frame %1 of %2 · shared CHR</source>
-        <translation type="unfinished"></translation>
+        <translation>原生帧 %1 / %2 · 共享 CHR</translation>
     </message>
     <message>
         <source>$CAC0 · 48 signed Y deltas · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>$CAC0 · 48 个带符号 Y 增量 · %1</translation>
     </message>
     <message>
         <source>configuration A (anchor OAM X &lt; $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>配置 A（锚点 OAM X &lt; $78）</translation>
     </message>
     <message>
         <source>configuration B (anchor OAM X &gt;= $78)</source>
-        <translation type="unfinished"></translation>
+        <translation>配置 B（锚点 OAM X &gt;= $78）</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkMusicModel</name>
     <message>
         <source>Pulse 1</source>
-        <translation type="unfinished"></translation>
+        <translation>脉冲 1</translation>
     </message>
     <message>
         <source>Pulse 2</source>
-        <translation type="unfinished"></translation>
+        <translation>脉冲 2</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>三角波</translation>
     </message>
     <message>
         <source>Noise effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>噪声效果 %1</translation>
     </message>
     <message>
         <source>NUTS &amp; MILK · JAPAN</source>
-        <translation type="unfinished"></translation>
+        <translation>NUTS &amp; MILK · 日本</translation>
     </message>
     <message>
         <source>Noise effect from the original game&apos;s conditional $F2A4 path. Listen auditions the native LFSR, envelope and length. It is not a continuous music lane. Its register operands are read only.</source>
-        <translation type="unfinished"></translation>
+        <translation>来自原游戏条件 $F2A4 路径的噪声效果。试听可预览原生 LFSR、包络和长度。这不是连续的音乐通道。其寄存器操作数为只读。</translation>
     </message>
     <message>
         <source>Native 2A03 score or sound effect. Stream lengths and driver timing are fixed; pitch edits include shared aliases. Listen renders the current unsaved notes in Kit with pulse sweeps, nonlinear NES mixing and output filters. Conditional noise effects are separate auditions in the document list.</source>
-        <translation type="unfinished"></translation>
+        <translation>原生 2A03 乐谱或音效。流长度和驱动时序固定；音高编辑包含共享别名。监听使用 Kit 渲染当前未保存的音符，采用脉冲扫描、非线性 NES 混音和输出滤波器。条件噪声效果是文档列表中的独立试听。</translation>
     </message>
     <message>
         <source>Fixed score steps</source>
-        <translation type="unfinished"></translation>
+        <translation>固定乐谱步长</translation>
     </message>
     <message>
         <source>Frames per step</source>
-        <translation type="unfinished"></translation>
+        <translation>每步帧数</translation>
     </message>
     <message>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Driver entry</source>
-        <translation type="unfinished"></translation>
+        <translation>驱动入口</translation>
     </message>
     <message>
         <source>CPU stream</source>
-        <translation type="unfinished"></translation>
+        <translation>CPU 流</translation>
     </message>
     <message>
         <source>Pitch table</source>
-        <translation type="unfinished"></translation>
+        <translation>音高表</translation>
     </message>
     <message>
         <source>Choose a pitch supported by the 12-period table.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择 12 周期表支持的音高。</translation>
     </message>
     <message>
         <source>Fixed native driver timing</source>
-        <translation type="unfinished"></translation>
+        <translation>固定原生驱动时序</translation>
     </message>
     <message>
         <source>Selected %1 · native timing</source>
-        <translation type="unfinished"></translation>
+        <translation>已选择 %1 · 原生时序</translation>
     </message>
     <message>
         <source>Audio preview unavailable · Studio host is closed</source>
-        <translation type="unfinished"></translation>
+        <translation>音频预览不可用 · Studio 宿主已关闭</translation>
     </message>
     <message>
         <source>Wait for the current Studio task before rendering audio.</source>
-        <translation type="unfinished"></translation>
+        <translation>渲染音频前请等待当前 Studio 任务完成。</translation>
     </message>
     <message>
         <source>Preview waiting · Studio is busy</source>
-        <translation type="unfinished"></translation>
+        <translation>预览等待中 · Studio 正忙</translation>
     </message>
     <message>
         <source>Could not create a temporary audio preview directory.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法创建临时音频预览目录。</translation>
     </message>
     <message>
         <source>Audio preview failed · temporary directory unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>音频预览失败 · 临时目录不可用</translation>
     </message>
     <message>
         <source>Could not write the transient music preview input.</source>
-        <translation type="unfinished"></translation>
+        <translation>无法写入临时音乐预览输入。</translation>
     </message>
     <message>
         <source>Audio preview failed · temporary score could not be written</source>
-        <translation type="unfinished"></translation>
+        <translation>音频预览失败 · 无法写入临时乐谱</translation>
     </message>
     <message>
         <source>Audio preview unavailable · Retrolarium Kit was not found</source>
-        <translation type="unfinished"></translation>
+        <translation>音频预览不可用 · 未找到 Retrolarium Kit</translation>
     </message>
     <message>
         <source>Render current %1 preview</source>
-        <translation type="unfinished"></translation>
+        <translation>渲染当前 %1 预览</translation>
     </message>
     <message>
         <source>Rendering current %1 · fixed score preview</source>
-        <translation type="unfinished"></translation>
+        <translation>正在渲染当前 %1 · 固定分数预览</translation>
     </message>
     <message>
         <source>Silent test preview active · no device output</source>
-        <translation type="unfinished"></translation>
+        <translation>静音测试预览已启用 · 无设备输出</translation>
     </message>
     <message>
         <source>Preview sent to audio backend · speaker output is not confirmed</source>
-        <translation type="unfinished"></translation>
+        <translation>预览已发送至音频后端 · 未确认扬声器输出</translation>
     </message>
     <message>
         <source>The WAV rendered, but the Studio audio backend did not start playback.</source>
-        <translation type="unfinished"></translation>
+        <translation>WAV 已渲染，但 Studio 音频后端未开始播放。</translation>
     </message>
     <message>
         <source>WAV rendered · audio backend unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>WAV 已渲染 · 音频后端不可用</translation>
     </message>
     <message>
         <source>Music preview rendering failed.</source>
-        <translation type="unfinished"></translation>
+        <translation>音乐预览渲染失败。</translation>
     </message>
     <message>
         <source>Audio preview failed · see Build output</source>
-        <translation type="unfinished"></translation>
+        <translation>音频预览失败 · 查看构建输出</translation>
     </message>
     <message>
         <source>Audio preview stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>音频预览已停止</translation>
     </message>
     <message>
         <source>Preview stopped</source>
-        <translation type="unfinished"></translation>
+        <translation>预览已停止</translation>
     </message>
     <message>
         <source>Fixed audio pool · %1 / %1 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>固定音频池 · %1 / %1 字节</translation>
     </message>
     <message>
         <source>Rest</source>
-        <translation type="unfinished">休止符</translation>
+        <translation>休止符</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">噪音</translation>
+        <translation>噪音</translation>
     </message>
     <message>
         <source>Native noise period and envelope</source>
-        <translation type="unfinished"></translation>
+        <translation>原生噪声周期和包络</translation>
     </message>
     <message>
         <source>Native driver cadence</source>
-        <translation type="unfinished"></translation>
+        <translation>原生驱动节奏</translation>
     </message>
     <message>
         <source>Retune %1</source>
-        <translation type="unfinished"></translation>
+        <translation>重新调音 %1</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkPaletteModel</name>
     <message>
         <source> This table remains editable. The title screen applies runtime writes at PPU $3F06, $3F07 and $3F0D, so those effective title colors can differ from this table.</source>
-        <translation type="unfinished"></translation>
+        <translation> 此表仍可编辑。标题屏幕在运行时写入 PPU $3F06、$3F07 和 $3F0D，因此这些有效的标题颜色可能与此表不同。</translation>
     </message>
     <message>
         <source> These eight colors replace PPU $3F08-$3F0F for each stage palette set.</source>
-        <translation type="unfinished"></translation>
+        <translation> 这八种颜色将替换每个关卡调色板集中的 PPU $3F08-$3F0F。</translation>
     </message>
     <message>
         <source>Shared CHR recolored with the selected palette row · preview only</source>
-        <translation type="unfinished"></translation>
+        <translation>使用所选调色板行重新着色的共享 CHR · 仅预览</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkScreenModel</name>
     <message>
         <source>Only cells written by the title screen&apos;s fixed PPU list are editable.</source>
-        <translation type="unfinished"></translation>
+        <translation>仅标题屏幕固定 PPU 列表写入的单元格可编辑。</translation>
     </message>
     <message>
         <source>Fixed PPU display list · 369 / 369 bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>固定 PPU 显示列表 · 369 / 369 字节</translation>
     </message>
     <message>
         <source>NUTS &amp; MILK · JAPAN</source>
-        <translation type="unfinished"></translation>
+        <translation>NUTS &amp; MILK · 日本</translation>
     </message>
     <message>
         <source>This is the statically loaded title/menu list. The engine clears the nametable to tile $20, initializes the attribute table, loads these 18 packets, and uses background CHR at PPU $1000. Only list-covered cells can be edited; packet addresses and lengths are fixed.</source>
-        <translation type="unfinished"></translation>
+        <translation>这是静态加载的标题/菜单列表。引擎将名称表清除为图块 $20，初始化属性表，加载这 18 个数据包，并使用 PPU $1000 处的背景 CHR。仅列表覆盖的单元格可编辑；数据包地址和长度是固定的。</translation>
     </message>
     <message>
         <source>PPU packets</source>
-        <translation type="unfinished"></translation>
+        <translation>PPU 数据包</translation>
     </message>
     <message>
         <source>CPU source</source>
-        <translation type="unfinished"></translation>
+        <translation>CPU 源</translation>
     </message>
     <message>
         <source>PPU range</source>
-        <translation type="unfinished"></translation>
+        <translation>PPU 范围</translation>
     </message>
     <message>
         <source>Palette</source>
-        <translation type="unfinished">调色板</translation>
+        <translation>调色板</translation>
     </message>
     <message>
         <source>Pattern table</source>
-        <translation type="unfinished"></translation>
+        <translation>图案表</translation>
     </message>
     <message>
         <source>Select a cell</source>
-        <translation type="unfinished">选择一个格子</translation>
+        <translation>选择一个格子</translation>
     </message>
     <message>
         <source>Place a CHR pattern</source>
-        <translation type="unfinished"></translation>
+        <translation>放置 CHR 图案</translation>
     </message>
     <message>
         <source>Choose a CHR pattern and place it on a writable title screen cell</source>
-        <translation type="unfinished"></translation>
+        <translation>选择一个 CHR 图案并将其放置在可写的标题屏幕单元格上</translation>
     </message>
     <message>
         <source>Edit title screen tile</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑标题屏幕图块</translation>
     </message>
     <message>
         <source>Title and menu</source>
-        <translation type="unfinished"></translation>
+        <translation>标题和菜单</translation>
     </message>
     <message>
         <source>Title screen · fixed 369-byte PPU list</source>
-        <translation type="unfinished"></translation>
+        <translation>标题屏幕 · 固定 369 字节 PPU 列表</translation>
     </message>
 </context>
 <context>
     <name>rl::nuts_milk::NutsMilkSession</name>
     <message>
         <source>Nuts &amp; Milk (experimental)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuts &amp; Milk（实验性）</translation>
     </message>
     <message>
         <source>Stage %1</source>
-        <translation type="unfinished">关卡 %1</translation>
+        <translation>关卡 %1</translation>
     </message>
     <message>
         <source> · %1, %2</source>
-        <translation type="unfinished"></translation>
+        <translation> · %1, %2</translation>
     </message>
     <message>
         <source>Play Stage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>播放关卡 %1</translation>
     </message>
     <message>
         <source>Plan Nuts &amp; Milk launch</source>
-        <translation type="unfinished"></translation>
+        <translation>计划启动 Nuts &amp; Milk</translation>
     </message>
     <message>
         <source>Nuts &amp; Milk · Japan</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuts &amp; Milk · 日本</translation>
     </message>
     <message>
         <source>Prepare native Stage %1 playtest</source>
-        <translation type="unfinished"></translation>
+        <translation>准备原生关卡 %1 试玩</translation>
     </message>
     <message>
         <source>Nuts &amp; Milk · Stage %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nuts &amp; Milk · 关卡 %1</translation>
     </message>
     <message>
         <source>Metatiles</source>
-        <translation type="unfinished">元图块</translation>
+        <translation>元图块</translation>
     </message>
     <message>
         <source>Terrain blocks</source>
-        <translation type="unfinished"></translation>
+        <translation>地形块</translation>
     </message>
     <message>
         <source>Terrain block %1</source>
-        <translation type="unfinished"></translation>
+        <translation>地形方块 %1</translation>
     </message>
     <message>
         <source>16×16</source>
-        <translation type="unfinished"></translation>
+        <translation>16×16</translation>
     </message>
     <message>
         <source>Session</source>
-        <translation type="unfinished">会话</translation>
+        <translation>会话</translation>
     </message>
     <message>
         <source>Build and run</source>
-        <translation type="unfinished">构建并运行</translation>
+        <translation>构建并运行</translation>
     </message>
     <message>
         <source>built</source>
-        <translation type="unfinished"></translation>
+        <translation>已构建</translation>
     </message>
     <message>
         <source>CHR patterns</source>
-        <translation type="unfinished"></translation>
+        <translation>CHR 图案</translation>
     </message>
     <message>
         <source>Sprite patterns · PPU $0000</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵图案 · PPU $0000</translation>
     </message>
     <message>
         <source>Background patterns · PPU $1000</source>
-        <translation type="unfinished"></translation>
+        <translation>背景图案 · PPU $1000</translation>
     </message>
     <message>
         <source>256 tiles</source>
-        <translation type="unfinished">256 个图块</translation>
+        <translation>256 个图块</translation>
     </message>
     <message>
         <source>Japan stages</source>
-        <translation type="unfinished"></translation>
+        <translation>日版关卡</translation>
     </message>
     <message>
         <source>16 × 11 · %1 marker slots</source>
-        <translation type="unfinished"></translation>
+        <translation>16 × 11 · %1 个标记槽位</translation>
     </message>
     <message>
         <source>Stage parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡参数</translation>
     </message>
     <message>
         <source>Stage timer allotments</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡计时器分配</translation>
     </message>
     <message>
         <source>6 rows · Stage 6+ shares the last value</source>
-        <translation type="unfinished"></translation>
+        <translation>6 行 · 关卡 6 及以上共用最后一个值</translation>
     </message>
     <message>
         <source>Bonus-mode collectible Y steps</source>
-        <translation type="unfinished"></translation>
+        <translation>奖励模式可收集物 Y 轴步长</translation>
     </message>
     <message>
         <source>50 stages · 0 off, 1–4 OAM-Y step per update</source>
-        <translation type="unfinished"></translation>
+        <translation>50 个关卡 · 0 关闭，1–4 每次更新 OAM-Y 步长</translation>
     </message>
     <message>
         <source>Helicopter settings</source>
-        <translation type="unfinished"></translation>
+        <translation>直升机设置</translation>
     </message>
     <message>
         <source>2 records</source>
-        <translation type="unfinished"></translation>
+        <translation>2 条记录</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished">音乐</translation>
+        <translation>音乐</translation>
     </message>
     <message>
         <source>Sound effects</source>
-        <translation type="unfinished">音效</translation>
+        <translation>音效</translation>
     </message>
     <message>
         <source>%1 channels · %2 fixed steps</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 个通道 · %2 个固定步长</translation>
     </message>
     <message>
         <source>Noise effect %1</source>
-        <translation type="unfinished"></translation>
+        <translation>噪声效果 %1</translation>
     </message>
     <message>
         <source>Noise</source>
-        <translation type="unfinished">噪音</translation>
+        <translation>噪音</translation>
     </message>
     <message>
         <source>NES palette tables</source>
-        <translation type="unfinished"></translation>
+        <translation>NES 调色板表</translation>
     </message>
     <message>
         <source>Main NES palettes</source>
-        <translation type="unfinished"></translation>
+        <translation>NES 主调色板</translation>
     </message>
     <message>
         <source>Stage palette sets</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡调色板组</translation>
     </message>
     <message>
         <source>32 colors · 8 rows</source>
-        <translation type="unfinished"></translation>
+        <translation>32 色 · 8 行</translation>
     </message>
     <message>
         <source>OAM animation sequences</source>
-        <translation type="unfinished"></translation>
+        <translation>OAM 动画序列</translation>
     </message>
     <message>
         <source>%1 frames</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 帧</translation>
     </message>
     <message>
         <source>Helicopter</source>
-        <translation type="unfinished"></translation>
+        <translation>直升机</translation>
     </message>
     <message>
         <source>48 steps</source>
-        <translation type="unfinished"></translation>
+        <translation>48 步</translation>
     </message>
     <message>
         <source>Title screens</source>
-        <translation type="unfinished"></translation>
+        <translation>标题画面</translation>
     </message>
     <message>
         <source>Title and menu</source>
-        <translation type="unfinished"></translation>
+        <translation>标题和菜单</translation>
     </message>
     <message>
         <source>18 PPU packets · 32 × 30</source>
-        <translation type="unfinished"></translation>
+        <translation>18 个 PPU 数据包 · 32 × 30</translation>
     </message>
     <message>
         <source>The stage-indexed value at $C492 is loaded into $8F. Zero selects the standard round path; a nonzero value enables the bonus round and its stage-entry banner/extra timer display, selects a separate audio setup branch, and uses the faster timer-divider threshold ($0A instead of $64). Values 1–4 are also added to or subtracted from each active collectible record’s OAM Y in $5A by $D15D, then written through $D191 to $0700,Y. These are native counter/step values; real-time cadence and alternate audio semantics are not claimed.</source>
-        <translation type="unfinished"></translation>
+        <translation>$C492 处的关卡索引值被加载到 $8F。零值选择标准回合路径；非零值启用奖励回合及其关卡进入横幅/额外计时器显示，选择独立的音频设置分支，并使用更快的计时器除数阈值（$0A 而非 $64）。值 1–4 还会由 $D15D 加到或减到 $5A 中每个活动可收集记录的 OAM Y 上，然后通过 $D191 写入 $0700,Y。这些是原生计数器/步数值；未声明实时节奏和替代音频语义。</translation>
     </message>
     <message>
         <source>Raw timer units, not seconds. Stage 6+ shares this sixth value because the game clamps later stages to the last record. Allowed values are 1–99: the timer is an unsigned byte shown in two HUD digits, and starting at zero would wrap when decremented.</source>
-        <translation type="unfinished"></translation>
+        <translation>原始计时器单位，而非秒。第 6 关及以后共用此第 6 个值，因为游戏将后续关卡限制为最后一条记录。允许值为 1–99：计时器为无符号字节，在 HUD 上显示为两位数字，若从零开始，递减时会发生回绕。</translation>
     </message>
     <message>
         <source>The engine selects A when anchor OAM X is below $78, otherwise B. Direction is applied before the boundary check: left-moving records need X 1–240; right-moving records need X 0–239 to avoid 8-bit wrap. Sprite, cursor and palette are the values stored at $CAB6-$CABF.</source>
-        <translation type="unfinished"></translation>
+        <translation>当锚点 OAM X 小于 $78 时，引擎选择 A，否则选择 B。方向在边界检查前应用：向左移动的记录需要 X 1–240；向右移动的记录需要 X 0–239 以避免 8 位回绕。精灵、光标和调色板是存储在 $CAB6-$CABF 的值。</translation>
     </message>
     <message>
         <source>Sprite palette %1</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵调色板 %1</translation>
     </message>
     <message>
         <source>Stage set %1 · background %2</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡集 %1 · 背景 %2</translation>
     </message>
     <message>
         <source>BG 0</source>
-        <translation type="unfinished"></translation>
+        <translation>背景 0</translation>
     </message>
     <message>
         <source>BG 1</source>
-        <translation type="unfinished"></translation>
+        <translation>背景 1</translation>
     </message>
     <message>
         <source>BG 2</source>
-        <translation type="unfinished"></translation>
+        <translation>背景 2</translation>
     </message>
     <message>
         <source>BG 3</source>
-        <translation type="unfinished"></translation>
+        <translation>背景 3</translation>
     </message>
     <message>
         <source>Sprite 0</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵 0</translation>
     </message>
     <message>
         <source>Sprite 1</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵 1</translation>
     </message>
     <message>
         <source>Sprite 2</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵 2</translation>
     </message>
     <message>
         <source>Sprite 3</source>
-        <translation type="unfinished"></translation>
+        <translation>精灵 3</translation>
     </message>
     <message>
         <source>Stage set %1 · BG 2</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡集 %1 · 背景 2</translation>
     </message>
     <message>
         <source>Stage set %1 · BG 3</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡集 %1 · 背景 3</translation>
     </message>
     <message>
         <source>Stage 01 · %1</source>
-        <translation type="unfinished"></translation>
+        <translation>第 01 关 · %1</translation>
     </message>
     <message>
         <source>Stage 01 · main palette plus its stage override</source>
-        <translation type="unfinished"></translation>
+        <translation>第 01 关 · 主调色板及其关卡覆盖</translation>
     </message>
     <message>
         <source>Title · %1</source>
-        <translation type="unfinished">标题 · %1</translation>
+        <translation>标题 · %1</translation>
     </message>
     <message>
         <source>Title/menu · runtime palette writes at $3F06, $3F07 and $3F0D are visible here</source>
-        <translation type="unfinished"></translation>
+        <translation>标题/菜单 · 此处可见运行时对 $3F06、$3F07 和 $3F0D 的调色板写入</translation>
     </message>
     <message>
         <source>CHR sprite-bank tile %1 · palette preview only</source>
-        <translation type="unfinished"></translation>
+        <translation>CHR 精灵库图块 %1 · 仅调色板预览</translation>
     </message>
     <message>
         <source>Stage %1 · effective gameplay palette</source>
-        <translation type="unfinished"></translation>
+        <translation>关卡 %1 · 实际游戏调色板</translation>
     </message>
 </context>
 <context>

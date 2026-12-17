@@ -72,6 +72,7 @@ add_library(studio_ui STATIC
     src/theme/icons.hpp
     src/theme/industry_style.cpp
     src/theme/industry_style.hpp
+    src/theme/interface_translations.hpp
     src/theme/paint.cpp
     src/theme/paint.hpp
     src/theme/stylesheet.cpp
@@ -416,7 +417,7 @@ endif()
 # tools/update_translations.py); the build compiles them and embeds them
 # with Qt's own translation of its dialogs.
 # English holds only the plural forms of counted text (lupdate -pluralonly).
-set(studio_languages en pt_BR es zh_CN ja fr de it pl ru)
+set(studio_languages en pt_BR es zh_CN ja fr de it pl ru uk es_419 zh_TW ko tr cs vi id th ar)
 set(studio_ts)
 foreach(language IN LISTS studio_languages)
     list(APPEND studio_ts ${CMAKE_CURRENT_SOURCE_DIR}/resources/i18n/retrolarium_studio_${language}.ts)
@@ -440,6 +441,12 @@ qt5_add_resources(i18n_sources ${i18n_qrc})
 target_sources(retrolarium-studio PRIVATE ${studio_qm} ${i18n_sources})
 target_link_libraries(retrolarium-studio PRIVATE studio_shell studio_builtin_plugins)
 studio_enable_warnings(retrolarium-studio)
+
+add_executable(interface_language_test tests/interface_language_test.cpp ${studio_qm} ${i18n_sources})
+target_link_libraries(interface_language_test PRIVATE studio_ui)
+studio_enable_warnings(interface_language_test)
+studio_add_test(interface_language_test)
+
 install(TARGETS retrolarium-studio RUNTIME DESTINATION . BUNDLE DESTINATION .)
 
 option(RETROLARIUM_PACKAGE_LINK_MAPS "Keep private link maps for LLVM package review" OFF)

@@ -8,6 +8,7 @@
 #include <QItemSelectionModel>
 #include <QPainter>
 #include <QStandardItemModel>
+#include <QStyle>
 #include <algorithm>
 
 namespace rl::ui {
@@ -25,6 +26,8 @@ void DocumentListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
     const theme::Tokens& t = theme::current();
     const QRect r = option.rect;
     painter->save();
+    const auto visual = [&](const QRect& bounds) { return QStyle::visualRect(option.direction, r, bounds); };
+    painter->setLayoutDirection(option.direction);
 
     if (index.data(DocumentRole::IsGroup).toBool()) {
         painter->setFont(theme::font(theme::TextRole::Caps, theme::size::kCaps));
@@ -45,7 +48,7 @@ void DocumentListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
 
     int x = r.left() + kPaddingX;
     if (index.data(DocumentRole::Dirty).toBool()) {
-        painter->fillRect(QRect(x, r.top() + (r.height() - kDot) / 2, kDot, kDot), t.accent);
+        painter->fillRect(visual(QRect(x, r.top() + (r.height() - kDot) / 2, kDot, kDot)), t.accent);
     }
     x += kDot + kGap;
 
@@ -60,21 +63,23 @@ void DocumentListDelegate::paint(QPainter* painter, const QStyleOptionViewItem& 
     // paints across the name, even in a narrow translated document list.
     const int reservedLabel = std::min(labelMetrics.horizontalAdvance(fullLabel), available);
     const int spare = std::max(0, available - reservedLabel - kGap);
-    const int metaWidth = std::min(metaMetrics.horizontalAdvance(meta), std::min(spare, available / 3));
-    const QString shownMeta = metaMetrics.elidedText(meta, Qt::ElideRight, metaWidth);
+    const int fullMetaWidth = metaMetrics.horizontalAdvance(meta) + 1;
+    const int metaWidth = std::min(fullMetaWidth, std::min(spare, available / 3));
+    const QString shownMeta =
+        metaWidth == fullMetaWidth ? meta : metaMetrics.elidedText(meta, Qt::ElideRight, metaWidth);
     const int labelRight = shownMeta.isEmpty() ? right : right - metaWidth - kGap;
     const QString label = labelMetrics.elidedText(fullLabel, Qt::ElideRight, std::max(0, labelRight - x));
     painter->setClipRect(r);
     if (!shownMeta.isEmpty()) {
         painter->setFont(metaFont);
         painter->setPen(t.faint);
-        painter->drawText(QRect(right - metaWidth, r.top(), metaWidth, r.height()), Qt::AlignVCenter | Qt::AlignRight,
-                          shownMeta);
+        painter->drawText(visual(QRect(right - metaWidth, r.top(), metaWidth, r.height())),
+                          Qt::AlignVCenter | Qt::AlignRight, shownMeta);
     }
     painter->setFont(labelFont);
     painter->setPen(selected ? t.accentInk : t.text);
-    painter->drawText(QRect(x, r.top(), std::max(0, labelRight - x), r.height()), Qt::AlignVCenter | Qt::AlignLeft,
-                      label);
+    painter->drawText(visual(QRect(x, r.top(), std::max(0, labelRight - x), r.height())),
+                      Qt::AlignVCenter | Qt::AlignLeft, label);
     painter->restore();
 }
 

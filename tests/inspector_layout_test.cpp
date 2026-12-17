@@ -20,6 +20,8 @@ public:
     rl::sdk::Inspection inspect() const override {
         rl::sdk::Inspection result;
         result.kicker = QStringLiteral("AREA");
+        result.library.hint =
+            QStringLiteral("The shared level pool is full. Delete an object in any level to free space.");
         result.title = heading;
         result.note = QStringLiteral(
             "Pick and drag objects into the level. The library must scroll instead of overlapping rows.");
@@ -173,6 +175,10 @@ int main(int argc, char** argv) {
             std::cerr << "FAIL: the long library must have a vertical scroll range\n";
             ++failures;
         } else {
+            if (scroll->widget()->width() > scroll->viewport()->width()) {
+                std::cerr << "FAIL: a long hint pushed library cards outside the viewport\n";
+                ++failures;
+            }
             scroll->verticalScrollBar()->setValue(200);
             const int position = scroll->verticalScrollBar()->value();
             model.selectObject();
