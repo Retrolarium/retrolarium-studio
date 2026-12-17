@@ -3187,11 +3187,11 @@
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/flicky_session.cpp",
-                "sha256": "16641ca4455507ccf23fd98bd97f7fa00f46f2af652fd3482a120be28ad42b1f"
+                "sha256": "56041e0250092ef88be7cfbcb155c9731e39d738921913d53128cc8a46e1f742"
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/flicky_session.hpp",
-                "sha256": "e85a17ec3a5858e8b88027940012b2f50ba98fb492f43895eafc2da6e20a6cd1"
+                "sha256": "76756d4fd86cecf52da688732d5290309cc49f46a508cabdba0b4d72c0f1018b"
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/graphics_models.hpp",
@@ -3328,7 +3328,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "cba694e7f7d3390ed5c96f319c2dc52c461c260330a6a6972c91241d9dc4216f"
+                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3340,7 +3340,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "5eb11b37e356aadf444a60b1bbb48d224040356acae2cc76d0cffc1469450591"
+                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
@@ -3360,15 +3360,15 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "913488bb7f4c8717091982b72bfe4ce3648408242247ea3593aefe68f6aba3b7"
+                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "43ba84f4d081bd6971d8ac337c33d5437e1cc54b55b46e24da6f15ea307ea5de"
+                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "45b873aae766f92aa070c96b278b40ddaef5ac5d45192cac2ae6a825854ff22b"
+                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
@@ -3440,7 +3440,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "cba694e7f7d3390ed5c96f319c2dc52c461c260330a6a6972c91241d9dc4216f"
+                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3452,7 +3452,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "5eb11b37e356aadf444a60b1bbb48d224040356acae2cc76d0cffc1469450591"
+                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
@@ -3472,15 +3472,15 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "913488bb7f4c8717091982b72bfe4ce3648408242247ea3593aefe68f6aba3b7"
+                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "43ba84f4d081bd6971d8ac337c33d5437e1cc54b55b46e24da6f15ea307ea5de"
+                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "45b873aae766f92aa070c96b278b40ddaef5ac5d45192cac2ae6a825854ff22b"
+                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
@@ -3552,7 +3552,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "cba694e7f7d3390ed5c96f319c2dc52c461c260330a6a6972c91241d9dc4216f"
+                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3564,7 +3564,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "5eb11b37e356aadf444a60b1bbb48d224040356acae2cc76d0cffc1469450591"
+                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
@@ -3584,15 +3584,15 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "913488bb7f4c8717091982b72bfe4ce3648408242247ea3593aefe68f6aba3b7"
+                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "43ba84f4d081bd6971d8ac337c33d5437e1cc54b55b46e24da6f15ea307ea5de"
+                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "45b873aae766f92aa070c96b278b40ddaef5ac5d45192cac2ae6a825854ff22b"
+                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
@@ -3706,7 +3706,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "cba694e7f7d3390ed5c96f319c2dc52c461c260330a6a6972c91241d9dc4216f"
+                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3718,7 +3718,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "5eb11b37e356aadf444a60b1bbb48d224040356acae2cc76d0cffc1469450591"
+                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
@@ -3738,15 +3738,15 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "913488bb7f4c8717091982b72bfe4ce3648408242247ea3593aefe68f6aba3b7"
+                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "43ba84f4d081bd6971d8ac337c33d5437e1cc54b55b46e24da6f15ea307ea5de"
+                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "45b873aae766f92aa070c96b278b40ddaef5ac5d45192cac2ae6a825854ff22b"
+                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
@@ -3818,7 +3818,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "cba694e7f7d3390ed5c96f319c2dc52c461c260330a6a6972c91241d9dc4216f"
+                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3830,7 +3830,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "5eb11b37e356aadf444a60b1bbb48d224040356acae2cc76d0cffc1469450591"
+                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
@@ -3850,15 +3850,15 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "913488bb7f4c8717091982b72bfe4ce3648408242247ea3593aefe68f6aba3b7"
+                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "43ba84f4d081bd6971d8ac337c33d5437e1cc54b55b46e24da6f15ea307ea5de"
+                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "45b873aae766f92aa070c96b278b40ddaef5ac5d45192cac2ae6a825854ff22b"
+                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
@@ -3930,7 +3930,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "cba694e7f7d3390ed5c96f319c2dc52c461c260330a6a6972c91241d9dc4216f"
+                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3942,7 +3942,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "5eb11b37e356aadf444a60b1bbb48d224040356acae2cc76d0cffc1469450591"
+                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
@@ -3962,15 +3962,15 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "913488bb7f4c8717091982b72bfe4ce3648408242247ea3593aefe68f6aba3b7"
+                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "43ba84f4d081bd6971d8ac337c33d5437e1cc54b55b46e24da6f15ea307ea5de"
+                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "45b873aae766f92aa070c96b278b40ddaef5ac5d45192cac2ae6a825854ff22b"
+                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
