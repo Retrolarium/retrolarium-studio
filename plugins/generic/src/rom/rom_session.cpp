@@ -165,13 +165,23 @@ bool RomSession::save(QString* error) {
     return true;
 }
 
-bool RomSession::canRevert(const QString& kind, const QString&) const {
-    return (kind == QLatin1String("hex") || kind == QLatin1String("tiles")) && rom_ != original_;
+bool RomSession::canRevert(const QString& kind, const QString& document) const {
+    if (kind == QLatin1String("hex")) return document == QLatin1String("rom") && rom_ != original_;
+    if (kind != QLatin1String("tiles")) return false;
+    const TileRange range = tileRange(document);
+    return range.length > 0 && range.offset >= 0 && range.offset <= rom_.size() - range.length &&
+           range.offset <= original_.size() - range.length &&
+           rom_.mid(range.offset, range.length) != original_.mid(range.offset, range.length);
 }
 
 bool RomSession::revert(const QString& kind, const QString& document, QString*) {
     if (!canRevert(kind, document)) return false;
-    edit(tr("Back to the original ROM"), original_);
+    if (kind == QLatin1String("tiles")) {
+        const TileRange range = tileRange(document);
+        write(range.offset, original_.mid(range.offset, range.length), tr("Back to the original ROM"));
+    } else {
+        edit(tr("Back to the original ROM"), original_);
+    }
     return true;
 }
 
@@ -221,13 +231,15 @@ QVector<tiles::Group> RomSession::tileGroups() const {
 
 RomSession::TileRange RomSession::tileRange(const QString& document) const {
     if (document.startsWith(QLatin1String("group-"))) {
-        const int index = document.mid(6).toInt();
+        bool ok = false;
+        const int index = document.mid(6).toInt(&ok);
         const QVector<tiles::Group> found = tileGroups();
-        if (index >= 0 && index < found.size()) {
+        if (ok && index >= 0 && index < found.size()) {
             const tiles::Group& set = found.at(index);
             return {set.offset, set.tiles * tiles::format(set.format).bytes, set.format};
         }
     }
+    if (document != QLatin1String("all")) return {};
     return {tileBase(), int(rom_.size()) - tileBase(), tileFormat()};
 }
 

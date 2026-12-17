@@ -108,7 +108,7 @@ private:
     void hideTask();
 
     void closeProject();
-    bool confirmDiscard(bool remembered = true);
+    bool confirmDiscard(bool remembered = false);
     // Asks about the TAS editor's edits not saved; false: cancelled.
     bool confirmMovieEdits();
     // Asks whether a downloaded repository's scripts may run; true: allowed.
@@ -176,6 +176,7 @@ private:
     void notifyEmulation(const QString& text);
     // Run > Movie: asks the kit how this version runs from power-on and what
     // movies it has, then records, resumes or plays one.
+    static QString movieFileName(const QString& folder, const QString& title, const QString& active);
     void startMovie(int mode);
     void launchMovie(const QJsonObject& answer, int mode, const QString& file, const QString& header, int stopAt,
                      bool closeAtEnd, const QString& origin = QString());
@@ -195,6 +196,7 @@ private:
     // regression driver uses this only for assertions and waits, never edits.
     friend class Autotest;
     friend class GuiRegression;
+    friend class ProjectActionsTest;
 
     std::unique_ptr<sdk::Session> session_;
     std::unique_ptr<sdk::EditorModel> model_;

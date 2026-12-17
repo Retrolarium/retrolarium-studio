@@ -72,6 +72,8 @@ public:
     void endDrag() override;
 
 private:
+    // Revert uses the same scene coordinates and storage as painting.
+    friend class AlienSoldierSession;
     // The stages shown, and the one whose scene draws them.
     QVector<int> stages() const;
     int sceneStage() const;

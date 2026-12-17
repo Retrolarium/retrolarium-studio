@@ -13,6 +13,13 @@ class QUndoStack;
 
 namespace rl::sdk {
 
+// Optional explanation for documents that share resources with other views.
+class RevertNotice {
+public:
+    virtual ~RevertNotice() = default;
+    virtual QString revertNotice(const QString& kind) const = 0;
+};
+
 class Host;
 
 // An open project. The plugin owns the documents; the studio asks it for the

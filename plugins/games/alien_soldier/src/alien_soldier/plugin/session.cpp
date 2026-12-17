@@ -24,6 +24,8 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMap>
+#include <QSet>
 #include <QUndoStack>
 
 #include <algorithm>
@@ -728,31 +730,214 @@ bool AlienSoldierSession::save(QString* error) {
 }
 
 bool AlienSoldierSession::canRevert(const QString& kind, const QString& document) const {
-    Q_UNUSED(document);
-    return kind != QLatin1String("playtest");
+    // Code-only bosses and the read-only sample players have no editable document.
+    if (kind == QLatin1String("playtest") || document.isEmpty() ||
+        (kind == QLatin1String("objects") && document.startsWith(QLatin1String("boss:"))) ||
+        (kind == QLatin1String("sound") &&
+         (document.startsWith(QLatin1String("voice:")) || document.startsWith(QLatin1String("drum:"))))) {
+        return false;
+    }
+    for (const auto& group : documents(kind)) {
+        for (const auto& entry : group.documents) {
+            if (entry.id == document) return true;
+        }
+    }
+    return false;
 }
 
-bool AlienSoldierSession::revert(const QString& kind, const QString& document, QString* error) {
-    // A view reverts the documents it edits, whole.
-    QVector<Doc> docs;
-    if (kind == QLatin1String("levels")) docs = {Doc::Levels};
-    else if (kind == QLatin1String("metatiles"))
-        docs = {document.startsWith(QLatin1String("obj:")) ? Doc::Mappings : Doc::Maps};
-    else if (kind == QLatin1String("tiles"))
-        docs = {document.startsWith(QLatin1String("c:")) ? Doc::Compressed : Doc::Tiles};
-    else if (kind == QLatin1String("palettes")) docs = {Doc::Palettes};
-    else if (kind == QLatin1String("objects")) docs = {Doc::Mappings};
-    else if (kind == QLatin1String("bosses")) docs = {Doc::Bosses};
-    else if (kind == QLatin1String("sprites")) docs = {Doc::Animations, Doc::Mappings};
-    else if (kind == QLatin1String("screens")) docs = {Doc::Screens};
-    else if (kind == QLatin1String("text")) docs = {Doc::Text};
-    else if (kind == QLatin1String("sound")) docs = {Doc::Sound, Doc::Envelopes, Doc::Pcm};
-    else if (kind == QLatin1String("demo")) docs = {Doc::Demos};
-    for (Doc which : docs) {
-        const QJsonObject original = documents_.tracked(which).original;
-        if (!edit(which, tr("Revert %1").arg(kind), [&original](QJsonObject& value) { value = original; }, error))
-            return false;
+QString AlienSoldierSession::revertNotice(const QString& kind) const {
+    if (kind == QLatin1String("text") || kind == QLatin1String("demo") || kind == QLatin1String("sound")) return {};
+    return tr("Reverting this document also updates any other views that use the same resources. This can be undone.");
+}
+
+namespace {
+
+// A view can span several JSON files and each file can hold many views.
+// Prepare replacements on copies, checking all map budgets before pushing
+// a single undo step. Match by label even if the export order has changed.
+class Restore {
+public:
+    explicit Restore(const Documents& documents) : documents_(documents) {}
+
+    QJsonObject& next(Doc owner) {
+        if (!changes.contains(owner)) changes.insert(owner, documents_[owner]);
+        return changes[owner];
     }
+
+    const QJsonObject& original(Doc owner) const { return documents_.tracked(owner).original; }
+
+    void item(Doc owner, const QString& key, const QString& label, const QString& field = {},
+              const QSet<int>& indices = {}) {
+        if (label.isEmpty()) return;
+        auto& root = next(owner);
+        QJsonArray rows = root.value(key).toArray();
+        const QJsonArray source = original(owner).value(key).toArray();
+        const int to = indexOfLabel(rows, label), from = indexOfLabel(source, label);
+        if (to < 0 || from < 0) throw std::runtime_error("missing original record");
+        if (field.isEmpty()) {
+            rows.replace(to, source.at(from));
+        } else {
+            QJsonObject row = rows.at(to).toObject();
+            QJsonArray values = row.value(field).toArray();
+            const QJsonArray baseline = source.at(from).toObject().value(field).toArray();
+            for (int i : indices) {
+                if (i < 0 || i >= values.size() || i >= baseline.size())
+                    throw std::runtime_error("missing original value");
+                values.replace(i, baseline.at(i));
+            }
+            if (field == QLatin1String("values")) {
+                const int width = row.value(QStringLiteral("role")).toString() == QLatin1String("patterns") ? 2 : 1;
+                const int limit = row.value(QStringLiteral("capacity")).toInt();
+                if (limit > 0 && mapPayloadSize(values, width) > limit) throw std::runtime_error("map overflow");
+            }
+            row.insert(field, values);
+            rows.replace(to, row);
+        }
+        root.insert(key, rows);
+    }
+
+    // Only the cells which this editor can paint, even if another stage
+    // uses the same payload. A shared cell has a single underlying value.
+    void map(const Scene& scene, const QSet<int>& offsets, bool includeScreens) {
+        QMap<Doc, QMap<QString, QSet<int>>> selected;
+        for (int offset : offsets) {
+            if (offset < 0) continue;
+            const auto v = mapValueAt(documents_[Doc::Maps], documents_[Doc::Screens], scene, offset);
+            if (v.index >= 0 && (includeScreens || v.doc == Doc::Maps)) selected[v.doc][v.payload].insert(v.index);
+        }
+        for (auto file = selected.cbegin(); file != selected.cend(); ++file) {
+            for (auto part = file->cbegin(); part != file->cend(); ++part) {
+                item(file.key(), QStringLiteral("payloads"), part.key(), QStringLiteral("values"), part.value());
+            }
+        }
+    }
+
+    QMap<Doc, QJsonObject> changes;
+
+private:
+    const Documents& documents_;
+};
+
+}  // namespace
+
+bool AlienSoldierSession::revert(const QString& kind, const QString& document, QString* error) {
+    if (!canRevert(kind, document)) return sdk::Session::revert(kind, document, error);
+    Restore restore(documents_);
+    const QString payloads = QStringLiteral("payloads"), blocks = QStringLiteral("blocks");
+    try {
+        if (kind == QLatin1String("levels")) {
+            auto editor = openEditor(kind, document);
+            const auto* level = qobject_cast<LevelsModel*>(editor.get());
+            if (!level) throw std::runtime_error("missing level");
+            for (int stage : level->stages()) {
+                const QJsonObject record = level->record(stage);
+                restore.item(Doc::Levels, QStringLiteral("records"), record.value(QStringLiteral("label")).toString());
+                if (level->arena_ < 0)
+                    restore.item(Doc::Levels, QStringLiteral("spawn_lists"), level->spawnList(stage));
+            }
+            const Scene& scene = this->stage(level->sceneStage());
+            const QRect area = level->area();
+            QSet<int> offsets;
+            // Each coarse map cell spans 256 pixels, with a plane-specific Y offset.
+            const int shift = scene.planes[0].yOffset;
+            for (int y = area.top(); y <= area.bottom(); y += 256 - ((y + shift) & 255)) {
+                for (int x = area.left(); x <= area.right(); x += 256 - (x & 255)) {
+                    offsets.insert(scene.coarseOffset(0, x, y));
+                }
+            }
+            restore.map(scene, offsets, false);
+        } else if (kind == QLatin1String("metatiles") && document.startsWith(QLatin1String("obj:"))) {
+            for (const auto& group : doc(Doc::Objects).value(QStringLiteral("groups")).toArray()) {
+                const QJsonObject object = group.toObject();
+                if (object.value(QStringLiteral("id")).toString() != document.mid(4)) continue;
+                for (const auto& label : object.value(blocks).toArray()) {
+                    restore.item(Doc::Mappings, blocks, label.toString());
+                }
+            }
+        } else if (kind == QLatin1String("metatiles")) {
+            auto editor = openEditor(kind, document);
+            const auto* view = qobject_cast<MetatilesModel*>(editor.get());
+            if (!view) throw std::runtime_error("missing metatiles");
+            const QSize grid = view->gridSize();
+            QSet<int> offsets;
+            for (int y = 0; y < grid.height(); ++y)
+                for (int x = 0; x < grid.width(); ++x) offsets.insert(view->slotOffset({x, y}));
+            restore.map(stage(view->stage_), offsets, false);
+        } else if (kind == QLatin1String("screens")) {
+            ScreensModel view(this, document);
+            if (view.isTable()) {
+                restore.item(Doc::Compressed, payloads, view.tableSource());
+            } else {
+                const QSize grid = view.gridSize();
+                QSet<int> offsets;
+                for (const auto& layer : view.layers()) {
+                    view.setCurrentLayer(layer.id);
+                    for (int y = 0; y < grid.height(); ++y)
+                        for (int x = 0; x < grid.width(); ++x) offsets.insert(view.wordOffset({x, y}));
+                }
+                restore.map(screen(view.index()), offsets, true);
+            }
+        } else if (kind == QLatin1String("tiles")) {
+            restore.item(document.startsWith(QLatin1String("c:")) ? Doc::Compressed : Doc::Tiles, payloads,
+                         document.mid(2));
+        } else if (kind == QLatin1String("palettes")) {
+            for (const auto& place : PalettesModel::locations(this)) {
+                if (place.id != document) continue;
+                for (const auto& step : place.steps)
+                    restore.item(Doc::Palettes, blocks, step.block, QStringLiteral("commands"), {step.command});
+            }
+        } else if (kind == QLatin1String("objects")) {
+            restore.item(Doc::Mappings, blocks, document);
+        } else if (kind == QLatin1String("bosses")) {
+            const QString label = document.section(QLatin1Char(':'), 2);
+            restore.item(Doc::Bosses, QStringLiteral("sequences"), label);
+            const QString key = QStringLiteral("poses");
+            const QString boss = document.section(QLatin1Char(':'), 1, 1);
+            for (const auto& entry : doc(Doc::Bosses).value(QStringLiteral("bosses")).toArray()) {
+                if (entry.toObject().value(QStringLiteral("id")).toString() != boss) continue;
+                const QString table = entry.toObject().value(key).toString();
+                QJsonObject poses = doc(Doc::Bosses).value(key).toObject();
+                const auto baseline = restore.original(Doc::Bosses).value(key).toObject();
+                if (!baseline.contains(table)) throw std::runtime_error("missing original poses");
+                poses.insert(table, baseline.value(table));
+                restore.next(Doc::Bosses).insert(key, poses);
+            }
+        } else if (kind == QLatin1String("sprites")) {
+            const QString key = QStringLiteral("scripts");
+            restore.item(Doc::Animations, key, document);
+            const auto scripts = doc(Doc::Animations).value(key).toArray();
+            const auto script = scripts.at(indexOfLabel(scripts, document)).toObject();
+            QSet<QString> labels;
+            for (const auto& frame : script.value(QStringLiteral("entries")).toArray()) {
+                if (frame.toObject().value(QStringLiteral("duration")).toInt())
+                    labels.insert(frame.toObject().value(QStringLiteral("target")).toString());
+            }
+            for (const auto& label : labels) restore.item(Doc::Mappings, blocks, label);
+        } else if (kind == QLatin1String("text") || kind == QLatin1String("sound")) {
+            restore.item(kind == QLatin1String("text") ? Doc::Text : Doc::Sound, payloads, document);
+        } else if (kind == QLatin1String("demo")) {
+            const int index = document.mid(5).toInt() - 1;
+            const QString key = QStringLiteral("demos");
+            auto list = doc(Doc::Demos).value(key).toArray();
+            const auto original = restore.original(Doc::Demos).value(key).toArray();
+            if (index < 0 || index >= list.size() || index >= original.size()) throw std::runtime_error("missing demo");
+            list.replace(index, original.at(index));
+            restore.next(Doc::Demos).insert(key, list);
+        }
+    } catch (const std::exception&) {
+        if (error) *error = tr("The original data cannot be restored for this document.");
+        return false;
+    }
+
+    const QString text = tr("Revert %1").arg(kind);
+    bool started = false;
+    for (auto it = restore.changes.cbegin(); it != restore.changes.cend(); ++it) {
+        if (doc(it.key()) == it.value()) continue;
+        if (!started) undoStack()->beginMacro(text);
+        started = true;
+        edit(it.key(), text, [&](QJsonObject& value) { value = it.value(); });
+    }
+    if (started) undoStack()->endMacro();
     return true;
 }
 

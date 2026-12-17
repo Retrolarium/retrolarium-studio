@@ -3,12 +3,15 @@
 // All ROM bytes, settings and project files belong to this test's temp folder.
 #include "frame/studio_dialog.hpp"
 #include "rom/rom_plugin.hpp"
+#include "rom/rom_session.hpp"
+#include "shell/tas_editor.hpp"
 #include "runtime/tool_locator.hpp"
 #include "sdk/plugin.hpp"
 #include "shell/main_window.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
+#include <QCloseEvent>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -17,6 +20,7 @@
 #include <QTemporaryDir>
 #include <QThread>
 #include <QTimer>
+#include <QUndoStack>
 
 #include <iostream>
 
@@ -116,6 +120,97 @@ void runCase(const QString& mode, bool accept, bool close = false, bool repeat =
 }
 }  // namespace
 
+namespace rl::shell {
+
+class ProjectActionsTest {
+public:
+    static void run() {
+        QTemporaryDir home;
+        if (!home.isValid()) {
+            expect(false, "temporary project directory");
+            return;
+        }
+        const QString path = home.filePath(QStringLiteral("game.rlj"));
+        const auto write = [](const QString& name, const QByteArray& data) {
+            QFile output(name);
+            return output.open(QIODevice::WriteOnly) && output.write(data) == data.size();
+        };
+        expect(write(path, "[project]\nprofile = \"rom.v1\"\nname = \"Example\"\n[source]\nrom = \"game.bin\"\n") &&
+                   write(home.filePath(QStringLiteral("game.bin")), QByteArray(64, '\0')),
+               "synthetic project");
+        MainWindow window;
+        if (!window.openProjectFile(path)) {
+            expect(false, "open the synthetic project");
+            return;
+        }
+        const auto session = [&] { return static_cast<rom::RomSession*>(window.session_.get()); };
+        QStringList answers;
+        QTimer timer;
+        QObject::connect(&timer, &QTimer::timeout, &window, [&] {
+            auto* dialog = qobject_cast<frame::MessageDialog*>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            const QString answer = answers.isEmpty() ? QString() : answers.takeFirst();
+            for (auto* button : dialog->findChildren<QAbstractButton*>()) {
+                if (!answer.isEmpty() && button->text() == answer) {
+                    button->click();
+                    return;
+                }
+            }
+            expect(false, "expected a specific question while changing projects");
+            dialog->reject();
+        });
+        timer.start(10);
+
+        // The handoff after Kit prepared the current revision. A late edit is
+        // saved in the handoff dialog and must be in the replacement session.
+        session()->write(0, "A", QStringLiteral("Edit"));
+        answers << QStringLiteral("Save");
+        expect(window.openProjectFile(path, true) && answers.isEmpty() && session()->rom().at(0) == 'A',
+               "a late save is visible in the reopened project");
+        session()->write(1, "B", QStringLiteral("Edit"));
+        QString error;
+        expect(session()->save(&error) && window.openProjectFile(path, true) && session()->rom().startsWith("AB"),
+               "the next save retains the first edit");
+
+        // A file picker abandoned after Don't save must not authorise the
+        // next Open action to discard the same edits.
+        session()->write(2, "C", QStringLiteral("Edit"));
+        answers << QStringLiteral("Don't save");
+        expect(window.confirmDiscard() && answers.isEmpty(), "first open answered");
+        answers << QStringLiteral("Cancel");
+        window.openProject(path);
+        expect(answers.isEmpty() && session()->isModified() && session()->rom().startsWith("ABC"),
+               "a new open asks again and keeps the edits on cancel");
+
+        const QString title = QStringLiteral("Take");
+        const QString active = MainWindow::movieFileName(home.path(), title, {});
+        const QString next = MainWindow::movieFileName(home.path(), title, active);
+        expect(active != next && !QFile::exists(active), "a recording reserves its name before the first save");
+        expect(write(active, "# retrolarium movie 1\nplatform nes\nsource mame\nframes 1\noffset 0\n---\n1 00 00\n") &&
+                   MainWindow::movieFileName(home.path(), title, {}) == next,
+               "the saved first take keeps its name");
+        const QString working = home.filePath(QStringLiteral("working.rlmovie"));
+        window.tasEditor_ = new TasEditorWindow(window.emulator_, &window);
+        auto* editor = window.tasEditor_;
+        if (!QFile::copy(active, working) || !editor->open(working, active, &error)) {
+            expect(false, "open a synthetic movie");
+            return;
+        }
+        editor->insertFrame();
+        answers << QStringLiteral("Don't save") << QStringLiteral("Cancel");
+        QCloseEvent close;
+        window.closeEvent(&close);
+        expect(!close.isAccepted() && answers.isEmpty() && editor->isModified() && editor->undoStack()->canUndo(),
+               "cancelling the project close keeps the movie edits and undo history");
+        answers << QStringLiteral("Don't save") << QStringLiteral("Save");
+        window.closeEvent(&close);
+        expect(close.isAccepted() && answers.isEmpty() && !editor->isModified() && !editor->undoStack()->canUndo(),
+               "discard the movie only on a committed close");
+    }
+};
+
+}  // namespace rl::shell
+
 int main(int argc, char** argv) {
     if (argc >= 3 && QByteArray(argv[1]) == "studio" && QByteArray(argv[2]) == "identify") {
         const QByteArray mode = qgetenv("RETROLARIUM_ROM_TEST_MODE");
@@ -143,6 +238,7 @@ int main(int argc, char** argv) {
     qunsetenv("RETROLARIUM_DEV");
     qunsetenv("RETROLARIUM_TEST_HOOKS");
     rl::rom::registerPlugin(rl::sdk::PluginRegistry::instance());
+    rl::shell::ProjectActionsTest::run();
     runCase(QStringLiteral("missing"), false);
     runCase(QStringLiteral("missing"), true, false, true);
     runCase(QStringLiteral("failure"), false);

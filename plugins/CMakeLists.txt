@@ -449,6 +449,10 @@ add_executable(alien_soldier_session_test
     games/alien_soldier/tests/session_test.cpp
 )
 target_link_libraries(alien_soldier_session_test PRIVATE alien_soldier_plugin)
+# No game fixture: also run the synthetic case in the installed CI manifest.
+add_test(NAME alien_soldier_scoped_revert COMMAND alien_soldier_session_test --scoped-revert)
+set_property(GLOBAL APPEND_STRING PROPERTY STUDIO_TESTS
+    "  {\"name\": \"alien_soldier_scoped_revert\", \"program\": \"$<TARGET_FILE_NAME:alien_soldier_session_test>\", \"arguments\": []},\n")
 studio_add_test(alien_soldier_session_test games:alien_soldier_src/.retrolarium/jp/alien-soldier-jp.rlj)
 
 add_executable(castle_excellent_room_edit_test

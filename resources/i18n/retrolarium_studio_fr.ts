@@ -1484,6 +1484,14 @@
 <context>
     <name>rl::alien_soldier::AlienSoldierSession</name>
     <message>
+        <source>Reverting this document also updates any other views that use the same resources. This can be undone.</source>
+        <translation>La restauration de ce document met également à jour les autres vues qui utilisent les mêmes ressources. Cette action est réversible.</translation>
+    </message>
+    <message>
+        <source>The original data cannot be restored for this document.</source>
+        <translation>Impossible de restaurer les données d’origine de ce document.</translation>
+    </message>
+    <message>
         <source>Cannot open the Alien Soldier project: %1</source>
         <translation>Impossible d’ouvrir le projet Alien Soldier : %1</translation>
     </message>

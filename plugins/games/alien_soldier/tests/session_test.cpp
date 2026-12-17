@@ -26,6 +26,7 @@
 #include <QJsonArray>
 #include <QImage>
 #include <QSet>
+#include <QTemporaryDir>
 #include <QUndoStack>
 
 #include <algorithm>
@@ -109,10 +110,100 @@ QByteArray noise(int length) {
     return out;
 }
 
+// No game input: two independent stages backed by different cells of a
+// single map payload and different records of a single levels document.
+void scopedRevert() {
+    QTemporaryDir root;
+    expect(root.isValid(), QStringLiteral("temporary snapshot"));
+    const auto write = [](const QString& path, const QByteArray& data) {
+        QFile file(path);
+        expect(QDir().mkpath(QFileInfo(path).absolutePath()) && file.open(QIODevice::WriteOnly) &&
+                   file.write(data) == data.size(),
+               path);
+    };
+    const QDir folder(root.filePath(QStringLiteral("alien-soldier-source")));
+    const QString path = root.filePath(QStringLiteral("project.rlj"));
+    write(path, "[project]\nname = \"Test\"\n");
+    write(folder.filePath(QStringLiteral("retrolarium-source-snapshot.json")), R"({"revision":"test"})");
+    for (int i = 0; i < kDocCount; ++i) {
+        const auto which = static_cast<Doc>(i);
+        QByteArray data = "{}";
+        if (which == Doc::Levels) {
+            data = R"({"records":[{"label":"A","player_x":1},{"label":"B","player_x":2}]})";
+        } else if (which == Doc::Maps) {
+            data = R"({"payloads":[{"label":"map","values":[1,1]}]})";
+        } else if (which == Doc::Stages) {
+            data = R"({"scenes":[
+                {"record":"A","area":{"x":0,"width":256,"height":224},
+                 "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]},
+                {"record":"B","area":{"x":256,"width":256,"height":224},
+                 "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]}
+            ]})";
+        } else if (which == Doc::Demos) {
+            data = R"({"demos":[{"steps":[{"frames":1}]},{"steps":[{"frames":2}]}]})";
+        }
+        write(folder.filePath(documentPath(which)), data);
+        write(root.filePath(QStringLiteral("original/") + documentPath(which)), data);
+    }
+    QString error;
+    const auto project = sdk::ProjectFile::load(path, &error);
+    expect(project.isValid(), error);
+    auto session = AlienSoldierSession::open(project, &error);
+    expect(session != nullptr, error);
+    const QString levels = QStringLiteral("levels"), first = QStringLiteral("stage-01");
+    const auto change = [&](const QString& id) {
+        auto editor = session->openEditor(levels, id);
+        auto* view = qobject_cast<sdk::TileMapModel*>(editor.get());
+        expect(view && view->setField(QStringLiteral("player_x"), 9, &error), QStringLiteral("edit stage"));
+        view->beginStroke();
+        expect(view->paintCell({0, 0}, 0), QStringLiteral("edit a shared map cell"));
+        view->endStroke();
+    };
+    change(QStringLiteral("stage-02"));
+    const auto secondLevel = session->doc(Doc::Levels), secondMap = session->doc(Doc::Maps);
+    change(first);
+    const auto bothLevels = session->doc(Doc::Levels), bothMaps = session->doc(Doc::Maps);
+    expect(secondLevel != bothLevels && secondMap != bothMaps && session->save(&error),
+           QStringLiteral("save both stages"));
+    expect(session->revert(levels, first, &error) && session->doc(Doc::Levels) == secondLevel &&
+               session->doc(Doc::Maps) == secondMap,
+           QStringLiteral("restore only stage one"));
+    session->undoStack()->undo();
+    expect(session->doc(Doc::Levels) == bothLevels && session->doc(Doc::Maps) == bothMaps,
+           QStringLiteral("one undo restores the entire edit"));
+    session->undoStack()->redo();
+    expect(session->save(&error), error);
+    session = AlienSoldierSession::open(project, &error);
+    expect(session && session->doc(Doc::Levels) == secondLevel && session->doc(Doc::Maps) == secondMap,
+           QStringLiteral("stage two retained after reopening"));
+    const QString demo = QStringLiteral("demo");
+    for (const auto& id : {QStringLiteral("demo-2"), QStringLiteral("demo-1")}) {
+        auto editor = session->openEditor(demo, id);
+        auto* table = qobject_cast<sdk::TableModel*>(editor.get());
+        expect(table && table->setCell(0, 1, QStringLiteral("7"), &error), QStringLiteral("edit demo"));
+    }
+    const QString demos = QStringLiteral("demos");
+    auto expected = session->doc(Doc::Demos).value(demos).toArray();
+    expected.replace(0, session->savedDoc(Doc::Demos).value(demos).toArray().at(0));
+    expect(session->revert(demo, QStringLiteral("demo-1"), &error) &&
+               session->doc(Doc::Demos).value(demos).toArray() == expected,
+           QStringLiteral("demo two retained"));
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     QCoreApplication app(argc, argv);
+    if (argc == 1 || (argc == 2 && QByteArray(argv[1]) == "--scoped-revert")) {
+        try {
+            scopedRevert();
+            std::cout << "[OK] scoped revert\n";
+            return 0;
+        } catch (const std::exception& e) {
+            std::cerr << "FAIL: " << e.what() << '\n';
+            return 1;
+        }
+    }
     if (argc != 2 && argc != 3) {
         std::cerr << "usage: alien_soldier_session_test <Alien Soldier project .rlj> [references.json]\n";
         return 2;

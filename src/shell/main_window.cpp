@@ -1077,6 +1077,14 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared) {
     const bool sameLock = holdsProjectLock(project.path());
     std::unique_ptr<runtime::ProjectLock> lock;
     if (!sameLock && !lockProject(project.path(), &lock)) return false;
+    // Preparation can take long enough for more edits. Save them before
+    // opening a replacement session, which can read the very same files.
+    if (isBusy() &&
+        !frame::MessageDialog::confirm(this, tr("Open project"), tr("A task is still running"),
+                                       tr("Opening another project stops it before it finishes."), tr("Open"))) {
+        return false;
+    }
+    if (!confirmDiscard(true)) return false;
     // The game's own names (config/names.json in its repository) are in place
     // before the session builds its catalogs; the open project keeps its own
     // if this one does not open.
@@ -1090,20 +1098,6 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared) {
     if (!session) {
         sdk::GameNames::install(previousNames);
         report(message(sdk::Severity::Error, plugin->id(), error, QFileInfo(path).fileName()));
-        return false;
-    }
-    // A kit task may be writing the game's folder: opening another project
-    // stops it, the user's call as on exit.
-    if (isBusy() &&
-        !frame::MessageDialog::confirm(this, tr("Open project"), tr("A task is still running"),
-                                       tr("Opening another project stops it before it finishes."), tr("Open"))) {
-        sdk::GameNames::install(previousNames);
-        return false;
-    }
-    // Open ROM and version changes reach here after a download or a dialog,
-    // with the current project still editable all the while.
-    if (!confirmDiscard()) {
-        sdk::GameNames::install(previousNames);
         return false;
     }
 
@@ -1704,9 +1698,8 @@ bool MainWindow::confirmDiscard(bool remembered) {
     if (!session_ || !session_->isModified()) {
         return true;
     }
-    // An open asks before its dialog and again as the project changes; the
-    // answer holds for the second time. Closing always asks: an open given
-    // up (the dialog cancelled) leaves the edits there.
+    // Only the final handoff of the same open can reuse the answer.
+    // A fresh user action always asks again after a cancelled file picker.
     const int index = session_->undoStack()->index();
     if (remembered && discardedSession_ == session_.get() && discardedIndex_ == index) {
         return true;
@@ -1752,7 +1745,7 @@ bool MainWindow::confirmMovieEdits() {
     const int answer = box.exec();
     if (answer == Cancel) return false;
     if (answer == Save) return tasEditor_->save();
-    tasEditor_->discard();
+    // Discard only once the remaining dialogs have accepted the operation.
     return true;
 }
 
@@ -1782,6 +1775,7 @@ void MainWindow::closeEvent(QCloseEvent* event) {
         event->ignore();
         return;
     }
+    if (tasEditor_ && tasEditor_->isModified()) tasEditor_->discard();
     romHasher_->cancel();
     processes_->abandon();
     emulator_->stopNow();
@@ -2196,9 +2190,13 @@ void MainWindow::revertDocument() {
     if (!session_ || !session_->canRevert(kind_, document_)) {
         return;
     }
+    const auto* notice = dynamic_cast<const sdk::RevertNotice*>(session_.get());
+    const QString detail = notice ? notice->revertNotice(kind_) : QString();
     if (!frame::MessageDialog::confirm(
             this, tr("Revert document"), tr("Revert %1?").arg(crumbDocument_->text()),
-            tr("It returns to the state it had when the project was created. This can be undone."), tr("Revert"))) {
+            detail.isEmpty() ? tr("It returns to the state it had when the project was created. This can be undone.")
+                             : detail,
+            tr("Revert"))) {
         return;
     }
     QString error;
@@ -2503,22 +2501,21 @@ void MainWindow::showEmulationEvent(const QString& event) {
     log(QStringLiteral("  %1").arg(text));
 }
 
-namespace {
-
-// A recording's file in its folder: the title as a file name, numbered when
-// it is taken.
-QString movieFileName(const QString& folder, const QString& title) {
+// A recording occupies its name even before the first periodic save.
+QString MainWindow::movieFileName(const QString& folder, const QString& title, const QString& active) {
     QString stem = title.toLower();
     stem.replace(QRegularExpression(QStringLiteral("[^\\w]+"), QRegularExpression::UseUnicodePropertiesOption),
                  QStringLiteral("-"));
     stem.remove(QRegularExpression(QStringLiteral("^-+|-+$")));
     if (stem.isEmpty()) stem = QStringLiteral("movie");
     QString path = QDir(folder).filePath(stem + QStringLiteral(".rlmovie"));
-    for (int n = 2; QFileInfo::exists(path); ++n) {
+    for (int n = 2; path.compare(active, Qt::CaseInsensitive) == 0 || QFileInfo::exists(path); ++n) {
         path = QDir(folder).filePath(QStringLiteral("%1-%2.rlmovie").arg(stem).arg(n));
     }
     return path;
 }
+
+namespace {
 
 // A Retrolarium movie's header lines (its description), without the frame
 // count the recording writes itself; empty when it is not a movie recorded
@@ -2568,8 +2565,6 @@ QVector<MovieChoice> movieChoices(const QJsonArray& movies) {
 void MainWindow::startMovie(int mode) {
     using Mode = runtime::MovieRequest::Mode;
     if (!session_ || emulatorKind().isEmpty() || isBusy()) return;
-    // Another run replaces the movie the TAS editor edits.
-    if (!confirmMovieEdits()) return;
     const QString mame = runtime::ToolLocator::emulatorPath(QStringLiteral("mame"));
     if (mame.isEmpty()) {
         report(message(sdk::Severity::Error, QStringLiteral("playtest"),
@@ -2632,7 +2627,9 @@ void MainWindow::startMovie(int mode) {
                 value.remove(QStringLiteral("]==]"));
                 if (!value.isEmpty()) header += QStringLiteral("%1 %2\n").arg(field.first, value);
             }
-            launchMovie(answer, mode, movieFileName(folder, description.title), header, 0, false);
+            const QString active =
+                emulator_->phase() == runtime::EmulatorRunner::Phase::Idle ? QString() : emulator_->movie().file;
+            launchMovie(answer, mode, movieFileName(folder, description.title, active), header, 0, false);
             return;
         }
         const auto purpose =
@@ -2657,8 +2654,13 @@ void MainWindow::startMovie(int mode) {
         // Played as MAME plays it: the kit lines another emulator's movie up
         // with MAME's frames and power-on state. A recording goes on in its
         // own file, from the power-on state the kit gives it.
-        const QString prepared = QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
-                                     .filePath(QStringLiteral("movies/playing.rlmovie"));
+        // The current movie must stay usable if the user declines to
+        // replace it after preparation, including its TAS working copy.
+        const QDir movies(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
+        QString prepared = movies.filePath(QStringLiteral("movies/playing.rlmovie"));
+        if (prepared == emulator_->movie().file) {
+            prepared = movies.filePath(QStringLiteral("movies/playing-next.rlmovie"));
+        }
         QDir().mkpath(QFileInfo(prepared).absolutePath());
         QString error;
         sdk::ProcessSpec again =
@@ -2689,7 +2691,8 @@ void MainWindow::startMovie(int mode) {
 void MainWindow::launchMovie(const QJsonObject& answer, int mode, const QString& file, const QString& header,
                              int stopAt, bool closeAtEnd, const QString& origin) {
     using Mode = runtime::MovieRequest::Mode;
-    if (emulatorKind().isEmpty()) return;
+    if (emulatorKind().isEmpty() || !confirmMovieEdits()) return;
+    if (tasEditor_ && tasEditor_->isModified()) tasEditor_->discard();
     runtime::MovieRequest movie;
     movie.mode = Mode(mode);
     movie.file = file;

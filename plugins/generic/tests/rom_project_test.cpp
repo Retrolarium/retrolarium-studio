@@ -213,6 +213,26 @@ int main(int argc, char** argv) {
         expect(working.readAll() == session->rom() && original.readAll() == nes,
                "the working copy saved, the original kept");
 
+        // A saved CHR edit and a separate PRG edit. Revert on the CHR group
+        // changes only that bank, including after saving and reopening.
+        working.close();
+        original.close();
+        expect(hex.writeBytes(16, QByteArray(1, char(0x5a)), QStringLiteral("Type"), &error), "PRG changed");
+        const QByteArray edited = session->rom();
+        QByteArray expected = nes;
+        expected[16] = char(0x5a);
+        const QString tileKind = QStringLiteral("tiles"), bank = QStringLiteral("group-0");
+        expect(session->revert(tileKind, bank, &error) && session->rom() == expected, "only CHR restored");
+        expect(!session->canRevert(tileKind, bank) && session->canRevert(tileKind, QStringLiteral("all")),
+               "revert availability follows the selected range");
+        session->undoStack()->undo();
+        expect(session->rom() == edited, "undo restores the saved CHR edit");
+        session->undoStack()->redo();
+        expect(session->rom() == expected && session->save(&error), "the scoped revert saved");
+        auto reopened =
+            rom::RomSession::open(sdk::ProjectFile::load(nesDir.filePath(QStringLiteral("game.rlj")), &error), &error);
+        expect(reopened && reopened->rom() == expected, "the PRG edit survives reopening");
+
         // A Mega Drive image with a wrong checksum.
         QByteArray md(0x400, '\0');
         md.replace(0x100, 16, QByteArray("SEGA MEGA DRIVE "));

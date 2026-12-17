@@ -49,6 +49,8 @@ public:
     bool placeObject(const QString& libraryItem, QPoint cell, QString* error) override;
 
 private:
+    // Revert uses the same scene coordinates and storage as painting.
+    friend class AlienSoldierSession;
     int plane() const { return plane_; }
     // The RAM offset of a cell's chunk slot, or -1.
     int slotOffset(QPoint cell) const;

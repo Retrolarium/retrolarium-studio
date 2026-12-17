@@ -51,6 +51,8 @@ public:
     bool placeObject(const QString& libraryItem, QPoint cell, QString* error) override;
 
 private:
+    // Revert uses the same scene coordinates and storage as painting.
+    friend class AlienSoldierSession;
     int index() const;
     int wordOffset(QPoint cell) const;
     // A credits scene: its map is a compressed payload in a plane's name table.

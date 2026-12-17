@@ -25,7 +25,7 @@ struct BlockSet {
 
 // An open Alien Soldier project: the documents of its source snapshot, the
 // scenes drawn from them, and what Play from selected starts.
-class AlienSoldierSession final : public sdk::KitSession {
+class AlienSoldierSession final : public sdk::KitSession, public sdk::RevertNotice {
     Q_OBJECT
 
 public:
@@ -37,6 +37,7 @@ public:
     std::unique_ptr<sdk::EditorModel> openEditor(const QString& kind, const QString& document) override;
     bool save(QString* error) override;
     bool canRevert(const QString& kind, const QString& document) const override;
+    QString revertNotice(const QString& kind) const override;
     bool revert(const QString& kind, const QString& document, QString* error) override;
     bool canBuild() const override { return true; }
     void build() override;
