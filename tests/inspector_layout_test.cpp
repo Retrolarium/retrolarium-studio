@@ -5,6 +5,7 @@
 #include "shell/inspector_panel.hpp"
 
 #include <QApplication>
+#include <QLineEdit>
 #include <QScrollArea>
 #include <QScrollBar>
 
@@ -32,10 +33,15 @@ public:
             field.value = i;
             result.fields.append(field);
         }
+        if (searchable) result.library.filterPlaceholder = QStringLiteral("Search");
         for (int i = 0; i < count; ++i) {
             rl::sdk::LibraryItem item;
             item.id = QString::number(i);
             item.label = QStringLiteral("Object %1").arg(i);
+            if (searchable) {
+                item.group = i < 3 ? QStringLiteral("Local") : QStringLiteral("Other");
+                item.detail = QStringLiteral("Variant %1").arg(i);
+            }
             result.library.items.append(item);
         }
         return result;
@@ -48,6 +54,7 @@ public:
         fields = 2;
         emit selectionChanged();
     }
+    bool searchable = false;
     int count = 80;
     int fields = 6;
     QString heading = QStringLiteral("Ground 6");
@@ -188,6 +195,32 @@ int main(int argc, char** argv) {
                 std::cerr << "FAIL: rebuilding loses the library scroll position\n";
                 ++failures;
             }
+        }
+        LibraryModel variants;
+        variants.searchable = true;
+        panel.setModel(&variants);
+        check(panel, variants, "grouped variants");
+        const auto filter = [&panel] { return panel.findChild<QLineEdit*>(QStringLiteral("library.filter")); };
+        if (!filter()) {
+            std::cerr << "FAIL: missing library search\n";
+            ++failures;
+        } else {
+            filter()->setText(QStringLiteral("vArIaNt 37"));
+            QApplication::processEvents();
+            const auto one = [&panel] {
+                panel.grab();
+                return rl::tests::inspectLibraryLayout(&panel, {QStringLiteral("37")}).error.isEmpty();
+            };
+            const bool filtered = one();
+            variants.selectObject();
+            QApplication::processEvents();
+            if (!filtered || !filter() || filter()->text().isEmpty() || !one()) {
+                std::cerr << "FAIL: search must filter variants and survive selection\n";
+                ++failures;
+            }
+            if (filter()) filter()->clear();
+            QApplication::processEvents();
+            check(panel, variants, "cleared search");
         }
         LibraryModel shortModel;
         shortModel.count = 3;

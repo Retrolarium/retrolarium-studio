@@ -67,8 +67,14 @@ public:
     // the right column. Library::grid draws it as a tile sheet in either.
     virtual Library sheet() const { return {}; }
     virtual void setCurrentLibraryItem(const QString& id);
+    // A user click can re-arm placement even when the item was already current.
+    void pickLibraryItem(const QString& id) {
+        setCurrentLibraryItem(id);
+        if (currentLibraryItem() == id) emit libraryPicked();
+    }
 
 signals:
+    void libraryPicked();
     // Document data changed: repaint and re-inspect.
     void contentChanged();
     // Selection changed: re-inspect.

@@ -224,6 +224,13 @@ built-in registry and links it into the native application.
 | Sound                  | Sequence piano roll, instruments, envelopes, DAC samples and driver-based preview                                          |
 | Demo                   | Four attract inputs, playback loops and controller recording                                                               |
 
+In Levels, search the Objects library by name, stage or hexadecimal values.
+Cards show the type (including difficulty flags), parameter and slot range. The
+current stage comes first. Other stages may load different tiles or colours.
+Drag a card to the map or pick it and click to place. Ctrl+D duplicates the
+selection and Delete removes it. Open one stage to place in an overlap. Detached
+arenas have no object list.
+
 Compressed payloads and sequences keep their original storage capacities.
 Mappings without verified art are drawn as outlines. Reader catalogs, stage
 names, art contexts and regression references belong to the game repository.

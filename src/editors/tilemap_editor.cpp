@@ -661,7 +661,7 @@ TileMapEditor::TileMapEditor(sdk::TileMapModel* model, QWidget* parent)
     split->addWidget(sheet);
     // A block clicked in the sheet is a brush to paint with; an object is
     // something to put down (rememberPick takes the Add tool for it).
-    connect(sheet, &SheetPane::picked, this, [this] {
+    const auto armPick = [this] {
         if (!map_->brushes().isEmpty() && offersTool(QStringLiteral("paint")) && tool_ != QLatin1String("paint")) {
             chooseTool(QStringLiteral("paint"));
             emit toolbarChanged();
@@ -670,7 +670,9 @@ TileMapEditor::TileMapEditor(sdk::TileMapModel* model, QWidget* parent)
             chooseTool(QStringLiteral("place"));
             emit toolbarChanged();
         }
-    });
+    };
+    connect(sheet, &SheetPane::picked, this, armPick);
+    connect(map_, &sdk::EditorModel::libraryPicked, this, armPick);
     // A drop puts one item down: the brush, the picked item and the tool
     // stay as they were.
     canvas_->onDrop = [this](const QString& item, QPoint cell, QString* error) {

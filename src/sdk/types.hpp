@@ -93,7 +93,8 @@ struct LibraryItem {
     // Its footprint once placed, in map cells: the Add tool shows the icon
     // over that much of the map under the cursor. Empty: one cell.
     QSize cells;
-    QString group;  // optional heading for consecutive inspector cards
+    QString group;   // optional heading for consecutive inspector cards
+    QString detail;  // a second line for variants, on a full-width card
 };
 
 // Items to place or paint with. A model returns it from

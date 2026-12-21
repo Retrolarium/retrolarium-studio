@@ -636,11 +636,13 @@ void LevelsModel::prepareLibrary() const {
             if (templates_.contains(variant)) continue;
             sdk::LibraryItem card;
             card.id = variant;
+            card.detail = variant;
             card.group = local.contains(stage) ? tr("Current stage") : tr("Other stages");
             card.label = typeName(original, type);
             const QString name = (type & 2)   ? tr("%1 · easy only").arg(card.label)
                                  : (type & 1) ? tr("%1 · hard only").arg(card.label)
                                               : card.label;
+            card.label = name;
             card.hint = QStringLiteral("%1\n%2\n%3").arg(name, session_->stageLabel(stage), variant);
             const Sprite sprite = spriteFor(list, index, item);
             const QJsonArray pieces = spritePieces(sprite);

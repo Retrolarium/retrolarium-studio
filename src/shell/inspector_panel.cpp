@@ -103,16 +103,18 @@ class LibraryTile final : public QWidget {
 public:
     LibraryTile(const sdk::LibraryItem& item, bool current, QWidget* parent)
         : QWidget(parent), item_(item), current_(current) {
-        icon_ = fitted(trimmed(item.icon), QSize(22, 22));
+        const int edge = item.detail.isEmpty() ? 22 : 38;
+        icon_ = fitted(trimmed(item.icon), QSize(edge, edge));
         setObjectName(QStringLiteral("libraryItem.%1").arg(item.id));
-        setFixedHeight(34);
+        setFixedHeight(edge + 12);
         setCursor(Qt::OpenHandCursor);
         setAttribute(Qt::WA_Hover);
         setToolTip(item.hint.isEmpty() ? item.label : item.hint);
     }
 
     bool matches(const QString& text) const {
-        return item_.label.contains(text, Qt::CaseInsensitive) || item_.hint.contains(text, Qt::CaseInsensitive);
+        return item_.label.contains(text, Qt::CaseInsensitive) || item_.detail.contains(text, Qt::CaseInsensitive) ||
+               item_.hint.contains(text, Qt::CaseInsensitive);
     }
 
     std::function<void(const QString&)> onPick;
@@ -157,7 +159,8 @@ protected:
             painter.fillRect(rect(), t.accentSoft);
         }
         theme::paint::hairlineRect(painter, rect(), current_ || hovered_ ? t.accent : t.line);
-        const QRect glyph = QStyle::visualRect(layoutDirection(), rect(), QRect(6, (height() - 24) / 2, 24, 24));
+        const int edge = height() - 10;
+        const QRect glyph = QStyle::visualRect(layoutDirection(), rect(), QRect(6, 5, edge, edge));
         if (icon_.isNull()) {
             theme::paint::hatch(painter, glyph, t.lineStrong, 5.0, 2.0);
         } else {
@@ -168,9 +171,19 @@ protected:
         theme::paint::hairlineRect(painter, glyph, t.lineStrong);
         painter.setFont(theme::font(theme::TextRole::Body, 12.0));
         painter.setPen(current_ ? t.accentInk : t.text);
-        const QRect text = QStyle::visualRect(layoutDirection(), rect(), rect().adjusted(38, 0, -6, 0));
-        painter.drawText(text, Qt::AlignVCenter,
-                         painter.fontMetrics().elidedText(item_.label, Qt::ElideRight, text.width()));
+        const QRect text = QStyle::visualRect(layoutDirection(), rect(), rect().adjusted(edge + 14, 0, -6, 0));
+        const auto line = [&](const QRect& box, const QString& value) {
+            painter.drawText(box, Qt::AlignVCenter,
+                             painter.fontMetrics().elidedText(value, Qt::ElideRight, box.width()));
+        };
+        if (item_.detail.isEmpty()) {
+            line(text, item_.label);
+        } else {
+            line(text.adjusted(0, 3, 0, -height() / 2), item_.label);
+            painter.setFont(theme::font(theme::TextRole::Mono, 10.0));
+            painter.setPen(current_ ? t.accentInk : t.muted);
+            line(text.adjusted(0, height() / 2, 0, -3), item_.detail);
+        }
     }
 
 private:
@@ -324,6 +337,7 @@ QByteArray signature(const sdk::Inspection& inspection, bool readOnly) {
         text(item.label);
         text(item.hint);
         text(item.group);
+        text(item.detail);
         image(item.icon);
         text(QStringLiteral("%1x%2").arg(item.cells.width()).arg(item.cells.height()));
     }
@@ -478,8 +492,8 @@ void InspectorPanel::rebuild() {
                 if (heading) lib->addWidget(heading);
                 auto* items = new QGridLayout;
                 items->setSpacing(6);
-                items->setColumnStretch(0, 1);
-                items->setColumnStretch(1, 1);
+                const int columns = entries.at(first).detail.isEmpty() ? 2 : 1;
+                for (int col = 0; col < columns; ++col) items->setColumnStretch(col, 1);
                 lib->addLayout(items);
                 QVector<LibraryTile*> cards;
                 while (first < entries.size() && entries.at(first).group == group) {
@@ -487,19 +501,19 @@ void InspectorPanel::rebuild() {
                     auto* tile = new LibraryTile(item, item.id == picked, libBox);
                     QPointer<sdk::EditorModel> model = model_;
                     tile->onPick = [model](const QString& id) {
-                        if (model) model->setCurrentLibraryItem(id);
+                        if (model) model->pickLibraryItem(id);
                     };
                     cards.append(tile);
                 }
                 // Reflow matching cards without rebuilding the field that has focus.
-                const auto arrange = [items, cards, heading](const QString& text) {
+                const auto arrange = [items, cards, heading, columns](const QString& text) {
                     while (items->count()) delete items->takeAt(0);
                     int index = 0;
                     for (auto* tile : cards) {
                         const bool show = tile->matches(text.trimmed());
                         tile->setVisible(show);
                         if (!show) continue;
-                        items->addWidget(tile, index / 2, index % 2);
+                        items->addWidget(tile, index / columns, index % columns);
                         ++index;
                     }
                     if (heading) heading->setVisible(index > 0);
