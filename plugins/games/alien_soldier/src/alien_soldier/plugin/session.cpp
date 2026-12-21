@@ -57,6 +57,18 @@ sdk::Kind kind(const char* id, const QString& label, sdk::EditorType editor, con
 
 QString two(int value) { return QStringLiteral("%1").arg(value, 2, 10, QLatin1Char('0')); }
 
+// Private placement lists do not affect the background planes.
+QJsonArray sceneRecords(const QJsonObject& levels) {
+    QJsonArray rows = levels.value(QStringLiteral("records")).toArray();
+    for (int i = 0; i < rows.size(); ++i) {
+        auto row = rows.at(i).toObject();
+        if (!row.contains(QStringLiteral("placements"))) continue;
+        row.remove(QStringLiteral("placements"));
+        rows.replace(i, row);
+    }
+    return rows;
+}
+
 // Which documents a view's document list marks dirty by.
 bool payloadDirty(const QJsonObject& now, const QJsonObject& saved, const QString& list, const QString& label) {
     const QJsonArray a = now.value(list).toArray(), b = saved.value(list).toArray();
@@ -74,6 +86,7 @@ std::unique_ptr<AlienSoldierSession> AlienSoldierSession::open(const sdk::Projec
     try {
         session->snapshot_ = project.resolve(kSnapshot);
         session->documents_ = Documents::load(session->snapshot_);
+        session->sceneRecords_ = sceneRecords(session->doc(Doc::Levels));
         const QJsonObject record =
             loadJson(QDir(session->snapshot_).filePath(QStringLiteral("retrolarium-source-snapshot.json")));
         session->revision_ = record.value(QStringLiteral("revision")).toString();
@@ -636,7 +649,7 @@ void AlienSoldierSession::changed(Doc which, bool lists) {
     switch (which) {
         case Doc::Levels: {
             // Moving or changing objects leaves the scenes alone.
-            const QJsonArray records = documents_.tracked(Doc::Levels).doc.value(QStringLiteral("records")).toArray();
+            const QJsonArray records = sceneRecords(doc(Doc::Levels));
             if (records == sceneRecords_) break;
             sceneRecords_ = records;
             [[fallthrough]];
@@ -831,9 +844,17 @@ bool AlienSoldierSession::revert(const QString& kind, const QString& document, Q
             if (!level) throw std::runtime_error("missing level");
             for (int stage : level->stages()) {
                 const QJsonObject record = level->record(stage);
-                restore.item(Doc::Levels, QStringLiteral("records"), record.value(QStringLiteral("label")).toString());
-                if (level->arena_ < 0)
-                    restore.item(Doc::Levels, QStringLiteral("spawn_lists"), level->spawnList(stage));
+                const QString label = record.value(QStringLiteral("label")).toString();
+                const QString records = QStringLiteral("records");
+                restore.item(Doc::Levels, records, label);
+                if (level->arena_ >= 0 && record.contains(QStringLiteral("placements"))) {
+                    // Reverting a detached arena must leave its stage's private list alone.
+                    level->setEntries(restore.next(Doc::Levels), stage, level->entries(stage));
+                }
+                const QString list = level->spawnList(stage);
+                const QString lists = QStringLiteral("spawn_lists");
+                if (level->arena_ < 0 && indexOfLabel(doc(Doc::Levels).value(lists).toArray(), list) >= 0)
+                    restore.item(Doc::Levels, lists, list);
             }
             const Scene& scene = this->stage(level->sceneStage());
             const QRect area = level->area();

@@ -129,15 +129,23 @@ void scopedRevert() {
         const auto which = static_cast<Doc>(i);
         QByteArray data = "{}";
         if (which == Doc::Levels) {
-            data = R"({"records":[{"label":"A","player_x":1},{"label":"B","player_x":2}]})";
+            data = R"({"records":[{"label":"A","player_x":1,"spawn_list":"shared"},
+                                    {"label":"B","player_x":2,"spawn_list":"shared"},
+                                    {"label":"C","spawn_list":"local"}],
+                         "handlers":{"$4":"Example"},
+                         "spawn_lists":[{"label":"shared","placements":[]},
+                                        {"label":"local","placements":[
+                                            {"x":48,"y":160,"type":5,"parameter":7,"slot_first":50720,"slot_limit":50816}
+                                        ]}]})";
         } else if (which == Doc::Maps) {
             data = R"({"payloads":[{"label":"map","values":[1,1]}]})";
         } else if (which == Doc::Stages) {
-            data = R"({"scenes":[
+            data = R"({"block_sets":[{"id":"test","stages":[0,1,2]}],"scenes":[
                 {"record":"A","area":{"x":0,"width":256,"height":224},
                  "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]},
                 {"record":"B","area":{"x":256,"width":256,"height":224},
-                 "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]}
+                 "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]},
+                {"record":"C","area":{"x":0,"width":256,"height":224}}
             ]})";
         } else if (which == Doc::Demos) {
             data = R"({"demos":[{"steps":[{"frames":1}]},{"steps":[{"frames":2}]}]})";
@@ -151,6 +159,104 @@ void scopedRevert() {
     auto session = AlienSoldierSession::open(project, &error);
     expect(session != nullptr, error);
     const QString levels = QStringLiteral("levels"), first = QStringLiteral("stage-01");
+    const auto original = session->doc(Doc::Levels);
+    const auto second = QStringLiteral("stage-02");
+    const auto third = QStringLiteral("stage-03");
+    {
+        auto a = session->openEditor(levels, first), b = session->openEditor(levels, second);
+        auto c = session->openEditor(levels, third), all = session->openEditor(levels, QStringLiteral("set-1"));
+        auto* map = qobject_cast<sdk::TileMapModel*>(a.get());
+        auto* other = qobject_cast<sdk::TileMapModel*>(b.get());
+        auto* local = qobject_cast<sdk::TileMapModel*>(c.get());
+        auto* whole = qobject_cast<sdk::TileMapModel*>(all.get());
+        expect(map && other && local && whole, QStringLiteral("placement editors"));
+        const auto library = map->inspect().library;
+        expect(library.items.size() == 1 && !library.filterPlaceholder.isEmpty(), QStringLiteral("searchable library"));
+        const auto id = library.items.first().id;
+        map->setCurrentLibraryItem(id);
+        expect(map->currentLibraryItem() == id && !map->placeObject(QStringLiteral("unknown"), {1, 1}, &error) &&
+                   !map->placeObject(id, {-1, 1}, &error) && !whole->placeObject(id, {1, 1}, &error) &&
+                   !map->removeObject(QStringLiteral("p2.0"), &error) && !session->undoStack()->index(),
+               QStringLiteral("invalid template, cell, overlap or foreign stage changed the document"));
+        expect(map->placeObject(id, {1, 2}, &error) && map->objects().size() == 1 && other->objects().isEmpty() &&
+                   whole->objects().size() == 2 && session->undoStack()->index() == 1,
+               QStringLiteral("place in just one shared stage"));
+        const auto placed = session->doc(Doc::Levels);
+        const auto rows = [](const QJsonObject& doc) {
+            return doc.value(QStringLiteral("records"))
+                .toArray()
+                .at(0)
+                .toObject()
+                .value(QStringLiteral("placements"))
+                .toArray();
+        };
+        auto expected = original.value(QStringLiteral("spawn_lists"))
+                            .toArray()
+                            .at(1)
+                            .toObject()
+                            .value(QStringLiteral("placements"))
+                            .toArray()
+                            .at(0)
+                            .toObject();
+        expected.insert(QStringLiteral("x"), 16);
+        expected.insert(QStringLiteral("y"), 152);
+        expect(rows(placed).at(0).toObject() == expected && map->actions().size() == 1 &&
+                   map->actions().first().shortcut == QStringLiteral("Ctrl+D"),
+               QStringLiteral("template fields and shortcut"));
+        map->triggerAction(map->actions().first().id);
+        expected.insert(QStringLiteral("x"), 24);
+        const auto duplicated = session->doc(Doc::Levels);
+        expect(rows(duplicated).size() == 2 && rows(duplicated).at(1).toObject() == expected &&
+                   session->undoStack()->index() == 2,
+               QStringLiteral("duplicate preserves settings"));
+        expect(!map->setField(QStringLiteral("x"), 0x7FFF, &error) &&
+                   !map->setField(QStringLiteral("slot_limit"), 1, &error) &&
+                   !map->removeObject(QStringLiteral("p0.bad"), &error),
+               QStringLiteral("invalid placement accepted"));
+        expect(map->removeObject(map->selectedObject(), &error) && session->doc(Doc::Levels) == placed &&
+                   map->selectedObject().isEmpty(),
+               QStringLiteral("remove selected duplicate"));
+        session->undoStack()->undo();
+        expect(session->doc(Doc::Levels) == duplicated, QStringLiteral("undo deletion"));
+        session->undoStack()->redo();
+        expect(session->doc(Doc::Levels) == placed, QStringLiteral("redo deletion"));
+        expect(map->removeObject(map->objects().first().id, &error) && session->doc(Doc::Levels) == original,
+               QStringLiteral("remove private list after its last object"));
+        session->undoStack()->undo();
+        expect(session->save(&error), error);
+    }
+    session = AlienSoldierSession::open(project, &error);
+    expect(session && session->doc(Doc::Levels) != original, QStringLiteral("saved private list"));
+    {
+        auto editor = session->openEditor(levels, first);
+        auto* map = qobject_cast<sdk::TileMapModel*>(editor.get());
+        expect(map && map->objects().size() == 1, QStringLiteral("private list after reopening"));
+        expect(session->revert(levels, first, &error) && session->doc(Doc::Levels) == original,
+               QStringLiteral("revert restores shared list"));
+        auto stage = session->openEditor(levels, third);
+        auto* local = qobject_cast<sdk::TileMapModel*>(stage.get());
+        const auto id = local->inspect().library.items.first().id;
+        expect(local->removeObject(local->objects().first().id, &error) && local->objects().isEmpty() &&
+                   local->inspect().library.items.size() == 1,
+               QStringLiteral("keep last template"));
+        session->undoStack()->undo();
+        expect(local->placeObject(id, {1, 2}, &error) && local->selectedObject() == local->objects().first().id,
+               QStringLiteral("insert before existing object"));
+        const auto beforeDrag = session->doc(Doc::Levels);
+        const auto selected = local->selectedObject();
+        local->beginDrag(selected);
+        expect(local->dragObject(selected, {10, 2}), QStringLiteral("move across another spawn"));
+        local->endDrag();
+        expect(local->selectedObject() == local->objects().last().id, QStringLiteral("keep moved object selected"));
+        session->undoStack()->undo();
+        expect(session->doc(Doc::Levels) == beforeDrag && local->selectedObject().isEmpty(),
+               QStringLiteral("undo whole move"));
+        session->undoStack()->undo();
+        expect(session->doc(Doc::Levels) == original, QStringLiteral("undo insertion"));
+        local->setCurrentLayer(QStringLiteral("chunks"));
+        expect(local->inspect().library.items.isEmpty() && !local->placeObject(id, {0, 0}, &error),
+               QStringLiteral("object tools on chunk layer"));
+    }
     const auto change = [&](const QString& id) {
         auto editor = session->openEditor(levels, id);
         auto* view = qobject_cast<sdk::TileMapModel*>(editor.get());
@@ -347,6 +453,13 @@ int main(int argc, char** argv) {
                 expect(map && map->gridSize() * 8 == area.size(), QStringLiteral("%1 shows another area").arg(id));
                 expect(drawn(map->render()), QStringLiteral("%1 draws nothing").arg(id));
                 if (stage == 0) {
+                    const auto library = map->inspect().library;
+                    expect(std::any_of(library.items.begin(), library.items.end(),
+                                       [](const sdk::LibraryItem& item) {
+                                           return !item.group.isEmpty() && !item.cells.isEmpty() &&
+                                                  hasPixels(item.icon);
+                                       }),
+                           QStringLiteral("no visible placement templates"));
                     const QRect grid(QPoint(0, 0), map->gridSize());
                     for (const sdk::MapObject& object : map->objects())
                         expect(grid.contains(object.cells.center()),
@@ -368,6 +481,8 @@ int main(int argc, char** argv) {
                 session->openEditor(QStringLiteral("levels"), reference("separate_arena_document").toString());
             auto* map = qobject_cast<sdk::TileMapModel*>(model.get());
             expect(map && drawn(map->render()), QStringLiteral("stage 16's arena draws nothing"));
+            expect(map->inspect().library.items.isEmpty() && map->objects().isEmpty() && map->tools().size() == 1,
+                   QStringLiteral("a separate arena offers placement editing"));
         }
         expect(session->stageArenas(reference("inline_arena_stage").toInt()).isEmpty() &&
                    session->stageParts(reference("inline_arena_stage").toInt()).size() ==

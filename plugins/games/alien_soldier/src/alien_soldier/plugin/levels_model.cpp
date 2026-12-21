@@ -39,7 +39,33 @@ QPair<int, int> placementOf(const QString& id) {
     if (!id.startsWith(QLatin1Char('p'))) return {-1, -1};
     const QStringList parts = id.mid(1).split(QLatin1Char('.'));
     if (parts.size() != 2) return {-1, -1};
-    return {parts.at(0).toInt(), parts.at(1).toInt()};
+    bool a = false, b = false;
+    const int stage = parts.at(0).toInt(&a), index = parts.at(1).toInt(&b);
+    if (!a || !b || stage < 0 || index < 0) return {-1, -1};
+    return {stage, index};
+}
+
+QString placementId(int stage, int index) { return QStringLiteral("p%1.%2").arg(stage).arg(index); }
+
+// The camera reads forward. Leave the existing order (including intentional
+// reversals) intact and put a new entry after peers at the same X.
+int insertByX(QJsonArray& items, const QJsonObject& item) {
+    const int x = item.value(QStringLiteral("x")).toInt();
+    int index = 0;
+    while (index < items.size() && items.at(index).toObject().value(QStringLiteral("x")).toInt() <= x) ++index;
+    items.insert(index, item);
+    return index;
+}
+
+bool validPlacement(const QJsonObject& levels, const QJsonObject& item) {
+    const int type = item.value(QStringLiteral("type")).toInt();
+    const int first = item.value(QStringLiteral("slot_first")).toInt();
+    const int limit = item.value(QStringLiteral("slot_limit")).toInt();
+    const int x = item.value(QStringLiteral("x")).toInt(), y = item.value(QStringLiteral("y")).toInt();
+    return x >= 0 && x < 0x7FFF && y >= 0 && y <= 0xFFFF && (type & 3) != 3 &&
+           levels.value(QStringLiteral("handlers")).toObject().contains(hex(type & ~3, 1)) && first >= 0xC620 &&
+           first < 0xDD00 && first <= limit && limit <= 0xDD00 && (first - 0xC620) % 0x60 == 0 &&
+           (limit - first) % 0x60 == 0;
 }
 
 // The name of an object type: the game's (config/names.json, objects) or
@@ -56,8 +82,15 @@ LevelsModel::LevelsModel(AlienSoldierSession* session, int set, int stage, int a
     : TileMapModel(session), session_(session), set_(set), stage_(stage), arena_(arena) {
     connect(session_, &AlienSoldierSession::documentChanged, this, [this](Doc doc) {
         if (doc == Doc::Levels || doc == Doc::Maps || doc == Doc::Tiles || doc == Doc::Compressed ||
-            doc == Doc::Palettes || doc == Doc::Mappings || doc == Doc::Objects) {
-            if (doc != Doc::Levels) spriteVram_.clear();
+            doc == Doc::Palettes || doc == Doc::Mappings || doc == Doc::Objects || doc == Doc::Screens) {
+            if (doc != Doc::Levels || libraryGeneration_ != session_->sceneGeneration()) {
+                spriteVram_.clear();
+                templates_.clear();
+                library_ = {};
+            }
+            // Indices can refer to a different object after undo or a revert.
+            const auto [stage, index] = placementOf(selected_);
+            if (stage >= 0 && placement(stage, index) != selectedPlacement_) selectObject({});
             emit contentChanged();
         }
     });
@@ -114,36 +147,81 @@ QJsonObject LevelsModel::record(int stage) const {
 
 QString LevelsModel::spawnList(int stage) const { return record(stage).value(QStringLiteral("spawn_list")).toString(); }
 
+bool LevelsModel::acceptsObjects(int stage) const {
+    return stage >= 0 && arena_ < 0 && stages().contains(stage) && !session_->stageParts(stage).isEmpty() &&
+           indexOfLabel(session_->doc(Doc::Levels).value(QStringLiteral("spawn_lists")).toArray(), spawnList(stage)) >=
+               0;
+}
+
+bool LevelsModel::hasObjectLayer() const {
+    if (layer_ != kObjects || arena_ >= 0) return false;
+    for (int stage : stages())
+        if (acceptsObjects(stage)) return true;
+    return false;
+}
+
+QJsonArray LevelsModel::entries(int stage) const {
+    const QJsonObject owner = record(stage);
+    if (owner.contains(QStringLiteral("placements"))) return owner.value(QStringLiteral("placements")).toArray();
+    const QJsonArray lists = session_->doc(Doc::Levels).value(QStringLiteral("spawn_lists")).toArray();
+    const int at = indexOfLabel(lists, owner.value(QStringLiteral("spawn_list")).toString());
+    return at < 0 ? QJsonArray() : lists.at(at).toObject().value(QStringLiteral("placements")).toArray();
+}
+
+void LevelsModel::setEntries(QJsonObject& levels, int stage, const QJsonArray& items) const {
+    // Several stages point at the same terminator. Only the edited record
+    // receives a private list, and deleting its last entry restores sharing.
+    const QString list = spawnList(stage);
+    const QJsonArray records = levels.value(QStringLiteral("records")).toArray();
+    int uses = 0;
+    for (const auto& value : records)
+        if (value.toObject().value(QStringLiteral("spawn_list")).toString() == list) ++uses;
+    const auto lists = levels.value(QStringLiteral("spawn_lists")).toArray();
+    const int base = indexOfLabel(lists, list);
+    const bool separate =
+        uses > 1 && base >= 0 && lists.at(base).toObject().value(QStringLiteral("placements")).toArray().isEmpty();
+    const QString key = separate ? QStringLiteral("records") : QStringLiteral("spawn_lists");
+    QJsonArray array = levels.value(key).toArray();
+    const int at = indexOfLabel(array, separate ? record(stage).value(QStringLiteral("label")).toString() : list);
+    if (at < 0) throw std::runtime_error("Missing placement list");
+    QJsonObject owner = array.at(at).toObject();
+    if (separate && items.isEmpty()) owner.remove(QStringLiteral("placements"));
+    else owner.insert(QStringLiteral("placements"), items);
+    array.replace(at, owner);
+    levels.insert(key, array);
+}
+
 QVector<QPair<int, int>> LevelsModel::placements() const {
     QVector<QPair<int, int>> result;
     if (arena_ >= 0) return result;
-    const QJsonArray lists = session_->doc(Doc::Levels).value(QStringLiteral("spawn_lists")).toArray();
     QSet<QString> seen;
     for (int stage : stages()) {
-        const QString list = spawnList(stage);
-        // Stages may share a list (the empty one, say); it shows once.
-        if (seen.contains(list)) continue;
-        seen.insert(list);
-        const int found = indexOfLabel(lists, list);
-        if (found < 0) continue;
-        const int count = lists.at(found).toObject().value(QStringLiteral("placements")).toArray().size();
+        const QJsonObject owner = record(stage);
+        const QString label = owner
+                                  .value(owner.contains(QStringLiteral("placements")) ? QStringLiteral("label")
+                                                                                      : QStringLiteral("spawn_list"))
+                                  .toString();
+        if (seen.contains(label)) continue;
+        seen.insert(label);
+        const int count = entries(stage).size();
         for (int index = 0; index < count; ++index) result.append({stage, index});
     }
     return result;
 }
 
 QJsonObject LevelsModel::placement(int stage, int index) const {
-    const QJsonArray lists = session_->doc(Doc::Levels).value(QStringLiteral("spawn_lists")).toArray();
-    const QJsonObject list = lists.at(indexOfLabel(lists, spawnList(stage))).toObject();
-    return list.value(QStringLiteral("placements")).toArray().at(index).toObject();
+    const QJsonArray items = entries(stage);
+    return index < 0 || index >= items.size() ? QJsonObject() : items.at(index).toObject();
 }
 
 LevelsModel::Sprite LevelsModel::spriteOf(int stage, int index) const {
+    return spriteFor(spawnList(stage), index, placement(stage, index));
+}
+
+LevelsModel::Sprite LevelsModel::spriteFor(const QString& list, int index, const QJsonObject& item) const {
     // The record of the same list and index while its type and parameter
     // still match; after edits, one of the list with the same type and
     // parameter, then with the same type, then any list's.
-    const QString list = spawnList(stage);
-    const QJsonObject item = placement(stage, index);
     const int type = item.value(QStringLiteral("type")).toInt() & ~3;
     const int parameter = item.value(QStringLiteral("parameter")).toInt();
     const QJsonArray spawns = session_->doc(Doc::Objects).value(QStringLiteral("spawns")).toArray();
@@ -193,8 +271,9 @@ QPoint LevelsModel::objectPosition(int stage, int index) const {
             session_->stageStart(stage).y() + item.value(QStringLiteral("y")).toInt() - kSpriteOrigin};
 }
 
-QRect LevelsModel::objectRect(int stage, int index) const {
-    const Sprite sprite = spriteOf(stage, index);
+QRect LevelsModel::objectRect(int stage, int index) const { return spriteBounds(spriteOf(stage, index)); }
+
+QRect LevelsModel::spriteBounds(const Sprite& sprite) const {
     QRect covered;
     for (const QJsonValue& value : spritePieces(sprite))
         covered = covered.united(pieceRect(value.toObject(), sprite.attribute));
@@ -250,6 +329,29 @@ QImage LevelsModel::planes(const QRect& shown) const {
     return planes_;
 }
 
+SpriteContext LevelsModel::drawingContext(int stage, int x, const Sprite& sprite) const {
+    const Scene& whole = session_->stage(stage);
+    const Scene& scene = whole.at(x);
+    const QString key = QStringLiteral("%1/%2/%3").arg(stage).arg(&scene == &whole ? 0 : 1).arg(sprite.block);
+    auto cached = spriteVram_.find(key);
+    if (cached == spriteVram_.end()) {
+        QByteArray vram = scene.vram;
+        const SpriteContext recorded = spriteContext(session_->docs(), sprite.block);
+        if (recorded.known) {
+            for (int at = 0; at + 32 <= vram.size() && at + 32 <= recorded.vram.size(); at += 32) {
+                if (vram.mid(at, 32).count('\0') == 32) vram.replace(at, 32, recorded.vram.mid(at, 32));
+            }
+        }
+        cached = spriteVram_.insert(key, vram);
+    }
+    SpriteContext context;
+    context.known = true;
+    context.attribute = sprite.attribute;
+    context.vram = cached.value();
+    context.cram = scene.cram;
+    return context;
+}
+
 void LevelsModel::drawSprites(QImage& image, const QRect& shown) const {
     // Low-priority sprites go behind high-priority tiles, as the VDP draws
     // them: they are drawn on a layer of their own, cut by the planes' mask.
@@ -262,27 +364,9 @@ void LevelsModel::drawSprites(QImage& image, const QRect& shown) const {
         if (pieces.isEmpty()) continue;
         // Past a later load, the object draws with the tiles it brought.
         const QPoint position = objectPosition(stage, index);
-        const Scene& whole = session_->stage(stage);
-        const Scene& scene = whole.at(position.x());
-        const QString key = QStringLiteral("%1/%2/%3").arg(stage).arg(&scene == &whole ? 0 : 1).arg(sprite.block);
-        auto cached = spriteVram_.find(key);
-        if (cached == spriteVram_.end()) {
-            QByteArray vram = scene.vram;
-            const SpriteContext recorded = spriteContext(session_->docs(), sprite.block);
-            if (recorded.known) {
-                for (int at = 0; at + 32 <= vram.size() && at + 32 <= recorded.vram.size(); at += 32) {
-                    if (vram.mid(at, 32).count('\0') == 32) vram.replace(at, 32, recorded.vram.mid(at, 32));
-                }
-            }
-            cached = spriteVram_.insert(key, vram);
-        }
-        SpriteContext context;
-        context.known = true;
-        context.attribute = sprite.attribute;
-        context.vram = cached.value();
-        context.cram = scene.cram;
+        const SpriteContext context = drawingContext(stage, position.x(), sprite);
         drawMapping(sprite.attribute & 0x8000 ? top : low, position - shown.topLeft(), pieces, session_->docs(),
-                    context, scene.cram, 0);
+                    context, context.cram, 0);
     }
     if (planesHigh_.size() == low.size()) {
         QPainter painter(&low);
@@ -309,6 +393,7 @@ void LevelsModel::setCurrentLayer(const QString& id) {
     if (id == layer_) return;
     layer_ = id;
     selected_.clear();
+    selectedPlacement_ = {};
     emit toolsChanged();
     emit selectionChanged();
 }
@@ -319,7 +404,10 @@ QVector<sdk::Tool> LevelsModel::tools() const {
         return {{QStringLiteral("paint"), tr("Paint chunks"), QStringLiteral("pencil")},
                 {QStringLiteral("pick"), tr("Pick a chunk"), QStringLiteral("pick")}};
     }
-    return {{QStringLiteral("select"), tr("Select and move"), QStringLiteral("select")}};
+    if (!hasObjectLayer()) return {{QStringLiteral("select"), tr("Select"), QStringLiteral("select")}};
+    return {{QStringLiteral("select"), tr("Select and move"), QStringLiteral("select")},
+            {QStringLiteral("place"), tr("Place the library object"), QStringLiteral("place")},
+            {QStringLiteral("remove"), tr("Remove objects"), QStringLiteral("erase")}};
 }
 
 QImage LevelsModel::render() const {
@@ -414,7 +502,7 @@ QVector<sdk::MapObject> LevelsModel::objects() const {
         const int right = int(std::ceil((rect.right() + 1) / 8.0));
         const int bottom = int(std::ceil((rect.bottom() + 1) / 8.0));
         sdk::MapObject object;
-        object.id = QStringLiteral("p%1.%2").arg(stage).arg(index);
+        object.id = placementId(stage, index);
         object.label = typeName(session_->doc(Doc::Levels), item.value(QStringLiteral("type")).toInt());
         object.cells = QRect(left, top, std::max(1, right - left), std::max(1, bottom - top));
         result.append(object);
@@ -423,44 +511,183 @@ QVector<sdk::MapObject> LevelsModel::objects() const {
 }
 
 void LevelsModel::selectObject(const QString& id) {
-    if (id == selected_) return;
-    selected_ = id;
+    const auto [stage, index] = placementOf(id);
+    const QJsonObject item = layer_ == kObjects && acceptsObjects(stage) ? placement(stage, index) : QJsonObject();
+    const QString next = item.isEmpty() ? QString() : placementId(stage, index);
+    if (next == selected_ && item == selectedPlacement_) return;
+    const bool toolbar = next.isEmpty() != selected_.isEmpty();
+    selected_ = next;
+    selectedPlacement_ = item;
+    if (toolbar) emit toolsChanged();
     emit selectionChanged();
 }
 
 void LevelsModel::beginDrag(const QString& id) {
     selectObject(id);
+    dragStartX_ = selectedPlacement_.value(QStringLiteral("x")).toInt();
     strokeBefore_ = session_->doc(Doc::Levels);
     strokeRevision_ = session_->revision(Doc::Levels);
 }
 
 bool LevelsModel::dragObject(const QString& id, QPoint topLeftCell) {
+    if (id.isEmpty() || id != selected_ || strokeBefore_.isEmpty()) return false;
     const auto [stage, index] = placementOf(id);
-    if (stage < 0) return false;
-    const QString list = spawnList(stage);
-    QJsonObject& levels = session_->live(Doc::Levels);
-    QJsonArray lists = levels.value(QStringLiteral("spawn_lists")).toArray();
-    const int at = indexOfLabel(lists, list);
-    if (at < 0) return false;
-    // The cells' corner is the sprite's, rounded down to a cell.
+    QJsonArray items = entries(stage);
     const QRect rect = objectRect(stage, index);
     const QPoint position =
         world(topLeftCell) - QPoint(int(std::floor(rect.left() / 8.0)) * 8, int(std::floor(rect.top() / 8.0)) * 8);
-    QJsonObject spawn = lists.at(at).toObject();
-    QJsonArray items = spawn.value(QStringLiteral("placements")).toArray();
-    QJsonObject item = items.at(index).toObject();
-    item.insert(QStringLiteral("x"), std::clamp(position.x(), 0, 0xFFFF));
-    item.insert(QStringLiteral("y"),
-                std::clamp(position.y() - session_->stageStart(stage).y() + kSpriteOrigin, 0, 0xFFFF));
-    items.replace(index, item);
-    spawn.insert(QStringLiteral("placements"), items);
-    lists.replace(at, spawn);
-    levels.insert(QStringLiteral("spawn_lists"), lists);
+    selectedPlacement_.insert(QStringLiteral("x"), std::clamp(position.x(), 0, 0x7FFE));
+    selectedPlacement_.insert(QStringLiteral("y"),
+                              std::clamp(position.y() - session_->stageStart(stage).y() + kSpriteOrigin, 0, 0xFFFF));
+    items.replace(index, selectedPlacement_);
+    setEntries(session_->live(Doc::Levels), stage, items);
     session_->touch(Doc::Levels);
     return true;
 }
 
-void LevelsModel::endDrag() { session_->commit(Doc::Levels, strokeBefore_, strokeRevision_, tr("Move object")); }
+void LevelsModel::endDrag() {
+    if (strokeBefore_.isEmpty()) return;
+    // Keep the index stable under the pointer until the gesture is complete.
+    const auto [stage, index] = placementOf(selected_);
+    if (stage >= 0 && selectedPlacement_.value(QStringLiteral("x")).toInt() != dragStartX_) {
+        QJsonArray items = entries(stage);
+        items.removeAt(index);
+        const int to = insertByX(items, selectedPlacement_);
+        setEntries(session_->live(Doc::Levels), stage, items);
+        selectObject(placementId(stage, to));
+    }
+    session_->commit(Doc::Levels, strokeBefore_, strokeRevision_, tr("Move object"));
+    strokeBefore_ = {};
+}
+
+bool LevelsModel::insertObject(int stage, QJsonObject item, const QString& text, QString* error) {
+    if (layer_ != kObjects || !acceptsObjects(stage) || !validPlacement(session_->doc(Doc::Levels), item)) {
+        if (error) *error = tr("Invalid object position, type or slot range.");
+        return false;
+    }
+    QJsonArray items = entries(stage);
+    const int index = insertByX(items, item);
+    if (!session_->edit(Doc::Levels, text, [&](QJsonObject& levels) { setEntries(levels, stage, items); }, error))
+        return false;
+    selectObject(placementId(stage, index));
+    return true;
+}
+
+bool LevelsModel::removeObject(const QString& id, QString* error) {
+    const auto placed = placementOf(id);
+    if (layer_ != kObjects || !acceptsObjects(placed.first)) return false;
+    QJsonArray items = entries(placed.first);
+    if (placed.second < 0 || placed.second >= items.size()) return false;
+    items.removeAt(placed.second);
+    if (!session_->edit(
+            Doc::Levels, tr("Remove object"), [&](QJsonObject& levels) { setEntries(levels, placed.first, items); },
+            error))
+        return false;
+    selectObject({});
+    return true;
+}
+
+QVector<sdk::EditorAction> LevelsModel::actions() const {
+    if (selected_.isEmpty() || layer_ != kObjects) return {};
+    sdk::EditorAction action;
+    action.id = QStringLiteral("duplicate");
+    action.label = tr("Duplicate");
+    action.shortcut = QStringLiteral("Ctrl+D");
+    action.tooltip = action.label + QStringLiteral(" (") + action.shortcut + QLatin1Char(')');
+    return {action};
+}
+
+void LevelsModel::triggerAction(const QString& id) {
+    if (id != QLatin1String("duplicate") || selected_.isEmpty()) return;
+    const int stage = placementOf(selected_).first;
+    QJsonObject item = selectedPlacement_;
+    const int x = item.value(QStringLiteral("x")).toInt();
+    const QRect bounds = session_->stageArea(stage);
+    const int dx = x + 8 <= std::min(bounds.right(), 0x7FFE) ? 8 : -8;
+    item.insert(QStringLiteral("x"), std::max(0, x + dx));
+    insertObject(stage, item, tr("Duplicate"), nullptr);
+}
+
+void LevelsModel::prepareLibrary() const {
+    if (!templates_.isEmpty() || !hasObjectLayer()) return;
+    libraryGeneration_ = session_->sceneGeneration();
+    library_.filterPlaceholder = tr("Search objects");
+    library_.hint = tr("Other stages may use different art and palettes.");
+    // Keep templates even after the last instance has been removed. Prefer
+    // the local art when several stages use the same placement settings.
+    const QJsonObject& original = session_->docs().tracked(Doc::Levels).original;
+    const QJsonArray lists = original.value(QStringLiteral("spawn_lists")).toArray();
+    const QVector<int> local = stages();
+    QVector<int> order = local;
+    for (int stage = 0; stage < session_->stageCount(); ++stage)
+        if (!local.contains(stage)) order.append(stage);
+    for (int stage : order) {
+        const QString list = spawnList(stage);
+        const int at = indexOfLabel(lists, list);
+        if (at < 0) continue;
+        const QJsonArray items = lists.at(at).toObject().value(QStringLiteral("placements")).toArray();
+        for (int index = 0; index < items.size(); ++index) {
+            const QJsonObject item = items.at(index).toObject();
+            const int type = item.value(QStringLiteral("type")).toInt();
+            const QString variant = QStringLiteral("%1/%2/%3-%4")
+                                        .arg(hex(type, 2), hex(item.value(QStringLiteral("parameter")).toInt(), 4),
+                                             hex(item.value(QStringLiteral("slot_first")).toInt(), 4),
+                                             hex(item.value(QStringLiteral("slot_limit")).toInt(), 4));
+            if (templates_.contains(variant)) continue;
+            sdk::LibraryItem card;
+            card.id = variant;
+            card.group = local.contains(stage) ? tr("Current stage") : tr("Other stages");
+            card.label = typeName(original, type);
+            const QString name = (type & 2)   ? tr("%1 · easy only").arg(card.label)
+                                 : (type & 1) ? tr("%1 · hard only").arg(card.label)
+                                              : card.label;
+            card.hint = QStringLiteral("%1\n%2\n%3").arg(name, session_->stageLabel(stage), variant);
+            const Sprite sprite = spriteFor(list, index, item);
+            const QJsonArray pieces = spritePieces(sprite);
+            const QRect rect = spriteBounds(sprite);
+            if (!pieces.isEmpty() && rect.width() <= 512 && rect.height() <= 512) {
+                const SpriteContext context = drawingContext(stage, item.value(QStringLiteral("x")).toInt(), sprite);
+                card.icon = QImage(rect.size(), QImage::Format_ARGB32);
+                card.icon.fill(Qt::transparent);
+                drawMapping(card.icon, -rect.topLeft(), pieces, session_->docs(), context, context.cram, 0);
+            }
+            card.cells = QSize((rect.width() + 7) / 8, (rect.height() + 7) / 8);
+            templates_.insert(variant, ObjectTemplate{item, rect.topLeft()});
+            library_.items.append(card);
+        }
+    }
+}
+
+bool LevelsModel::placeTemplate(const QString& id, QPoint cell, QString* error) {
+    prepareLibrary();
+    if (!templates_.contains(id)) {
+        if (error) *error = tr("Pick an object from the library.");
+        return false;
+    }
+    const auto entry = templates_.value(id);
+    const QPoint position = world(cell) - entry.offset;
+    int target = -1;
+    if (QRect(QPoint(), gridSize()).contains(cell)) {
+        for (int stage : stages()) {
+            const auto parts = session_->stageParts(stage);
+            if (!std::any_of(parts.begin(), parts.end(), [&](const QRect& part) { return part.contains(position); }))
+                continue;
+            if (target >= 0) {
+                if (error) *error = tr("Stages overlap here. Open a single stage to place the object.");
+                return false;
+            }
+            target = stage;
+        }
+    }
+    if (!acceptsObjects(target)) {
+        if (error) *error = tr("No object list here.");
+        return false;
+    }
+    QJsonObject item = entry.placement;
+    item.insert(QStringLiteral("x"), position.x());
+    item.insert(QStringLiteral("y"), position.y() - session_->stageStart(target).y() + kSpriteOrigin);
+    return insertObject(target, item, tr("Place object"), error);
+}
 
 // ---------------------------------------------------------------- chunks
 
@@ -497,9 +724,19 @@ sdk::Library LevelsModel::sheet() const {
     return library;
 }
 
-void LevelsModel::setCurrentLibraryItem(const QString& id) { setCurrentBrush(id.toInt()); }
+void LevelsModel::setCurrentLibraryItem(const QString& id) {
+    if (layer_ == kChunks) {
+        setCurrentBrush(id.toInt());
+        return;
+    }
+    prepareLibrary();
+    if (!templates_.contains(id)) return;
+    picked_ = id;
+    emit selectionChanged();
+}
 
 bool LevelsModel::placeObject(const QString& libraryItem, QPoint cell, QString* error) {
+    if (layer_ == kObjects) return placeTemplate(libraryItem, cell, error);
     bool number = false;
     const int chunk = libraryItem.toInt(&number);
     if (layer_ != kChunks || !number) return TileMapModel::placeObject(libraryItem, cell, error);
@@ -514,7 +751,7 @@ bool LevelsModel::placeObject(const QString& libraryItem, QPoint cell, QString* 
     return painted;
 }
 
-QString LevelsModel::currentLibraryItem() const { return QString::number(brush_); }
+QString LevelsModel::currentLibraryItem() const { return layer_ == kChunks ? QString::number(brush_) : picked_; }
 
 int LevelsModel::coarseValueIndex(QPoint cell, QString* payload) const {
     const Scene& scene = session_->stage(sceneStage());
@@ -571,6 +808,10 @@ void LevelsModel::endStroke() { session_->commit(Doc::Maps, strokeBefore_, strok
 
 sdk::Inspection LevelsModel::inspect() const {
     sdk::Inspection inspection;
+    if (hasObjectLayer()) {
+        prepareLibrary();
+        inspection.library = library_;
+    }
     const QJsonObject levels = session_->doc(Doc::Levels);
     const auto [placedStage, index] = placementOf(selected_);
     if (placedStage >= 0 && layer_ == kObjects) {
@@ -590,7 +831,7 @@ sdk::Inspection LevelsModel::inspect() const {
             field.type = sdk::Field::Type::Integer;
             field.value = item.value(key).toInt();
             field.minimum = 0;
-            field.maximum = 0xFFFF;
+            field.maximum = key == QLatin1String("x") ? 0x7FFE : 0xFFFF;
             field.monospace = true;
             if (key == QLatin1String("type")) {
                 const QString name = typeName(levels, type);
@@ -603,7 +844,7 @@ sdk::Inspection LevelsModel::inspect() const {
         inspection.note =
             tr("The type picks the object's handler (a multiple of 4); bit 1 keeps it to the easy game, "
                "bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears "
-               "when the camera comes within a screen of it. The number of objects is the stage's own.");
+               "when the camera comes within a screen of it.");
         return inspection;
     }
     if (stage_ < 0) {
@@ -659,22 +900,25 @@ bool LevelsModel::setField(const QString& key, const QVariant& value, QString* e
     const QPair<int, int> placed = placementOf(selected_);
     const int index = placed.second;
     if (placed.first >= 0 && kPlacementFields.contains(key)) {
-        const QString list = spawnList(placed.first);
-        return session_->edit(
-            Doc::Levels, tr("Change object"),
-            [&](QJsonObject& levels) {
-                QJsonArray lists = levels.value(QStringLiteral("spawn_lists")).toArray();
-                const int at = indexOfLabel(lists, list);
-                QJsonObject spawn = lists.at(at).toObject();
-                QJsonArray items = spawn.value(QStringLiteral("placements")).toArray();
-                QJsonObject item = items.at(index).toObject();
-                item.insert(key, number);
-                items.replace(index, item);
-                spawn.insert(QStringLiteral("placements"), items);
-                lists.replace(at, spawn);
-                levels.insert(QStringLiteral("spawn_lists"), lists);
-            },
-            error);
+        QJsonArray items = entries(placed.first);
+        QJsonObject item = items.at(index).toObject();
+        if (item.value(key).toInt() == number) return true;
+        item.insert(key, number);
+        if (!validPlacement(session_->doc(Doc::Levels), item)) {
+            if (error) *error = tr("Invalid object position, type or slot range.");
+            return false;
+        }
+        int to = index;
+        if (key == QLatin1String("x")) {
+            items.removeAt(index);
+            to = insertByX(items, item);
+        } else items.replace(index, item);
+        if (!session_->edit(
+                Doc::Levels, tr("Change object"), [&](QJsonObject& levels) { setEntries(levels, placed.first, items); },
+                error))
+            return false;
+        selectObject(placementId(placed.first, to));
+        return true;
     }
     if (stage_ < 0 || !kRecordFields.contains(key)) return false;
     const QString label = record(stage_).value(QStringLiteral("label")).toString();

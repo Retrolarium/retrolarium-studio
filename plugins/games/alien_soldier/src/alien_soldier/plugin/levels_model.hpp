@@ -11,6 +11,7 @@
 namespace rl::alien_soldier {
 
 class AlienSoldierSession;
+struct SpriteContext;
 
 // A level (a block set) or one stage of it: the part of the coarse map the
 // stage's camera covers (the kit works it out), both planes as the game
@@ -61,7 +62,7 @@ public:
     void beginStroke() override;
     bool paintCell(QPoint cell, int value) override;
     void endStroke() override;
-    // A chunk dragged from the sheet paints the coarse cell it lands on.
+    // A chunk paints its coarse cell. An object starts from a library template.
     bool placeObject(const QString& libraryItem, QPoint cell, QString* error) override;
 
     QVector<sdk::MapObject> objects() const override;
@@ -70,6 +71,9 @@ public:
     void beginDrag(const QString& id) override;
     bool dragObject(const QString& id, QPoint topLeftCell) override;
     void endDrag() override;
+    bool removeObject(const QString& id, QString* error) override;
+    QVector<sdk::EditorAction> actions() const override;
+    void triggerAction(const QString& id) override;
 
 private:
     // Revert uses the same scene coordinates and storage as painting.
@@ -82,6 +86,13 @@ private:
     QPoint world(QPoint cell) const;
     QJsonObject record(int stage) const;
     QString spawnList(int stage) const;
+    bool acceptsObjects(int stage) const;
+    bool hasObjectLayer() const;
+    QJsonArray entries(int stage) const;
+    void setEntries(QJsonObject& levels, int stage, const QJsonArray& items) const;
+    bool insertObject(int stage, QJsonObject item, const QString& text, QString* error);
+    bool placeTemplate(const QString& id, QPoint cell, QString* error);
+    void prepareLibrary() const;
     // The placed objects shown, as (stage, index in its spawn list).
     QVector<QPair<int, int>> placements() const;
     QJsonObject placement(int stage, int index) const;
@@ -93,6 +104,9 @@ private:
         int attribute = 0;
     };
     Sprite spriteOf(int stage, int index) const;
+    Sprite spriteFor(const QString& list, int index, const QJsonObject& item) const;
+    SpriteContext drawingContext(int stage, int x, const Sprite& sprite) const;
+    QRect spriteBounds(const Sprite& sprite) const;
     QJsonArray spritePieces(const Sprite& sprite) const;
     // The rectangle a placement covers around its position: its sprite's
     // pieces, or a 16-pixel marker.
@@ -114,6 +128,16 @@ private:
     int arena_;
     QString layer_ = QStringLiteral("objects");
     QString selected_;
+    QJsonObject selectedPlacement_;
+    int dragStartX_ = 0;
+    struct ObjectTemplate {
+        QJsonObject placement;
+        QPoint offset;
+    };
+    mutable quint64 libraryGeneration_ = 0;
+    mutable sdk::Library library_;
+    mutable QHash<QString, ObjectTemplate> templates_;
+    QString picked_;
     int brush_ = 0;
     bool planeA_ = true;
     bool planeB_ = true;
