@@ -2006,6 +2006,7 @@ void MainWindow::updateToolbarRow() {
             auto* button = new ui::PrimaryButton(action.label, action.icon, content);
             button->setDanger(action.danger);
             button->setToolTip(action.tooltip);
+            if (!action.shortcut.isEmpty()) button->setShortcut(QKeySequence::fromString(action.shortcut));
             connect(button, &QAbstractButton::clicked, this, [this, action] {
                 if (!action.confirmHeading.isEmpty() &&
                     !frame::MessageDialog::confirm(

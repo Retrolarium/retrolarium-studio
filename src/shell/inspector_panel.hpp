@@ -43,6 +43,8 @@ private:
     // frame of an animation, with the same inspection, keeps them as they
     // are instead of rebuilding them (which made the panel blink).
     QByteArray shown_;
+    QString libraryFilter_;
+    QString shownItem_;
     bool forceRebuild_ = false;
 };
 

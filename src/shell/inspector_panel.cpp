@@ -18,6 +18,7 @@
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QIntValidator>
+#include <QLineEdit>
 #include <QMimeData>
 #include <QMouseEvent>
 #include <QPainter>
@@ -108,6 +109,10 @@ public:
         setCursor(Qt::OpenHandCursor);
         setAttribute(Qt::WA_Hover);
         setToolTip(item.hint.isEmpty() ? item.label : item.hint);
+    }
+
+    bool matches(const QString& text) const {
+        return item_.label.contains(text, Qt::CaseInsensitive) || item_.hint.contains(text, Qt::CaseInsensitive);
     }
 
     std::function<void(const QString&)> onPick;
@@ -203,6 +208,7 @@ void InspectorPanel::setModel(sdk::EditorModel* model) {
         disconnect(model_, nullptr, this, nullptr);
     }
     model_ = model;
+    libraryFilter_.clear();
     shown_.clear();
     if (model_) {
         connect(model_, &sdk::EditorModel::contentChanged, this, &InspectorPanel::scheduleRebuild);
@@ -307,6 +313,7 @@ QByteArray signature(const sdk::Inspection& inspection, bool readOnly) {
     }
     text(inspection.note);
     text(inspection.library.hint);
+    text(inspection.library.filterPlaceholder);
     text(QStringLiteral("%1 %2 %3x%4")
              .arg(inspection.library.grid)
              .arg(inspection.library.columns)
@@ -316,6 +323,7 @@ QByteArray signature(const sdk::Inspection& inspection, bool readOnly) {
         text(item.id);
         text(item.label);
         text(item.hint);
+        text(item.group);
         image(item.icon);
         text(QStringLiteral("%1x%2").arg(item.cells.width()).arg(item.cells.height()));
     }
@@ -336,7 +344,9 @@ void InspectorPanel::rebuild() {
     }
     const sdk::Inspection inspection = model_->inspect();
     const QByteArray digest = signature(inspection, model_->isReadOnly());
-    if (!forceRebuild_ && digest == shown_) return;
+    const QString picked = inspection.library.items.isEmpty() ? QString() : model_->currentLibraryItem();
+    if (!forceRebuild_ && digest == shown_ && picked == shownItem_) return;
+    shownItem_ = picked;
     forceRebuild_ = false;
     shown_ = digest;
     beginContent();
@@ -450,25 +460,54 @@ void InspectorPanel::rebuild() {
             };
             lib->addWidget(sheet);
         }
-        auto* items = new QGridLayout;
-        items->setSpacing(6);
-        const QString current = model_->currentLibraryItem();
-        int index = 0;
-        for (const sdk::LibraryItem& item :
-             inspection.library.grid ? QVector<sdk::LibraryItem>{} : inspection.library.items) {
-            auto* tile = new LibraryTile(item, item.id == current, libBox);
-            QPointer<sdk::EditorModel> model = model_;
-            tile->onPick = [model](const QString& id) {
-                if (model) {
-                    model->setCurrentLibraryItem(id);
+        if (!inspection.library.grid) {
+            QLineEdit* filter = nullptr;
+            if (!inspection.library.filterPlaceholder.isEmpty()) {
+                filter = new QLineEdit(libBox);
+                filter->setObjectName(QStringLiteral("library.filter"));
+                filter->setPlaceholderText(inspection.library.filterPlaceholder);
+                filter->setClearButtonEnabled(true);
+                filter->setText(libraryFilter_);
+                lib->addWidget(filter);
+                connect(filter, &QLineEdit::textChanged, this, [this](const QString& text) { libraryFilter_ = text; });
+            }
+            const auto& entries = inspection.library.items;
+            for (int first = 0; first < entries.size();) {
+                const QString group = entries.at(first).group;
+                auto* heading = group.isEmpty() ? nullptr : new ui::Label(group, ui::Label::Role::Caps, libBox);
+                if (heading) lib->addWidget(heading);
+                auto* items = new QGridLayout;
+                items->setSpacing(6);
+                items->setColumnStretch(0, 1);
+                items->setColumnStretch(1, 1);
+                lib->addLayout(items);
+                QVector<LibraryTile*> cards;
+                while (first < entries.size() && entries.at(first).group == group) {
+                    const auto& item = entries.at(first++);
+                    auto* tile = new LibraryTile(item, item.id == picked, libBox);
+                    QPointer<sdk::EditorModel> model = model_;
+                    tile->onPick = [model](const QString& id) {
+                        if (model) model->setCurrentLibraryItem(id);
+                    };
+                    cards.append(tile);
                 }
-            };
-            items->addWidget(tile, index / 2, index % 2);
-            ++index;
+                // Reflow matching cards without rebuilding the field that has focus.
+                const auto arrange = [items, cards, heading](const QString& text) {
+                    while (items->count()) delete items->takeAt(0);
+                    int index = 0;
+                    for (auto* tile : cards) {
+                        const bool show = tile->matches(text.trimmed());
+                        tile->setVisible(show);
+                        if (!show) continue;
+                        items->addWidget(tile, index / 2, index % 2);
+                        ++index;
+                    }
+                    if (heading) heading->setVisible(index > 0);
+                };
+                if (filter) connect(filter, &QLineEdit::textChanged, libBox, arrange);
+                arrange(filter ? filter->text() : QString());
+            }
         }
-        items->setColumnStretch(0, 1);
-        items->setColumnStretch(1, 1);
-        lib->addLayout(items);
         layout_->addWidget(libBox);
         layout_->addWidget(new ui::Divider(Qt::Horizontal, ui::Divider::Strength::Line, content_));
     }

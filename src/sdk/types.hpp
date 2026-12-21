@@ -93,6 +93,7 @@ struct LibraryItem {
     // Its footprint once placed, in map cells: the Add tool shows the icon
     // over that much of the map under the cursor. Empty: one cell.
     QSize cells;
+    QString group;  // optional heading for consecutive inspector cards
 };
 
 // Items to place or paint with. A model returns it from
@@ -107,6 +108,7 @@ struct Library {
     int columns = 16;
     QSize cell{1, 1};
     QVector<LibraryItem> items;
+    QString filterPlaceholder;  // set to enable filtering of inspector cards
 };
 
 struct EngineRow {
@@ -192,6 +194,7 @@ struct EditorAction {
     QString confirmHeading;
     QString confirmText;
     QString confirmAction;
+    QString shortcut;  // optional portable key sequence while this action is shown
 };
 
 }  // namespace rl::sdk
