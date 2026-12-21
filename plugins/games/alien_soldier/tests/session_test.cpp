@@ -454,12 +454,32 @@ int main(int argc, char** argv) {
                 expect(drawn(map->render()), QStringLiteral("%1 draws nothing").arg(id));
                 if (stage == 0) {
                     const auto library = map->inspect().library;
-                    expect(std::any_of(library.items.begin(), library.items.end(),
-                                       [](const sdk::LibraryItem& item) {
-                                           return !item.group.isEmpty() && !item.cells.isEmpty() &&
-                                                  hasPixels(item.icon);
-                                       }),
-                           QStringLiteral("no visible placement templates"));
+                    const auto sizes = reference("placement_preview_sizes").toObject();
+                    expect(library.items.size() == reference("placement_variants").toInt(),
+                           QStringLiteral("unexpected placement variant count"));
+                    const auto recipes =
+                        session->doc(Doc::Objects).value(QStringLiteral("placement_previews")).toObject();
+                    QHash<QString, int> counts;
+                    for (const auto& item : library.items) {
+                        const QString type = item.id.section(QLatin1Char('/'), 0, 0);
+                        if (!sizes.contains(type)) continue;
+                        const auto expected = sizes.value(type).toArray();
+                        expect(item.icon.size() == QSize(expected.at(1).toInt(), expected.at(2).toInt()) &&
+                                   hasPixels(item.icon) && !item.group.isEmpty() && item.cells == QSize(2, 2),
+                               QStringLiteral("missing or malformed placement preview %1").arg(item.id));
+                        const int base = type.mid(1).toInt(nullptr, 16) & ~3;
+                        const auto key = QStringLiteral("$%1").arg(base, 1, 16).toUpper();
+                        const auto recipe = recipes.value(key).toObject();
+                        const bool marker = recipe.contains(QStringLiteral("marker"));
+                        expect(!recipe.isEmpty() &&
+                                   (marker ? item.placementIcon.size() == QSize(16, 16) && hasPixels(item.placementIcon)
+                                           : item.placementIcon.isNull()),
+                               QStringLiteral("wrong placement cursor %1").arg(item.id));
+                        ++counts[type];
+                    }
+                    for (auto it = sizes.begin(); it != sizes.end(); ++it)
+                        expect(counts.value(it.key()) == it.value().toArray().at(0).toInt(),
+                               QStringLiteral("missing placement variants for %1").arg(it.key()));
                     const QRect grid(QPoint(0, 0), map->gridSize());
                     for (const sdk::MapObject& object : map->objects())
                         expect(grid.contains(object.cells.center()),

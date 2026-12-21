@@ -95,6 +95,8 @@ struct LibraryItem {
     QSize cells;
     QString group;   // optional heading for consecutive inspector cards
     QString detail;  // a second line for variants, on a full-width card
+    // Optional cursor image for a map handle smaller than the object shown on the card.
+    QImage placementIcon = {};
 };
 
 // Items to place or paint with. A model returns it from

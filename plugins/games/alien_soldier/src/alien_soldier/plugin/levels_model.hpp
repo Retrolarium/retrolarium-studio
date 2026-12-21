@@ -17,7 +17,7 @@ struct SpriteContext;
 // stage's camera covers (the kit works it out), both planes as the game
 // draws them at the stage's start (plane B lined up with plane A), and the
 // stage's placed objects, each in the art it drew when the game spawned it
-// (objects.json's spawns; a marker when none is recorded). A whole level
+// (objects.json spawns, direct sprites or controller markers). A whole level
 // shows every stage of the set
 // on the layout they share, the rest of the map dimmed. Objects move and
 // change in the inspector; the chunks layer paints the coarse map's chunk
@@ -93,6 +93,17 @@ private:
     bool insertObject(int stage, QJsonObject item, const QString& text, QString* error);
     bool placeTemplate(const QString& id, QPoint cell, QString* error);
     void prepareLibrary() const;
+    // The card can show what a controller creates. Its map handle stays
+    // small, at a fixed offset from the placement's actual coordinates.
+    struct PlacementPreview {
+        QImage icon;
+        QImage marker;
+        QRect bounds;
+        QJsonObject single;
+    };
+    PlacementPreview placementPreview(const QJsonObject& item) const;
+    QImage controllerIcon(const QJsonObject& recipe, int stage) const;
+
     // The placed objects shown, as (stage, index in its spawn list).
     QVector<QPair<int, int>> placements() const;
     QJsonObject placement(int stage, int index) const;
@@ -136,6 +147,7 @@ private:
     };
     mutable quint64 libraryGeneration_ = 0;
     mutable sdk::Library library_;
+    mutable QHash<int, PlacementPreview> previews_;
     mutable QHash<QString, ObjectTemplate> templates_;
     QString picked_;
     int brush_ = 0;

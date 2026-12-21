@@ -792,7 +792,7 @@ bool TileMapEditor::findLibraryItem(const QString& item, QImage* icon, QSize* ce
     for (const sdk::Library& library : {map_->sheet(), map_->inspect().library}) {
         for (const sdk::LibraryItem& entry : library.items) {
             if (entry.id == item) {
-                *icon = entry.icon;
+                *icon = entry.placementIcon.isNull() ? entry.icon : entry.placementIcon;
                 *cells = entry.cells;
                 return true;
             }

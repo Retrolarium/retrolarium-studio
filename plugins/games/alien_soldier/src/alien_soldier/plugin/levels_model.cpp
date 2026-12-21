@@ -70,6 +70,31 @@ bool validPlacement(const QJsonObject& levels, const QJsonObject& item) {
 
 // The name of an object type: the game's (config/names.json, objects) or
 // its handler's label.
+// A controller has no pixels at its spawn point. Keep the effect recognisable
+// at map scale and mark it as an editor handle, even against busy terrain.
+QImage controllerMarker(const QImage& icon) {
+    QImage marker(16, 16, QImage::Format_ARGB32);
+    marker.fill(Qt::transparent);
+    const QImage scaled = icon.scaled(marker.size(), Qt::KeepAspectRatio, Qt::FastTransformation);
+    QPainter painter(&marker);
+    painter.setOpacity(0.75);
+    painter.drawImage((16 - scaled.width()) / 2, (16 - scaled.height()) / 2, scaled);
+    painter.setOpacity(1);
+    painter.fillRect(0, 0, 7, 7, QColor(0, 0, 0, 190));
+    painter.setPen(QColor(160, 225, 255));
+    painter.drawLine(1, 3, 5, 3);
+    painter.drawLine(3, 1, 3, 5);
+    return marker;
+}
+
+void drawSingle(QImage& image, QPoint origin, const QJsonObject& piece, const Documents& docs, const Scene& scene) {
+    SpriteContext context;
+    context.known = true;
+    context.vram = scene.vram;
+    context.cram = scene.cram;
+    drawMapping(image, origin, QJsonArray{piece}, docs, context, context.cram, 0);
+}
+
 QString typeName(const QJsonObject& levels, int type) {
     const QString key = hex(type & ~3, 1);
     const QString handler = levels.value(QStringLiteral("handlers")).toObject().value(key).toString();
@@ -86,6 +111,7 @@ LevelsModel::LevelsModel(AlienSoldierSession* session, int set, int stage, int a
             if (doc != Doc::Levels || libraryGeneration_ != session_->sceneGeneration()) {
                 spriteVram_.clear();
                 templates_.clear();
+                previews_.clear();
                 library_ = {};
             }
             // Indices can refer to a different object after undo or a revert.
@@ -271,7 +297,103 @@ QPoint LevelsModel::objectPosition(int stage, int index) const {
             session_->stageStart(stage).y() + item.value(QStringLiteral("y")).toInt() - kSpriteOrigin};
 }
 
-QRect LevelsModel::objectRect(int stage, int index) const { return spriteBounds(spriteOf(stage, index)); }
+QImage LevelsModel::controllerIcon(const QJsonObject& recipe, int stage) const {
+    const QJsonArray patterns = recipe.value(QStringLiteral("patterns")).toArray();
+    const QJsonArray region = recipe.value(QStringLiteral("region")).toArray();
+    if (patterns.size() == 2 || region.size() == 4) {
+        const bool pair = patterns.size() == 2;
+        const QPoint start = pair ? QPoint() : QPoint(region.at(0).toInt(), region.at(1).toInt());
+        const QSize size = pair ? QSize(32, 64) : QSize(region.at(2).toInt(), region.at(3).toInt());
+        if (size.isEmpty() || size.width() > 512 || size.height() > 512) return {};
+        QImage icon(size, QImage::Format_ARGB32);
+        icon.fill(Qt::transparent);
+        QPainter painter(&icon);
+        const Scene& whole = session_->stage(stage);
+        for (int y = 0; y < size.height(); y += 32) {
+            for (int x = 0; x < size.width(); x += 32) {
+                // Plane regions can lie beyond a mid-stage tile load.
+                const Scene& scene = whole.at(start.x() + x);
+                int pattern;
+                if (pair) {
+                    pattern = patterns.at(y / 32).toInt(-1);
+                } else {
+                    const int at = scene.chunkOffset(0, start.x() + x, start.y() + y);
+                    if (at < 0 || at >= scene.ram.size()) continue;
+                    pattern = quint8(scene.ram.at(at));
+                }
+                if (pattern >= 0 && pattern < patternCount(scene, 0))
+                    painter.drawImage(x, y, patternImage(scene, 0, pattern));
+            }
+        }
+        return icon;
+    }
+
+    // Children of a generator are shown together, in back-to-front order.
+    struct Part {
+        Sprite sprite;
+        QPoint origin;
+        QJsonArray pieces;
+    };
+    QVector<Part> parts;
+    QRect bounds;
+    for (const auto& value : recipe.value(QStringLiteral("parts")).toArray()) {
+        const auto part = value.toObject();
+        const Sprite sprite{part.value(QStringLiteral("block")).toString(), 0,
+                            part.value(QStringLiteral("attribute")).toInt()};
+        const QPoint origin(part.value(QStringLiteral("x")).toInt(), part.value(QStringLiteral("y")).toInt());
+        const auto pieces = spritePieces(sprite);
+        for (const auto& piece : pieces)
+            bounds = bounds.united(pieceRect(piece.toObject(), sprite.attribute).translated(origin));
+        parts.append(Part{sprite, origin, pieces});
+    }
+    if (bounds.isEmpty() || bounds.width() > 512 || bounds.height() > 512) return {};
+    QImage icon(bounds.size(), QImage::Format_ARGB32);
+    icon.fill(Qt::transparent);
+    for (const Part& part : parts) {
+        const SpriteContext context = drawingContext(stage, 0, part.sprite);
+        drawMapping(icon, part.origin - bounds.topLeft(), part.pieces, session_->docs(), context, context.cram, 0);
+    }
+    return icon;
+}
+
+LevelsModel::PlacementPreview LevelsModel::placementPreview(const QJsonObject& item) const {
+    const int type = item.value(QStringLiteral("type")).toInt() & ~3;
+    const auto found = previews_.constFind(type);
+    if (found != previews_.constEnd()) return found.value();
+    const QJsonObject recipe = session_->doc(Doc::Objects)
+                                   .value(QStringLiteral("placement_previews"))
+                                   .toObject()
+                                   .value(hex(type, 1))
+                                   .toObject();
+    const int stage = recipe.value(QStringLiteral("stage")).toInt(-1);
+    if (stage < 0 || stage >= session_->stageCount()) return {};
+    PlacementPreview result;
+    result.single = recipe.value(QStringLiteral("single")).toObject();
+    if (result.single.isEmpty()) {
+        result.icon = controllerIcon(recipe, stage);
+    } else {
+        result.bounds = pieceRect(result.single, 0);
+        result.icon = QImage(result.bounds.size(), QImage::Format_ARGB32);
+        result.icon.fill(Qt::transparent);
+        drawSingle(result.icon, -result.bounds.topLeft(), result.single, session_->docs(), session_->stage(stage));
+    }
+    const QJsonArray offset = recipe.value(QStringLiteral("marker")).toArray();
+    if (!result.icon.isNull() && offset.size() == 2) {
+        result.marker = controllerMarker(result.icon);
+        result.bounds = QRect(QPoint(offset.at(0).toInt(), offset.at(1).toInt()), result.marker.size());
+    }
+    previews_.insert(type, result);
+    return result;
+}
+
+QRect LevelsModel::objectRect(int stage, int index) const {
+    const Sprite sprite = spriteOf(stage, index);
+    if (sprite.frame < 0) {
+        const auto preview = placementPreview(placement(stage, index));
+        if (!preview.bounds.isEmpty()) return preview.bounds;
+    }
+    return spriteBounds(sprite);
+}
 
 QRect LevelsModel::spriteBounds(const Sprite& sprite) const {
     QRect covered;
@@ -358,12 +480,25 @@ void LevelsModel::drawSprites(QImage& image, const QRect& shown) const {
     QImage low(image.size(), QImage::Format_ARGB32);
     low.fill(Qt::transparent);
     QImage top = low;
+    QVector<QPair<QPoint, QImage>> markers;
     for (const auto& [stage, index] : placements()) {
         const Sprite sprite = spriteOf(stage, index);
         const QJsonArray pieces = spritePieces(sprite);
+        const QPoint position = objectPosition(stage, index);
+        if (sprite.frame < 0) {
+            const auto preview = placementPreview(placement(stage, index));
+            const QPoint origin = position - shown.topLeft();
+            if (!preview.marker.isNull()) {
+                if (layer_ == kObjects) markers.append(qMakePair(origin + preview.bounds.topLeft(), preview.marker));
+            } else if (!preview.single.isEmpty()) {
+                const int word = preview.single.value(QStringLiteral("attributes")).toInt();
+                drawSingle(word & 0x8000 ? top : low, origin, preview.single, session_->docs(),
+                           session_->stage(stage).at(position.x()));
+            }
+            continue;
+        }
         if (pieces.isEmpty()) continue;
         // Past a later load, the object draws with the tiles it brought.
-        const QPoint position = objectPosition(stage, index);
         const SpriteContext context = drawingContext(stage, position.x(), sprite);
         drawMapping(sprite.attribute & 0x8000 ? top : low, position - shown.topLeft(), pieces, session_->docs(),
                     context, context.cram, 0);
@@ -376,6 +511,7 @@ void LevelsModel::drawSprites(QImage& image, const QRect& shown) const {
     QPainter painter(&image);
     painter.drawImage(0, 0, low);
     painter.drawImage(0, 0, top);
+    for (const auto& marker : markers) painter.drawImage(marker.first, marker.second);
 }
 
 bool LevelsModel::isReadOnly() const { return stage_ >= 0 && record(stage_).isEmpty(); }
@@ -646,8 +782,13 @@ void LevelsModel::prepareLibrary() const {
             card.hint = QStringLiteral("%1\n%2\n%3").arg(name, session_->stageLabel(stage), variant);
             const Sprite sprite = spriteFor(list, index, item);
             const QJsonArray pieces = spritePieces(sprite);
-            const QRect rect = spriteBounds(sprite);
-            if (!pieces.isEmpty() && rect.width() <= 512 && rect.height() <= 512) {
+            QRect rect = spriteBounds(sprite);
+            if (sprite.frame < 0) {
+                const auto preview = placementPreview(item);
+                card.icon = preview.icon;
+                card.placementIcon = preview.marker;
+                if (!preview.bounds.isEmpty()) rect = preview.bounds;
+            } else if (!pieces.isEmpty() && rect.width() <= 512 && rect.height() <= 512) {
                 const SpriteContext context = drawingContext(stage, item.value(QStringLiteral("x")).toInt(), sprite);
                 card.icon = QImage(rect.size(), QImage::Format_ARGB32);
                 card.icon.fill(Qt::transparent);
