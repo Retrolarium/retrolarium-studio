@@ -1,0 +1,77 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "alien_soldier_jp_delete_object",
+  "game": "alien-soldier",
+  "revision": "jp",
+  "revision_name": "Alien Soldier (Japan)",
+  "input_sha256": "5613637d267cf8d0bf3ff1e396d7929526cd5221cb8af06349528c8bedced1a0",
+  "expected_sha256": null,
+  "source": {
+    "repository": "alien_soldier_src",
+    "descriptor": "alien_soldier.rlj",
+    "ref": "238f2e453f9ddcd3828d5f7172b00566b27468c3",
+    "commit": "238f2e453f9ddcd3828d5f7172b00566b27468c3",
+    "content_sha256": "fb38a08219a3e012a98b17dc2bc4c3794ce440b387d67bc9754ea594fb3eb2a8"
+  },
+  "project": {
+    "codec": "source",
+    "name": "Alien Soldier",
+    "platform": "Mega Drive",
+    "revision": "JP",
+    "kind": "levels",
+    "document": "stage-01",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "delete-map-object",
+    "layer": "objects",
+    "object": {
+      "id": "p0.19",
+      "label": "Enemy_HomingAttackController",
+      "x": 245,
+      "y": 13,
+      "width": 5,
+      "height": 10,
+      "movable": true,
+      "outlined": true
+    },
+    "renumber_prefix": "p0."
+  },
+  "artifact": "build/alien-soldier-edited.bin",
+  "flow": [
+    "import_exact_rom_through_gui",
+    "open_first_stage_and_select_last_placement",
+    "press_delete_and_verify_all_other_placements_and_cells",
+    "verify_undo_redo_navigation_save_close_reopen",
+    "build_fresh_and_require_reviewed_hash"
+  ],
+  "timeouts": {
+    "open_s": 900,
+    "editor_s": 120,
+    "save_s": 60,
+    "reopen_s": 120,
+    "build_s": 900
+  },
+  "expected_kinds": [
+    "levels",
+    "tiles",
+    "metatiles",
+    "palettes",
+    "objects",
+    "bosses",
+    "sprites",
+    "screens",
+    "text",
+    "sound",
+    "demo",
+    "playtest"
+  ],
+  "switch_documents": ["set-1", "stage-01"],
+  "artifact_size": 2097152,
+  "workflow": {
+    "kind": "editor",
+    "tool": "delete-object"
+  },
+  "coverage_check": "editor_delete_map_object"
+}

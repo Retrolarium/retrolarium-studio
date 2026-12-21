@@ -98,7 +98,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -106,7 +106,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -174,7 +174,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -182,7 +182,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -250,7 +250,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -258,7 +258,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -368,7 +368,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -376,7 +376,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -444,7 +444,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -452,7 +452,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -520,7 +520,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -528,7 +528,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -656,7 +656,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -664,7 +664,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -744,7 +744,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -752,7 +752,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -877,7 +877,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -885,7 +885,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -965,7 +965,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -973,7 +973,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1099,7 +1099,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1107,7 +1107,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1191,7 +1191,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1199,7 +1199,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1283,7 +1283,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1291,7 +1291,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1417,7 +1417,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1425,7 +1425,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1557,7 +1557,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1565,7 +1565,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1697,7 +1697,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1705,7 +1705,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1837,7 +1837,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1845,7 +1845,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1977,7 +1977,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1985,7 +1985,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2117,7 +2117,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2125,7 +2125,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2257,7 +2257,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2265,7 +2265,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2385,7 +2385,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2393,7 +2393,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2465,7 +2465,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2473,7 +2473,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2545,7 +2545,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2553,7 +2553,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2667,7 +2667,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2675,7 +2675,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2747,7 +2747,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2755,7 +2755,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2827,7 +2827,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2835,7 +2835,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2949,7 +2949,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2957,7 +2957,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3029,7 +3029,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3037,7 +3037,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3109,7 +3109,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3117,7 +3117,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3239,7 +3239,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3247,7 +3247,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3285,8 +3285,8 @@
       "input_sha256": "5613637d267cf8d0bf3ff1e396d7929526cd5221cb8af06349528c8bedced1a0",
       "source": {
         "repository": "alien_soldier_src",
-        "commit": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
-        "content_sha256": "7a5feddc99af1fe2a73f87587b3eaebb1539d4a8ce5a6aa3f3fc2d0adedeb563"
+        "commit": "238f2e453f9ddcd3828d5f7172b00566b27468c3",
+        "content_sha256": "fb38a08219a3e012a98b17dc2bc4c3794ce440b387d67bc9754ea594fb3eb2a8"
       },
       "checks": {
         "unmodified_build_and_edit_undo_build": {
@@ -3302,116 +3302,7 @@
           "scenario": "alien_soldier_jp_tile_fill.json"
         },
         "editor_delete_map_object": {
-          "not_applicable": {
-            "reviewed": true,
-            "reason": "The native level/maze models do not override TileMapModel::removeObject. Its base implementation returns false. Painting cells and changing existing landmarks/placements does not provide a delete-object operation.",
-            "source_evidence": [
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/alien_soldier_plugin.hpp",
-                "sha256": "756cfe2da3f5e932b0767147c5ad78f81350e761bc735eb8fe3dedbc9a9b992f"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/animations_model.cpp",
-                "sha256": "dbfeacccf0da3f7c9e58b37d842183125f15f8c50e95fd60c55876939c3689fb"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/animations_model.hpp",
-                "sha256": "9bf10495dfebda4f2b5b4d62c68f7af7ee794ebaa5c4e4d00a50435c41a90107"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/bosses_model.hpp",
-                "sha256": "c6072490a4b44cd965ce7224462e8e3ef2c99f09ce9fcac6e0bcd6873a1d5af6"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/demo_model.hpp",
-                "sha256": "f507cd81e2ac685de7883cbd1109cb5cb162d89c47b64041e14e0d7a199aed6e"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
-                "sha256": "36d84c2a4e67e769946c2e33cb45146071c983f8144d7675ba5da7745f756fed"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/mapping_canvas.hpp",
-                "sha256": "4034b0403a9b81289753d1d122a122519f37248c5066da27a5e2f1850dc4ae7a"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
-                "sha256": "efe5655059d4257c9bb907b17b9eda7eab94921dc42dd1ea7d7b8aff1dd8b8ef"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/objects_model.hpp",
-                "sha256": "eb0c2535dbf1291eb5d727663768e516efe276895d848a20191fcc54c3205f6c"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/palettes_model.hpp",
-                "sha256": "d8325a58ce4e078ced8db81b4a23d10b75edc17302bc179aa07faac2610d2a2b"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/playtest_model.hpp",
-                "sha256": "896808de24917eb1d398c5c3c1a6cc4b2ebc889bf0d343233534cf778e41a764"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "85bcb8461c2cb9af9ee688dfc6fff344c9eeed508eb41e02ca6a9a489654f3d7"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
-                "sha256": "9c891f530c95b664a14d5d78420e1af0078c057189067a5c17b75df50cd39965"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
-                "sha256": "47683c4f2cf8351c496f7517ca2cde6fcdc2e67fb142d0627c6bb1651b926534"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/tiles_model.hpp",
-                "sha256": "05ec604fd0e815c3ac914fb2d628a85722810213944118d391f72865fdb77059"
-              },
-              {
-                "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
-              },
-              {
-                "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
-              },
-              {
-                "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
-              },
-              {
-                "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
-              },
-              {
-                "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
-              },
-              {
-                "file": "src/sdk/map_object_clipboard.hpp",
-                "sha256": "980f2a683d0297bdd9847009023dc1628d3e09475ecfd55d3c54857e1ea52d5a"
-              }
-            ]
-          }
+          "scenario": "alien_soldier_jp_delete_object.json"
         },
         "editor_copy_paste_map_object": {
           "not_applicable": {
@@ -3440,7 +3331,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
+                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3476,7 +3367,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
+                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3508,7 +3399,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3516,7 +3407,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3552,7 +3443,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
+                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3588,7 +3479,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
+                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3620,7 +3511,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3628,7 +3519,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3663,8 +3554,8 @@
       "input_sha256": "afd4642f78ee1ae3004d630b1228e54a6e51e5dc7a991e1c192d91a41f366f71",
       "source": {
         "repository": "alien_soldier_src",
-        "commit": "5c074f2aec87fbddff94fe52d7912d7689d81a5b",
-        "content_sha256": "7a5feddc99af1fe2a73f87587b3eaebb1539d4a8ce5a6aa3f3fc2d0adedeb563"
+        "commit": "238f2e453f9ddcd3828d5f7172b00566b27468c3",
+        "content_sha256": "fb38a08219a3e012a98b17dc2bc4c3794ce440b387d67bc9754ea594fb3eb2a8"
       },
       "checks": {
         "unmodified_build_and_edit_undo_build": {
@@ -3680,116 +3571,7 @@
           "scenario": "alien_soldier_eu_tile_fill.json"
         },
         "editor_delete_map_object": {
-          "not_applicable": {
-            "reviewed": true,
-            "reason": "The native level/maze models do not override TileMapModel::removeObject. Its base implementation returns false. Painting cells and changing existing landmarks/placements does not provide a delete-object operation.",
-            "source_evidence": [
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/alien_soldier_plugin.hpp",
-                "sha256": "756cfe2da3f5e932b0767147c5ad78f81350e761bc735eb8fe3dedbc9a9b992f"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/animations_model.cpp",
-                "sha256": "dbfeacccf0da3f7c9e58b37d842183125f15f8c50e95fd60c55876939c3689fb"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/animations_model.hpp",
-                "sha256": "9bf10495dfebda4f2b5b4d62c68f7af7ee794ebaa5c4e4d00a50435c41a90107"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/bosses_model.hpp",
-                "sha256": "c6072490a4b44cd965ce7224462e8e3ef2c99f09ce9fcac6e0bcd6873a1d5af6"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/demo_model.hpp",
-                "sha256": "f507cd81e2ac685de7883cbd1109cb5cb162d89c47b64041e14e0d7a199aed6e"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
-                "sha256": "36d84c2a4e67e769946c2e33cb45146071c983f8144d7675ba5da7745f756fed"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/mapping_canvas.hpp",
-                "sha256": "4034b0403a9b81289753d1d122a122519f37248c5066da27a5e2f1850dc4ae7a"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/metatiles_model.hpp",
-                "sha256": "f68276013f31bc7974b5ce5cca8e66a6c7d420f5e71810160923b42969293c0a"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/object_metatiles_model.hpp",
-                "sha256": "efe5655059d4257c9bb907b17b9eda7eab94921dc42dd1ea7d7b8aff1dd8b8ef"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/objects_model.hpp",
-                "sha256": "eb0c2535dbf1291eb5d727663768e516efe276895d848a20191fcc54c3205f6c"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/palettes_model.hpp",
-                "sha256": "d8325a58ce4e078ced8db81b4a23d10b75edc17302bc179aa07faac2610d2a2b"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/playtest_model.hpp",
-                "sha256": "896808de24917eb1d398c5c3c1a6cc4b2ebc889bf0d343233534cf778e41a764"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/screens_model.hpp",
-                "sha256": "f627d33b6466d693b8b4c96045382d375bde753762abc75ee563a32088615567"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
-                "sha256": "0b203b551629a08788097592415782bd0d2b9d17c6f70f2d4ec29705fa4850b6"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "85bcb8461c2cb9af9ee688dfc6fff344c9eeed508eb41e02ca6a9a489654f3d7"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
-                "sha256": "9c891f530c95b664a14d5d78420e1af0078c057189067a5c17b75df50cd39965"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
-                "sha256": "47683c4f2cf8351c496f7517ca2cde6fcdc2e67fb142d0627c6bb1651b926534"
-              },
-              {
-                "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/tiles_model.hpp",
-                "sha256": "05ec604fd0e815c3ac914fb2d628a85722810213944118d391f72865fdb77059"
-              },
-              {
-                "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
-              },
-              {
-                "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
-              },
-              {
-                "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
-              },
-              {
-                "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
-              },
-              {
-                "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
-              },
-              {
-                "file": "src/sdk/map_object_clipboard.hpp",
-                "sha256": "980f2a683d0297bdd9847009023dc1628d3e09475ecfd55d3c54857e1ea52d5a"
-              }
-            ]
-          }
+          "scenario": "alien_soldier_eu_delete_object.json"
         },
         "editor_copy_paste_map_object": {
           "not_applicable": {
@@ -3818,7 +3600,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
+                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3854,7 +3636,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
+                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3886,7 +3668,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3894,7 +3676,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3930,7 +3712,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "256ce1ae25e9d85d21a3ab26f3052413239abf8ffd9a1c1b66ac0082aec1dfb4"
+                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3966,7 +3748,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "1b02a44ea2f5ca5a0788f42e5eedf4b53276efbff813f231bab7a992feb149cd"
+                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3998,7 +3780,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "343b26f2e1609a154e5b02898a78b8776cf2af35edb43414c5759d2fa1215659"
+                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -4006,7 +3788,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "2bd66c809688a85805cf32fc0ebb249cd45ada60b01223b1c002bd42cd0396ed"
+                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
