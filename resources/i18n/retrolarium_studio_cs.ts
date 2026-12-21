@@ -2252,8 +2252,8 @@
         <translation>%1 · pouze těžká</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Typ určuje obsluhu objektu (násobek 4); bit 1 ho omezuje na snadnou hru, bit 0 na těžkou. X je ve světě, Y na obrazovce (od 128); objekt se zobrazí, když se kamera dostane do vzdálenosti jednoho obrazovkového pole. Počet objektů je vlastností úrovně.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Typ určuje obsluhu objektu (násobek 4); bit 1 ho omezuje na snadnou hru, bit 0 na těžkou. X je ve světě, Y na obrazovce (od 128); objekt se zobrazí, když se kamera dostane do vzdálenosti jednoho obrazovkového pole.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2298,6 +2298,58 @@
     <message>
         <source>Change stage</source>
         <translation>Změnit úroveň</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Umístit objekt</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Odstranit objekt</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplikovat</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Hledat objekty</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Aktuální úroveň</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Ostatní úrovně</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Jiné úrovně mohou používat odlišnou grafiku a palety.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Vyberte objekt z knihovny.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Úrovně se zde překrývají. Pro umístění objektu otevřete jednu úroveň.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Zde není seznam objektů.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Neplatná poloha, typ objektu nebo rozsah slotů.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Umístit objekt z knihovny</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Odebrat objekty</translation>
     </message>
 </context>
 <context>

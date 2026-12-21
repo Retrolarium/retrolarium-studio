@@ -2234,8 +2234,8 @@
         <translation>%1 · 어려움 전용</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>타입은 객체의 핸들러(4의 배수)를 선택합니다. 비트 1은 쉬움 게임에, 비트 0은 어려움 게임에 유지합니다. X는 월드 좌표, Y는 화면 좌표(128부터)입니다. 카메라가 객체와 한 화면 거리 이내로 가까워지면 객체가 나타납니다. 객체 수는 스테이지 자체에 의해 결정됩니다.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>타입은 객체의 핸들러(4의 배수)를 선택합니다. 비트 1은 쉬움 게임에, 비트 0은 어려움 게임에 유지합니다. X는 월드 좌표, Y는 화면 좌표(128부터)입니다. 카메라가 객체와 한 화면 거리 이내로 가까워지면 객체가 나타납니다.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2280,6 +2280,58 @@
     <message>
         <source>Change stage</source>
         <translation>스테이지 변경</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>객체 배치</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>객체 삭제</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>복제</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>객체 검색</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>현재 스테이지</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>다른 스테이지</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>다른 스테이지는 그래픽과 팔레트가 다를 수 있습니다.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>라이브러리에서 객체를 선택하세요.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>여기서는 스테이지가 겹칩니다. 객체를 배치하려면 스테이지 하나를 따로 여세요.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>여기에는 객체 목록이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>객체 위치, 유형 또는 슬롯 범위가 잘못되었습니다.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>라이브러리 객체 배치</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>객체 제거</translation>
     </message>
 </context>
 <context>

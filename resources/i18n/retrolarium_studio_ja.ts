@@ -2274,8 +2274,8 @@
         <translation>%1 · レベル全体</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>タイプはオブジェクトの処理ルーチンを選びます（4 の倍数）。ビット 1 はイージーのみ、ビット 0 はハードのみに出します。X はワールド上、Y は画面上（128 から）の位置です。カメラが 1 画面分まで近づくとオブジェクトが現れます。オブジェクトの数はステージごとに決まっています。</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>タイプはオブジェクトの処理ルーチンを選びます（4 の倍数）。ビット 1 はイージーのみ、ビット 0 はハードのみに出します。X はワールド上、Y は画面上（128 から）の位置です。カメラが 1 画面分まで近づくとオブジェクトが現れます。</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2296,6 +2296,58 @@
     <message>
         <source>The stages of a level load the same chunks and patterns and share one coarse map. Each starts at its marked line; what no stage&apos;s camera reaches is left out.</source>
         <translation>レベル内のステージは同じチャンクとパターンを読み込み、ひとつの全体マップを共有します。各ステージは印の線から始まります。どのステージのカメラも届かない部分は表示されません。</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>オブジェクトを配置</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>オブジェクトを削除</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>複製</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>オブジェクトを検索</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>現在のステージ</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>他のステージ</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>他のステージではグラフィックやパレットが異なる場合があります。</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>ライブラリからオブジェクトを選んでください。</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>ここはステージが重なっています。配置するステージを個別に開いてください。</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>ここにはオブジェクトリストがありません。</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>オブジェクトの位置、種類、またはスロット範囲が無効です。</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>ライブラリのオブジェクトを配置</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>オブジェクトを削除</translation>
     </message>
 </context>
 <context>

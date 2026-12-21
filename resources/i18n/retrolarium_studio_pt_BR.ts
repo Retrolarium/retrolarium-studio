@@ -2283,8 +2283,8 @@
         <translation>%1 · nível inteiro</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>O tipo escolhe a rotina do objeto (um múltiplo de 4); o bit 1 o limita ao jogo fácil, o bit 0 ao difícil. X é a posição no mundo e Y na tela (a partir de 128); o objeto aparece quando a câmera chega a uma tela dele. O número de objetos é o da fase.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>O tipo escolhe a rotina do objeto (um múltiplo de 4); o bit 1 o limita ao jogo fácil, o bit 0 ao difícil. X é a posição no mundo e Y na tela (a partir de 128); o objeto aparece quando a câmera chega a uma tela dele.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2305,6 +2305,58 @@
     <message>
         <source>The stages of a level load the same chunks and patterns and share one coarse map. Each starts at its marked line; what no stage&apos;s camera reaches is left out.</source>
         <translation>As fases de um nível carregam os mesmos chunks e padrões e compartilham um mapa geral. Cada uma começa na sua linha marcada; o que a câmera de nenhuma fase alcança não é mostrado.</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Posicionar objeto</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Remover objeto</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplicar</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Buscar objetos</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Fase atual</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Outras fases</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Outras fases podem usar gráficos e paletas diferentes.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Escolha um objeto da biblioteca.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>As fases se sobrepõem aqui. Abra uma única fase para posicionar o objeto.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Não há lista de objetos aqui.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Posição, tipo de objeto ou intervalo de slots inválido.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Colocar o objeto da biblioteca</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Remover objetos</translation>
     </message>
 </context>
 <context>

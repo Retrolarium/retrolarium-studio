@@ -2234,8 +2234,8 @@
         <translation>%1 · 僅限困難</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>類型決定物件的處理常式（4 的倍數）；第 1 位元使其僅出現在簡單模式，第 0 位元僅出現在困難模式。X 為世界座標，Y 為畫面座標（從 128 起）；當鏡頭接近至一屏範圍內時，物件會出現。物件數量由關卡本身決定。</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>類型決定物件的處理常式（4 的倍數）；第 1 位元使其僅出現在簡單模式，第 0 位元僅出現在困難模式。X 為世界座標，Y 為畫面座標（從 128 起）；當鏡頭接近至一屏範圍內時，物件會出現。</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2280,6 +2280,58 @@
     <message>
         <source>Change stage</source>
         <translation>變更關卡</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>放置物件</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>移除物件</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>建立副本</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>搜尋物件</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>目前關卡</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>其他關卡</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>其他關卡可能使用不同的圖像和調色盤。</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>請從資源庫選擇物件。</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>此處有多個關卡重疊。請單獨開啟一個關卡來放置物件。</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>此處沒有物件清單。</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>物件位置、類型或欄位範圍無效。</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>放置庫中的物件</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>移除物件</translation>
     </message>
 </context>
 <context>

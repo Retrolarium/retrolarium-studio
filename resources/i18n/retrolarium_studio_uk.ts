@@ -2252,8 +2252,8 @@
         <translation>%1 · лише складний</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Тип визначає обробник об’єкта (кратне 4); біт 1 залишає його лише для легкої гри, біт 0 — лише для складної. X — координата у світі, Y — на екрані (від 128); об’єкт з’являється, коли камера наближається до нього на відстань екрана. Кількість об’єктів є власною для етапу.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Тип визначає обробник об’єкта (кратне 4); біт 1 залишає його лише для легкої гри, біт 0 — лише для складної. X — координата у світі, Y — на екрані (від 128); об’єкт з’являється, коли камера наближається до нього на відстань екрана.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2298,6 +2298,58 @@
     <message>
         <source>Change stage</source>
         <translation>Змінити етап</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Розмістити об’єкт</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Видалити об’єкт</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Дублювати</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Пошук об’єктів</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Поточний етап</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Інші етапи</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>На інших етапах графіка й палітри можуть відрізнятися.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Виберіть об’єкт у бібліотеці.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Тут етапи перекриваються. Щоб розмістити об’єкт, відкрийте потрібний етап окремо.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Тут немає списку об’єктів.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Перевірте координати, тип об’єкта й діапазон слотів.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Розмістити об’єкт із бібліотеки</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Видалити об’єкти</translation>
     </message>
 </context>
 <context>

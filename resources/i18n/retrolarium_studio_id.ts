@@ -2234,8 +2234,8 @@
         <translation>%1 · hanya sulit</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Tipe memilih handler objek (kelipatan 4); bit 1 membatasi ke permainan mudah, bit 0 ke yang sulit. X berada di dunia, Y di layar (dari 128); objek muncul ketika kamera berada dalam jarak satu layar darinya. Jumlah objek adalah milik level itu sendiri.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Tipe memilih handler objek (kelipatan 4); bit 1 membatasi ke permainan mudah, bit 0 ke yang sulit. X berada di dunia, Y di layar (dari 128); objek muncul ketika kamera berada dalam jarak satu layar darinya.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2280,6 +2280,58 @@
     <message>
         <source>Change stage</source>
         <translation>Ubah tahapan</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Tempatkan objek</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Hapus objek</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplikat</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Cari objek</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Level saat ini</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Level lain</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Level lain mungkin menggunakan grafis dan palet berbeda.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Pilih objek dari pustaka.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Beberapa level bertumpang tindih di sini. Buka satu level untuk menempatkan objek.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Tidak ada daftar objek di sini.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Posisi, jenis objek, atau rentang slot tidak valid.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Letakkan objek pustaka</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Hapus objek</translation>
     </message>
 </context>
 <context>

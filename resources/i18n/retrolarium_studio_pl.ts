@@ -2292,8 +2292,8 @@
         <translation>%1 · cały poziom</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Typ wybiera procedurę obiektu (wielokrotność 4); bit 1 ogranicza go do łatwej gry, bit 0 do trudnej. X jest w świecie, Y na ekranie (od 128); obiekt pojawia się, gdy kamera zbliży się do niego na jeden ekran. Liczba obiektów należy do etapu.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Typ wybiera procedurę obiektu (wielokrotność 4); bit 1 ogranicza go do łatwej gry, bit 0 do trudnej. X jest w świecie, Y na ekranie (od 128); obiekt pojawia się, gdy kamera zbliży się do niego na jeden ekran.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2314,6 +2314,58 @@
     <message>
         <source>The stages of a level load the same chunks and patterns and share one coarse map. Each starts at its marked line; what no stage&apos;s camera reaches is left out.</source>
         <translation>Etapy poziomu wczytują te same bloki i wzory i dzielą jedną mapę ogólną. Każdy zaczyna się od swojej zaznaczonej linii; to, czego nie sięga kamera żadnego etapu, nie jest pokazane.</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Umieść obiekt</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Usuń obiekt</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplikuj</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Szukaj obiektów</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Bieżący etap</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Pozostałe etapy</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Inne etapy mogą używać innej grafiki i innych palet.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Wybierz obiekt z biblioteki.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Etapy nakładają się tutaj. Otwórz jeden etap, aby umieścić obiekt.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Brak listy obiektów w tym miejscu.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Nieprawidłowa pozycja, typ obiektu lub zakres slotów.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Umieść obiekt z biblioteki</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Usuwaj obiekty</translation>
     </message>
 </context>
 <context>

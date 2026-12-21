@@ -2279,8 +2279,8 @@
         <translation>%1 · صعب فقط</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>يحدد النوع معالج الكائن (مضاعف لـ 4)؛ البت 1 يحصره في اللعبة السهلة، والبت 0 في الصعبة. X في العالم، وY على الشاشة (من 128)؛ يظهر الكائن عندما يقترب الكاميرا منه بمسافة شاشة واحدة. عدد الكائنات خاص بالمرحلة.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>يحدد النوع معالج الكائن (مضاعف لـ 4)؛ البت 1 يحصره في اللعبة السهلة، والبت 0 في الصعبة. X في العالم، وY على الشاشة (من 128)؛ يظهر الكائن عندما يقترب الكاميرا منه بمسافة شاشة واحدة.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2325,6 +2325,58 @@
     <message>
         <source>Change stage</source>
         <translation>تغيير المرحلة</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>وضع كائن</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>إزالة كائن</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>تكرار</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>البحث عن كائنات</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>المرحلة الحالية</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>مراحل أخرى</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>قد تستخدم المراحل الأخرى رسومًا ولوحات ألوان مختلفة.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>اختر كائنًا من المكتبة.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>تتداخل المراحل هنا. افتح مرحلة واحدة لوضع الكائن.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>لا توجد قائمة كائنات هنا.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>موضع الكائن أو نوعه أو نطاق الخانات غير صالح.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>وضع كائن المكتبة</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>إزالة الكائنات</translation>
     </message>
 </context>
 <context>

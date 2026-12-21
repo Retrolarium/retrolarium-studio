@@ -2274,8 +2274,8 @@
         <translation>%1 · 整个关卡组</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>类型决定物件的处理例程（4 的倍数）；第 1 位让它只出现在简单模式，第 0 位只出现在困难模式。X 是世界坐标，Y 是屏幕坐标（从 128 起）；镜头接近到一屏以内时物件出现。物件数量由关卡本身决定。</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>类型决定物件的处理例程（4 的倍数）；第 1 位让它只出现在简单模式，第 0 位只出现在困难模式。X 是世界坐标，Y 是屏幕坐标（从 128 起）；镜头接近到一屏以内时物件出现。</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2296,6 +2296,58 @@
     <message>
         <source>The stages of a level load the same chunks and patterns and share one coarse map. Each starts at its marked line; what no stage&apos;s camera reaches is left out.</source>
         <translation>关卡组内的关卡载入相同的区块和图案，并共用一张总图。每个关卡从各自标记的线开始；任何关卡的镜头都到不了的部分不会显示。</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>放置物件</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>删除物件</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>创建副本</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>搜索物件</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>当前关卡</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>其他关卡</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>其他关卡可能使用不同的图形和调色板。</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>请从库中选择物件。</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>此处有多个关卡重叠。请单独打开一个关卡来放置物件。</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>此处没有物件列表。</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>物件位置、类型或槽位范围无效。</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>放置库中的物件</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>删除物件</translation>
     </message>
 </context>
 <context>

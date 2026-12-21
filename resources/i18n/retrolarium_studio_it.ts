@@ -2283,8 +2283,8 @@
         <translation>%1 · zona intera</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Il tipo sceglie il gestore dell&apos;oggetto (un multiplo di 4); il bit 1 lo limita al gioco facile, il bit 0 a quello difficile. X è nel mondo, Y sullo schermo (da 128); l&apos;oggetto compare quando la telecamera arriva a uno schermo da lui. Il numero di oggetti è quello del livello.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Il tipo sceglie il gestore dell&apos;oggetto (un multiplo di 4); il bit 1 lo limita al gioco facile, il bit 0 a quello difficile. X è nel mondo, Y sullo schermo (da 128); l&apos;oggetto compare quando la telecamera arriva a uno schermo da lui.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2305,6 +2305,58 @@
     <message>
         <source>The stages of a level load the same chunks and patterns and share one coarse map. Each starts at its marked line; what no stage&apos;s camera reaches is left out.</source>
         <translation>I livelli di una zona caricano gli stessi chunk e pattern e condividono una mappa generale. Ognuno parte dalla sua linea segnata; ciò che la telecamera di nessun livello raggiunge non viene mostrato.</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Posiziona oggetto</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Rimuovi oggetto</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Duplica</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Cerca oggetti</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Livello attuale</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Altri livelli</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Altri livelli possono usare grafica e tavolozze diverse.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Scegli un oggetto dalla libreria.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Qui i livelli si sovrappongono. Apri un singolo livello per posizionare l’oggetto.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Qui non c’è un elenco di oggetti.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Posizione, tipo di oggetto o intervallo di slot non valido.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Posiziona l&apos;oggetto della libreria</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Rimuovi oggetti</translation>
     </message>
 </context>
 <context>

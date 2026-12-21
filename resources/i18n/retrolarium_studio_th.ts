@@ -2234,8 +2234,8 @@
         <translation>%1 · เฉพาะยาก</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>ชนิดกำหนดตัวจัดการของออบเจกต์ (เป็นพหุคูณของ 4); บิต 1 ระบุให้ใช้ในเกมง่าย บิต 0 ระบุให้ใช้ในเกมยาก X คือตำแหน่งในโลก Y คือตำแหน่งบนหน้าจอ (เริ่มจาก 128); ออบเจกต์จะปรากฏเมื่อกล้องเข้ามาใกล้ในระยะหนึ่งหน้าจอ จำนวนออบเจกต์เป็นของระดับนั้นเอง</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>ชนิดกำหนดตัวจัดการของออบเจกต์ (เป็นพหุคูณของ 4); บิต 1 ระบุให้ใช้ในเกมง่าย บิต 0 ระบุให้ใช้ในเกมยาก X คือตำแหน่งในโลก Y คือตำแหน่งบนหน้าจอ (เริ่มจาก 128); ออบเจกต์จะปรากฏเมื่อกล้องเข้ามาใกล้ในระยะหนึ่งหน้าจอ</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2280,6 +2280,58 @@
     <message>
         <source>Change stage</source>
         <translation>เปลี่ยนด่าน</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>วางออบเจกต์</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>ลบออบเจกต์</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>ทำซ้ำ</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>ค้นหาออบเจกต์</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>ด่านปัจจุบัน</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>ด่านอื่น</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>ด่านอื่นอาจใช้กราฟิกและจานสีต่างกัน</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>เลือกออบเจกต์จากคลัง</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>บริเวณนี้มีด่านซ้อนกัน เปิดด่านเดียวเพื่อวางออบเจกต์</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>ไม่มีรายการออบเจกต์ที่นี่</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>ตำแหน่ง ประเภทออบเจกต์ หรือช่วงสล็อตไม่ถูกต้อง</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>วางวัตถุจากไลบรารี</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>ลบวัตถุ</translation>
     </message>
 </context>
 <context>

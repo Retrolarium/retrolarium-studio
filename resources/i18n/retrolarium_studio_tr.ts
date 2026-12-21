@@ -2234,8 +2234,8 @@
         <translation>%1 · sadece zor</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Tür, nesnenin işleyicisini seçer (4&apos;ün katı); 1. bit onu kolay oyunda, 0. bit zor oyunda tutar. X dünya içinde, Y ekranda (128&apos;den itibaren); nesne, kamera ona bir ekran mesafesine geldiğinde görünür. Nesne sayısı aşamaya aittir.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Tür, nesnenin işleyicisini seçer (4&apos;ün katı); 1. bit onu kolay oyunda, 0. bit zor oyunda tutar. X dünya içinde, Y ekranda (128&apos;den itibaren); nesne, kamera ona bir ekran mesafesine geldiğinde görünür.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2280,6 +2280,58 @@
     <message>
         <source>Change stage</source>
         <translation>Aşamayı değiştir</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Nesne yerleştir</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Nesneyi kaldır</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Çoğalt</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Nesne ara</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Geçerli aşama</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Diğer aşamalar</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Diğer aşamalarda farklı grafikler ve paletler kullanılabilir.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Kitaplıktan bir nesne seçin.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Burada aşamalar çakışıyor. Nesne yerleştirmek için tek bir aşama açın.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Burada nesne listesi yok.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Nesnenin konumu, türü veya yuva aralığı geçersiz.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Kütüphane nesnesini yerleştirin</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Nesneleri kaldır</translation>
     </message>
 </context>
 <context>

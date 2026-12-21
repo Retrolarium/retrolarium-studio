@@ -2292,8 +2292,8 @@
         <translation>%1 · весь уровень</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Тип выбирает обработчик объекта (кратный 4); бит 1 оставляет объект только в лёгкой игре, бит 0 — только в сложной. X — координата в мире, Y — на экране (от 128); объект появляется, когда камера подходит к нему на экран. Число объектов у этапа своё.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Тип выбирает обработчик объекта (кратный 4); бит 1 оставляет объект только в лёгкой игре, бит 0 — только в сложной. X — координата в мире, Y — на экране (от 128); объект появляется, когда камера подходит к нему на экран.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2314,6 +2314,58 @@
     <message>
         <source>The stages of a level load the same chunks and patterns and share one coarse map. Each starts at its marked line; what no stage&apos;s camera reaches is left out.</source>
         <translation>Этапы уровня загружают одни и те же чанки и паттерны и делят одну общую карту. Каждый начинается со своей отмеченной линии; то, куда не доходит камера ни одного этапа, не показано.</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Поставить объект</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Удалить объект</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Дублировать</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Поиск объектов</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Текущий этап</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Другие этапы</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>На других этапах графика и палитры могут отличаться.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Выберите объект в библиотеке.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Здесь пересекаются этапы. Чтобы поставить объект, откройте нужный этап отдельно.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Здесь нет списка объектов.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Проверьте координаты, тип объекта и диапазон слотов.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Поставить объект из библиотеки</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Удалять объекты</translation>
     </message>
 </context>
 <context>

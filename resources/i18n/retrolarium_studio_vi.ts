@@ -2234,8 +2234,8 @@
         <translation>%1 · chỉ chế độ khó</translation>
     </message>
     <message>
-        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it. The number of objects is the stage&apos;s own.</source>
-        <translation>Loại chọn bộ xử lý của đối tượng (bội số của 4); bit 1 giữ nó cho chế độ dễ, bit 0 cho chế độ khó. X trong thế giới, Y trên màn hình (từ 128); đối tượng xuất hiện khi camera đến gần trong phạm vi một màn hình. Số lượng đối tượng thuộc về giai đoạn.</translation>
+        <source>The type picks the object&apos;s handler (a multiple of 4); bit 1 keeps it to the easy game, bit 0 to the hard one. X is in the world, Y on the screen (from 128); the object appears when the camera comes within a screen of it.</source>
+        <translation>Loại chọn bộ xử lý của đối tượng (bội số của 4); bit 1 giữ nó cho chế độ dễ, bit 0 cho chế độ khó. X trong thế giới, Y trên màn hình (từ 128); đối tượng xuất hiện khi camera đến gần trong phạm vi một màn hình.</translation>
     </message>
     <message>
         <source>Level</source>
@@ -2280,6 +2280,58 @@
     <message>
         <source>Change stage</source>
         <translation>Đổi màn</translation>
+    </message>
+    <message>
+        <source>Place object</source>
+        <translation>Đặt đối tượng</translation>
+    </message>
+    <message>
+        <source>Remove object</source>
+        <translation>Xóa đối tượng</translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation>Nhân đôi</translation>
+    </message>
+    <message>
+        <source>Search objects</source>
+        <translation>Tìm đối tượng</translation>
+    </message>
+    <message>
+        <source>Current stage</source>
+        <translation>Màn hiện tại</translation>
+    </message>
+    <message>
+        <source>Other stages</source>
+        <translation>Các màn khác</translation>
+    </message>
+    <message>
+        <source>Other stages may use different art and palettes.</source>
+        <translation>Các màn khác có thể dùng đồ họa và bảng màu khác.</translation>
+    </message>
+    <message>
+        <source>Pick an object from the library.</source>
+        <translation>Chọn một đối tượng từ thư viện.</translation>
+    </message>
+    <message>
+        <source>Stages overlap here. Open a single stage to place the object.</source>
+        <translation>Các màn chồng lên nhau ở đây. Hãy mở riêng một màn để đặt đối tượng.</translation>
+    </message>
+    <message>
+        <source>No object list here.</source>
+        <translation>Không có danh sách đối tượng ở đây.</translation>
+    </message>
+    <message>
+        <source>Invalid object position, type or slot range.</source>
+        <translation>Vị trí, loại đối tượng hoặc phạm vi ô không hợp lệ.</translation>
+    </message>
+    <message>
+        <source>Place the library object</source>
+        <translation>Đặt đối tượng thư viện</translation>
+    </message>
+    <message>
+        <source>Remove objects</source>
+        <translation>Xóa đối tượng</translation>
     </message>
 </context>
 <context>
