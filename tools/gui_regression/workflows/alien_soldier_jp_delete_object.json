@@ -6,7 +6,7 @@
   "revision": "jp",
   "revision_name": "Alien Soldier (Japan)",
   "input_sha256": "5613637d267cf8d0bf3ff1e396d7929526cd5221cb8af06349528c8bedced1a0",
-  "expected_sha256": null,
+  "expected_sha256": "5ac7b7b9367bd01ccb30d4dd33e27d71ed4a06988ba0e646bb436cc8c3d3582f",
   "source": {
     "repository": "alien_soldier_src",
     "descriptor": "alien_soldier.rlj",
@@ -73,5 +73,15 @@
     "kind": "editor",
     "tool": "delete-object"
   },
-  "coverage_check": "editor_delete_map_object"
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Three independent GUI builds, screenshot review, unchanged cells and remaining placements, Undo/Redo, reopen and independent full-image reconstruction",
+    "source_locator": "Stage 01, remove placement p0.19 from the first spawn list, relocate the four linked lists, update their pointers and recompute the revision-specific boot checksum",
+    "rom_size": 2097152,
+    "rom_changed_byte_count": 1179,
+    "rom_affected_range": {
+      "start": 398,
+      "end": 1899667
+    }
+  }
 }

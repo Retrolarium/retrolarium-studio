@@ -1250,6 +1250,15 @@ private:
         waitForSelectionPresentation();
     }
 
+    void restoreInspectorSelection() {
+        // An undo may clear the selection when a placement index changes.
+        // Click the pinned object again before comparing both the map and its fields.
+        const auto edit = scenario_.value(QStringLiteral("edit")).toObject();
+        if (operation() != QLatin1String("inspector-field") || !edit.contains(QStringLiteral("object"))) return;
+        if (mapModel()->selectedObject() != edit.value(QStringLiteral("object")).toString()) prepareEditSelection();
+        waitForSelectionPresentation();
+    }
+
     void prepareEdit() {
         prepareEditSelection();
         waitForSelectionPresentation();
@@ -2211,10 +2220,12 @@ private:
         results_.insert(QStringLiteral("semantic_after_sha256"), stateHash(expectedState_));
         waitFor(QStringLiteral("Undo becomes enabled"), 10, [this] { return window_->undoButton_->isEnabled(); });
         clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        restoreInspectorSelection();
         waitFor(QStringLiteral("undo restores the exact original state"), 10,
                 [this, before] { return semanticState() == before; });
         waitFor(QStringLiteral("Redo becomes enabled"), 10, [this] { return window_->redoButton_->isEnabled(); });
         clickButton(window_->redoButton_, QStringLiteral("Redo"));
+        restoreInspectorSelection();
         waitFor(QStringLiteral("redo restores the exact edit"), 10,
                 [this] { return semanticState() == expectedState_; });
         results_.insert(QStringLiteral("undo_redo_verified"), true);
@@ -2559,6 +2570,7 @@ private:
         waitFor(QStringLiteral("Undo after the edited build"), 10,
                 [this] { return window_->undoButton_->isEnabled(); });
         clickButton(window_->undoButton_, QStringLiteral("Undo"));
+        restoreInspectorSelection();
         waitFor(QStringLiteral("the exact original semantic state"), 15,
                 [this, original] { return semanticState() == original; });
         if (buildFresh(QStringLiteral("after-undo")) != input)

@@ -6,7 +6,7 @@
   "revision": "eu",
   "revision_name": "Alien Soldier (Europe)",
   "input_sha256": "afd4642f78ee1ae3004d630b1228e54a6e51e5dc7a991e1c192d91a41f366f71",
-  "expected_sha256": null,
+  "expected_sha256": "85e2efc060e7df21908cd7e3d62c3ea28a5ef82db8fce420996ebed180127f02",
   "source": {
     "repository": "alien_soldier_src",
     "descriptor": "alien_soldier.rlj",
@@ -73,5 +73,15 @@
     "kind": "editor",
     "tool": "delete-object"
   },
-  "coverage_check": "editor_delete_map_object"
+  "coverage_check": "editor_delete_map_object",
+  "baseline": {
+    "method": "Three independent GUI builds, screenshot review, unchanged cells and remaining placements, Undo/Redo, reopen and independent full-image reconstruction",
+    "source_locator": "Stage 01, remove placement p0.19 from the first spawn list, relocate the four linked lists, update their pointers and recompute the revision-specific boot checksum",
+    "rom_size": 2097152,
+    "rom_changed_byte_count": 1179,
+    "rom_affected_range": {
+      "start": 398,
+      "end": 1899667
+    }
+  }
 }
