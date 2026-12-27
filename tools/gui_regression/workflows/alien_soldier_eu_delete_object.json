@@ -76,7 +76,7 @@
   "coverage_check": "editor_delete_map_object",
   "baseline": {
     "method": "Three independent GUI builds, screenshot review, unchanged cells and remaining placements, Undo/Redo, reopen and independent full-image reconstruction",
-    "source_locator": "Stage 01, remove placement p0.19 from the first spawn list, relocate the four linked lists, update their pointers and recompute the revision-specific boot checksum",
+    "source_locator": "Declared GUI resource and semantic transform; original and edited images pinned by full-file SHA-256",
     "rom_size": 2097152,
     "rom_changed_byte_count": 1179,
     "rom_affected_range": {
