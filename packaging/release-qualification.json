@@ -4,63 +4,63 @@
   "targets": {
     "win-i386": {
       "status": "pending",
-      "sdk_image": "sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82",
+      "sdk_image": "sha256:e11f51b2bc2d680e2f101fd20ba25d8b3eb0960b7878f975f4832276f940756a",
       "evidence": [
         {
           "path": "packaging/reviews/win-i386.md",
-          "sha256": "8fc8e2f644a18656c997de4b4bc07efdf94bf2ecc22b1a8329b8fb7bc96a1794"
+          "sha256": "5375fd49ad435855290cac587f293d6d1040ca06bd6d41535035fa3656e2e0b5"
         }
       ],
       "remaining": [
         "Confirm SDK origin, component notices and clean relink",
         "Document VC100, static CRT and Windows SDK redistribution basis"
       ],
-      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707"
+      "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
     },
     "win-amd64": {
       "status": "pending",
-      "sdk_image": "sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f",
+      "sdk_image": "sha256:1ef9eaf4a0354fc50637960a6100477e366a170ebf45ec6ea41a3317620b0f71",
       "evidence": [
         {
           "path": "packaging/reviews/win-amd64.md",
-          "sha256": "ff11adacee87797dc77e8ceedafe11e97f287e1d1ef23088ae13d8719eb238d3"
+          "sha256": "abf539040dcefb0ca9a4f3043ba01b65ef86891de9ebba4bef275378786a2dcc"
         }
       ],
       "remaining": [
         "Confirm SDK origin, component notices and clean relink",
         "Document VC100, static CRT and Windows SDK redistribution basis"
       ],
-      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707"
+      "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
     },
     "linux-amd64": {
       "status": "pending",
-      "sdk_image": "sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31",
+      "sdk_image": "sha256:0c95b6323e35faf5382f5c2df0c4e13fca0223171c63b80a9fc71df4f08bd86b",
       "evidence": [
         {
           "path": "packaging/reviews/linux-amd64.md",
-          "sha256": "3c8fe65fc17a12296d57006e5c1d6c2c21c60c1fe54dcee32e65902fe91b1707"
+          "sha256": "e978ac822e430a4c90d1438a6ea82a1967e24177554f30c1ccdab82cf28c0489"
         }
       ],
       "remaining": [
         "Confirm XCB SDK origin, component notices and clean relink",
         "Review private runtime sources and installed package acceptance"
       ],
-      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707"
+      "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
     },
     "macos-amd64": {
       "status": "pending",
-      "sdk_image": "sha256:1a092d89547ddc4b598bdf1bf1a9aaf2c6035f3ff9bc3e172ddd6a03c2e84ea9",
+      "sdk_image": "sha256:fdce895655550b3c9fbe30f1dfd0254c6dca25be8c801447a4742ef4ca8108d4",
       "evidence": [
         {
           "path": "packaging/reviews/macos-amd64.md",
-          "sha256": "092468085b65b26df1338c1fb7fcd407a72c26b00dae709f3b6c4b84fe033656"
+          "sha256": "5c75882b82554629a71f6665da61de841652fea7b9d809e33bb0344ff487597a"
         }
       ],
       "remaining": [
         "Confirm SDK origin, component notices and clean relink",
         "Build on reviewed Mac hardware and accept installed package on minimum OS"
       ],
-      "longreach_commit": "2c5327f59827c688509f4bef2eab27551085c707",
+      "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31",
       "build_host": null
     }
   }

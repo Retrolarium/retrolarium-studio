@@ -6,13 +6,13 @@ pending entry is a publication refusal, not an instruction to drop that target.
 Both build commands compare the Docker image ID with its pin. When
 `org.opencontainers.image.revision` is present they also require that revision
 to match the selected Longreach recipe. The four original SDKs predate the
-label. Their target reviews document the independent history and file checks.
+label. Their target reviews preserve the original evidence separately.
 
-Each target pairs `sdk_image` with `longreach_commit`. The pinned Linux and
-macOS images lack a recipe revision label. Their builders look up the commit by
-verified image ID. Windows records the checkout used for compilation. Public
-builds and the release verifier require a matching revision for each target.
-When revisions differ, `SOURCES.md` lists them by target.
+Each target pairs `sdk_image` with `longreach_commit`. The RC.13 images carry
+the Longreach revision label. Use that exact checkout for Windows builds. Linux
+and macOS resolve the recipe from the pinned SDK record. Public builds and the
+release verifier require matching revisions. When revisions differ, `SOURCES.md`
+lists them by target.
 
 Keep the macOS `build_host` field null until the owner approves a build machine.
 Record the approved model (hw.model), architecture, boolean `virtualized` from

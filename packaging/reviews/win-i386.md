@@ -2,9 +2,19 @@
 
 Pending owner review. The supported baseline under evaluation is Windows XP SP3
 (x86). SDK image
-`sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82`.
+`sha256:e11f51b2bc2d680e2f101fd20ba25d8b3eb0960b7878f975f4832276f940756a`.
 
-## Pinned image evidence
+## RC.13 SDK
+
+The release profile uses the LLVM 21 image built from Longreach Qt
+`0fd6e6f3ae0b53de692e0734ae50f13c20c42b31`. Verify the image ID and
+`org.opencontainers.image.revision` label together. Repeat the checks below with
+this image before public release. The previous binary comparisons and link maps
+apply only to the earlier image.
+
+## Previous image evidence
+
+`sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82`
 
 The image has no configuration labels. Its history records `XP_ARCH=i386`,
 `XP_CROSS=i686-w64-mingw32`, `XP_OPENSSL_LIBDIR=lib`, the matching Qt install
@@ -30,7 +40,7 @@ and the full Qt patch set cannot be inferred from that agreement.
 ## Rebuild and compare
 
 Use
-[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/2c5327f59827c688509f4bef2eab27551085c707)
+[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31)
 as the recipe reference for `make qt5-win-i386 LICENSE_PROFILE=gpl-enabled`. The
 image reports static OpenSource Qt 5.15.19. Verify the actual image history,
 profile, archive hashes and patch set against a clean rebuild before approval. A
@@ -71,7 +81,7 @@ corresponding source pins.
   Record covered files, editions and conditions. Retain private evidence
   separately. A file digest and the included EULA do not document this basis.
 
-## Link map observations
+## Previous link map observations
 
 Studio and the setup worker produce separate COFF maps. These maps identify
 `qstring.o`, `qwindowsintegration.o`, `ftbase.o`, `pngread.o`, `deflate.o`,

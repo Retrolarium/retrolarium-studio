@@ -116,14 +116,14 @@
   },
   "architectures": {
     "x86": {
-      "sdk_image": "sha256:4b7b12ac41b853475a81347e58391eef0b18062b41f69b34fe2368c030334e82",
+      "sdk_image": "sha256:e11f51b2bc2d680e2f101fd20ba25d8b3eb0960b7878f975f4832276f940756a",
       "sdk_profile": "i386",
       "kit_host": "windows-x86",
       "subsystem": "5.1",
       "crt_sha256": "8793353461826fbd48f25ea8b835be204b758ce7510db2af631b28850355bd18"
     },
     "x64": {
-      "sdk_image": "sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f",
+      "sdk_image": "sha256:1ef9eaf4a0354fc50637960a6100477e366a170ebf45ec6ea41a3317620b0f71",
       "sdk_profile": "amd64",
       "kit_host": "windows-x86_64",
       "subsystem": "6.1",

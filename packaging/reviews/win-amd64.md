@@ -2,9 +2,19 @@
 
 Pending owner review. The supported baseline under evaluation is Windows 7 SP1
 (x64). SDK image
-`sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f`.
+`sha256:1ef9eaf4a0354fc50637960a6100477e366a170ebf45ec6ea41a3317620b0f71`.
 
-## Pinned image evidence
+## RC.13 SDK
+
+The release profile uses the LLVM 21 image built from Longreach Qt
+`0fd6e6f3ae0b53de692e0734ae50f13c20c42b31`. Verify the image ID and
+`org.opencontainers.image.revision` label together. Repeat the checks below with
+this image before public release. The previous binary comparisons and link maps
+apply only to the earlier image.
+
+## Previous image evidence
+
+`sha256:22bdae7edcb685058fe53df3d833c8da203ceebc346ad7729bf8f058091e786f`
 
 The image has no configuration labels. Its history records `XP_ARCH=amd64`,
 `XP_CROSS=x86_64-w64-mingw32`, `XP_OPENSSL_LIBDIR=lib64`, the matching Qt
@@ -30,7 +40,7 @@ and the full Qt patch set cannot be inferred from that agreement.
 ## Rebuild and compare
 
 Use
-[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/2c5327f59827c688509f4bef2eab27551085c707)
+[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31)
 as the recipe reference for `make qt5-win-amd64 LICENSE_PROFILE=gpl-enabled`.
 The image reports static OpenSource Qt 5.15.19. Verify the actual image history,
 profile, archive hashes and patch set against a clean rebuild before approval. A
@@ -71,7 +81,7 @@ corresponding source pins.
   Record covered files, editions and conditions. Retain private evidence
   separately. A file digest and the included EULA do not document this basis.
 
-## Link map observations
+## Previous link map observations
 
 Studio and the setup worker produce separate COFF maps. These maps identify
 `qstring.o`, `qwindowsintegration.o`, `ftbase.o`, `pngread.o`, `deflate.o`,

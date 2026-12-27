@@ -2,9 +2,19 @@
 
 Pending owner review. The supported baseline under evaluation is Linux x86_64;
 glibc >= 2.34; GLIBCXX >= 3.4.30. SDK image
-`sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31`.
+`sha256:0c95b6323e35faf5382f5c2df0c4e13fca0223171c63b80a9fc71df4f08bd86b`.
 
-## Pinned image evidence
+## RC.13 SDK
+
+The release profile uses the LLVM 21 image built from Longreach Qt
+`0fd6e6f3ae0b53de692e0734ae50f13c20c42b31`. Verify the image ID and
+`org.opencontainers.image.revision` label together. Repeat the checks below with
+this image before public release. The previous binary comparisons and link maps
+apply only to the earlier image.
+
+## Previous image evidence
+
+`sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31`
 
 The image history and labels identify the Ubuntu Lucid amd64 sysroot, glibc
 2.11, the gpl-enabled example build and the `bundled-xinput-str-sizeof-v1`
@@ -34,7 +44,7 @@ and the full Qt patch set cannot be inferred from that agreement.
 ## Rebuild and compare
 
 Use
-[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/2c5327f59827c688509f4bef2eab27551085c707)
+[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31)
 as the recipe reference for `make qt5-linux-amd64 LICENSE_PROFILE=gpl-enabled`.
 The image reports static OpenSource Qt 5.15.19. Verify the actual image history,
 profile, archive hashes and patch set against a clean rebuild before approval. A
@@ -69,7 +79,7 @@ imports and version requirements. Use `abi_providers` in `BUILD-INFO.json` to
 identify the files setting the package floor. Verify the installed package on
 Ubuntu 22.04 and Debian 12.
 
-## Link map observations
+## Previous link map observations
 
 The x86_64 Studio map contains members of Qt Core, Gui, Widgets, Svg, DBus,
 XcbQpa, WaylandClient, GlxSupport and XkbCommonSupport. It also shows XCB

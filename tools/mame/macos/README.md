@@ -9,7 +9,7 @@ game-specific Lua scripts remain the source of emulation and playtest setup.
 ## Build on Linux
 
 Use the Longreach `qt5-macos-amd64-llvm21` SDK image. The RC development image
-is `sha256:1a092d89547ddc4b598bdf1bf1a9aaf2c6035f3ff9bc3e172ddd6a03c2e84ea9`.
+is `sha256:fdce895655550b3c9fbe30f1dfd0254c6dca25be8c801447a4742ef4ca8108d4`.
 Download the two archives from the lock file into an input directory first,
 keeping their locked filenames. From the Studio checkout:
 
