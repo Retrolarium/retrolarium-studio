@@ -347,6 +347,20 @@
         "platform": "Mega Drive",
         "revision": "EU"
       }
+    },
+    {
+      "game": "nuts-milk",
+      "revision": "jp",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "declaration_source": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_session.cpp",
+      "suite": "nuts_milk_jp_suite.json",
+      "required_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations"],
+      "observed_profile": {
+        "codec": "nuts-milk.level-records.v1",
+        "name": "Nuts & Milk",
+        "platform": "NES",
+        "revision": "Japan"
+      }
     }
   ]
 }

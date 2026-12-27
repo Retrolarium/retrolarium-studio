@@ -1,0 +1,30 @@
+{
+  "schema": "retrolarium.gui-regression-suite",
+  "schema_version": 1,
+  "id": "nuts_milk_jp",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "required_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations"],
+  "excluded_kinds": ["playtest"],
+  "scenarios": [
+    "nuts_milk_jp_chr.json",
+    "nuts_milk_jp_screen.json",
+    "nuts_milk_jp_palette.json",
+    "nuts_milk_jp_motion.json",
+    "nuts_milk_jp_timer.json",
+    "nuts_milk_jp_bonus.json",
+    "nuts_milk_jp_actor.json",
+    "nuts_milk_jp_collectible_move.json",
+    "nuts_milk_jp_collectible_type.json",
+    "nuts_milk_jp_music.json",
+    "nuts_milk_jp_level.json",
+    "nuts_milk_jp_playtest.json",
+    "nuts_milk_jp_triangle_theme.json",
+    "nuts_milk_jp_audio_alias.json",
+    "nuts_milk_jp_metatile_chr.json",
+    "nuts_milk_jp_metatile_palette.json",
+    "nuts_milk_jp_layout_palette.json",
+    "nuts_milk_jp_object_palette.json",
+    "nuts_milk_jp_bonus_theme.json"
+  ]
+}

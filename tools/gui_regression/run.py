@@ -165,6 +165,7 @@ def validate_workflow_scenario(scenario: dict) -> None:
     workflow = scenario["workflow"]
     if not isinstance(workflow, dict) or workflow.get("kind") not in (
         "roundtrip",
+        "source-project-roundtrip",
         "ips",
         "combined",
         "close",
@@ -173,6 +174,10 @@ def validate_workflow_scenario(scenario: dict) -> None:
         "editor",
     ):
         raise ValueError("unsupported GUI workflow")
+    if workflow["kind"] == "source-project-roundtrip" and (
+        not scenario.get("artifact_size") or scenario["expected_sha256"] == scenario["input_sha256"]
+    ):
+        raise ValueError("Source roundtrip requires a fixed size and a distinct edit")
     allowed = {"kind"}
     if workflow["kind"] in ("roundtrip", "source-cancel"):
         allowed.add("edited_sha256")
@@ -343,7 +348,7 @@ def validate_workflow_scenario(scenario: dict) -> None:
             nested.update({key: value for key, value in step.items() if key != "case"})
             nested["id"] = step["case"]
             validate_scenario(nested)
-        if not (kinds & {"levels", "rooms"}) or not (kinds & {"graphics", "tiles"}) or "sound" not in kinds:
+        if not (kinds & {"levels", "rooms"}) or not (kinds & {"graphics", "tiles"}) or not kinds & {"sound", "music"}:
             raise ValueError("combined must cover level, graphics and music tabs")
         if scenario["project"] != steps[0]["project"] or scenario["edit"] != steps[0]["edit"]:
             raise ValueError("combined primary context must match its first fixed step")
@@ -530,6 +535,67 @@ def relative_to_run(path: Path, root: Path) -> Path:
         return Path(*path.parts[depth:])
 
 
+def verify_source_roundtrip(report: dict, recipe: dict, run_dir: Path) -> dict:
+    if report.get("status") not in {"BASELINE_PENDING", "PASS"} or not report.get("workflow_result", {}).get(
+        "complete"
+    ):
+        raise ValueError(
+            f"Native GUI did not complete: {report.get('stop_reason', report.get('reason', report.get('status')))}"
+        )
+    builds = report.get("workflow_builds", [])
+    stages = ["unmodified", "edited", "after-undo", "after-redo", "after-reopen"]
+    if [item["stage"] for item in builds] != stages:
+        raise ValueError("Source roundtrip must retain five distinct build stages")
+    by_stage = {item["stage"]: item for item in builds}
+    if len({Path(item["path"]).resolve() for item in builds}) != 5:
+        raise ValueError("Each build needs a separate retained ROM")
+    images = {}
+    for stage, item in by_stage.items():
+        path = Path(item["path"]).resolve()
+        relative_to_run(path, run_dir)
+        data = path.read_bytes()
+        if len(data) != recipe["artifact_size"] or hashlib.sha256(data).hexdigest() != item["sha256"]:
+            raise ValueError(f"Retained {stage} ROM differs from native evidence")
+        images[stage] = data
+    if images["unmodified"] != images["after-undo"]:
+        raise ValueError("Undo does not restore every original ROM byte")
+    if by_stage["unmodified"]["sha256"] != recipe["input_sha256"]:
+        raise ValueError("Unchanged source does not rebuild the original ROM")
+    if images["edited"] == images["unmodified"] or any(
+        images[stage] != images["edited"] for stage in ("after-redo", "after-reopen")
+    ):
+        raise ValueError("Edit/Redo/reopen ROMs do not preserve one identical change")
+    actual = by_stage["edited"]["sha256"]
+    if recipe.get("expected_sha256") is not None and actual != recipe["expected_sha256"]:
+        raise ValueError("Edited ROM differs from the recipe's expected hash")
+    if recipe.get("playtest"):
+        play = report.get("native_playtest", {})
+        if (
+            play.get("stage") != recipe["playtest"]["stage"]
+            or len(play.get("ram_map_cells", [])) != 176
+            or report.get("mame_top_overscan_clear") is not True
+            or any(
+                play.get(k) is not True
+                for k in ("all_176_cells_match_saved_document", "silent_test_mode", "stopped_from_gui")
+            )
+        ):
+            raise ValueError("Missing or incomplete native stage Playtest evidence")
+        frame = Path(play["native_frame_capture"]).resolve()
+        relative_to_run(frame, run_dir)
+        if not frame.is_file() or not frame.stat().st_size:
+            raise ValueError("Missing native Playtest frame")
+    offsets = [i for i, (a, b) in enumerate(zip(images["unmodified"], images["edited"])) if a != b]
+    expected_offsets = recipe.get("expected_rom_diff_offsets")
+    if expected_offsets is not None and offsets != sorted(expected_offsets):
+        raise ValueError("GUI edit changed unexpected ROM bytes")
+    return {
+        "status": "PASS" if recipe.get("expected_sha256") and report["status"] == "PASS" else "BASELINE_PENDING",
+        "roundtrip_verified": True,
+        "actual_sha256": actual,
+        "changed_offsets": offsets,
+    }
+
+
 def verify_workflow_result(report: dict, scenario: dict, rom: Path, run_dir: Path) -> None:
     """Re-read workflow evidence; a native success flag alone is insufficient."""
     workflow = scenario.get("workflow")
@@ -540,6 +606,13 @@ def verify_workflow_result(report: dict, scenario: dict, rom: Path, run_dir: Pat
     evidence = report.get("workflow_result", {})
     if evidence.get("kind") != workflow["kind"] or evidence.get("complete") is not True:
         raise ValueError("The native GUI did not complete the declared workflow")
+
+    if workflow["kind"] == "source-project-roundtrip":
+        checked = verify_source_roundtrip(report, scenario, run_dir)
+        if checked["actual_sha256"] != report.get("actual_sha256") or checked["status"] != report["status"]:
+            raise ValueError("Native result does not match the retained source roundtrip")
+        report.update(checked, workflow_verified=True)
+        return
 
     def local_file(value) -> Path:
         path = Path(value).resolve()
@@ -838,13 +911,34 @@ def kit_source_root(kit: Path) -> Path:
     return kit / "src" if (kit / "src").is_dir() else kit
 
 
+def resource_root(studio: Path) -> Path:
+    if sys.platform == "darwin":
+        resources = studio / "Contents/Resources"
+        if studio.parts[-2:] == ("Contents", "MacOS"):
+            resources = studio.parent / "Resources"
+        if (resources / "kit/rltool.py").is_file():
+            return resources
+    return studio
+
+
 def packaged(studio: Path) -> bool:
-    return (studio / "kit/rltool.py").is_file()
+    return (resource_root(studio) / "kit/rltool.py").is_file()
+
+
+def playtest_mame(studio: Path) -> Path:
+    # The macOS package also uses consoles.exe for the cross-platform Kit layout.
+    name = "consoles.exe" if os.name == "nt" or sys.platform == "darwin" else "consoles"
+    mame = resource_root(studio) / "mame" / name
+    if not packaged(studio) and os.environ.get("RETROLARIUM_MAME"):
+        mame = Path(os.environ["RETROLARIUM_MAME"]).resolve()
+    if not mame.is_file():
+        raise ValueError("Playtest requires bundled MAME or RETROLARIUM_MAME for a source build")
+    return mame
 
 
 def effective_kit(studio: Path, selected_kit: Path) -> Path:
     """Use exactly the Kit that Studio will use for this invocation."""
-    return (studio / "kit" if packaged(studio) else selected_kit).resolve()
+    return (resource_root(studio) / "kit" if packaged(studio) else selected_kit).resolve()
 
 
 def studio_executable(studio: Path) -> Path:
@@ -1543,6 +1637,10 @@ def main(argv: list[str] | None = None) -> int:
             newline="\n",
         )
         env = environment(studio, home, scratch, kit, source_archive)
+        if scenario.get("workflow", {}).get("kind") == "source-project-roundtrip":
+            env["RETROLARIUM_TEST_SILENT"] = "1"
+            if scenario.get("playtest"):
+                env["RETROLARIUM_MAME"] = str(playtest_mame(studio))
         if display_profile is not None:
             env = display_profiles.profile_environment(env, display_profile)
         report["environment"] = environment_report(env)

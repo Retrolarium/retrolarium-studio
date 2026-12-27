@@ -1,0 +1,44 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "nuts_milk_jp_metatile_chr",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "revision_name": "Nuts & Milk (Japan)",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "expected_sha256": "4d1a638a64fb03e5bfce8df95c2a4757ca2550137109505463109c690f151c96",
+  "source": {
+    "repository": "nuts_and_milk_src",
+    "descriptor": "nuts_milk.rlj",
+    "ref": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+  },
+  "artifact": "build/nuts-milk-edited.nes",
+  "artifact_size": 24592,
+  "project": {
+    "platform": "NES",
+    "kind": "metatiles",
+    "codec": "nuts-milk.level-records.v1",
+    "name": "Nuts & Milk",
+    "revision": "Japan",
+    "document": "metatile/1"
+  },
+  "edit": {
+    "operation": "composition-inspector",
+    "frame": -1,
+    "field": "tile_0",
+    "new": 99
+  },
+  "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+  "timeouts": {
+    "build_s": 900,
+    "save_s": 60,
+    "reopen_s": 180,
+    "open_s": 180
+  },
+  "expected_rom_diff_offsets": [10509],
+  "workflow": {
+    "kind": "source-project-roundtrip"
+  }
+}

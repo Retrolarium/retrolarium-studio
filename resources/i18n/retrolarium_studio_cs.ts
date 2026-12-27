@@ -9062,10 +9062,6 @@
 <context>
     <name>rl::nuts_milk::NutsMilkSession</name>
     <message>
-        <source>Nuts &amp; Milk (experimental)</source>
-        <translation>Nuts &amp; Milk (experimentální)</translation>
-    </message>
-    <message>
         <source>Stage %1</source>
         <translation>Úroveň %1</translation>
     </message>

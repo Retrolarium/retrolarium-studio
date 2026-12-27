@@ -1899,9 +1899,7 @@ private:
                                                                        {QStringLiteral("redo_sha256"), redone},
                                                                        {QStringLiteral("reopened_sha256"), reopened},
                                                                        {QStringLiteral("saved_and_reopened"), true}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("Object palette capacity/delete/add GUI roundtrip verified; baseline pending."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     void applyTabEdit() {
@@ -2485,8 +2483,9 @@ private:
     }
 
     bool usesSourceProject() const {
-        return workflowKind() == QLatin1String("source-project-roundtrip") ||
-               (workflowKind() == QLatin1String("combined") && scenario_.contains(QStringLiteral("project_path")));
+        return scenario_.contains(QStringLiteral("project_path")) &&
+               (workflowKind() == QLatin1String("source-project-roundtrip") ||
+                workflowKind() == QLatin1String("combined"));
     }
 
     QString buildFresh(const QString& stage) {
@@ -3000,7 +2999,12 @@ private:
             const QString nativeFramePath = output_.filePath(QStringLiteral("native-stage-playtest-mame.png"));
             if (!nativeFrame.save(nativeFramePath, "PNG"))
                 throw std::runtime_error("The native MAME frame capture could not be saved");
-            screenshot(QStringLiteral("native-stage-playtest"));
+            // QWidget::grab cannot capture MAME's foreign child window on X11.
+            // Publish the actual frame that passed the palette and overscan checks.
+            verifyDisplay(QStringLiteral("native-stage-playtest"), nullptr);
+            verifyLibraryLayout(QStringLiteral("native-stage-playtest"));
+            screenshots_.append(QJsonObject{{QStringLiteral("step"), lastStep_},
+                                            {QStringLiteral("file"), QFileInfo(nativeFramePath).fileName()}});
             nativePlaytest = QJsonObject{{QStringLiteral("backend"), QStringLiteral("MAME NES Lua")},
                                          {QStringLiteral("stage"), playtestStage},
                                          {QStringLiteral("ready_marker"), readyPath},
@@ -3056,10 +3060,7 @@ private:
                                                       {QStringLiteral("y"), y},
                                                       {QStringLiteral("old"), oldValue},
                                                       {QStringLiteral("new"), newValue}})}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The level TileMap GUI roundtrip completed; this pilot "
-                                     "does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     int runSourceScreenRoundtrip(const QJsonObject& original) {
@@ -3146,10 +3147,7 @@ private:
                                                                     {QStringLiteral("y"), y},
                                                                     {QStringLiteral("old_tile"), oldValue},
                                                                     {QStringLiteral("new_tile"), newValue}}}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The title-screen TileMap GUI roundtrip completed; this "
-                                     "pilot does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     void verifyTimerStageProbes(const QString& timerDocument) {
@@ -3266,10 +3264,7 @@ private:
                                                                        {QStringLiteral("redo_sha256"), redone},
                                                                        {QStringLiteral("reopened_sha256"), reopened},
                                                                        {QStringLiteral("saved_and_reopened"), true}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The timer table GUI roundtrip completed; this pilot "
-                                     "does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     void verifyBonusStepStage(int stage, const QString& expected, const QString& capture) {
@@ -3377,10 +3372,7 @@ private:
                                                                        {QStringLiteral("redo_sha256"), redone},
                                                                        {QStringLiteral("reopened_sha256"), reopened},
                                                                        {QStringLiteral("saved_and_reopened"), true}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The stage bonus-step GUI roundtrip completed; this pilot "
-                                     "does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     int runSourceActorConfigurationRoundtrip(const QJsonObject& original) {
@@ -3475,10 +3467,7 @@ private:
                                                                        {QStringLiteral("redo_sha256"), redone},
                                                                        {QStringLiteral("reopened_sha256"), reopened},
                                                                        {QStringLiteral("saved_and_reopened"), true}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The actor-configuration table GUI roundtrip completed; this pilot "
-                                     "does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     void verifyNutsMilkUi() {
@@ -3643,9 +3632,7 @@ private:
                                                                        {QStringLiteral("redo_sha256"), redone},
                                                                        {QStringLiteral("reopened_sha256"), reopened},
                                                                        {QStringLiteral("saved_and_reopened"), true}});
-        return finish(
-            QStringLiteral("BASELINE_PENDING"),
-            QStringLiteral("Metatile artwork/palette GUI roundtrip verified; permanent baseline remains pending."), 3);
+        return finishSourceRoundtrip();
     }
 
     int runSourceProjectRoundtrip() {
@@ -3753,10 +3740,7 @@ private:
                                                  {QStringLiteral("y"), y},
                                                  {QStringLiteral("old"), edit.value(QStringLiteral("old"))},
                                                  {QStringLiteral("new"), edit.value(QStringLiteral("new"))}}}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The source-project GUI roundtrip completed; this pilot "
-                                     "does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     int runSourceMusicRoundtrip(const QJsonObject& original) {
@@ -3987,10 +3971,7 @@ private:
                                                                          {QStringLiteral("id"), noteId},
                                                                          {QStringLiteral("old_pitch"), oldPitch},
                                                                          {QStringLiteral("new_pitch"), newPitch}}}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The source-project Music GUI roundtrip completed; "
-                                     "this pilot does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     QJsonObject captureMusicPreview(const QString& label) {
@@ -4123,10 +4104,7 @@ private:
                                                                        {QStringLiteral("redo_sha256"), redone},
                                                                        {QStringLiteral("reopened_sha256"), reopened},
                                                                        {QStringLiteral("saved_and_reopened"), true}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The special-actor OAM motion editor roundtrip completed; "
-                                     "this pilot does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
     int runSourcePaletteRoundtrip(const QJsonObject& original) {
         const QJsonObject edit = scenario_.value(QStringLiteral("edit")).toObject();
@@ -4208,10 +4186,7 @@ private:
                                                  {QStringLiteral("old"), edit.value(QStringLiteral("old"))},
                                                  {QStringLiteral("new"), edit.value(QStringLiteral("new"))},
                                                  {QStringLiteral("gamut"), edit.value(QStringLiteral("gamut"))}}}});
-        return finish(QStringLiteral("BASELINE_PENDING"),
-                      QStringLiteral("The source-project palette GUI roundtrip completed; "
-                                     "this pilot does not approve a permanent baseline."),
-                      3);
+        return finishSourceRoundtrip();
     }
 
     void exportPatchThroughGui() {
@@ -4235,6 +4210,11 @@ private:
                                     {QStringLiteral("confirmation_handled"), true},
                                     {QStringLiteral("ips_path"), patch},
                                     {QStringLiteral("ips_sha256"), sha256File(patch)}});
+    }
+
+    int finishSourceRoundtrip() {
+        results_.insert(QStringLiteral("undo_redo_verified"), true);
+        return finishBuiltRom(results_.value(QStringLiteral("actual_sha256")).toString());
     }
 
     int finishBuiltRom(const QString& actual) {

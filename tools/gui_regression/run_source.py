@@ -1,4 +1,4 @@
-"""Local acceptance of a maintained source checkout before catalog publication.
+"""Local acceptance of a supplied maintained source checkout.
 
 Each recipe gets a fresh source copy and Studio project. Private inputs and
 native reports are written only below --out; catalog coverage is unchanged.
@@ -16,6 +16,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import run as gui
+import run_suite
 
 
 def source_files(source: Path) -> list[str]:
@@ -41,48 +42,22 @@ def source_files(source: Path) -> list[str]:
     )
 
 
-def verify_roundtrip(report: dict, recipe: dict, run_dir: Path) -> dict:
-    if report.get("status") not in {"BASELINE_PENDING", "PASS"} or not report.get("workflow_result", {}).get(
-        "complete"
-    ):
-        raise ValueError(
-            f"Native GUI did not complete: {report.get('stop_reason', report.get('reason', report.get('status')))}"
-        )
-    builds = report.get("workflow_builds", [])
-    by_stage = {item["stage"]: item for item in builds}
-    stages = {"unmodified", "edited", "after-undo", "after-redo", "after-reopen"}
-    if set(by_stage) != stages or len(builds) != 5:
-        raise ValueError("Source roundtrip must retain five distinct build stages")
-    images = {}
-    for stage, item in by_stage.items():
-        path = Path(item["path"]).resolve()
-        gui.relative_to_run(path, run_dir)
-        data = path.read_bytes()
-        if len(data) != recipe["artifact_size"] or gui.sha256_file(path) != item["sha256"]:
-            raise ValueError(f"Retained {stage} ROM differs from native evidence")
-        images[stage] = data
-    if images["unmodified"] != images["after-undo"]:
-        raise ValueError("Undo does not restore every original ROM byte")
-    if by_stage["unmodified"]["sha256"] != recipe["input_sha256"]:
-        raise ValueError("Unchanged source does not rebuild the original ROM")
-    if images["edited"] == images["unmodified"] or any(
-        images[stage] != images["edited"] for stage in ("after-redo", "after-reopen")
-    ):
-        raise ValueError("Edit/Redo/reopen ROMs do not preserve one identical change")
-    actual = by_stage["edited"]["sha256"]
-    if recipe.get("expected_sha256") is not None and actual != recipe["expected_sha256"]:
-        raise ValueError("Edited ROM differs from the recipe's expected hash")
-    offsets = [i for i, (a, b) in enumerate(zip(images["unmodified"], images["edited"])) if a != b]
-    expected_offsets = recipe.get("expected_rom_diff_offsets")
-    if expected_offsets is not None and offsets != sorted(expected_offsets):
-        raise ValueError("GUI edit changed unexpected ROM bytes")
-    return {
-        "status": "BASELINE_PENDING",
-        "roundtrip_verified": True,
-        "actual_sha256": actual,
-        "changed_offsets": offsets,
-        "baseline_note": "Functional checks passed; this runner never approves a permanent baseline.",
-    }
+verify_roundtrip = gui.verify_source_roundtrip
+
+
+def load_suite(path: Path) -> dict:
+    suite = json.loads(path.read_text(encoding="utf-8"))
+    if "suite" in suite:
+        manifest, cases = run_suite.load_matrix(path.parent / suite["suite"])
+        if any(suite[k] != manifest[k] for k in ("game", "revision")) or any(
+            case["input_sha256"] != suite["input_sha256"]
+            or case["source"]["descriptor"] != suite["descriptor"]
+            or case.get("workflow", {}).get("kind") != "source-project-roundtrip"
+            for _, case in cases
+        ):
+            raise ValueError("Source suite differs from its catalog scenarios")
+        suite["cases"] = [case for _, case in cases]
+    return suite
 
 
 def run_case(args, suite: dict, recipe: dict, destination: Path) -> dict:
@@ -172,7 +147,8 @@ def run_case(args, suite: dict, recipe: dict, destination: Path) -> dict:
         "kit_files": kit_identity,
         "toolchain_manifest_sha256": gui.sha256_file(args.kit / "src/retrolarium_kit/core/toolchains/manifest.json"),
         "core_cli": env.get("RETROLARIUM_CORE"),
-        "recipe_sha256": gui.sha256_file(args.suite),
+        "suite_sha256": gui.sha256_file(args.suite),
+        "recipe_sha256": gui.sha256_file(native_file),
     }
     if provenance["core_cli"]:
         provenance["core_cli_sha256"] = gui.sha256_file(Path(provenance["core_cli"]))
@@ -217,7 +193,7 @@ def main(argv=None) -> int:
         args.out = gui.validate_output_directory(args.out)
     except ValueError as error:
         parser.error(str(error))
-    suite = json.loads(args.suite.read_text(encoding="utf-8"))
+    suite = load_suite(args.suite)
     if not args.rom.is_file() or gui.sha256_file(args.rom) != suite["input_sha256"]:
         print("MISSING_INPUT: supply the exact ROM declared in the suite", file=sys.stderr)
         return 2
@@ -241,7 +217,9 @@ def main(argv=None) -> int:
             results.append({"id": case["id"], "status": "FAIL", "reason": str(error)})
         print(json.dumps(results[-1]), flush=True)
     (destination / "summary.json").write_text(json.dumps({"cases": results}, indent=2) + "\n", encoding="utf-8")
-    return 1 if any(item["status"] == "FAIL" for item in results) else 3
+    if any(item["status"] == "FAIL" for item in results):
+        return 1
+    return 0 if all(item["status"] == "PASS" for item in results) else 3
 
 
 if __name__ == "__main__":

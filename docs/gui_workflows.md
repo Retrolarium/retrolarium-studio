@@ -9,6 +9,14 @@ The public declarations are `tools/gui_regression/workflows/coverage.json` and
 its scenario JSON files. They contain fixed edits and source/input pins, never
 runtime PASS results. An implemented recipe is not proof that it has run.
 
+## Nuts & Milk Japan
+
+Ten workflows apply. The combined recipe edits Stage 03, a CHR tile and a music
+note. The editor recipes fill a connected region of 47 pixels and delete a fruit
+from Stage 01. The level model has no object clipboard, motion frames have fixed
+order and note timing is read-only. The matrix records these three limits with
+source hashes so model changes trigger review.
+
 ## Checks
 
 | Group                         | Required evidence                                                                                                                                                |

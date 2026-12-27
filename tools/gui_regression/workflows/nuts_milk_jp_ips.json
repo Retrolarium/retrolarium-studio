@@ -1,0 +1,47 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "nuts_milk_jp_ips",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "revision_name": "Nuts & Milk (Japan)",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "expected_sha256": "7bebd929592ce073a6445a1afc32d38e2ebe070b34667a723ab904bc8a9ebd96",
+  "source": {
+    "repository": "nuts_and_milk_src",
+    "descriptor": "nuts_milk.rlj",
+    "ref": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+  },
+  "project": {
+    "kind": "graphics",
+    "document": "graphics/0",
+    "editor": "TileEditor",
+    "name": "Nuts & Milk",
+    "revision": "Japan",
+    "platform": "NES",
+    "codec": "nuts-milk.level-records.v1"
+  },
+  "edit": {
+    "operation": "tile-pixel",
+    "tile": 0,
+    "x": 0,
+    "y": 0,
+    "new": 3
+  },
+  "artifact": "build/nuts-milk-edited.nes",
+  "artifact_size": 24592,
+  "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+  "timeouts": {
+    "open_s": 180,
+    "build_s": 900,
+    "save_s": 60,
+    "reopen_s": 180
+  },
+  "workflow": {
+    "kind": "ips"
+  },
+  "coverage_check": "export_apply_ips",
+  "switch_documents": ["graphics/1", "graphics/0"]
+}

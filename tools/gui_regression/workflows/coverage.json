@@ -3816,6 +3816,96 @@
           "scenario": "alien_soldier_eu_build_recovery.json"
         }
       }
+    },
+    {
+      "game": "nuts-milk",
+      "revision": "jp",
+      "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+      "source": {
+        "repository": "nuts_and_milk_src",
+        "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+        "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+      },
+      "checks": {
+        "unmodified_build_and_edit_undo_build": {
+          "scenario": "nuts_milk_jp_roundtrip.json"
+        },
+        "combined_level_graphics_music": {
+          "scenario": "nuts_milk_jp_combined.json"
+        },
+        "export_apply_ips": {
+          "scenario": "nuts_milk_jp_ips.json"
+        },
+        "editor_fill": {
+          "scenario": "nuts_milk_jp_tile_fill.json"
+        },
+        "editor_delete_map_object": {
+          "scenario": "nuts_milk_jp_delete_object.json"
+        },
+        "editor_copy_paste_map_object": {
+          "not_applicable": {
+            "reviewed": true,
+            "reason": "The level editor moves and deletes fixed marker slots. It does not implement a map object clipboard.",
+            "source_evidence": [
+              {
+                "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_level_model.hpp",
+                "sha256": "aaf3cbe88d66b7728871d69f4cf12c6524e59324a5e8d3e5f4ac3c8a653661a6"
+              },
+              {
+                "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_level_model.cpp",
+                "sha256": "3949ae4213e105361c1f7fd3b9afd8b2bf36401944d71dd714dcfb6567fae1d3"
+              }
+            ]
+          }
+        },
+        "editor_reorder_animation_frames": {
+          "not_applicable": {
+            "reviewed": true,
+            "reason": "Motion frames have a fixed order. Only composition properties can be edited.",
+            "source_evidence": [
+              {
+                "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_motion_model.hpp",
+                "sha256": "eca3ebb766723526dcbf08ef9741e8f285db22aec91a722edb57d87d74bd1f34"
+              },
+              {
+                "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_motion_model.cpp",
+                "sha256": "345d9768e85cb83575f1f4a3dd64b9e1c0f00177ba33c4cafe10eebe75a1ad5a"
+              }
+            ]
+          }
+        },
+        "editor_change_note_duration": {
+          "not_applicable": {
+            "reviewed": true,
+            "reason": "The sequencer fixes note lengths to the engine cadence and exposes only pitch edits.",
+            "source_evidence": [
+              {
+                "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_music_model.hpp",
+                "sha256": "f18a87ed93191b463df65bb0262274b92a075e7c2e6063e2a8d1f8c8db4c2983"
+              },
+              {
+                "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_music_model.cpp",
+                "sha256": "652bb5605ae9f9bf37283687948d453e873e2ef0f23de362c288302cc5a34f50"
+              }
+            ]
+          }
+        },
+        "close_unsaved_save": {
+          "scenario": "nuts_milk_jp_close_save.json"
+        },
+        "close_unsaved_discard": {
+          "scenario": "nuts_milk_jp_close_discard.json"
+        },
+        "close_unsaved_cancel": {
+          "scenario": "nuts_milk_jp_close_cancel.json"
+        },
+        "cancel_source_preparation": {
+          "scenario": "nuts_milk_jp_source_cancel.json"
+        },
+        "build_failure_then_success": {
+          "scenario": "nuts_milk_jp_build_recovery.json"
+        }
+      }
     }
   ]
 }

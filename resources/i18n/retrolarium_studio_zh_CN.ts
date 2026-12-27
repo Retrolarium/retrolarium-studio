@@ -9020,10 +9020,6 @@
 <context>
     <name>rl::nuts_milk::NutsMilkSession</name>
     <message>
-        <source>Nuts &amp; Milk (experimental)</source>
-        <translation>Nuts &amp; Milk（实验性）</translation>
-    </message>
-    <message>
         <source>Stage %1</source>
         <translation>关卡 %1</translation>
     </message>

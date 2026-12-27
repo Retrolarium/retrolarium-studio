@@ -10,6 +10,7 @@ source build. The 0.1.0 downloads contain the earlier six-game native Studio.
 | Solomon's Key / Solomon no Kagi | USA, Europe, Japan                            | ROM-backed documents |
 | Pac-Man                         | Japan v1.0, v1.1                              | ROM-backed documents |
 | Doraemon                        | Japan original                                | ROM-backed documents |
+| Nuts & Milk                     | Japan                                         | Source snapshot      |
 | Flicky                          | USA/Europe                                    | Source snapshot      |
 | Alien Soldier                   | Japan, Europe                                 | Source snapshot      |
 
@@ -19,12 +20,11 @@ profile and document. The user guide describes opening and backing up projects.
 The expanded Pac-Man and Solomon layouts described below apply to older projects
 whose documents and profiles explicitly support them.
 
-## Nuts & Milk Japan: experimental maintained-source integration
+## Nuts & Milk Japan
 
-The experimental built-in plugin supports a supplied `nuts-milk-jp.v1` source
-project with the corresponding Kit adapter. No public game-source catalog pin or
-automatic Open ROM download is configured yet, so this is separate from the
-catalog table above.
+In the current source build, **File → Open ROM** recognizes the Japan revision
+and offers to prepare the pinned source with the matching Kit. The prepared
+project also opens directly through **File → Open Project**.
 
 Available editors cover 50 levels and collectible slots, 512 CHR tiles, the
 title/menu screen, palettes, the complete extracted music and sound-effect
@@ -34,9 +34,10 @@ Playtest starts the selected stage using a launch-only image; the saved ROM is
 unchanged. No recorded Demo editor is claimed, and unknown actor roles retain
 neutral names.
 
-The [source GUI suite](gui_source_projects.md) provides local real-widget
-roundtrips. Baselines remain pending; this does not establish a qualified source
-release or cross-platform GUI acceptance.
+The [catalog suite](gui_regression.md#local-nuts--milk-acceptance) covers seven
+editor tabs and a stage Playtest. Ten [workflows](gui_workflows.md) cover build,
+export and recovery. The [source runner](gui_source_projects.md) shares the
+editor recipes for work on a separate checkout.
 
 ## Flicky
 

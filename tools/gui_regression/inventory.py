@@ -101,6 +101,13 @@ def clean_passes(scenario: dict, reports: list[tuple[Path, dict]]) -> list[str]:
                 "artifact_size",
                 "mirrored_documents",
                 "workflow",
+                "expected_rom_diff_offsets",
+                "playtest",
+                "review_nuts_ui",
+                "verify_audio_preview",
+                "stage_probe_documents",
+                "record_label",
+                "alias_probe",
             )
         ):
             continue

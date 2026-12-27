@@ -256,7 +256,7 @@ std::unique_ptr<NutsMilkSession> NutsMilkSession::open(const sdk::ProjectFile& p
 }
 sdk::Profile NutsMilkSession::profile() const {
     sdk::Profile v;
-    v.name = tr("Nuts & Milk (experimental)");
+    v.name = QStringLiteral("Nuts & Milk");
     v.badge = QStringLiteral("NES");
     v.platform = QStringLiteral("NES");
     v.revision = QStringLiteral("Japan");

@@ -5,7 +5,6 @@ play the result in MAME. This package: {requirements}.
 Bring your own ROM. No game ROMs or original console BIOS dumps are supplied.
 Internet is needed when a game's source repository is first downloaded.
 Only exact revisions in the Kit catalog are recognized automatically.
-Nuts & Milk Japan remains experimental and requires a prepared local project.
 
 The application is unsigned. Check SHA256SUMS.txt from the download first.
 Your projects and edits are separate from the application installation. Keep

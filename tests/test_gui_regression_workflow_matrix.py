@@ -51,7 +51,14 @@ class GuiWorkflowMatrixTests(unittest.TestCase):
 
     def test_public_matrix_keeps_every_catalog_revision_and_check(self):
         matrix = matrix_module.load_matrix(self.public_path, self.catalog)
-        self.assertEqual(18, len(matrix["revisions"]))
+        self.assertEqual(
+            sum(len(game["revisions"]) for game in self.catalog["games"].values()), len(matrix["revisions"])
+        )
+        nuts = next(r for r in matrix["revisions"] if (r["game"], r["revision"]) == ("nuts-milk", "jp"))
+        self.assertEqual(
+            {key for key, entry in nuts["checks"].items() if "not_applicable" in entry},
+            {"editor_copy_paste_map_object", "editor_reorder_animation_frames", "editor_change_note_duration"},
+        )
         for row in matrix["revisions"]:
             self.assertEqual(set(matrix_module.CHECKS), set(row["checks"]))
 

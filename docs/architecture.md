@@ -44,6 +44,8 @@ plugins/
     castle_excellent/    Castle Excellent / Castlequest: rooms, painter, tables
     solomon/   Solomon's Key: rooms, painter
     doraemon/  Doraemon: city, underground, World 2 and 3 maps, objects
+    nuts_milk/ Nuts & Milk (Japan): levels, screens, metatiles, palettes,
+               motion, music and stage Playtest
     flicky/    Flicky (UE): data/ documents and codecs, render/ scene
                renderer, plugin/ session and editor models, tools/ level writer
     alien_soldier/    Alien Soldier (JP/EU): source-backed documents, stage maps,

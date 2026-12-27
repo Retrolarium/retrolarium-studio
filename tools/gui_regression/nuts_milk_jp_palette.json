@@ -1,0 +1,50 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "nuts_milk_jp_palette",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "revision_name": "Nuts & Milk (Japan)",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "expected_sha256": "c28dfdfe1b64391117189c29461a2cb3b042d10b1f5c73e34fa8d51a8f232a5a",
+  "source": {
+    "repository": "nuts_and_milk_src",
+    "descriptor": "nuts_milk.rlj",
+    "ref": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+  },
+  "artifact": "build/nuts-milk-edited.nes",
+  "artifact_size": 24592,
+  "project": {
+    "codec": "nuts-milk.level-records.v1",
+    "revision": "Japan",
+    "name": "Nuts & Milk",
+    "platform": "NES",
+    "document": "main-palettes",
+    "kind": "palettes"
+  },
+  "edit": {
+    "new": "2A",
+    "gamut": 42,
+    "state_changes": [
+      {
+        "path": ["rows", "4", "values", "0"],
+        "new": "2A"
+      }
+    ],
+    "operation": "palette-color",
+    "row": 0,
+    "entry": 0
+  },
+  "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+  "timeouts": {
+    "save_s": 60,
+    "open_s": 180,
+    "build_s": 900,
+    "reopen_s": 180
+  },
+  "workflow": {
+    "kind": "source-project-roundtrip"
+  }
+}

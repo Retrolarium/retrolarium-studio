@@ -23,6 +23,7 @@ File → Create IPS patch shares the result.
 | Solomon's Key                                                                                            | NES                       |
 | Pac-Man                                                                                                  | NES                       |
 | Doraemon                                                                                                 | NES                       |
+| Nuts & Milk (Japan)                                                                                      | NES                       |
 | Flicky                                                                                                   | Mega Drive                |
 | Alien Soldier (Japan, Europe)                                                                            | Mega Drive                |
 

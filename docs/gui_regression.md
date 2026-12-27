@@ -8,8 +8,8 @@ The catalog-wide [workflow matrix](gui_workflows.md) adds build/Undo, combined
 edits, IPS, editor tools, unsaved-close choices and ordinary recovery checks.
 Its runtime acceptance is audited separately from the per-tab suites.
 
-These are opt-in, ROM-dependent acceptance scenarios: **156 fixed scenarios
-across all 18 supported revisions and seven game families**, each with an
+These are opt-in, ROM-dependent acceptance scenarios: **175 fixed scenarios
+across all 19 supported revisions and eight game families**, each with an
 explicitly reviewed output hash. A reviewed hash alone does not establish
 acceptance; the local whole-catalog audit requires three independent current
 PASS builds for every scenario. The scenarios complement `tools/autotest`
@@ -107,16 +107,16 @@ its initial values differ. Each suite carries its own revision identity.
 
 ## Revision recipes
 
-The matrix names all 18 revision suites with 156 scenarios: all seven SMB-family
+The matrix names all 19 revision suites with 175 scenarios: all seven SMB-family
 revisions, both Pac-Man revisions, Castle Excellent/Castlequest, Doraemon, all
-three Solomon's Key revisions, Flicky UE and Alien Soldier JP/EU. The scenarios
-exercise every declared editable tab except Demo and Playtest. A fixture's
-`expected_sha256` and `baseline` describe an explicitly reviewed output; use the
-local inventory audit to distinguish approved hashes from three current PASS
-builds. Authoring a recipe or recording three `BASELINE_PENDING` outputs does
-not establish acceptance. New cases retain `expected_sha256: null` until full
-GUI runs, screenshot/resource/ROM review and three independent clean builds
-support an explicit review decision.
+three Solomon's Key revisions, Nuts & Milk Japan, Flicky UE and Alien Soldier
+JP/EU. The scenarios exercise every declared editable tab except Demo and
+Playtest. A fixture's `expected_sha256` and `baseline` describe an explicitly
+reviewed output; use the local inventory audit to distinguish approved hashes
+from three current PASS builds. Authoring a recipe or recording three
+`BASELINE_PENDING` outputs does not establish acceptance. New cases retain
+`expected_sha256: null` until full GUI runs, screenshot/resource/ROM review and
+three independent clean builds support an explicit review decision.
 
 PAL physics and note pitch, Vs. palettes, FDS level-bank IDs, FDS text fields
 and disk-image paths are fixed separately. The FDS reissue's platform badge was
@@ -522,16 +522,28 @@ opt-in.
 
 ## Local Nuts & Milk acceptance
 
-The maintained-source suite
-`tools/gui_regression/source_suites/nuts_milk_jp.json` uses `run_source.py` and
-private ROM/source inputs. Its CHR roundtrip also opens all 21 native audio
-entries, auditions the noise effects and representative single-lane/SFX streams
-silently, plays all eight native animation/motion views until their pictures
-change, checks every palette row's sample and verifies kind icons. The special
-helicopter configuration table belongs to Levels. Music and sound effects occupy
-separate groups; the two single-tile spinning-hazard variants are included in
-Animations alongside Helicopter. Extra frame mappings and noise operands are
-read only; CHR pixels and native score pitches retain their existing editors.
+The Japan suite uses File → Open ROM and the Kit catalog. Run it locally with
+your own input and a matching Studio and Kit:
+
+```sh
+python tools/gui_regression/run_suite.py --manifest tools/gui_regression/nuts_milk_jp_suite.json --roms /path/to/private-roms --studio /path/to/studio --out /path/to/private-runs --repeat 3
+```
+
+All nineteen scenarios retain five separate builds. The original and Undo images
+must match the input byte for byte. The edited, Redo and reopened images must
+match each other and the approved SHA-256. One Levels case additionally tests
+Playtest. A source build needs `RETROLARIUM_MAME` pointing to MAME when no
+bundled executable is available. To work on a separate checkout, use the
+[local source runner](gui_source_projects.md).
+
+The CHR roundtrip also opens all 21 native audio entries, auditions the noise
+effects and representative single-lane/SFX streams silently, plays all eight
+native animation/motion views until their pictures change, checks every palette
+row's sample and verifies kind icons. The special helicopter configuration table
+belongs to Levels. Music and sound effects occupy separate groups; the two
+single-tile spinning-hazard variants are included in Animations alongside
+Helicopter. Extra frame mappings and noise operands are read only; CHR pixels
+and native score pitches retain their existing editors.
 
 The object move must be visible while the mouse is still held, before release
 and the single Undo command. Playtest places the player through the start chip,
@@ -542,15 +554,13 @@ hidden without removing the HUD. Noise effects are conditional gameplay sounds,
 exposed as separate auditions rather than a continuous score lane. The guarded
 launch-only patch uses the normal game initializer; the saved five-stage ROM
 hashes remain unchanged. This supersedes older evidence that only observed the
-built-in DESIGN-mode map buffer. No permanent baseline is approved by this
-suite.
+built-in DESIGN-mode map buffer.
 
 The two Nuts & Milk metatile cases change a background CHR quadrant and its
 palette through the inspector. Both check that existing level placements redraw,
 then build the original, edit, Undo, Redo and reopened project. Only the
 declared native descriptor byte may differ. The metatile palette writer repeats
-the selector across the complete attribute byte; permanent hashes remain subject
-to manual baseline review.
+the selector across the complete attribute byte.
 
 The Layout layer has a CHR-backed palette of the four terrain blocks; picking a
 block arms Paint, and its drag/drop places one block. The Objects layer offers
@@ -566,4 +576,4 @@ pool: it checks the refusal, deletes slot 6, reselects the same palette item and
 places fruit A in the freed slot at (0,0). All other objects and layout cells
 must remain unchanged. Two Undo operations restore the exact original ROM; two
 Redo operations, Save and reopen preserve the edited hash. Only native bytes
-14717 and 14722 may change. These checks do not approve a permanent baseline.
+14717 and 14722 may change.

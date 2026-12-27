@@ -406,10 +406,13 @@ QImage NutsMilkLevelModel::render() const {
         const auto pens = session_->bundle().tilePixels(QStringLiteral("graphics"), tile);
         for (int column = 0; column < 32; ++column) {
             for (int py = 0; py < 8; ++py) {
+                // Fine Y scroll can put the last scanline below the visible frame.
+                const int y = waterTop + row * 8 + py;
+                if (y < 0 || y >= image.height()) continue;
                 for (int px = 0; px < 8; ++px) {
                     const int pen = pens.value(py * 8 + px);
                     const int colorIndex = palettes.value(pen, 0x0f);
-                    image.setPixelColor(column * 8 + px, waterTop + row * 8 + py, nes::color(colorIndex));
+                    image.setPixelColor(column * 8 + px, y, nes::color(colorIndex));
                 }
             }
         }

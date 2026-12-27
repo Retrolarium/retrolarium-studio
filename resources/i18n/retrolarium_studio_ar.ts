@@ -9173,10 +9173,6 @@
 <context>
     <name>rl::nuts_milk::NutsMilkSession</name>
     <message>
-        <source>Nuts &amp; Milk (experimental)</source>
-        <translation>Nuts &amp; Milk (تجريبي)</translation>
-    </message>
-    <message>
         <source>Stage %1</source>
         <translation>المرحلة %1</translation>
     </message>

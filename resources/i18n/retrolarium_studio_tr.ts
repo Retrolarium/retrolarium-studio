@@ -8988,10 +8988,6 @@
 <context>
     <name>rl::nuts_milk::NutsMilkSession</name>
     <message>
-        <source>Nuts &amp; Milk (experimental)</source>
-        <translation>Nuts &amp; Milk (deneysel)</translation>
-    </message>
-    <message>
         <source>Stage %1</source>
         <translation>Aşama %1</translation>
     </message>

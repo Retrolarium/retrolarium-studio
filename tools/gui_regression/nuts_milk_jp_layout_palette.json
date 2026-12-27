@@ -1,0 +1,48 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "nuts_milk_jp_layout_palette",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "revision_name": "Nuts & Milk (Japan)",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "expected_sha256": "6f0c3cc682d82bc841f1de1b237058eb824924455b925920b57beb78dfc0e18b",
+  "source": {
+    "repository": "nuts_and_milk_src",
+    "descriptor": "nuts_milk.rlj",
+    "ref": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+  },
+  "project": {
+    "name": "Nuts & Milk",
+    "revision": "Japan",
+    "platform": "NES",
+    "codec": "nuts-milk.level-records.v1",
+    "kind": "levels",
+    "document": "level/3",
+    "editor": "TileMapEditor"
+  },
+  "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+  "artifact": "build/nuts-milk-edited.nes",
+  "artifact_size": 24592,
+  "edit": {
+    "operation": "map-toolbar-cell",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "new": 1,
+    "layer": "layout",
+    "library_item": "terrain:1"
+  },
+  "timeouts": {
+    "build_s": 900,
+    "reopen_s": 180,
+    "save_s": 60,
+    "open_s": 180,
+    "playtest_s": 120
+  },
+  "workflow": {
+    "kind": "source-project-roundtrip"
+  }
+}

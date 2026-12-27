@@ -1,0 +1,113 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "nuts_milk_jp_combined",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "revision_name": "Nuts & Milk (Japan)",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "expected_sha256": "c123d7964a01c8497df5d0a74ce2405f9372a41323f6479e1c940d74ac4369cc",
+  "source": {
+    "repository": "nuts_and_milk_src",
+    "descriptor": "nuts_milk.rlj",
+    "ref": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+  },
+  "project": {
+    "name": "Nuts & Milk",
+    "revision": "Japan",
+    "platform": "NES",
+    "codec": "nuts-milk.level-records.v1",
+    "kind": "levels",
+    "document": "level/3",
+    "editor": "TileMapEditor"
+  },
+  "edit": {
+    "operation": "map-toolbar-cell",
+    "stage": 3,
+    "x": 2,
+    "y": 2,
+    "new": 1,
+    "layer": "layout",
+    "library_item": "terrain:1"
+  },
+  "artifact": "build/nuts-milk-edited.nes",
+  "artifact_size": 24592,
+  "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+  "timeouts": {
+    "build_s": 900,
+    "reopen_s": 180,
+    "save_s": 60,
+    "open_s": 180,
+    "playtest_s": 120
+  },
+  "workflow": {
+    "kind": "combined",
+    "steps": [
+      {
+        "case": "nuts_milk_jp_layout_palette",
+        "project": {
+          "name": "Nuts & Milk",
+          "revision": "Japan",
+          "platform": "NES",
+          "codec": "nuts-milk.level-records.v1",
+          "kind": "levels",
+          "document": "level/3",
+          "editor": "TileMapEditor"
+        },
+        "edit": {
+          "operation": "map-toolbar-cell",
+          "stage": 3,
+          "x": 2,
+          "y": 2,
+          "new": 1,
+          "layer": "layout",
+          "library_item": "terrain:1"
+        },
+        "switch_documents": ["level/2", "level/3"]
+      },
+      {
+        "case": "nuts_milk_jp_chr",
+        "project": {
+          "kind": "graphics",
+          "document": "graphics/0",
+          "editor": "TileEditor",
+          "name": "Nuts & Milk",
+          "revision": "Japan",
+          "platform": "NES",
+          "codec": "nuts-milk.level-records.v1"
+        },
+        "edit": {
+          "operation": "tile-pixel",
+          "tile": 0,
+          "x": 0,
+          "y": 0,
+          "new": 3
+        },
+        "switch_documents": ["graphics/1", "graphics/0"]
+      },
+      {
+        "case": "nuts_milk_jp_music",
+        "project": {
+          "codec": "nuts-milk.level-records.v1",
+          "document": "sequence-f43d",
+          "editor": "SequencerEditor",
+          "kind": "music",
+          "name": "Nuts & Milk",
+          "platform": "NES",
+          "revision": "Japan"
+        },
+        "edit": {
+          "channel": "pulse1",
+          "new": 77,
+          "note": "pulse1:0",
+          "operation": "sequence-note"
+        },
+        "switch_documents": ["sequence-f503", "sequence-f43d"]
+      }
+    ]
+  },
+  "coverage_check": "combined_level_graphics_music",
+  "switch_documents": ["level/2", "level/3"]
+}

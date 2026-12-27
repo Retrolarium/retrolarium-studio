@@ -190,11 +190,11 @@ platform/Core functionality only when needed. Provide extract/read -> validate
 -> build independently of Studio. Check all aggregate budgets and preserve
 unselected resources, including aliases of shared definitions.
 
-Choose the supported integration mode deliberately. Flicky/Alien Soldier use
-`studio/source_games.py`; other existing paths use profile extraction/writers
-and generated-project builds. Do not create a snapshot factory merely by copying
-another game. Prove a controlled edit is actually serialized, not just that the
-unchanged assembly builds.
+Choose the supported integration mode deliberately. Flicky, Alien Soldier and
+Nuts & Milk use `studio/source_games.py`. Other paths use profile
+extraction/writers and generated-project builds. Do not create a snapshot
+factory merely by copying another game. Prove a controlled edit is actually
+serialized, not just that the unchanged assembly builds.
 
 For source-backed adapters, verify the original input identity independently of
 the assembled output. An intentional code change produces a new hash; trying to

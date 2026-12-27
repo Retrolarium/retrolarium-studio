@@ -1,0 +1,56 @@
+{
+  "schema": "retrolarium.gui-regression",
+  "schema_version": 1,
+  "id": "nuts_milk_jp_timer",
+  "game": "nuts-milk",
+  "revision": "jp",
+  "revision_name": "Nuts & Milk (Japan)",
+  "input_sha256": "e70b0059f7e3fea7ebaebf2bc4b80468ddad0b04e344e8e5359a3fa55f48dd28",
+  "expected_sha256": "e52734acfe5e020cc9c0c8c6f1d7a950e955c2ea21c72f9f2c4c5c104eade54a",
+  "source": {
+    "repository": "nuts_and_milk_src",
+    "descriptor": "nuts_milk.rlj",
+    "ref": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "commit": "50a36454430cbf08f2f489bf9d00093f9377b79a",
+    "content_sha256": "3a0a6eb71231f4c7ba0f837d3eaafefb844b0088b4455b045b508f56f82be409"
+  },
+  "artifact": "build/nuts-milk-edited.nes",
+  "artifact_size": 24592,
+  "project": {
+    "platform": "NES",
+    "kind": "levels",
+    "codec": "nuts-milk.level-records.v1",
+    "name": "Nuts & Milk",
+    "revision": "Japan",
+    "document": "table:stage-timers",
+    "editor": "TableEditor"
+  },
+  "edit": {
+    "operation": "table-cell",
+    "row": 0,
+    "column": 1,
+    "new": "41"
+  },
+  "record_label": "Stage 1",
+  "expected_kinds": ["levels", "screens", "graphics", "metatiles", "music", "palettes", "animations", "playtest"],
+  "stage_probe_documents": [
+    {
+      "document": "level/1",
+      "value": "41"
+    },
+    {
+      "document": "level/2",
+      "value": "50"
+    }
+  ],
+  "timeouts": {
+    "build_s": 900,
+    "save_s": 60,
+    "reopen_s": 180,
+    "open_s": 180
+  },
+  "expected_rom_diff_offsets": [1180],
+  "workflow": {
+    "kind": "source-project-roundtrip"
+  }
+}
