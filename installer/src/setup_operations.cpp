@@ -402,7 +402,8 @@ bool install(const Request& request, const Progress& progress, QString* error) {
         if (error) *error = rlTr("setup", "%1 holds other files. Choose an empty folder.").arg(nativePath(target));
         return false;
     }
-    if (!QDir().mkpath(parent)) {
+    // On Windows Qt 5 can reject mkpath("C:/") even when the drive exists.
+    if (!QDir(parent).exists() && !QDir().mkpath(parent)) {
         if (error) *error = rlTr("setup", "Could not create the installation folder.");
         return false;
     }
