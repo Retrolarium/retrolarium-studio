@@ -69,15 +69,30 @@ identity recorded by the package, whose `patches/qt5` holds every change made to
 Qt, under Qt's own licence.
 
 The reviewed Qt notice inventory is `licenses/qt-3rdparty/manifest.json`. It
-covers runtime sources in Core, Gui, Widgets, Svg and Concurrent, including the
-platform code. LLVM image-format plugins are covered separately by
-`licenses/qt-llvm-extra/manifest.json`; their notices are extracted from the
-same pinned Qt source archive. It retains a conservative superset of optional
-and platform-specific source notices; not every listed component is linked into
-the final Windows executable. In addition to the libraries above, it includes
-Unicode data, Public Suffix List (MPL-2.0), CJK/TSCII codecs, TinyCBOR, hash
-implementations, easing, raster/scaling and font helper code, WebGradients,
-Wintab and XSVG. The manifest gives each notice's license, source path and hash.
+covers runtime sources in Core, Gui, Widgets, Svg, Concurrent and D-Bus,
+including the platform code and Wayland protocol attributions. LLVM image-format
+plugins are covered separately by `licenses/qt-llvm-extra/manifest.json`; their
+notices are extracted from the same pinned Qt source archive. It retains a
+conservative superset of optional and platform-specific source notices; not
+every listed component is linked into the final Windows executable. In addition
+to the libraries above, it includes Unicode data, Public Suffix List (MPL-2.0),
+CJK/TSCII codecs, TinyCBOR, hash implementations, easing, raster/scaling and
+font helper code, WebGradients, Wintab and XSVG. The manifest gives each
+notice's license, source path and hash.
+
+The macOS Python framework includes OpenSSL 3.0.13. Its Apache 2.0 text is in
+`licenses/posix-python/OpenSSL-3.0.13-LICENSE.txt`. The adjacent manifest lists
+sources for both POSIX Python runtimes. See also `python/Installer-LICENSE.rtf`
+on macOS and `python/licenses/` on Linux.
+
+On Linux the static XCB extension wrappers, utility libraries, protocol input
+and xkbcommon have notices and source hashes in
+`licenses/linux-x11/manifest.json`. Longreach supplies the XCB compatibility and
+X11-XCB bridge code under `scripts/build/qt5-lucid` and the Wayland loader under
+`scripts/build/dlopen` at the pinned revision. Copyright (C) 2026
+[OpenKaryon/longreach-qt](https://github.com/OpenKaryon/longreach-qt/tree/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31/scripts/build).
+See the individual source headers for authorship and license identifiers and the
+included GPL and LGPL texts.
 
 The complete corresponding Qt sources, including the Public Suffix List copy,
 are in the Qt source archive linked in `README.txt`. This package includes its

@@ -236,16 +236,19 @@ still needed when a translation changes.
 ## Qt notices and corresponding sources
 
 `resources/licenses/qt-3rdparty/manifest.json` records the reviewed Qt source
-archive, SDK image ID, Longreach reference and hashes of all retained notices.
-The inventory conservatively covers runtime source attributions in Core, Gui,
-Widgets, Svg and Concurrent, including optional platform code. Notices for
-unused optional components may remain; this avoids relying on linker stripping
-to decide which copyright notices a package needs.
+archive, scanner SDK image ID, Longreach reference and hashes of all retained
+notices. The inventory conservatively covers runtime source attributions in
+Core, Gui, Widgets, Svg, Concurrent, D-Bus and the Wayland protocols. The
+Wayland scanner groups shared client and compositor protocols under
+qtwaylandcompositor. The scanner image identifies the tool that generated the
+inventory. See [SDK reviews](../packaging/reviews/README.md) for per-target
+linkage. Notices for unused optional components may remain; this avoids relying
+on linker stripping to decide which copyright notices a package needs.
 
 The current inventory was obtained with
 `qtattributionsscanner --output-format json` from the actual static Qt 5.15.19
-SDK, scanning `qtbase/src` and `qtsvg/src` from the exact Qt archive (SHA-256 is
-in the manifest). Recreate it with
+SDK, scanning `qtbase/src`, `qtsvg/src` and `qtwayland/src` from the exact Qt
+archive (SHA-256 is in the manifest). Recreate it with
 `python tools/update_qt_notices.py --sources PATH --scanner-json FILE --archive-sha256 HASH --sdk-image IMAGE_ID --longreach-commit COMMIT`.
 The tool cross-checks all runtime metadata IDs and recovers `LicenseFiles`
 arrays that the older scanner does not understand, including both JPEG texts.

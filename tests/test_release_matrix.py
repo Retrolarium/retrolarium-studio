@@ -172,6 +172,37 @@ class PositiveMatrixTests(MatrixFixture):
         for version in ("13.9.0", "13.10", "13.10.2"):
             matrix.verify_mac_host(review, dict(host, macos=version))
 
+    def test_release_source_links_and_static_notices(self):
+        from package_sources import source_index
+
+        licenses = release.STUDIO / "resources/licenses"
+        for font in ("Barlow", "IBMPlex"):
+            self.assertIn("SIL OPEN FONT LICENSE", (licenses / f"OFL-{font}.txt").read_text(encoding="utf-8").upper())
+        qt = release.qt_notices()
+        self.assertTrue(
+            {"libdbus-1-headers", "wayland-protocol", "wayland-xdg-shell-protocol"}
+            <= {item["id"] for item in qt["components"]}
+        )
+        revisions = dict.fromkeys(matrix.TARGETS, "5" * 40)
+        text = source_index(self.info["base_commits"], revisions)
+        self.assertIn("/packaging/reviews/relink.md", text)
+        x11 = json.loads((licenses / "linux-x11/manifest.json").read_text(encoding="utf-8"))
+        python = json.loads((licenses / "posix-python/manifest.json").read_text(encoding="utf-8"))
+        for component in x11["components"]:
+            self.assertIn(component["url"], text)
+            self.assertIn(component["archive_sha256"], text)
+        for download in python["downloads"].values():
+            self.assertIn(download["url"], text)
+            self.assertIn(download["sha256"], text)
+        for folder, entries in (
+            ("linux-x11", x11["components"]),
+            ("posix-python", python["notices"]),
+            ("qt-3rdparty", qt["components"]),
+        ):
+            for item in entries:
+                with self.subTest(notice=item["notice"]):
+                    self.assertEqual(release.digest(licenses / folder / item["notice"]), item["sha256"])
+
     def test_source_index_lists_distinct_target_revisions(self):
         from package_sources import source_index
 

@@ -178,6 +178,6 @@ out for the current theme.
 
 ## Fonts
 
-`resources/fonts` bundles Barlow, Barlow Condensed and IBM Plex Mono from
-[google/fonts](https://github.com/google/fonts) under the SIL Open Font License
-1.1 (`OFL-*.txt`).
+`resources/fonts` bundles Barlow, Barlow Condensed, IBM Plex Sans, IBM Plex Sans
+Condensed and IBM Plex Mono from [google/fonts](https://github.com/google/fonts)
+under the SIL Open Font License 1.1 (`resources/licenses/OFL-*.txt`).

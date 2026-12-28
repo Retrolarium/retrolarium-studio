@@ -1,12 +1,12 @@
 {
   "qt_version": "5.15.19",
-  "reviewed_sdk_image": "sha256:656a7d4d78ffb88b1976b3b5ffb198e11c4a59cce9e4fcc7856424175c74ced9",
-  "scope": "Conservative notices for runtime sources in Core, Gui, Widgets, Svg and Concurrent; optional/platform-specific components may be unused after static linking.",
+  "scanner_sdk_image": "sha256:0c95b6323e35faf5382f5c2df0c4e13fca0223171c63b80a9fc71df4f08bd86b",
+  "scope": "Conservative notices for runtime sources in Core, Gui, Widgets, Svg, Concurrent, D-Bus and Wayland protocols; optional/platform-specific components may be unused after static linking.",
   "source": {
     "url": "https://download.qt.io/archive/qt/5.15/5.15.19/single/qt-everywhere-opensource-src-5.15.19.tar.xz",
     "sha256": "173c2326dae138bbb0d98921e9d911e55c00163d93a6db29f294b5e19ff306ae"
   },
-  "longreach_commit": "3c5142ae3d3dc8a576dc6081fa0d20497663756f",
+  "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31",
   "components": [
     {
       "id": "android-native-style",
@@ -509,6 +509,16 @@
       "source_path": "qtbase/src/corelib/text"
     },
     {
+      "id": "libdbus-1-headers",
+      "name": "libdus-1 headers",
+      "module": "qtdbus",
+      "license": "Academic Free License v2.1, or GNU General Public License v2.0 or later",
+      "license_id": "AFL-2.1 OR GPL-2.0-or-later",
+      "notice": "libdbus-1-headers.txt",
+      "sha256": "a49d05a1fae227e9147731bc18fa9311cf1d0865e879ff824c925953df41ce2f",
+      "source_path": "qtbase/src/dbus"
+    },
+    {
       "id": "opengl-headers",
       "name": "OpenGL Headers",
       "module": "qtgui",
@@ -607,6 +617,136 @@
       "notice": "xsvg.txt",
       "sha256": "f44a8b14d92d40862ee73f8ed5f7d25327eaf2e73640ce1848e36d0e659f3d09",
       "source_path": "qtsvg/src/svg"
+    },
+    {
+      "id": "wayland-fullscreen-protocol",
+      "name": "Wayland Fullscreen Shell Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-fullscreen-protocol.txt",
+      "sha256": "0aecc42a381da1c6be033bdac5af50dd5863d057c32c2433913f3d1f4eabb7cf",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-protocol",
+      "name": "Wayland Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-protocol.txt",
+      "sha256": "31aa2338fdb61dc1a8b8d3dec2914d2e3bc92f34c7b0df0a249563957c1ce63f",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-ivi-extension-protocol",
+      "name": "Wayland IVI Extension Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-ivi-extension-protocol.txt",
+      "sha256": "8557db5fcb803703ae69d687c90e0d41416a1a7edeedfc253cb440188392de10",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-primary-selection-protocol",
+      "name": "Wayland Primary Selection Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-primary-selection-protocol.txt",
+      "sha256": "87d32bddc3b43ff286242f83733c6c149f08af13083734896bf4e3252d676dcf",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-scaler-protocol",
+      "name": "Wayland Scaler Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-scaler-protocol.txt",
+      "sha256": "df906832abf968e8fb0be1abf86490751aceee6657b54385d23fbbfe784b58b0",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-tablet-protocol",
+      "name": "Wayland Tablet Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-tablet-protocol.txt",
+      "sha256": "29fec3afdd82ed3ac59856544e81d9d5fba961110e64d1da29591cc02dcb617c",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-viewporter-protocol",
+      "name": "Wayland Viewporter Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-viewporter-protocol.txt",
+      "sha256": "12c0c16194489d968ffd882297e73dcf76be3ebd30f96f3eb279ae9c86a12420",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-xdg-decoration-protocol",
+      "name": "Wayland xdg-decoration Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-xdg-decoration-protocol.txt",
+      "sha256": "bb49c9db6b9096620d70f3e4367879092e9204d7b1a0fdc4277a406df7a21051",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-xdg-output-protocol",
+      "name": "Wayland XDG Output Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-xdg-output-protocol.txt",
+      "sha256": "892095839906e23b84d754d3838a45d3c0e2ec69aadfbf5f74630cba7164e45a",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-xdg-shell-protocol",
+      "name": "Wayland XDG Shell Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-xdg-shell-protocol.txt",
+      "sha256": "3b3e4b12c4ced60fef4784a451bff8cc9a28a578f8e5d99ee4cc320f48c3d590",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-text-input-unstable",
+      "name": "Wayland Text Input Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "HPND License",
+      "license_id": "HPND",
+      "notice": "wayland-text-input-unstable.txt",
+      "sha256": "27bf28a89a508dc841a3bd709215fa2b8e86be41f6af0abfd14d2424eee35eee",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-linux-dmabuf-unstable-v1",
+      "name": "Wayland Linux Dmabuf Unstable V1 Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-linux-dmabuf-unstable-v1.txt",
+      "sha256": "38404339f5bf9a1f961583d6abd3f83fe63251de70787b9ad4737eef1a3debd0",
+      "source_path": "qtwayland/src/3rdparty/protocol"
+    },
+    {
+      "id": "wayland-eglstream-controller",
+      "name": "Wayland EGLStream Controller Protocol",
+      "module": "qtwaylandcompositor",
+      "license": "MIT License",
+      "license_id": "MIT",
+      "notice": "wayland-eglstream-controller.txt",
+      "sha256": "9065d429803c6eb33f956f502977e1683d9734cf4c81577570b4b83d3fc4a77e",
+      "source_path": "qtwayland/src/3rdparty/protocol"
     }
   ]
 }

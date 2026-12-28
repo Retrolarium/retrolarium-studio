@@ -33,6 +33,7 @@ def source_index(commits, longreach):
             f"- [SDK reviews and remaining prerequisites]({base}/packaging/reviews)",
             f"- [Windows runtime and MAME adaptations]({base}/tools/windows)",
             f"- [macOS MAME frame bridge]({base}/tools/mame/macos)",
+            f"- [Static Qt relink procedure]({base}/packaging/reviews/relink.md)",
             "",
             "## Pinned downloads",
             "",
@@ -48,6 +49,9 @@ def source_index(commits, longreach):
     for name, path in (("Qt", "qt-llvm-extra"), ("LLVM", "llvm-runtime")):
         archive = read(f"resources/licenses/{path}/manifest.json")
         downloads[name] = {"url": archive["archive_url"], "sha256": archive["archive_sha256"]}
+    for item in read("resources/licenses/linux-x11/manifest.json")["components"]:
+        downloads[item["archive"]] = {"url": item["url"], "sha256": item["archive_sha256"]}
+    downloads.update(read("resources/licenses/posix-python/manifest.json")["downloads"])
     for name, item in sorted(downloads.items()):
         lines.append(f"| [{name}]({item['url']}) | `{item['sha256']}` |")
     kit = read("../retrolarium-kit/src/retrolarium_kit/core/toolchains/manifest.json")

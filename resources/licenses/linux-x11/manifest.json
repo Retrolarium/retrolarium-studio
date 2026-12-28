@@ -1,0 +1,69 @@
+{
+  "scope": "Longreach Qt 5 Lucid X11 static dependencies and XCB protocol input. The keysyms notice is the leading comment of keysyms.c.",
+  "components": [
+    {
+      "archive": "libxcb-1.11.1.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/libxcb-1.11.1.tar.bz2",
+      "archive_sha256": "b720fd6c7d200e5371affdb3f049cc8f88cff9aed942ff1b824d95eedbf69d30",
+      "source_path": "COPYING",
+      "notice": "libxcb-1.11.1.txt",
+      "sha256": "c5ffbfeaa501071ceeb97b7de2c0d703fdaa35de01c0fb6cbac1c28453a3e9fd"
+    },
+    {
+      "archive": "libxkbcommon-0.7.2.tar.xz",
+      "url": "https://xkbcommon.org/download/libxkbcommon-0.7.2.tar.xz",
+      "archive_sha256": "28a4dc2735863bec2dba238de07fcdff28c5dd2300ae9dfdb47282206cd9b9d8",
+      "source_path": "LICENSE",
+      "notice": "libxkbcommon-0.7.2.txt",
+      "sha256": "086caee279449369d41c1157911ec7696e707b93feba7280de757d3c470b2dfb"
+    },
+    {
+      "archive": "xcb-proto-1.11.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/xcb-proto-1.11.tar.bz2",
+      "archive_sha256": "b4aceee6502a0ce45fc39b33c541a2df4715d00b72e660ebe8c5bb444771e32e",
+      "source_path": "COPYING",
+      "notice": "xcb-proto-1.11.txt",
+      "sha256": "c5ffbfeaa501071ceeb97b7de2c0d703fdaa35de01c0fb6cbac1c28453a3e9fd"
+    },
+    {
+      "archive": "xcb-util-0.4.0.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/xcb-util-0.4.0.tar.bz2",
+      "archive_sha256": "46e49469cb3b594af1d33176cd7565def2be3fa8be4371d62271fabb5eae50e9",
+      "source_path": "COPYING",
+      "notice": "xcb-util-0.4.0.txt",
+      "sha256": "325b64f0b0284e08bbb7a78ae3e55c1edc2a7cd77f603225ae4b8ffc35423e37"
+    },
+    {
+      "archive": "xcb-util-image-0.4.0.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/xcb-util-image-0.4.0.tar.bz2",
+      "archive_sha256": "2db96a37d78831d643538dd1b595d7d712e04bdccf8896a5e18ce0f398ea2ffc",
+      "source_path": "COPYING",
+      "notice": "xcb-util-image-0.4.0.txt",
+      "sha256": "19672c6153d8c4870abe734fa4dd2197481a311f4788d02ad729be07e116b26b"
+    },
+    {
+      "archive": "xcb-util-keysyms-0.4.0.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/xcb-util-keysyms-0.4.0.tar.bz2",
+      "archive_sha256": "0ef8490ff1dede52b7de533158547f8b454b241aa3e4dcca369507f66f216dd9",
+      "source_path": "keysyms/keysyms.c",
+      "notice": "xcb-util-keysyms-0.4.0.txt",
+      "sha256": "e0e3d0b3578825b1488db1229efe47a5b457302a6bfa3b695779c82caabf29ea"
+    },
+    {
+      "archive": "xcb-util-renderutil-0.3.9.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/xcb-util-renderutil-0.3.9.tar.bz2",
+      "archive_sha256": "c6e97e48fb1286d6394dddb1c1732f00227c70bd1bedb7d1acabefdd340bea5b",
+      "source_path": "COPYING",
+      "notice": "xcb-util-renderutil-0.3.9.txt",
+      "sha256": "271169dd66674e9c396697af0b4822d1c59ccd2342b7740864d667a02963068b"
+    },
+    {
+      "archive": "xcb-util-wm-0.4.1.tar.bz2",
+      "url": "https://xcb.freedesktop.org/dist/xcb-util-wm-0.4.1.tar.bz2",
+      "archive_sha256": "28bf8179640eaa89276d2b0f1ce4285103d136be6c98262b6151aaee1d3c2a3f",
+      "source_path": "COPYING",
+      "notice": "xcb-util-wm-0.4.1.txt",
+      "sha256": "12ab3559977a4b22ae3030b90c64a386e6ec51ab0e4eab1ff530f81a2639400a"
+    }
+  ]
+}
