@@ -15,6 +15,8 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QLineEdit>
+#include <QAction>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -144,6 +146,30 @@ public:
             return;
         }
         const auto session = [&] { return static_cast<rom::RomSession*>(window.session_.get()); };
+        // A toolbar action or Ctrl+S may leave the editor focused. Exercise
+        // a real focus-out callback with no other modification in the session.
+        window.show();
+        QLineEdit input(&window);
+        input.setProperty("projectInput", true);
+        QObject::connect(&input, &QLineEdit::editingFinished, &window, [&] {
+            if (input.isModified()) {
+                input.setModified(false);
+                session()->write(4, input.text().toLatin1(), QStringLiteral("Pending field"));
+            }
+        });
+        input.show();
+        window.activateWindow();
+        input.setFocus();
+        QCoreApplication::processEvents();
+        input.insert(QStringLiteral("P"));
+        expect(input.hasFocus() && window.saveAction_->isEnabled(), "save available for the first pending edit");
+        window.saveAction_->trigger();
+        QFile saved(home.filePath(QStringLiteral("game.bin")));
+        expect(saved.open(QIODevice::ReadOnly) && saved.readAll().mid(4, 1) == "P" && !session()->isModified(),
+               "save commits input before writing the project");
+        saved.close();
+        input.hide();
+
         QStringList answers;
         QTimer timer;
         QObject::connect(&timer, &QTimer::timeout, &window, [&] {
@@ -239,6 +265,7 @@ int main(int argc, char** argv) {
     qunsetenv("RETROLARIUM_TEST_HOOKS");
     rl::rom::registerPlugin(rl::sdk::PluginRegistry::instance());
     rl::shell::ProjectActionsTest::run();
+    if (app.arguments().contains(QStringLiteral("--project-actions"))) return failures == 0 ? 0 : 1;
     runCase(QStringLiteral("missing"), false);
     runCase(QStringLiteral("missing"), true, false, true);
     runCase(QStringLiteral("failure"), false);
