@@ -242,9 +242,9 @@ Handle openRelative(HANDLE parent, const QString& name, bool directory, bool cre
     // The temporary file is not a directory guard: retain delete sharing so
     // its handle can be renamed atomically over the destination.
     const ULONG share = FILE_SHARE_READ | FILE_SHARE_WRITE | (directory ? 0 : FILE_SHARE_DELETE);
-    NTSTATUS result = ntCreateFile()(handle.receive(), access, &attributes, &status, nullptr,
-                                     directory ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_TEMPORARY, share,
-                                     create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen, options, nullptr, 0);
+    NTSTATUS result =
+        ntCreateFile()(handle.receive(), access, &attributes, &status, nullptr, FILE_ATTRIBUTE_NORMAL, share,
+                       create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen, options, nullptr, 0);
     constexpr NTSTATUS invalidParameter = static_cast<NTSTATUS>(0xC000000DUL);
     if (result == invalidParameter) {
         // Older NT kernels do not accept OBJ_DONT_REPARSE. Open the single
@@ -252,10 +252,10 @@ Handle openRelative(HANDLE parent, const QString& name, bool directory, bool cre
         constexpr ULONG openReparsePoint = 0x00200000;
         attributes.attributes = kCaseInsensitive;
         handle = Handle{};
-        result = ntCreateFile()(handle.receive(), access | FILE_READ_ATTRIBUTES, &attributes, &status, nullptr,
-                                directory ? FILE_ATTRIBUTE_NORMAL : FILE_ATTRIBUTE_TEMPORARY, share,
-                                create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen,
-                                options | openReparsePoint, nullptr, 0);
+        result =
+            ntCreateFile()(handle.receive(), access | FILE_READ_ATTRIBUTES, &attributes, &status, nullptr,
+                           FILE_ATTRIBUTE_NORMAL, share, create ? (directory ? kFileOpenIf : kFileCreate) : kFileOpen,
+                           options | openReparsePoint, nullptr, 0);
         if (result >= 0) {
             BY_HANDLE_FILE_INFORMATION information{};
             if (!GetFileInformationByHandle(handle.get(), &information)) failSystem(path);

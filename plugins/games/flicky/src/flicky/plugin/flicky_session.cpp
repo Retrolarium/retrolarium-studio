@@ -1196,6 +1196,7 @@ QByteArray FlickySession::buildInputs(const QString& writer) const {
                     QDirIterator::Subdirectories);
     while (it.hasNext()) {
         const QString relative = root.relativeFilePath(it.next());
+        if (relative == QLatin1String(".retrolarium/studio.lock")) continue;
         if (!relative.split(QLatin1Char('/')).contains(QLatin1String("build"))) {
             files << relative;
         }

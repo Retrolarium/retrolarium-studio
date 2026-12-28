@@ -61,7 +61,7 @@ public:
     ~MainWindow() override;
 
     // prepared: the kit has just got a game version's project ready.
-    bool openProjectFile(const QString& path, bool prepared = false);
+    bool openProjectFile(const QString& path, bool prepared = false, std::shared_ptr<runtime::ProjectLock> lock = {});
     bool hasProject() const { return session_ != nullptr; }
     // Opens a ROM through the same workflow as the file picker and drag and drop.
     void openRomFile(const QString& rom);
@@ -116,7 +116,7 @@ private:
     // Locks the project at `path` for this studio into `lock` (left null
     // when the folder takes no lock file); false, said so, when another
     // studio has it open.
-    bool lockProject(const QString& path, std::unique_ptr<runtime::ProjectLock>* lock);
+    bool lockProject(const QString& path, std::shared_ptr<runtime::ProjectLock>* lock);
     // Whether the project at `path` is held by the lock of the project open here.
     bool holdsProjectLock(const QString& path) const;
     // The session and undo position the user last chose to discard: asking
@@ -164,7 +164,8 @@ private:
     // project: the version's project being opened by its own file, which
     // opens as it is when the kit cannot get it ready.
     void prepareRevision(const QString& descriptor, const QString& revision, const QString& rom,
-                         const QString& project = QString());
+                         const QString& project = QString(), const QString& digest = {},
+                         std::shared_ptr<runtime::ProjectLock> lock = {});
     // The repository .rlj of a generated revision project, or empty.
     QString currentDescriptor() const;
     // Discards the open version's edits through the kit, then reopens it.
@@ -212,7 +213,7 @@ private:
     runtime::ProcessRunner* processes_ = nullptr;
     runtime::RomHasher* romHasher_ = nullptr;
     // The open project's lock: one studio per project.
-    std::unique_ptr<runtime::ProjectLock> projectLock_;
+    std::shared_ptr<runtime::ProjectLock> projectLock_;
     runtime::EmulatorRunner* emulator_ = nullptr;
     std::unique_ptr<editors::EditorRetirement> retiringEditors_;
     runtime::AudioPlayer* audio_ = nullptr;

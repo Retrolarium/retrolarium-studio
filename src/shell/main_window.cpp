@@ -1052,7 +1052,7 @@ void MainWindow::chooseProject() {
     }
 }
 
-bool MainWindow::openProjectFile(const QString& path, bool prepared) {
+bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared_ptr<runtime::ProjectLock> lock) {
     QString error;
     const sdk::ProjectFile project = sdk::ProjectFile::load(path, &error);
     if (!project.isValid()) {
@@ -1068,10 +1068,6 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared) {
     // project up to date with it, the game's sources included.
     const QString repository = prepared ? QString() : repositoryDescriptor(project.path());
     if (!repository.isEmpty()) {
-        // Another studio with this version open: the kit leaves it alone.
-        std::unique_ptr<runtime::ProjectLock> probe;
-        if (!holdsProjectLock(project.path()) && !lockProject(project.path(), &probe)) return false;
-        probe.reset();
         prepareRevision(repository, QFileInfo(project.path()).absoluteDir().dirName(), QString(), project.path());
         return true;
     }
@@ -1086,8 +1082,8 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared) {
     }
     // One studio per project: the project open here keeps its lock.
     const bool sameLock = holdsProjectLock(project.path());
-    std::unique_ptr<runtime::ProjectLock> lock;
-    if (!sameLock && !lockProject(project.path(), &lock)) return false;
+    if (lock && lock->path() != runtime::ProjectLock::lockPath(project.path())) lock.reset();
+    if (!lock && !sameLock && !lockProject(project.path(), &lock)) return false;
     // Preparation can take long enough for more edits. Save them before
     // opening a replacement session, which can read the very same files.
     if (isBusy() &&
@@ -1308,7 +1304,8 @@ QString tomlString(const QString& value) {
 
 // A known game's ROM: set up its source, or open it as it is? Asked every
 // time until the source is set up: opening the bytes is the rare wish.
-bool askSetUpSource(QWidget* parent, const QString& name) {
+constexpr int kUseRom = 2;
+int askSetUpSource(QWidget* parent, const QString& name) {
     frame::StudioDialog dialog(QObject::tr("Open ROM"), parent);
     // The size of its text, as a message is: a wrapped label left free made
     // the dialog grow tall and wide on some screens.
@@ -1342,8 +1339,8 @@ bool askSetUpSource(QWidget* parent, const QString& name) {
     layout->addSpacing(6);
     layout->addLayout(buttons);
     QObject::connect(source, &QPushButton::clicked, &dialog, &QDialog::accept);
-    QObject::connect(asRom, &QPushButton::clicked, &dialog, &QDialog::reject);
-    return dialog.exec() == QDialog::Accepted;
+    QObject::connect(asRom, &QPushButton::clicked, &dialog, [&dialog] { dialog.done(kUseRom); });
+    return dialog.exec();
 }
 
 }  // namespace
@@ -1361,7 +1358,7 @@ void MainWindow::openRomFile(const QString& rom) {
 void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
     const QString source = QSettings().value(QStringLiteral("sourceProjects/") + digest).toString();
     if (!source.isEmpty() && QFileInfo::exists(source)) {
-        openProjectFile(source, true);
+        openProjectFile(source);
         return;
     }
     // A ROM opened as it is before, or saved from such a project, opens that
@@ -1408,14 +1405,12 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
         }
         // openRom/choice "source" answers for scripted runs (tools/autotest,
         // with RETROLARIUM_TEST_HOOKS=1).
-        const bool setUp = (testHooks() && QSettings().value(QStringLiteral("openRom/choice")).toString() ==
-                                               QLatin1String("source")) ||
-                           askSetUpSource(this, matches.first().toObject().value(QStringLiteral("name")).toString());
-        if (setUp) {
-            setUpGameSource(rom, digest);
-        } else {
-            openRomAsProject(rom, digest);
-        }
+        const int choice =
+            testHooks() && QSettings().value(QStringLiteral("openRom/choice")).toString() == QLatin1String("source")
+                ? QDialog::Accepted
+                : askSetUpSource(this, matches.first().toObject().value(QStringLiteral("name")).toString());
+        if (choice == QDialog::Accepted) setUpGameSource(rom, digest);
+        else if (choice == kUseRom) openAsRom();
     });
 }
 
@@ -1426,6 +1421,10 @@ void MainWindow::openRomAsProject(const QString& rom, const QString& digest) {
     const QDir root(QDir(documentsDirectory()).filePath(QStringLiteral("Retrolarium/ROMs")));
     QString stem = info.completeBaseName();
     stem.replace(QRegularExpression(QStringLiteral(R"([\\/:*?"<>|])")), QStringLiteral("_"));
+    stem.replace(QRegularExpression(QStringLiteral(R"([\x00-\x1f]|[. ]+$)")), QStringLiteral("_"));
+    const QRegularExpression reserved(QStringLiteral(R"(^(CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9]|LPT[1-9])(\.|$))"),
+                                      QRegularExpression::CaseInsensitiveOption);
+    if (stem.isEmpty() || reserved.match(stem).hasMatch()) stem.prepend(QLatin1Char('_'));
     QString folder = root.filePath(stem);
     for (int n = 2; QFileInfo::exists(folder); ++n) {
         const QString project = QDir(folder).filePath(stem + QStringLiteral(".rlj"));
@@ -1437,7 +1436,11 @@ void MainWindow::openRomAsProject(const QString& rom, const QString& digest) {
         }
         folder = root.filePath(QStringLiteral("%1-%2").arg(stem).arg(n));
     }
-    const QString file = info.fileName();
+    QString suffix = info.suffix();
+    if (!QRegularExpression(QStringLiteral("^[a-zA-Z0-9]+$")).match(suffix).hasMatch() ||
+        suffix.compare(QLatin1String("rlj"), Qt::CaseInsensitive) == 0)
+        suffix = QStringLiteral("bin");
+    const QString file = stem + QLatin1Char('.') + suffix;
     const QDir dir(folder);
     if (!QDir().mkpath(dir.filePath(QStringLiteral("original"))) ||
         !QFile::copy(rom, dir.filePath(QStringLiteral("original/") + file)) || !QFile::copy(rom, dir.filePath(file))) {
@@ -1476,7 +1479,9 @@ void MainWindow::openRomAsProject(const QString& rom, const QString& digest) {
 void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {
     // Downloaded games go where the user finds them: their edits live there.
     const QString games = QDir(documentsDirectory()).filePath(QStringLiteral("Retrolarium"));
-    QStringList arguments{QStringLiteral("studio"), QStringLiteral("open-rom"), rom, QStringLiteral("--games"), games};
+    QStringList arguments{
+        QStringLiteral("studio"),       QStringLiteral("open-rom"), rom, QStringLiteral("--games"), games,
+        QStringLiteral("--locate-only")};
     for (const QString& known : QSettings().value(QString::fromLatin1(kRepositoriesKey)).toStringList()) {
         if (QFileInfo(known).isFile()) arguments << QStringLiteral("--known") << known;
     }
@@ -1498,7 +1503,7 @@ void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {
         }
         const QJsonObject r = QJsonDocument::fromJson(result.standardOutput).object();
         const QString status = r.value(QStringLiteral("status")).toString();
-        if (status == QLatin1String("ready")) {
+        if (status == QLatin1String("located")) {
             const QString descriptor = r.value(QStringLiteral("descriptor")).toString();
             rememberRepository(descriptor);
             QSettings().setValue(QStringLiteral("gameRevisions/") + QFileInfo(descriptor).absoluteFilePath(),
@@ -1509,10 +1514,7 @@ void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {
                                    .arg(QDir::toNativeSeparators(QFileInfo(descriptor).absolutePath())),
                                name));
             }
-            // Set up: this ROM opens its source from now on, without asking.
-            QSettings().setValue(QStringLiteral("sourceProjects/") + digest,
-                                 r.value(QStringLiteral("project")).toString());
-            openProjectFile(r.value(QStringLiteral("project")).toString(), true);
+            prepareRevision(descriptor, r.value(QStringLiteral("revision")).toString(), rom, {}, digest);
         } else {
             // A game the studio has no editors for, or a ROM it does not
             // know after all: it opens as it is.
@@ -1522,7 +1524,13 @@ void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {
 }
 
 void MainWindow::prepareRevision(const QString& descriptor, const QString& revision, const QString& rom,
-                                 const QString& project) {
+                                 const QString& project, const QString& digest,
+                                 std::shared_ptr<runtime::ProjectLock> lock) {
+    // All entry points lock the revision directory before Kit writes it.
+    const QString target =
+        QFileInfo(descriptor).absoluteDir().filePath(QStringLiteral(".retrolarium/%1/project.rlj").arg(revision));
+    if (holdsProjectLock(target)) lock = projectLock_;
+    if (!lock && !lockProject(target, &lock)) return;
     const QString name = QFileInfo(descriptor).fileName();
     QStringList arguments{QStringLiteral("studio"), QStringLiteral("prepare"), descriptor, QStringLiteral("--revision"),
                           revision};
@@ -1531,27 +1539,31 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
     sdk::ProcessSpec spec = kitCommand(arguments, QFileInfo(descriptor).absolutePath(), &error);
     // A project opened by its own file still opens when the kit cannot get
     // it ready; the reason is in Messages.
-    const auto openAsItIs = [this, project] {
-        if (!project.isEmpty()) openProjectFile(project, true);
+    const auto openAsItIs = [this, project, lock] {
+        if (!project.isEmpty()) openProjectFile(project, true, lock);
     };
     if (spec.program.isEmpty()) {
-        report(message(sdk::Severity::Error, QStringLiteral("project"), error, name));
         openAsItIs();
+        report(message(sdk::Severity::Error, QStringLiteral("project"), error, name));
         return;
     }
     spec.label = tr("Get %1 ready").arg(revision);
-    runProcess(spec, [this, descriptor, revision, name, project, openAsItIs](const sdk::ProcessResult& result) {
+    runProcess(spec, [this, descriptor, revision, name, project, openAsItIs, digest,
+                      lock](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
+            openAsItIs();
             if (!result.cancelled) {
                 report(message(sdk::Severity::Error, QStringLiteral("project"),
                                tr("Getting the game ready failed: %1").arg(processError(result)), name));
             }
-            openAsItIs();
             return;
         }
         const QJsonObject r = QJsonDocument::fromJson(result.standardOutput).object();
         const QString status = r.value(QStringLiteral("status")).toString();
         if (status == QLatin1String("ready")) {
+            const QString ready = r.value(QStringLiteral("project")).toString();
+            if (openProjectFile(ready, true, lock) && !digest.isEmpty())
+                QSettings().setValue(QStringLiteral("sourceProjects/") + digest, ready);
             const QJsonObject split = r.value(QStringLiteral("split")).toObject();
             if (split.value(QStringLiteral("status")).toString() == QLatin1String("failed")) {
                 report(
@@ -1561,24 +1573,23 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
                                 .arg(split.value(QStringLiteral("output")).toString().section(QLatin1Char('\n'), -3)),
                             name));
             }
-            openProjectFile(r.value(QStringLiteral("project")).toString(), true);
             return;
         }
         if (status == QLatin1String("build-failed")) {
+            openAsItIs();
             // A version the repository builds (an expanded layout) did not build.
             report(message(sdk::Severity::Error, QStringLiteral("project"),
                            tr("Building this version from the game's sources failed: %1")
                                .arg(r.value(QStringLiteral("message")).toString().section(QLatin1Char('\n'), -3)),
                            name));
-            openAsItIs();
             return;
         }
         if (!project.isEmpty()) {
+            openAsItIs();
             // A project opened by its own file: its ROM was there when it was
             // made, so a missing one is reported, not asked for.
             report(message(sdk::Severity::Warning, QStringLiteral("project"),
                            r.value(QStringLiteral("message")).toString(), name));
-            openAsItIs();
             return;
         }
         // The revision's ROM is missing, or the file given is another one.
@@ -1594,7 +1605,7 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
         const QString file =
             QFileDialog::getOpenFileName(this, tr("Choose the ROM"), QDir::homePath(),
                                          tr("ROM images (*.nes *.fds *.bin *.md *.gen *.sfc *.smc);;All files (*)"));
-        if (!file.isEmpty()) prepareRevision(descriptor, revision, file);
+        if (!file.isEmpty()) prepareRevision(descriptor, revision, file, {}, digest, lock);
     });
 }
 
@@ -1625,16 +1636,17 @@ void MainWindow::resetRevision() {
     }
     const QString project = projectPath_;
     // The session's unsaved edits go with the saved ones.
+    auto lock = projectLock_;
     closeProject();
     spec.label = tr("Reset %1").arg(revision);
-    runProcess(spec, [this, project, descriptor](const sdk::ProcessResult& result) {
+    runProcess(spec, [this, project, descriptor, lock](const sdk::ProcessResult& result) {
+        openProjectFile(project, true, lock);
         if (!result.succeeded()) {
             if (!result.cancelled) {
                 report(message(sdk::Severity::Error, QStringLiteral("project"),
                                tr("Resetting failed: %1").arg(processError(result)), QFileInfo(descriptor).fileName()));
             }
         }
-        openProjectFile(project);
     });
 }
 
@@ -1837,7 +1849,7 @@ bool MainWindow::holdsProjectLock(const QString& path) const {
     return projectLock_ && projectLock_->path() == runtime::ProjectLock::lockPath(path);
 }
 
-bool MainWindow::lockProject(const QString& path, std::unique_ptr<runtime::ProjectLock>* lock) {
+bool MainWindow::lockProject(const QString& path, std::shared_ptr<runtime::ProjectLock>* lock) {
     bool held = false;
     qint64 owner = 0;
     *lock = runtime::ProjectLock::acquire(path, &held, &owner);

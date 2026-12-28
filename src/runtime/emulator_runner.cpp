@@ -1249,7 +1249,7 @@ QString mameKey(const QKeyEvent* event) {
         case 0x3d:
             return QStringLiteral("KEYCODE_RALT");
     }
-#else
+#elif defined(Q_OS_WIN)
     switch (event->nativeScanCode()) {
         case 0x2a:
             return QStringLiteral("KEYCODE_LSHIFT");
@@ -1266,6 +1266,23 @@ QString mameKey(const QKeyEvent* event) {
         default:
             break;
     }
+#else
+    // XKB keysyms distinguish the two sides. Linux scan codes are not
+    // Windows scan codes (ordinary letters would turn into modifiers).
+    switch (event->nativeVirtualKey()) {
+        case 0xffe1:
+            return QStringLiteral("KEYCODE_LSHIFT");
+        case 0xffe2:
+            return QStringLiteral("KEYCODE_RSHIFT");
+        case 0xffe3:
+            return QStringLiteral("KEYCODE_LCONTROL");
+        case 0xffe4:
+            return QStringLiteral("KEYCODE_RCONTROL");
+        case 0xffe9:
+            return QStringLiteral("KEYCODE_LALT");
+        case 0xffea:
+            return QStringLiteral("KEYCODE_RALT");
+    }
 #endif
     const int key = event->key();
     const bool keypad = event->modifiers() & Qt::KeypadModifier;
@@ -1279,6 +1296,14 @@ QString mameKey(const QKeyEvent* event) {
         return QStringLiteral("KEYCODE_F%1").arg(key - Qt::Key_F1 + 1);
     }
     switch (key) {
+        case Qt::Key_Shift:
+            return QStringLiteral("KEYCODE_LSHIFT");
+        case Qt::Key_Control:
+            return QStringLiteral("KEYCODE_LCONTROL");
+        case Qt::Key_Alt:
+            return QStringLiteral("KEYCODE_LALT");
+        case Qt::Key_AltGr:
+            return QStringLiteral("KEYCODE_RALT");
         case Qt::Key_Up:
             return QStringLiteral("KEYCODE_UP");
         case Qt::Key_Down:
