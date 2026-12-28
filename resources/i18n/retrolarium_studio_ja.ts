@@ -11056,6 +11056,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>%1 から %2 までの整数を入力してください。</translation>
+    </message>
+    <message>
         <source>Retrolarium</source>
         <translation>Retrolarium</translation>
     </message>
@@ -15364,6 +15368,10 @@ Open it as a regular ROM project without source files?</source>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>次のファイルを移行できませんでした。%1 から復元できます。</translation>
+    </message>
     <message>
         <source>Could not read the installed file list. Run Setup to repair Studio before uninstalling.</source>
         <translation>インストール済みファイルの一覧を読み取れません。セットアップで Studio を修復してからアンインストールしてください。</translation>

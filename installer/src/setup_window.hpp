@@ -7,6 +7,7 @@
 
 class QCheckBox;
 class QLineEdit;
+class QPlainTextEdit;
 class QPushButton;
 class QRadioButton;
 class QStackedWidget;
@@ -100,6 +101,7 @@ private:
     ui::BudgetBar* progress_;
     ui::Label* percent_;
     ui::Label* finishedMessage_;
+    QPlainTextEdit* finishedWarning_;
     QCheckBox* launch_;
 };
 

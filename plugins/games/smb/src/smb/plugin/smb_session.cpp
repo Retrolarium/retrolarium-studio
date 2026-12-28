@@ -214,8 +214,22 @@ QVector<sdk::DocumentGroup> SmbSession::documents(const QString& kind) const {
     } else if (kind == QLatin1String("graphics")) {
         sdk::DocumentGroup group;
         group.title = tr("Pattern tables");
-        group.documents << entry(QStringLiteral("sprites"), tr("Sprites"), tr("256 tiles"))
-                        << entry(QStringLiteral("background"), tr("Background"), tr("256 tiles"));
+        const auto tiles = [](const SmbResourceDocument& doc, const QString& id) {
+            return doc.resource(id).value(QStringLiteral("tiles")).toArray();
+        };
+        const auto now = tiles(document_, art_.chr);
+        const auto saved = tiles(saved_, art_.chr);
+        for (int base : {0, 256}) {
+            auto e = base == 0 ? entry(QStringLiteral("sprites"), tr("Sprites"), tr("256 tiles"))
+                               : entry(QStringLiteral("background"), tr("Background"), tr("256 tiles"));
+            for (int i = base; i < base + 256; ++i) {
+                if (now.at(i) != saved.at(i)) {
+                    e.dirty = true;
+                    break;
+                }
+            }
+            group.documents << e;
+        }
         groups << group;
     } else if (kind == QLatin1String("metatiles")) {
         sdk::DocumentGroup group;
@@ -238,15 +252,20 @@ QVector<sdk::DocumentGroup> SmbSession::documents(const QString& kind) const {
         sdk::DocumentGroup areas;
         areas.title = tr("Area palettes");
         for (const QString& name : document_.packetNames(art_.palettes)) {
-            areas.documents << entry(QStringLiteral("packet:") + name, displayName(name),
-                                     tr("%1 colours").arg(document_.packetValues(art_.palettes, name).size()));
+            const auto values = document_.packetValues(art_.palettes, name);
+            auto e = entry(QStringLiteral("packet:") + name, displayName(name), tr("%1 colours").arg(values.size()));
+            e.dirty = values != saved_.packetValues(art_.palettes, name);
+            areas.documents << e;
         }
         groups << areas;
         if (!art_.playerPalette.isEmpty()) {
             sdk::DocumentGroup player;
             player.title = QStringLiteral("Player");
-            player.documents << entry(QStringLiteral("player"), tr("Both players and fire"),
-                                      tr("%n colours", nullptr, document_.tableValues(art_.playerPalette).size()));
+            const auto values = document_.tableValues(art_.playerPalette);
+            auto e =
+                entry(QStringLiteral("player"), tr("Both players and fire"), tr("%n colours", nullptr, values.size()));
+            e.dirty = values != saved_.tableValues(art_.playerPalette);
+            player.documents << e;
             groups << player;
         }
     } else if (kind == QLatin1String("world") && !world_.isEmpty()) {

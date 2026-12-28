@@ -11252,6 +11252,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>أدخل عددًا صحيحًا من %1 إلى %2.</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1 أكبر من %2 ميغابايت: ليس ملف ROM تفتحه الاستوديو.</translation>
     </message>
@@ -15646,6 +15650,10 @@ Open it as a regular ROM project without source files?</source>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>تعذّر على برنامج الإعداد نقل هذه الملفات. يمكنك استعادتها من %1.</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>تعذر إنشاء الاختصار %1.</translation>

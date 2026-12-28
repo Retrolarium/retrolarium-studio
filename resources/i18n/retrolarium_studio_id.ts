@@ -11012,6 +11012,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>Masukkan bilangan bulat dari %1 hingga %2.</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1 lebih besar dari %2 MiB: bukan ROM yang dapat dibuka studio.</translation>
     </message>
@@ -15316,6 +15320,10 @@ Buka sebagai proyek ROM biasa tanpa berkas sumber?</translation>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>Penginstal tidak dapat memindahkan berkas berikut. Anda dapat memulihkannya dari %1.</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>Tidak dapat membuat pintasan %1.</translation>

@@ -1,7 +1,9 @@
 // Open ROM keeps a usable fallback when Kit is unavailable or fails, asks
 // before creating a project, reuses remembered projects, and respects cancel.
 // All ROM bytes, settings and project files belong to this test's temp folder.
+#include "editors/table_editor.hpp"
 #include "frame/studio_dialog.hpp"
+#include "widgets/primary_button.hpp"
 #include "rom/rom_plugin.hpp"
 #include "rom/rom_session.hpp"
 #include "shell/tas_editor.hpp"
@@ -16,7 +18,11 @@
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QIntValidator>
 #include <QLineEdit>
+#include <QMouseEvent>
+#include <QPushButton>
+#include <QTableView>
 #include <QAction>
 #include <QSettings>
 #include <QStandardPaths>
@@ -162,6 +168,16 @@ public:
         window.activateWindow();
         input.setFocus();
         QCoreApplication::processEvents();
+        QIntValidator range(16, 48, &input);
+        input.setValidator(&range);
+        input.insert(QStringLiteral("1"));
+        window.saveAction_->trigger();
+        expect(input.isModified() && input.text() == QStringLiteral("1") && !window.hostMessages_.isEmpty() &&
+                   window.hostMessages_.last().message.contains(QStringLiteral("16")) &&
+                   window.hostMessages_.last().message.contains(QStringLiteral("48")),
+               "an incomplete number keeps the input and explains the range");
+        input.setValidator(nullptr);
+        input.clear();
         input.insert(QStringLiteral("P"));
         expect(input.hasFocus() && window.saveAction_->isEnabled(), "save available for the first pending edit");
         window.saveAction_->trigger();
@@ -189,6 +205,61 @@ public:
         expect(session()->rom().at(4) == 'Q', "redo restores the input");
         session()->undoStack()->undo();
         input.hide();
+
+        {
+            class RejectingTable final : public sdk::TableModel {
+            public:
+                QString title() const override { return {}; }
+                sdk::Inspection inspect() const override { return {}; }
+                QVector<sdk::TableColumn> columns() const override {
+                    sdk::TableColumn column;
+                    column.editable = true;
+                    return {column};
+                }
+                int rowCount() const override { return 1; }
+                int currentRow() const override { return 0; }
+                void setCurrentRow(int) override {}
+                QString cell(int, int) const override { return {}; }
+                bool setCell(int, int, const QString&, QString* reason) override {
+                    *reason = QStringLiteral("Unsupported character");
+                    return false;
+                }
+            } model;
+            editors::TableAdapter adapter(&model);
+            QTableView table(&window);
+            table.setModel(&adapter);
+            table.setItemDelegate(new editors::TableDelegate(&model, &table));
+            table.show();
+            table.setFocus();
+            table.edit(adapter.index(0, 0));
+            auto* cell = table.findChild<QLineEdit*>();
+            expect(cell != nullptr, "a real table input opens");
+            if (cell) {
+                cell->setFocus();
+                cell->insert(QStringLiteral("?"));
+                for (auto* button :
+                     QVector<QAbstractButton*>{window.buildButton_, window.playButton_, window.playSelectedButton_}) {
+                    expect(!(button->focusPolicy() & Qt::ClickFocus), "toolbar preserves focus until click");
+                    // The synthetic ROM session has no build or play action.
+                    // Exercise the same gate on the actual toolbar click.
+                    const bool enabled = button->isEnabled();
+                    button->setEnabled(true);
+                    bool rejected = false;
+                    auto connection = QObject::connect(button, &QAbstractButton::clicked, &table,
+                                                       [&] { rejected = !window.commitInput(); });
+                    QMouseEvent down(QEvent::MouseButtonPress, button->rect().center(), Qt::LeftButton, Qt::LeftButton,
+                                     Qt::NoModifier);
+                    QMouseEvent up(QEvent::MouseButtonRelease, button->rect().center(), Qt::LeftButton, Qt::NoButton,
+                                   Qt::NoModifier);
+                    QApplication::sendEvent(button, &down);
+                    QApplication::sendEvent(button, &up);
+                    QObject::disconnect(connection);
+                    button->setEnabled(enabled);
+                    expect(rejected && cell->hasFocus() && cell->text() == QStringLiteral("?"),
+                           "rejected table text survives a click");
+                }
+            }
+        }
 
         QStringList answers;
         QTimer timer;

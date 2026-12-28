@@ -66,7 +66,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.cpp",
-                "sha256": "6b5ada9ac3b0ffb218a9509dd8007b2da9737717a7ed5332c935409b6666d688"
+                "sha256": "0e138d4a5c997a5e635d6b0d7b4d7f0738b24258658627097aebdce79d9fab75"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.hpp",
@@ -90,7 +90,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -142,7 +142,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.cpp",
-                "sha256": "6b5ada9ac3b0ffb218a9509dd8007b2da9737717a7ed5332c935409b6666d688"
+                "sha256": "0e138d4a5c997a5e635d6b0d7b4d7f0738b24258658627097aebdce79d9fab75"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.hpp",
@@ -166,7 +166,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -218,7 +218,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.cpp",
-                "sha256": "6b5ada9ac3b0ffb218a9509dd8007b2da9737717a7ed5332c935409b6666d688"
+                "sha256": "0e138d4a5c997a5e635d6b0d7b4d7f0738b24258658627097aebdce79d9fab75"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.hpp",
@@ -242,7 +242,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -336,7 +336,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.cpp",
-                "sha256": "6b5ada9ac3b0ffb218a9509dd8007b2da9737717a7ed5332c935409b6666d688"
+                "sha256": "0e138d4a5c997a5e635d6b0d7b4d7f0738b24258658627097aebdce79d9fab75"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.hpp",
@@ -360,7 +360,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -412,7 +412,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.cpp",
-                "sha256": "6b5ada9ac3b0ffb218a9509dd8007b2da9737717a7ed5332c935409b6666d688"
+                "sha256": "0e138d4a5c997a5e635d6b0d7b4d7f0738b24258658627097aebdce79d9fab75"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.hpp",
@@ -436,7 +436,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -488,7 +488,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.cpp",
-                "sha256": "6b5ada9ac3b0ffb218a9509dd8007b2da9737717a7ed5332c935409b6666d688"
+                "sha256": "0e138d4a5c997a5e635d6b0d7b4d7f0738b24258658627097aebdce79d9fab75"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/pacman_session.hpp",
@@ -512,7 +512,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -648,7 +648,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -736,7 +736,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -869,7 +869,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -957,7 +957,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1091,7 +1091,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1183,7 +1183,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1275,7 +1275,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1389,7 +1389,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -1409,7 +1409,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1529,7 +1529,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -1549,7 +1549,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1669,7 +1669,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -1689,7 +1689,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1809,7 +1809,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -1829,7 +1829,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1949,7 +1949,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -1969,7 +1969,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2089,7 +2089,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -2109,7 +2109,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2229,7 +2229,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "94096e521dc63abca1adc7a9dd9258709589ac33d3e0c1bed7a24f08ddc99c2e"
+                "sha256": "72630169a2aa76293dc0825a4b5a942d35e7a1f8f653c527c1e3aa7e016d2102"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
@@ -2249,7 +2249,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2357,7 +2357,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2377,7 +2377,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2437,7 +2437,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2457,7 +2457,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2517,7 +2517,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2537,7 +2537,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2639,7 +2639,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2659,7 +2659,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2719,7 +2719,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2739,7 +2739,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2799,7 +2799,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2819,7 +2819,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2921,7 +2921,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -2941,7 +2941,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3001,7 +3001,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -3021,7 +3021,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3081,7 +3081,7 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.cpp",
-                "sha256": "6929d981b953c5be53e7d20dd100e90692d7e243b70ebfa1a0fb201d32fd9b6e"
+                "sha256": "7f9ff8583cb18b786c1eb7d64f5ce30e7683947e0f148e42f412ffa8d3c5ca3e"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/solomon_session.hpp",
@@ -3101,7 +3101,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3187,7 +3187,7 @@
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/flicky_session.cpp",
-                "sha256": "56041e0250092ef88be7cfbcb155c9731e39d738921913d53128cc8a46e1f742"
+                "sha256": "81449d7d9d442da142ea6bb45167cefc0ced904dacfc1820a5d8fecf53d8934a"
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/flicky_session.hpp",
@@ -3231,7 +3231,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3367,7 +3367,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
+                "sha256": "ffb3a958e727ec5f30ef9a3bf543fe53d08602848e0fed83c1a89d6f59c2706a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3391,7 +3391,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3479,7 +3479,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
+                "sha256": "ffb3a958e727ec5f30ef9a3bf543fe53d08602848e0fed83c1a89d6f59c2706a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3503,7 +3503,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3636,7 +3636,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
+                "sha256": "ffb3a958e727ec5f30ef9a3bf543fe53d08602848e0fed83c1a89d6f59c2706a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3660,7 +3660,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3748,7 +3748,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "88c8b380b89ce31b2a8f807f43a6828cf4de637466e12a5c1cc435797c1c5295"
+                "sha256": "ffb3a958e727ec5f30ef9a3bf543fe53d08602848e0fed83c1a89d6f59c2706a"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3772,7 +3772,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "b7f644ebefcf7665b6bce36e2095bbe0c2b80161bf6cb4aa45867a51b7e8c085"
+                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",

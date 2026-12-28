@@ -11012,6 +11012,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>%1 ile %2 arasında bir tam sayı girin.</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1, %2 MiB&apos;ten büyük: stüdyonun açmadığı bir ROM.</translation>
     </message>
@@ -15316,6 +15320,10 @@ Kaynak dosyalar olmadan normal bir ROM projesi olarak açılsın mı?</translati
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>Kurulum programı bu dosyaları aktaramadı. Dosyaları %1 klasöründen geri yükleyebilirsiniz.</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>%1 kısayolu oluşturulamadı.</translation>

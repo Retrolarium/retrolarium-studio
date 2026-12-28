@@ -280,17 +280,17 @@ void unregisterInstallation(const QString& directory) {
 }
 
 // Copies what the user added to the old installation (the Disk System BIOS,
-// MAME's settings) into the new one. False when a file could not be copied:
-// the old installation, which still has it, must stay.
-bool keepUserFiles(const QString& from, const QString& to) {
-    bool all = true;
+// MAME's settings) into the new one. Return the relative paths that still
+// need the old installation so Setup can show where to recover them.
+QStringList keepUserFiles(const QString& from, const QString& to) {
+    QStringList left;
     for (const QString& kept : keptMamePaths()) {
         const QString source = QDir(from).filePath(kept);
         if (QFileInfo(source).isFile()) {
             const QString target = QDir(to).filePath(kept);
-            if (!QFile::exists(target) &&
-                (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(source, target)))
-                all = false;
+            if (QFile::exists(target) || !QDir().mkpath(QFileInfo(target).absolutePath()) ||
+                !QFile::copy(source, target))
+                left << nativePath(kept);
             continue;
         }
         if (!QDir(source).exists()) continue;
@@ -298,14 +298,13 @@ bool keepUserFiles(const QString& from, const QString& to) {
         while (it.hasNext()) {
             const QString file = it.next();
             const QString target = QDir(to).filePath(QDir(from).relativeFilePath(file));
-            if (QFile::exists(target)) continue;
-            if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(file, target) ||
-                QFileInfo(target).size() != QFileInfo(file).size()) {
-                all = false;
+            if (QFile::exists(target) || !QDir().mkpath(QFileInfo(target).absolutePath()) ||
+                !QFile::copy(file, target) || QFileInfo(target).size() != QFileInfo(file).size()) {
+                left << nativePath(QDir(from).relativeFilePath(file));
             }
         }
     }
-    return all;
+    return left;
 }
 
 }  // namespace
@@ -391,7 +390,7 @@ bool replaceableDirectory(const QString& directory) {
                              QFile::exists(dir.filePath(kStudioName)) || QFile::exists(dir.filePath(kUninstallerName)));
 }
 
-bool install(const Request& request, const Progress& progress, QString* error) {
+bool install(const Request& request, const Progress& progress, QString* error, QString* warning) {
     const QString target = QDir::cleanPath(QDir(request.installDirectory).absolutePath());
     const QString parent = QFileInfo(target).absolutePath();
     if (!runningPrograms(target).isEmpty()) {
@@ -450,9 +449,9 @@ bool install(const Request& request, const Progress& progress, QString* error) {
             if (!listed(ours, name) && !listed(old, name)) carried << name;
         }
     }
-    bool userFilesKept = true;
+    QStringList left;
     if (update) {
-        userFilesKept = keepUserFiles(target, staging.path());
+        left = keepUserFiles(target, staging.path());
         if (!QDir().rename(target, previous)) {
             if (error)
                 *error = rlTr("setup", "Could not replace the earlier version: a program may still use its files.");
@@ -525,13 +524,16 @@ bool install(const Request& request, const Progress& progress, QString* error) {
     }
 
     if (update) {
-        bool kept = true;
         for (const QString& name : carried) {
-            kept = QDir().rename(QDir(previous).filePath(name), QDir(target).filePath(name)) && kept;
+            if (!QDir().rename(QDir(previous).filePath(name), QDir(target).filePath(name))) left << name;
         }
-        // Something of the user's that could not move or be copied stays in
-        // the old folder.
-        if (kept && userFilesKept) removeTree(previous);
+        if (left.isEmpty()) {
+            removeTree(previous);
+        } else if (warning) {
+            *warning = rlTr("setup", "Setup could not transfer these files. You can recover them from %1.")
+                           .arg(nativePath(previous)) +
+                       QLatin1Char('\n') + left.join(QLatin1Char('\n'));
+        }
     }
     if (progress) progress(100, rlTr("setup", "Retrolarium Studio is installed"));
     return true;

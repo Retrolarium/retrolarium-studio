@@ -6,6 +6,7 @@
 #include "sdk/types.hpp"
 
 #include <QByteArray>
+#include <QHash>
 #include <QImage>
 #include <QObject>
 #include <QPointer>
@@ -53,6 +54,8 @@ protected:
     bool focusNextPrevChild(bool next) override;
 
 private:
+    friend class EmulatorRunner;
+    QHash<quint32, QString> pressed_;
     QImage frame_;
 };
 

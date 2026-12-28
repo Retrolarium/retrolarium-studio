@@ -1318,6 +1318,7 @@ QString mameKey(const QKeyEvent* event) {
             return QStringLiteral("KEYCODE_ENTER_PAD");
         case Qt::Key_Space:
             return QStringLiteral("KEYCODE_SPACE");
+        case Qt::Key_Backtab:
         case Qt::Key_Tab:
             return QStringLiteral("KEYCODE_TAB");
         case Qt::Key_Backspace:
@@ -1429,6 +1430,7 @@ void EmulatorSurface::focusInEvent(QFocusEvent* event) {
 void EmulatorSurface::focusOutEvent(QFocusEvent* event) {
     QWidget::focusOutEvent(event);
     qApp->removeEventFilter(this);
+    pressed_.clear();
     emit focusChanged(false);
 }
 
@@ -1441,6 +1443,17 @@ bool EmulatorSurface::eventFilter(QObject* watched, QEvent* event) {
         return false;
     }
     auto* key = static_cast<QKeyEvent*>(event);
+    // Shift can change the logical key between press and release. Cocoa
+    // supplies the physical key in nativeVirtualKey instead of a scan code.
+#ifdef Q_OS_MACOS
+    const quint32 code = key->nativeVirtualKey();
+#else
+    const quint32 code = key->nativeScanCode();
+#endif
+    if (type == QEvent::KeyRelease && code && pressed_.contains(code)) {
+        if (!key->isAutoRepeat()) emit keyChanged(pressed_.take(code), false);
+        return true;
+    }
     if (isStudioKey(key)) {
         return false;
     }
@@ -1451,6 +1464,7 @@ bool EmulatorSurface::eventFilter(QObject* watched, QEvent* event) {
     if (!key->isAutoRepeat()) {
         const QString name = mameKey(key);
         if (!name.isEmpty()) {
+            if (code && type == QEvent::KeyPress) pressed_.insert(code, name);
             emit keyChanged(name, type == QEvent::KeyPress);
         }
     }
@@ -1542,6 +1556,7 @@ void EmulatorRunner::setSurface(EmulatorSurface* surface) {
         return;
     }
     if (surface_) {
+        releaseKeys();
         surface_->disconnect(this);
     }
     surface_ = surface;
@@ -1573,6 +1588,7 @@ void EmulatorRunner::setKey(const QString& key, bool pressed) {
 }
 
 void EmulatorRunner::releaseKeys() {
+    if (surface_) surface_->pressed_.clear();
     if (!keys_.isEmpty()) {
         keys_.clear();
         writeKeys();
@@ -2202,7 +2218,7 @@ void EmulatorRunner::launchProcess(const sdk::ProcessSpec& spec, const QStringLi
                 // MAME has let go of the cartridge copies.
                 stage_.reset();
                 cart_.clear();
-                keys_.clear();
+                releaseKeys();
                 auto finished = std::move(finished_);
                 finished_ = {};
                 emit stateChanged();
@@ -2538,7 +2554,7 @@ void EmulatorRunner::stopNow() {
         phase_ = Phase::Idle;
         stage_.reset();
         cart_.clear();
-        keys_.clear();
+        releaseKeys();
         auto finished = std::move(finished_);
         finished_ = {};
         emit stateChanged();

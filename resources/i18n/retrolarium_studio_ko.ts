@@ -11012,6 +11012,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>%1에서 %2 사이의 정수를 입력하세요.</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1이(가) %2 MiB보다 큽니다: 스튜디오에서 열 수 없는 ROM입니다.</translation>
     </message>
@@ -15316,6 +15320,10 @@ Open it as a regular ROM project without source files?</source>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>설치 프로그램이 다음 파일을 옮기지 못했습니다. %1에서 복구할 수 있습니다.</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>단축키 %1을(를) 생성할 수 없습니다.</translation>

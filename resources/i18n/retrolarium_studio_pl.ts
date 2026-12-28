@@ -11152,6 +11152,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>Wpisz liczbę całkowitą od %1 do %2.</translation>
+    </message>
+    <message>
         <source>Retrolarium</source>
         <translation>Retrolarium</translation>
     </message>
@@ -15496,6 +15500,10 @@ Otworzyć go jako zwykły projekt ROM bez plików źródłowych?</translation>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>Instalator nie mógł przenieść tych plików. Możesz je odzyskać z folderu %1.</translation>
+    </message>
     <message>
         <source>Could not read the installed file list. Run Setup to repair Studio before uninstalling.</source>
         <translation>Nie można odczytać listy zainstalowanych plików. Napraw Studio za pomocą instalatora przed odinstalowaniem.</translation>

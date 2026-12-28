@@ -40,7 +40,7 @@ QStringList runningPrograms(const QString& directory);
 // Empty, missing, or an earlier installation: a directory setup may replace.
 bool replaceableDirectory(const QString& directory);
 
-bool install(const Request& request, const Progress& progress, QString* error);
+bool install(const Request& request, const Progress& progress, QString* error, QString* warning);
 bool uninstall(const Request& request, const Progress& progress, QString* error, QString* warning);
 
 bool launchStudio(const QString& directory, QString* error);

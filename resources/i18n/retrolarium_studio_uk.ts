@@ -11108,6 +11108,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>Введіть ціле число від %1 до %2.</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1 більший за %2 МБ: це не ROM, який відкриває студія.</translation>
     </message>
@@ -15448,6 +15452,10 @@ Open it as a regular ROM project without source files?</source>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>Інсталятору не вдалося перенести ці файли. Їх можна відновити з папки %1.</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>Не вдалося створити ярлик %1.</translation>

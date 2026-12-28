@@ -11012,6 +11012,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>Nhập một số nguyên từ %1 đến %2.</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1 lớn hơn %2 MiB: không phải ROM mà studio mở được.</translation>
     </message>
@@ -15316,6 +15320,10 @@ Mở như dự án ROM thông thường không có tệp nguồn?</translation>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>Trình cài đặt không thể chuyển các tệp này. Bạn có thể khôi phục chúng từ %1.</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>Không thể tạo phím tắt %1.</translation>

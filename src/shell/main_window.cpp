@@ -53,6 +53,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QHBoxLayout>
+#include <QIntValidator>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -536,7 +537,8 @@ void MainWindow::buildMenus() {
     playSelectedAction_ = build->addAction(tr("Play from selected"));
     playSelectedAction_->setShortcut(QKeySequence(QStringLiteral("F4")));
     connect(playSelectedAction_, &QAction::triggered, this, [this] {
-        if (session_ && session_->canPlay() && !session_->selectedStart().isEmpty() && !isBusy() && commitInput()) {
+        if (session_ && session_->canPlay() && !session_->selectedStart().isEmpty() && !isBusy() &&
+            !recordingPending() && commitInput()) {
             // The session reads its start before the Playtest view replaces
             // the editor that sets it.
             session_->playSelected();
@@ -746,6 +748,9 @@ QWidget* MainWindow::buildToolbar() {
     actions->addWidget(separator, 0, Qt::AlignVCenter);
     actions->addSpacing(6);
     buildButton_ = new QPushButton(tr("Build"), bar);
+    // Mouse focus-out closes a table editor before clicked(), even on
+    // model rejection. Keep focus until the command can commit the cell.
+    buildButton_->setFocusPolicy(Qt::TabFocus);
     buildButton_->setProperty("size", QStringLiteral("large"));
     buildButton_->setFont(theme::font(theme::TextRole::Body, 12.5));
     buildButton_->setToolTip(tr("Build the ROM (Ctrl+B)"));
@@ -765,6 +770,7 @@ QWidget* MainWindow::buildToolbar() {
     actions->addWidget(openBuildFolderButton_);
     actions->addSpacing(4);
     playButton_ = new QPushButton(tr("Play"), bar);
+    playButton_->setFocusPolicy(Qt::TabFocus);
     playButton_->setProperty("size", QStringLiteral("large"));
     playButton_->setFont(theme::font(theme::TextRole::Body, 12.5));
     playButton_->setIcon(theme::icon(QStringLiteral("play")));
@@ -774,6 +780,7 @@ QWidget* MainWindow::buildToolbar() {
     actions->addWidget(playButton_);
     actions->addSpacing(4);
     playSelectedButton_ = new ui::PrimaryButton(tr("Play from selected"), QStringLiteral("play"), bar);
+    playSelectedButton_->setFocusPolicy(Qt::TabFocus);
     connect(playSelectedButton_, &QAbstractButton::clicked, playSelectedAction_, &QAction::trigger);
     actions->addWidget(playSelectedButton_);
     // The running game's controls; live only while the emulator runs.
@@ -1744,7 +1751,13 @@ bool MainWindow::commitInput() {
     }
     for (const auto& edit : pending) {
         if (!edit || !edit->isVisible()) continue;
-        if (!edit->hasAcceptableInput() || !ui::commitProjectInput(edit)) {
+        const bool acceptable = edit->hasAcceptableInput();
+        if (!acceptable || !ui::commitProjectInput(edit)) {
+            if (edit && !acceptable) {
+                if (const auto* range = qobject_cast<const QIntValidator*>(edit->validator())) {
+                    refuseAction(tr("Enter an integer from %1 to %2.").arg(range->bottom()).arg(range->top()));
+                }
+            }
             if (edit) {
                 edit->setFocus();
                 edit->selectAll();
@@ -2081,10 +2094,12 @@ void MainWindow::updateToolbarRow() {
         }
         for (const sdk::EditorAction& action : model_ ? model_->actions() : QVector<sdk::EditorAction>()) {
             auto* button = new ui::PrimaryButton(action.label, action.icon, content);
+            button->setFocusPolicy(Qt::TabFocus);
             button->setDanger(action.danger);
             button->setToolTip(action.tooltip);
             if (!action.shortcut.isEmpty()) button->setShortcut(QKeySequence::fromString(action.shortcut));
             connect(button, &QAbstractButton::clicked, this, [this, action] {
+                if (!commitInput()) return;
                 if (!action.confirmHeading.isEmpty() &&
                     !frame::MessageDialog::confirm(
                         this, action.label, action.confirmHeading, action.confirmText,
@@ -2419,13 +2434,14 @@ void MainWindow::setAudioLoop(bool loop) { audio_->setLooping(loop); }
 void MainWindow::updateActions() {
     const bool open = session_ != nullptr;
     const bool busy = isBusy();
+    const bool available = !busy && !recordingPending();
     const bool canBuild = open && session_->canBuild() && !recordingPending();
     const bool canPlay = open && session_->canPlay();
     const QString start = canPlay ? session_->selectedStart() : QString();
     buildAction_->setEnabled(canBuild && !busy);
-    playAction_->setEnabled(canPlay && !busy && !recordingPending());
+    playAction_->setEnabled(canPlay && available);
     const QString label = canPlay ? session_->playSelectedLabel() : QString();
-    playSelectedAction_->setEnabled(!start.isEmpty() && !busy);
+    playSelectedAction_->setEnabled(!start.isEmpty() && available);
     playSelectedAction_->setText(!label.isEmpty()  ? label
                                  : start.isEmpty() ? tr("Play from selected")
                                                    : tr("Play from %1").arg(start));
@@ -2439,8 +2455,8 @@ void MainWindow::updateActions() {
     openBuildFolderButton_->setVisible(hasBuild);
     openBuildFolderButton_->setEnabled(hasBuild && !busy);
     openBuildFolderButton_->setToolTip(hasBuild ? QDir::toNativeSeparators(artifact.absolutePath()) : QString());
-    playButton_->setEnabled(canPlay && !busy);
-    playSelectedButton_->setEnabled(!start.isEmpty() && !busy);
+    playButton_->setEnabled(playAction_->isEnabled());
+    playSelectedButton_->setEnabled(playSelectedAction_->isEnabled());
     playSelectedButton_->setToolTip(start.isEmpty() ? tr("Pick a start point in an editor (F4)")
                                                     : tr("Save, build and play from %1 (F4)").arg(start));
 
@@ -2483,7 +2499,7 @@ void MainWindow::updateActions() {
     for (QAction* speed : speedGroup_->actions()) {
         speed->setChecked(speed->data().toInt() == emulator_->speed());
     }
-    const bool movies = open && !emulatorKind().isEmpty() && !busy;
+    const bool movies = open && !emulatorKind().isEmpty() && available;
     recordMovieAction_->setEnabled(movies);
     resumeMovieAction_->setEnabled(movies);
     playMovieAction_->setEnabled(movies);

@@ -11012,6 +11012,10 @@
 <context>
     <name>rl::shell::MainWindow</name>
     <message>
+        <source>Enter an integer from %1 to %2.</source>
+        <translation>請輸入 %1 到 %2 之間的整數。</translation>
+    </message>
+    <message>
         <source>%1 is larger than %2 MiB: not a ROM the studio opens.</source>
         <translation>%1 大於 %2 MiB：Studio 無法開啟此大小的 ROM。</translation>
     </message>
@@ -15316,6 +15320,10 @@ Open it as a regular ROM project without source files?</source>
 </context>
 <context>
     <name>setup</name>
+    <message>
+        <source>Setup could not transfer these files. You can recover them from %1.</source>
+        <translation>安裝程式無法移轉以下檔案。你可以從 %1 還原這些檔案。</translation>
+    </message>
     <message>
         <source>Could not create the shortcut %1.</source>
         <translation>無法建立捷徑 %1。</translation>

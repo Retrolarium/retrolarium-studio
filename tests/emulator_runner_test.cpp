@@ -5,6 +5,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QKeyEvent>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -55,6 +56,22 @@ int main(int argc, char** argv) {
     if (qEnvironmentVariableIsEmpty("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif
     QApplication app(argc, argv);
+    {
+        EmulatorSurface keys;
+        QStringList changes;
+        QObject::connect(&keys, &EmulatorSurface::keyChanged, &app, [&](const QString& name, bool pressed) {
+            changes << (pressed ? QStringLiteral("+") : QStringLiteral("-")) + name;
+        });
+        QKeyEvent down(QEvent::KeyPress, Qt::Key_1, Qt::NoModifier, 2, 18, 0);
+        QKeyEvent up(QEvent::KeyRelease, Qt::Key_Exclam, Qt::ShiftModifier, 2, 18, 0);
+        QKeyEvent tab(QEvent::KeyPress, Qt::Key_Tab, Qt::NoModifier);
+        QKeyEvent backtab(QEvent::KeyRelease, Qt::Key_Backtab, Qt::ShiftModifier);
+        for (auto* event : {&down, &up, &tab, &backtab}) keys.eventFilter(&keys, event);
+        expect(changes == QStringList{QStringLiteral("+KEYCODE_1"), QStringLiteral("-KEYCODE_1"),
+                                      QStringLiteral("+KEYCODE_TAB"), QStringLiteral("-KEYCODE_TAB")},
+               "Shift does not leave a digit or Tab pressed");
+    }
+    if (app.arguments().contains(QStringLiteral("--keys-only"))) return failures == 0 ? 0 : 1;
     if (argc != 2) return 2;
     const QString child = QFileInfo(QString::fromLocal8Bit(argv[1])).absoluteFilePath();
     const QString interpreter = python();

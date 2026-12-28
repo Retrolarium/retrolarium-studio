@@ -19,6 +19,7 @@
 #include <QHBoxLayout>
 #include <QKeyEvent>
 #include <QLineEdit>
+#include <QPlainTextEdit>
 #include <QPointer>
 #include <QPushButton>
 #include <QRadioButton>
@@ -356,6 +357,10 @@ QWidget* SetupWindow::finishedPage() {
     finishedMessage_ = paragraph(QString(), page);
     finishedMessage_->setTextFormat(Qt::RichText);
     layout->addWidget(finishedMessage_);
+    finishedWarning_ = new QPlainTextEdit(page);
+    finishedWarning_->setReadOnly(true);
+    finishedWarning_->hide();
+    layout->addWidget(finishedWarning_, 1);
     launch_ = new QCheckBox(rlTr("setup", "Start Retrolarium Studio"), page);
     launch_->setFont(theme::font(theme::TextRole::Body, 13.0));
     launch_->setChecked(true);
@@ -527,7 +532,7 @@ void SetupWindow::startOperation() {
         QString error;
         QString warning;
         const bool ok = request.mode == Mode::Uninstall ? uninstall(request, progress, &error, &warning)
-                                                        : install(request, progress, &error);
+                                                        : install(request, progress, &error, &warning);
         *result = std::make_tuple(ok, error, warning);
     });
     connect(worker, &QThread::finished, this, [this, worker, result] {
@@ -566,7 +571,8 @@ void SetupWindow::prepareFinished() {
                    ? rlTr("setup", "The studio, its shortcuts, your games and its settings were removed.")
                    : rlTr("setup", "The studio and its shortcuts were removed. Your games and edits stay in<br>%1")
                          .arg(emphasis(nativePath(gamesDirectory()))));
-    if (!warning_.isEmpty()) message += QStringLiteral("<br><br>%1").arg(warning_.toHtmlEscaped());
+    finishedWarning_->setPlainText(warning_);
+    finishedWarning_->setVisible(!warning_.isEmpty());
     finishedMessage_->setText(message);
     launch_->setVisible(installed);
     next_->setText(rlTr("setup", "Finish"));

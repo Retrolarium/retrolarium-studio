@@ -134,7 +134,7 @@ int main(int argc, char* argv[]) {
             if (ok) ok = rl::setup::scheduleSelfRemoval(request.packagePath, request.installDirectory, &error);
         } else {
             ok = rl::setup::InstallerPackage::read(request.packagePath, &request.manifest, &error) &&
-                 rl::setup::install(request, progress, &error);
+                 rl::setup::install(request, progress, &error, &warning);
         }
         record(ok ? "complete" : "failed");
         if (!warning.isEmpty()) QTextStream(stderr) << warning << '\n';
