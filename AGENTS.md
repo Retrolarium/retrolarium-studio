@@ -19,6 +19,18 @@ instead of reading every game's research history.
    and limits. Adding documentation does not itself authorize a release,
    delegation or new feature implementation.
 
+## Component versions
+
+Bump a component's version only when preparing its release. Studio, Kit, Core
+and Disassembler each follow their own release sequence. During development,
+record changes under `Unreleased` in the affected component's changelog. Adding
+a game, fixing a bug or updating a dependency pin does not by itself require a
+version bump.
+
+When preparing a release, update the component's version metadata and changelog
+together. Verify the exact dependency commits and leave unrelated component
+versions unchanged.
+
 ## Repository map
 
 | Repository                              | Responsibility                                                                                                  | Start reading                                                                                                                            |
