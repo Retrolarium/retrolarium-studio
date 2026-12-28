@@ -246,6 +246,10 @@ QVector<sdk::DocumentGroup> FlickySession::documents(const QString& kind) const 
             for (const QString& text : ScreenModel::textIds(this, screen)) {
                 textDirty = textDirty || semantics().textValue(text) != semantics_.saved.textValue(text);
             }
+            if (screen == ScreenModel::Screen::Title && semantics().hasTitleLayout()) {
+                for (const auto& group : {QStringLiteral("statics"), QStringLiteral("cast")})
+                    textDirty |= semantics().titlePositions(group) != semantics_.saved.titlePositions(group);
+            }
             screens.documents.append(entry(id, ScreenModel::screenTitle(screen), QString(), textDirty));
         }
         groups.append(screens);

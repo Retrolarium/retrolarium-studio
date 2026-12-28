@@ -26,7 +26,7 @@ unchanged ROM hashes.
 `tools/gui_regression/coverage.json` declares every game/revision from the
 selected Kit's `core/profiles/repositories.json`, its exact input hash, actual
 required tab IDs, observed Studio profile and suite manifest (or `null` while
-unimplemented). The current catalog has seven game families and eighteen
+unimplemented). The current catalog has eight game families and nineteen
 revisions. Family IDs include SMB1's related Vs./FDS/ANN/SMB2 editions.
 
 Exclusions are limited to Demo and Playtest. Moving another editable tab into

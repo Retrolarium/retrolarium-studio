@@ -378,11 +378,13 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
     if (kind == QLatin1String("levels")) {
         g.title = tr("Japan stages");
         auto stages = bundle_.resource(QStringLiteral("levels")).value(QStringLiteral("stages")).toArray();
+        const auto savedStages = saved_.resource(QStringLiteral("levels")).value(QStringLiteral("stages")).toArray();
         for (int i = 0; i < stages.size(); ++i) {
             auto r = stages.at(i).toObject();
             g.documents << entry(
                 QStringLiteral("level/%1").arg(i + 1), tr("Stage %1").arg(i + 1, 2, 10, QLatin1Char('0')),
-                tr("16 × 11 · %1 marker slots").arg(r.value(QStringLiteral("markers")).toArray().size()));
+                tr("16 × 11 · %1 marker slots").arg(r.value(QStringLiteral("markers")).toArray().size()),
+                stages.at(i) != savedStages.at(i));
         }
         sdk::DocumentGroup parameters;
         parameters.title = tr("Stage parameters");
@@ -405,8 +407,9 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
         sdk::DocumentGroup effects;
         effects.title = tr("Sound effects");
         const auto tracks = bundle_.resource(QStringLiteral("music")).value(QStringLiteral("tracks")).toArray();
-        for (const auto& value : tracks) {
-            const auto track = value.toObject();
+        const auto savedTracks = saved_.resource(QStringLiteral("music")).value(QStringLiteral("tracks")).toArray();
+        for (int i = 0; i < tracks.size(); ++i) {
+            const auto track = tracks.at(i).toObject();
             auto& group =
                 track.value(QStringLiteral("id")).toString().startsWith(QLatin1String("effect-")) ? effects : g;
             group.documents << entry(track.value(QStringLiteral("id")).toString(),
@@ -414,7 +417,8 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
                                                 track.value(QStringLiteral("label")).toString()),
                                      tr("%1 channels · %2 fixed steps")
                                          .arg(track.value(QStringLiteral("channels")).toArray().size())
-                                         .arg(track.value(QStringLiteral("step_count")).toInt()));
+                                         .arg(track.value(QStringLiteral("step_count")).toInt()),
+                                     tracks.at(i) != savedTracks.at(i));
         }
         for (int i = 0; i < 3; ++i)
             effects.documents << entry(QStringLiteral("noise-%1").arg(i),
@@ -440,12 +444,16 @@ QVector<sdk::DocumentGroup> NutsMilkSession::documents(const QString& kind) cons
                                  item.value(QStringLiteral("label")).toString(),
                                  tr("%1 frames").arg(item.value(QStringLiteral("bases")).toArray().size()));
         }
-        g.documents << entry(QStringLiteral("motion/special-actor"), tr("Helicopter"), tr("48 steps"));
+        g.documents << entry(
+            QStringLiteral("motion/special-actor"), tr("Helicopter"), tr("48 steps"),
+            bundle_.resource(QStringLiteral("actor-motion")) != saved_.resource(QStringLiteral("actor-motion")));
         return {g};
     }
     if (kind == QLatin1String("screens")) {
         g.title = tr("Title screens");
-        g.documents << entry(QStringLiteral("screen/title"), tr("Title and menu"), tr("18 PPU packets · 32 × 30"));
+        g.documents << entry(
+            QStringLiteral("screen/title"), tr("Title and menu"), tr("18 PPU packets · 32 × 30"),
+            bundle_.resource(QStringLiteral("title-screen")) != saved_.resource(QStringLiteral("title-screen")));
         return {g};
     }
     return {};

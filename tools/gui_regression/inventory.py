@@ -42,6 +42,8 @@ def load_coverage(path: Path, catalog: dict) -> dict:
                 raise ValueError("the suite does not cover the declared tab set")
             source = catalog["games"][row["game"]]
             for _, scenario in scenarios:
+                if any(scenario["project"].get(key) != value for key, value in row.get("observed_profile", {}).items()):
+                    raise ValueError(f"{row['revision']}: observed profile differs from scenario")
                 if scenario["input_sha256"] != row["input_sha256"]:
                     raise ValueError("a scenario uses a different input revision")
                 if any(scenario["source"][key] != source[key] for key in ("repository", "commit", "content_sha256")):

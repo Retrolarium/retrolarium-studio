@@ -71,7 +71,7 @@ sound previews render the kit's VGM through `retrolarium-ymfm-renderer`.
 | Playtest                     | Emulator    | save, build, MAME embedded in the view at the chosen round; pause, stop, screenshot; a card shows build, start and stop progress        |
 
 Build (`Ctrl+B`) saves and runs `rltool studio build` with the plugin's level
-writer. Play from selected (`F5`) builds and opens Playtest at the selected
+writer. Play from selected (`F4`) builds and opens Playtest at the selected
 start point: an editor sets it (`EditorModel::startPoint()`, shown as the "Start
 point" chip; for Flicky, the round opened in Levels) and the session keeps it
 while other documents are open. Play (`Ctrl+F5`) runs the game from power-on

@@ -189,10 +189,9 @@
       "observed_profile": {
         "codec": "smb.levels.v1",
         "name": "Super Mario Bros.",
-        "platform": "NES",
+        "platform": "FDS",
         "revision": "FDS"
-      },
-      "profile_review": "FDS badge corrected in source; prior GUI inspection showed NES; GUI reinspection pending"
+      }
     },
     {
       "game": "smb1",

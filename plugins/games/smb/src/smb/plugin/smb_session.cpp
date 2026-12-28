@@ -621,39 +621,43 @@ bool SmbSession::save(QString* error) {
 
 QVector<sdk::Diagnostic> SmbSession::diagnostics() const {
     QVector<sdk::Diagnostic> result;
-    const SmbLevelPool pool = document_.levelPool(levels_);
-    if (pool.pooled) {
-        const auto check = [&](const QString& stream, int used, int size) {
-            if (used <= size) return;
-            sdk::Diagnostic d;
-            d.severity = sdk::Severity::Error;
-            d.source = QStringLiteral("levels");
-            d.kind = QStringLiteral("levels");
-            d.location = tr("All levels");
-            d.message = tr("The %1 streams of all levels need %2 of %3 bytes.").arg(stream).arg(used).arg(size);
-            result << d;
-        };
-        check(QStringLiteral("object"), pool.objectUsed, pool.objectSize);
-        check(QStringLiteral("enemy"), pool.enemyUsed, pool.enemySize);
-        return result;
-    }
-    for (const QString& name : document_.areaNames(levels_)) {
-        const SmbArea area = document_.area(levels_, name);
-        const auto check = [&](const QString& stream, bool fits, int used, int capacity) {
-            if (fits) {
-                return;
-            }
-            sdk::Diagnostic d;
-            d.severity = sdk::Severity::Error;
-            d.source = QStringLiteral("levels");
-            d.kind = QStringLiteral("levels");
-            d.document = name;
-            d.location = areaLabel(name);
-            d.message = tr("The %1 stream uses %2 of %3 bytes.").arg(stream).arg(used).arg(capacity);
-            result << d;
-        };
-        check(QStringLiteral("object"), area.areaFits(), area.areaBytes(), area.areaCapacity);
-        check(QStringLiteral("enemy"), area.enemiesFit(), area.enemyBytes(), area.enemyCapacity);
+    for (const CourseBank& bank : banks_) {
+        const SmbLevelPool pool = document_.levelPool(bank.levels);
+        if (pool.pooled) {
+            const auto check = [&](const QString& stream, int used, int size) {
+                if (used <= size) return;
+                sdk::Diagnostic d;
+                d.severity = sdk::Severity::Error;
+                d.source = QStringLiteral("levels");
+                d.kind = QStringLiteral("levels");
+                d.location = tr("All levels");
+                d.message = tr("The %1 streams of all levels need %2 of %3 bytes.").arg(stream).arg(used).arg(size);
+                if (multipleBanks()) d.location.prepend(bankLabel(bank.levels) + QStringLiteral(" / "));
+                result << d;
+            };
+            check(QStringLiteral("object"), pool.objectUsed, pool.objectSize);
+            check(QStringLiteral("enemy"), pool.enemyUsed, pool.enemySize);
+            continue;
+        }
+        for (const QString& name : document_.areaNames(bank.levels)) {
+            const SmbArea area = document_.area(bank.levels, name);
+            const auto check = [&](const QString& stream, bool fits, int used, int capacity) {
+                if (fits) {
+                    return;
+                }
+                sdk::Diagnostic d;
+                d.severity = sdk::Severity::Error;
+                d.source = QStringLiteral("levels");
+                d.kind = QStringLiteral("levels");
+                d.document = bankDocument(bank.levels, name);
+                d.location = areaLabel(name);
+                d.message = tr("The %1 stream uses %2 of %3 bytes.").arg(stream).arg(used).arg(capacity);
+                if (multipleBanks()) d.location.prepend(bankLabel(bank.levels) + QStringLiteral(" / "));
+                result << d;
+            };
+            check(QStringLiteral("object"), area.areaFits(), area.areaBytes(), area.areaCapacity);
+            check(QStringLiteral("enemy"), area.enemiesFit(), area.enemyBytes(), area.enemyCapacity);
+        }
     }
     return result;
 }
@@ -693,9 +697,12 @@ QString SmbSession::text(int slot) const {
 
 void SmbSession::useBank(const QString& levels) {
     for (const CourseBank& bank : banks_) {
-        if (bank.levels == levels) {
+        if (bank.levels == levels && levels_ != levels) {
             levels_ = bank.levels;
             world_ = bank.world;
+            start_ = {};
+            emit startChanged();
+            emit selectedStartChanged();
         }
     }
 }
@@ -753,7 +760,7 @@ QPair<int, int> SmbSession::levelOf(const QString& area, const QString& levels, 
 }
 
 QPoint SmbSession::playerCell(const QString& area) const {
-    const auto found = playerCells_.constFind(area);
+    const auto found = playerCells_.constFind(bankDocument(levels_, area));
     return found != playerCells_.constEnd()
                ? *found
                : entranceCell(document_.area(levels_, area).header,
@@ -761,7 +768,7 @@ QPoint SmbSession::playerCell(const QString& area) const {
 }
 
 void SmbSession::setPlayerCell(const QString& area, QPoint cell) {
-    playerCells_.insert(area, cell);
+    playerCells_.insert(bankDocument(levels_, area), cell);
     if (start_.area == area) {
         start_.cell = cell;
         emit startChanged();
