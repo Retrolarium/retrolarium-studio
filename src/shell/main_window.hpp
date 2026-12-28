@@ -138,6 +138,7 @@ private:
     bool commitInput();
     bool recordingPending() const;
     bool upgrading_ = false;
+    QWidget* projectBody_ = nullptr;
     void saveAll();
     void revertDocument();
     void chooseProject();

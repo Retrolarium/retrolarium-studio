@@ -103,6 +103,7 @@ add_library(studio_ui STATIC
     src/widgets/panel_tabs.hpp
     src/widgets/primary_button.cpp
     src/widgets/primary_button.hpp
+    src/widgets/project_input.hpp
     src/widgets/property_grid.cpp
     src/widgets/property_grid.hpp
     src/widgets/pixel_icon.hpp

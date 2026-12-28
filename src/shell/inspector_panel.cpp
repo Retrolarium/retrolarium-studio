@@ -9,6 +9,7 @@
 #include "theme/typography.hpp"
 #include "widgets/collapsible_section.hpp"
 #include "widgets/label.hpp"
+#include "widgets/project_input.hpp"
 #include "widgets/property_grid.hpp"
 
 #include <QApplication>
@@ -386,18 +387,21 @@ void InspectorPanel::rebuild() {
                 QString error;
                 if (model && !model->setField(key, value, &error)) {
                     emit fieldRejected(error);
-                    // The field shows what was typed: put the value back.
-                    forceRebuild_ = true;
-                    scheduleRebuild();
+                    return false;
                 }
+                return true;
             };
             if (field.type == sdk::Field::Type::Choice && !readOnly) {
                 QComboBox* combo =
                     grid->addChoice(field.label, field.choices,
                                     std::max(0, field.choices.indexOf(field.value.toString())), field.choiceIcons);
                 combo->setObjectName(QStringLiteral("inspector.field.%1").arg(key));
-                connect(combo, QOverload<int>::of(&QComboBox::activated), this,
-                        [combo, apply](int) { apply(combo->currentData()); });
+                connect(combo, QOverload<int>::of(&QComboBox::activated), this, [this, combo, apply](int) {
+                    if (!apply(combo->currentData())) {
+                        forceRebuild_ = true;
+                        scheduleRebuild();
+                    }
+                });
                 continue;
             }
             ui::PropertyField* edit = grid->addField(
@@ -413,17 +417,12 @@ void InspectorPanel::rebuild() {
                 edit->setValidator(new QIntValidator(field.minimum, field.maximum, edit));
             }
             if (editable) {
-                edit->setProperty("projectInput", true);
-                const QString original = field.value.toString();
-                connect(edit, &QLineEdit::editingFinished, this, [edit, original, apply, field] {
-                    // Return and the focus leaving both finish the edit: apply it once.
-                    if (!edit->isModified() || edit->text() == original) {
-                        return;
-                    }
-                    edit->setModified(false);
-                    apply(field.type == sdk::Field::Type::Integer ? QVariant(edit->text().toInt())
-                                                                  : QVariant(edit->text()));
+                ui::bindProjectInput(edit, [edit, original = field.value.toString(), apply, field] {
+                    return edit->text() == original ||
+                           apply(field.type == sdk::Field::Type::Integer ? QVariant(edit->text().toInt())
+                                                                         : QVariant(edit->text()));
                 });
+                connect(edit, &QLineEdit::editingFinished, this, [edit] { ui::commitProjectInput(edit); });
             }
         }
         head->addWidget(grid);

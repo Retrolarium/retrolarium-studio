@@ -8,6 +8,7 @@
 #include "runtime/tool_locator.hpp"
 #include "sdk/plugin.hpp"
 #include "shell/main_window.hpp"
+#include "widgets/project_input.hpp"
 
 #include <QAbstractButton>
 #include <QApplication>
@@ -168,6 +169,25 @@ public:
         expect(saved.open(QIODevice::ReadOnly) && saved.readAll().mid(4, 1) == "P" && !session()->isModified(),
                "save commits input before writing the project");
         saved.close();
+        QObject::disconnect(&input, &QLineEdit::editingFinished, &window, nullptr);
+        ui::bindProjectInput(&input, [&] {
+            if (input.text().size() > 1) return false;
+            session()->write(4, input.text().toLatin1(), QStringLiteral("Pending field"));
+            return true;
+        });
+        input.setFocus();
+        input.insert(QStringLiteral("Q"));
+        expect(!window.confirmDiscard() && input.hasFocus() && input.isModified() && input.text() == "PQ",
+               "a model refusal preserves the pending text and stops closing");
+        input.selectAll();
+        input.insert(QStringLiteral("Q"));
+        window.updateDirtyState();
+        window.undoAction_->trigger();
+        expect(session()->rom().at(4) == 'P' && session()->undoStack()->canRedo(),
+               "toolbar undo commits then undoes the focused input");
+        window.redoAction_->trigger();
+        expect(session()->rom().at(4) == 'Q', "redo restores the input");
+        session()->undoStack()->undo();
         input.hide();
 
         QStringList answers;

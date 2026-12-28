@@ -584,6 +584,8 @@ void FlickySession::notifyGraphics() {
     previews_.clear();
     emit graphicsChanged();
     emit contentChanged();
+    emit documentsChanged(QStringLiteral("screens"));
+    emit documentsChanged(QStringLiteral("palettes"));
     emit documentsChanged(QStringLiteral("tiles"));
     emit documentsChanged(QStringLiteral("levels"));
 }
@@ -695,6 +697,7 @@ void FlickySession::notifySemantics() {
     previews_.clear();
     emit semanticsChanged();
     emit contentChanged();
+    emit documentsChanged(QStringLiteral("screens"));
     emit documentsChanged(QStringLiteral("palettes"));
     emit documentsChanged(QStringLiteral("text"));
     emit documentsChanged(QStringLiteral("levels"));

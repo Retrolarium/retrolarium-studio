@@ -5,6 +5,7 @@
 #include "theme/theme.hpp"
 #include "theme/typography.hpp"
 #include "widgets/label.hpp"
+#include "widgets/project_input.hpp"
 #include "widgets/pixel_icon.hpp"
 
 #include <QAbstractItemView>
@@ -195,7 +196,11 @@ QWidget* TableDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem
         return combo;
     }
     auto* edit = new QLineEdit(parent);
-    edit->setProperty("projectInput", true);
+    auto* view = qobject_cast<QAbstractItemView*>(this->parent());
+    ui::bindProjectInput(edit, [edit, view, cell = QPersistentModelIndex(index)] {
+        return view && cell.isValid() && cell.model() == view->model() &&
+               view->model()->setData(cell, edit->text(), Qt::EditRole);
+    });
     const QVector<sdk::TableColumn> columns = model_->columns();
     edit->setFont(cellFont(columns.value(index.column())));
     const int max = model_->maxLength(index.row(), index.column());

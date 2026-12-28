@@ -35,6 +35,7 @@
 #include "widgets/brand_mark.hpp"
 #include "widgets/budget_bar.hpp"
 #include "widgets/label.hpp"
+#include "widgets/project_input.hpp"
 #include "widgets/toast.hpp"
 #include "widgets/primary_button.hpp"
 #include "widgets/view_chip.hpp"
@@ -268,6 +269,7 @@ MainWindow::MainWindow(QWidget* parent) : StudioWindow(parent) {
     layout->addWidget(new ui::Divider(Qt::Horizontal, ui::Divider::Strength::Line, root));
 
     auto* body = new QWidget(root);
+    projectBody_ = body;
     auto* bodyLayout = new QHBoxLayout(body);
     bodyLayout->setContentsMargins(0, 0, 0, 0);
     bodyLayout->setSpacing(0);
@@ -446,14 +448,14 @@ void MainWindow::buildMenus() {
     connect(undoAction_, &QAction::triggered, this, [this] {
         if (tasEditorShown()) {
             tasEditor_->undoStack()->undo();
-        } else if (session_) {
+        } else if (session_ && commitInput()) {
             session_->undoStack()->undo();
         }
     });
     connect(redoAction_, &QAction::triggered, this, [this] {
         if (tasEditorShown()) {
             tasEditor_->undoStack()->redo();
-        } else if (session_) {
+        } else if (session_ && commitInput()) {
             session_->undoStack()->redo();
         }
     });
@@ -1116,7 +1118,10 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
     if (auto* kit = dynamic_cast<sdk::KitSession*>(session_.get())) {
         connect(kit, &sdk::KitSession::upgrading, this, [this](bool active) {
             upgrading_ = active;
-            centralWidget()->setEnabled(!active);
+            // The toolbar must keep its Cancel button while Kit is running.
+            projectBody_->setEnabled(!active);
+            projectButton_->setEnabled(!active);
+            bottom_->setEnabled(!active);
             menus()->setEnabled(!active);
             updateDirtyState();
         });
@@ -1732,13 +1737,18 @@ bool MainWindow::recordingPending() const {
 
 bool MainWindow::commitInput() {
     if (upgrading_) return false;
-    // A shortcut or a toolbar click need not move focus. Invalid integer
-    // input can also survive a focus change without editingFinished.
+    // Applying a field can rebuild the inspector or close the table editor.
+    QVector<QPointer<QLineEdit>> pending;
     for (auto* edit : findChildren<QLineEdit*>()) {
-        if (edit->isVisible() && edit->property("projectInput").toBool() && edit->isModified() &&
-            !edit->hasAcceptableInput()) {
-            edit->setFocus();
-            edit->selectAll();
+        if (edit->isVisible() && edit->property("projectInput").toBool() && edit->isModified()) pending.append(edit);
+    }
+    for (const auto& edit : pending) {
+        if (!edit || !edit->isVisible()) continue;
+        if (!edit->hasAcceptableInput() || !ui::commitProjectInput(edit)) {
+            if (edit) {
+                edit->setFocus();
+                edit->selectAll();
+            }
             QApplication::beep();
             return false;
         }
@@ -1825,6 +1835,15 @@ void MainWindow::restartStudio() {
 }
 
 void MainWindow::closeEvent(QCloseEvent* event) {
+    if (upgrading_) {
+        // Wait for Kit to finish cancelling before asking about unsaved edits.
+        event->ignore();
+        if (frame::MessageDialog::confirm(this, tr("Exit"), tr("A task is still running"),
+                                          tr("Exiting now stops it before it finishes."), tr("Stop")) &&
+            upgrading_)
+            cancel();
+        return;
+    }
     if (!confirmMovieEdits() || !confirmDiscard(false)) {
         event->ignore();
         return;
@@ -2185,7 +2204,7 @@ void MainWindow::updateDirtyState() {
     const bool input = focusWidget() && focusWidget()->property("projectInput").toBool();
     saveAction_->setEnabled(!upgrading_ && (modified || movieModified || input));
     saveButton_->setEnabled(saveAction_->isEnabled());
-    revertButton_->setEnabled(open && session_->canRevert(kind_, document_));
+    revertButton_->setEnabled(!upgrading_ && open && session_->canRevert(kind_, document_));
 
     int dirty = 0;
     if (open) {
