@@ -110,8 +110,10 @@ its initial values differ. Each suite carries its own revision identity.
 The matrix names all 19 revision suites with 175 scenarios: all seven SMB-family
 revisions, both Pac-Man revisions, Castle Excellent/Castlequest, Doraemon, all
 three Solomon's Key revisions, Nuts & Milk Japan, Flicky UE and Alien Soldier
-JP/EU. The scenarios exercise every declared editable tab except Demo and
-Playtest. A fixture's `expected_sha256` and `baseline` describe an explicitly
+JP/EU. The suites cover the declared editable tabs. Demo and Playtest are
+outside the required tab list. One Nuts & Milk Levels case also checks stage
+Playtest. The [workflow matrix](gui_workflows.md) adds 210 scenarios, for 385 in
+total. A fixture's `expected_sha256` and `baseline` describe an explicitly
 reviewed output; use the local inventory audit to distinguish approved hashes
 from three current PASS builds. Authoring a recipe or recording three
 `BASELINE_PENDING` outputs does not establish acceptance. New cases retain

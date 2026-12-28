@@ -3,29 +3,32 @@
 **[AGENTS.md](AGENTS.md)** — repository map, task guides and acceptance rules
 for work across Retrolarium.
 
-Retrolarium Studio changes classic console games from their disassemblies. Open
-your own ROM: the studio recognises the game and version, downloads the game's
-disassembly, and gives you editors that show each part the way the game draws
-it:
+Retrolarium Studio edits classic console games. Choose **File → Open ROM** and
+select your own dump. Studio identifies the exact revision and offers to
+download its matching source. Edit the game, choose **Build** to write a
+separate ROM and use **Play** to try it in MAME inside Studio. Share your
+changes with **File → Create IPS patch**.
 
-- levels and worlds, tiles and blocks, palettes;
-- sprites and animations, screens, text;
-- music, sound effects and the attract demo.
+The source tree for 0.3.0 covers eight games and 19 ROM revisions. The available
+tools depend on the game. See [game status](docs/game_status.md) for editor and
+Playtest limits and
+[the Kit catalog](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/supported_roms.md)
+for whole-file SHA-256 values.
 
-Build writes a new ROM. Play runs it inside the studio in MAME, from power-on or
-right where you are editing, and a running game reloads into each new build.
-File → Create IPS patch shares the result.
+| Game                            | Revisions                                                                                           | Examples of what you can edit                  |
+| ------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| Super Mario Bros.               | Japan/USA, Europe Rev A, PlayChoice-10, Vs., FDS reissue, All Night Nippon, Super Mario Bros. 2 FDS | Areas, world routes, physics, music            |
+| Castle Excellent / Castlequest  | Japan HSP-05, USA                                                                                   | Rooms, objects, music sequences                |
+| Solomon's Key / Solomon no Kagi | USA, Europe, Japan                                                                                  | Levels, mirrors, effects, title demo           |
+| Pac-Man                         | Japan v1.0 and v1.1                                                                                 | Maze, round rules, actors, screens             |
+| Doraemon                        | Japan original                                                                                      | City blocks, flight routes, underwater rooms   |
+| Nuts & Milk                     | Japan                                                                                               | 50 stages, objects, graphics, motion, music    |
+| Flicky                          | USA/Europe (one image)                                                                              | Rounds, bonus rounds, FM voices, title sprites |
+| Alien Soldier                   | Japan, Europe                                                                                       | Stage maps, sprite mappings, sound, demos      |
 
-| Game                                                                                                     | Platform                  |
-| -------------------------------------------------------------------------------------------------------- | ------------------------- |
-| Super Mario Bros. (Japan/USA, Europe, PlayChoice-10, Disk System, All Night Nippon, Super Mario Bros. 2) | NES / Famicom Disk System |
-| Castle Excellent                                                                                         | NES                       |
-| Solomon's Key                                                                                            | NES                       |
-| Pac-Man                                                                                                  | NES                       |
-| Doraemon                                                                                                 | NES                       |
-| Nuts & Milk (Japan)                                                                                      | NES                       |
-| Flicky                                                                                                   | Mega Drive                |
-| Alien Soldier (Japan, Europe)                                                                            | Mega Drive                |
+[Nuts & Milk](docs/game_status.md#nuts--milk-japan) joins Open ROM in 0.3.0.
+Preview music while editing and start Playtest at the selected stage. A recorded
+Demo editor is unavailable for this game.
 
 Alien Soldier requires Studio 0.2.0 or a current source build. It offers stage
 maps and objects, tiles, metatiles, palettes, sprite mappings and animations,
@@ -38,28 +41,29 @@ Studio and Windows Setup support 20 interface languages and regional variants.
 They include English, Arabic, Brazilian Portuguese, Czech, French, German,
 Indonesian, Italian, Japanese, Korean, Polish, Russian, Spanish (Spain and Latin
 America), Thai, Turkish, Ukrainian, Vietnamese, and Chinese (simplified and
-traditional).
+traditional). Studio and Setup check font coverage before switching languages.
+See the [language and font instructions](docs/user_guide.md#interface-language).
 
 ## Download
 
-The next release targets four packages: Windows x64, Windows x86 (XP/Win7),
-Linux x64 and macOS x64. Each package must pass its own runtime acceptance and
-dependency redistribution review before publication. Windows x86 CRT and Linux
-static-runtime reviews are still pending; see the
-[Kit toolchain gates](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/toolchains.md).
-The existing published Windows package has the requirements below.
+See [Releases](https://github.com/Retrolarium/retrolarium-studio/releases) for
+published downloads and their requirements. Studio 0.1.0 supports the first six
+games released, including Flicky. Studio 0.2.0 adds Alien Soldier.
 
-Windows 10 or 11 (64-bit). Download the setup program from the Releases page and
-run it; it needs no administrator rights. Check the release's game list and
-version: the older 0.1.0 package supports the six games listed before Alien
-Soldier. Everything the studio needs comes with the package:
+**0.3.0 is in preparation.** The following targets still require
+[release qualification](packaging/reviews/README.md).
 
-- the Retrolarium Kit, which builds the ROMs, and a private Python that runs it;
-- MAME;
-- OpenDiskSysROM, a free Famicom Disk System BIOS.
+| Target          | Package      | Minimum runtime                           |
+| --------------- | ------------ | ----------------------------------------- |
+| Windows x86     | Setup or ZIP | Windows XP SP3                            |
+| Windows x64     | Setup or ZIP | Windows 7 SP1                             |
+| Linux x64       | DEB          | glibc 2.34, GLIBCXX 3.4.30, CXXABI 1.3.13 |
+| macOS Intel x64 | PKG          | macOS 10.13                               |
 
-You bring only your ROMs. The studio is not signed yet: the user guide says what
-to do when Windows warns about that.
+The packages include Kit, a private Python runtime, assemblers, MAME and
+OpenDiskSysROM for Famicom Disk System games. Bring your own ROMs. The first
+automatic setup of each game needs an internet connection. See
+[Installing](docs/user_guide.md#installing) for package selection and setup.
 
 ## Documentation
 

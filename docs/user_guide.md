@@ -7,24 +7,26 @@ the top of its folder that opens it, asking which version of the game to edit.
 
 ## Installing
 
-You need Windows 10 or 11 (64-bit), about 250 MB for the studio, and an internet
-connection the first time you open each game (the studio downloads its
-disassembly then, a few megabytes). Everything else comes with the studio: the
-Retrolarium Kit, a private Python that runs it, MAME, and OpenDiskSysROM, a free
-BIOS for Famicom Disk System games. You add only your ROMs.
+Choose a package for your operating system and processor. The
+[0.3.0 targets](../README.md#download) are still in preparation. For older
+downloads follow the requirements on the
+[release page](https://github.com/Retrolarium/retrolarium-studio/releases).
+Check the file against the SHA-256 published for that exact package.
 
-Run `RetrolariumStudio-<version>-setup.exe`. It installs for your Windows user,
-without administrator rights, into `%LOCALAPPDATA%\Programs\Retrolarium Studio`.
-Running it again updates the studio or repairs it, and Uninstall in Installed
-Apps removes it. The zip holds the same folder and runs from wherever you unpack
-it, as long as you can write there: MAME keeps its settings in the folder's
-`mame` subfolder, so `Program Files` will not do.
+- **Windows** — choose `win-i386` for 32-bit Windows starting with XP SP3, and
+  `win-amd64` for 64-bit Windows 7 SP1 and later. Run the matching `-setup.exe`
+  to install for your user, or unpack the ZIP into a writable directory. Run
+  Setup again to update or repair the installation. Windows may block unsigned
+  builds.
+- **Linux** — install the `linux-amd64.deb` package with your system package
+  manager so it can resolve dependencies. Launch Retrolarium Studio from the
+  applications menu or run `retrolarium-studio`.
+- **macOS** — open the `macos-amd64.pkg` installer on an Intel Mac and follow
+  the prompts. Launch Studio from Applications.
 
-The studio is not signed yet, so Windows may stop the setup with "Windows
-protected your PC". Choose *More info*, then *Run anyway*. The release page
-lists the SHA-256 of each download, so you can check the file first. On a
-Windows 11 PC where Smart App Control is on, Windows blocks unsigned programs
-outright, and the studio cannot run there until it is signed.
+Kit, Python, the assemblers, MAME and OpenDiskSysROM come with Studio. You
+supply your own ROMs. Automatic setup downloads the matching game source the
+first time you open a game.
 
 ## Where your files are
 
@@ -68,6 +70,8 @@ game, right Shift drops a coin.
 
 Building the studio yourself, or running it from a source checkout, is described
 in `developing.md`.
+
+## Interface language
 
 Studio and Windows Setup support 20 interface languages and regional variants.
 They include English, Arabic, Brazilian Portuguese, Czech, French, German,
@@ -133,14 +137,9 @@ All Night Nippon, Super Mario Bros. 2) and says which already have their ROM.
 Pick one:
 
 - If its ROM is not there yet, the studio asks for it, checks that it is that
-  exact version and copies it into the folder. Your file is not changed. A
-  version the disassembly builds itself (Pac-Man's expanded NROM-256 layout) is
-  built from another version's ROM when you open it; the studio asks for that
-  ROM if it is missing.
-- The studio takes the game's data from the ROM into that revision's workspace.
-  NES games keep editable documents in `hack/<version>/`. Flicky and Alien
-  Soldier keep them inside a source snapshot, described below. A build uses
-  these edited documents to produce a separate ROM.
+  exact version and copies it into the folder. Your file stays unchanged.
+- Studio prepares a workspace for the selected revision. A build writes a
+  separate ROM. The table below shows where to find the working documents.
 - Recent projects remembers the version: reopening it skips the question. File →
   Open another version… asks again.
 
@@ -148,11 +147,12 @@ Each version keeps its own edits. Back up the downloaded game folder, including
 its ROMs and the hidden `.retrolarium` directory. Git does not track these
 private workspaces.
 
-| Games         | Editable documents, relative to the downloaded game folder                |
-| ------------- | ------------------------------------------------------------------------- |
-| NES games     | `hack/<version>/`                                                         |
-| Flicky        | `.retrolarium/ue/flicky-source/content/workspace/`                        |
-| Alien Soldier | `.retrolarium/<version>/alien-soldier-source/content/`, with `jp` or `eu` |
+| Games                           | Editable documents, relative to the downloaded game folder                |
+| ------------------------------- | ------------------------------------------------------------------------- |
+| ROM-backed NES and FDS projects | `hack/<version>/`                                                         |
+| Nuts & Milk                     | `.retrolarium/jp/nuts-milk-source/content/`                               |
+| Flicky                          | `.retrolarium/ue/flicky-source/content/workspace/`                        |
+| Alien Soldier                   | `.retrolarium/<version>/alien-soldier-source/content/`, with `jp` or `eu` |
 
 `.retrolarium/<version>/original/` keeps the unedited documents used to restore
 and upgrade a project. Source snapshots also include the assembly and the
@@ -222,10 +222,17 @@ double-clicking a room still selects or opens that room at any scale.
 | Super Mario Bros. | areas with objects and enemies, world routes and physics (World), music, 18 sound effects (the 1-up, power-up, vine and brick tables are editable: drag their notes), title demo, playtest from any column (Japan/USA, Europe, PlayChoice-10); the Disk System versions play from power-on, and Vs. Super Mario Bros. plays from power-on on MAME's Vs. System board, set to free play |
 | Castle Excellent  | rooms with objects, room cells, music track sets and sequences, 5 sound effects with their parameter table, title demo, playtest from any room                                                                                                                                                                                                                                         |
 | Solomon's Key     | levels with mirrors, music and effects, demo, playtest from any level; USA, Europe and the Japanese Solomon no Kagi                                                                                                                                                                                                                                                                    |
-| Pac-Man           | the maze, round tables (speed, scatter/chase timing, pellet thresholds, release targets), actors, screens, sound, attract demo, playtest by round; v1.0, v1.1 and the expanded NROM-256 version (a second maze and 8 KiB of sound), which the studio builds from the v1.0 ROM                                                                                                          |
+| Pac-Man           | Japan v1.0 and v1.1, maze, round rules, actors, screens, sound, attract demo and Playtest by round. Older expanded projects require a compatible profile.                                                                                                                                                                                                                              |
+| Nuts & Milk       | Japan, 50 stages, collectible slots, timers, bonus settings, tiles, metatiles, palettes, title screen, motion, music and effects. Playtest starts at a selected stage.                                                                                                                                                                                                                 |
 | Flicky            | rounds and bonus rounds (seesaws, tigers, chick spawn), FM voices and envelopes, screens with movable title sprites, attract demos, playtest by round                                                                                                                                                                                                                                  |
 | Doraemon          | World 1 city and underground (blocks and objects, hidden ones translucent), World 2 routes (enemy spawns, secret item screens), World 3 underwater rooms (persistent objects and each room's spawn schedule), help and title screens, music for four drivers and 93 sound effects, World 1 demo, playtest from a block, stage or room                                                  |
 | Alien Soldier     | Japan/Europe; stage maps and objects, sprite mappings and boss previews, tiles and palettes, screens, text, sound and four attract demos; Studio 0.2.0 or current source                                                                                                                                                                                                               |
+
+**Nuts & Milk** shares a terrain data budget across stages. To add a collectible
+when all slots are in use, remove one first. Music preview includes unsaved
+pitch edits. Note timing and the order of motion frames are fixed. Audition the
+three action-triggered noise effects separately. Playtest uses a temporary
+launch image. See [game status](game_status.md#nuts--milk-japan) for details.
 
 Alien Soldier (Studio 0.2.0 or a current source build) supports Japan and
 Europe. Levels groups stages by their shared block sets and shows their camera

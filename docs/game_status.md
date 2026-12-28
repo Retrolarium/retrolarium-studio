@@ -1,7 +1,9 @@
 # Retrolarium Studio: game status
 
-Integration in the current source tree. Alien Soldier requires Studio 0.2.0 or a
-source build. The 0.1.0 downloads contain the earlier six-game native Studio.
+The 0.3.0 source tree integrates eight games and 19 revisions. Studio 0.1.0 has
+six games, 0.2.0 adds Alien Soldier and 0.3.0 adds Nuts & Milk. See the
+[catalog hashes](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/supported_roms.md)
+to identify an exact dump.
 
 | Game                            | Source revisions                              | Build model          |
 | ------------------------------- | --------------------------------------------- | -------------------- |
@@ -26,18 +28,22 @@ In the current source build, **File → Open ROM** recognizes the Japan revision
 and offers to prepare the pinned source with the matching Kit. The prepared
 project also opens directly through **File → Open Project**.
 
-Available editors cover 50 levels and collectible slots, 512 CHR tiles, the
-title/menu screen, palettes, the complete extracted music and sound-effect
-catalog, bounded actor motion and configuration, stage timers and bonus-mode
-parameters. Music preview is synthesized by Kit and includes unsaved edits. MAME
-Playtest starts the selected stage using a launch-only image; the saved ROM is
-unchanged. No recorded Demo editor is claimed, and unknown actor roles retain
-neutral names.
+Edit 50 stages, collectible slots, timers and bonus settings. The graphics
+editors cover 512 CHR tiles, four writable terrain metatiles, the title/menu
+screen and palettes. Actor motion and configuration have fixed limits. Unknown
+actor roles retain neutral names.
 
-The [catalog suite](gui_regression.md#local-nuts--milk-acceptance) covers seven
-editor tabs and a stage Playtest. Ten [workflows](gui_workflows.md) cover build,
-export and recovery. The [source runner](gui_source_projects.md) shares the
-editor recipes for work on a separate checkout.
+Kit synthesizes unsaved pitch edits at the original note timing. The 18 music
+and effect entries and three conditional noise auditions are described in
+[Kit's editing notes](https://github.com/Retrolarium/retrolarium-kit/blob/main/docs/nuts_milk.md).
+MAME Playtest starts the selected stage from a temporary image and leaves the
+saved ROM unchanged. This game has no Demo editor.
+
+The [catalog suite](gui_regression.md#local-nuts--milk-acceptance) covers 19
+scenarios across seven editor tabs, including one stage Playtest. Ten
+[workflows](gui_workflows.md) cover build, export and recovery. The
+[source runner](gui_source_projects.md) shares the editor recipes for work on a
+separate checkout.
 
 ## Flicky
 
