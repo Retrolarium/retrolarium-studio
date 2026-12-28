@@ -195,6 +195,7 @@ QWidget* TableDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem
         return combo;
     }
     auto* edit = new QLineEdit(parent);
+    edit->setProperty("projectInput", true);
     const QVector<sdk::TableColumn> columns = model_->columns();
     edit->setFont(cellFont(columns.value(index.column())));
     const int max = model_->maxLength(index.row(), index.column());

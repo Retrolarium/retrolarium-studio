@@ -718,6 +718,7 @@ void SolomonSession::upgradeTables(const QString& kind, const QString& document)
         const nes::Bundle graphics = nes::Bundle::load(graphicsPath_);
         state_.graphics = graphics;
         saved_.graphics = graphics;
+        undoStack()->clear();
         documents_.clear();
         revision_ = nextRevision_++;
     };

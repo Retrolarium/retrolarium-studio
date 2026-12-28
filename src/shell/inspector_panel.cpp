@@ -413,6 +413,7 @@ void InspectorPanel::rebuild() {
                 edit->setValidator(new QIntValidator(field.minimum, field.maximum, edit));
             }
             if (editable) {
+                edit->setProperty("projectInput", true);
                 const QString original = field.value.toString();
                 connect(edit, &QLineEdit::editingFinished, this, [edit, original, apply, field] {
                     // Return and the focus leaving both finish the edit: apply it once.

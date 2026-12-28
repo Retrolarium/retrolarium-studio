@@ -56,6 +56,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMenu>
+#include <QApplication>
+#include <QLineEdit>
 #include <QMenuBar>
 #include <QLabel>
 #include <QLocale>
@@ -407,6 +409,12 @@ void MainWindow::buildMenus() {
     file->addSeparator();
     saveAction_ = file->addAction(tr("Save all"));
     saveAction_->setShortcut(QKeySequence::Save);
+    connect(qApp, &QApplication::focusChanged, this, [this](QWidget*, QWidget* next) {
+        if (next && isAncestorOf(next) && next->property("projectInput").toBool()) {
+            saveAction_->setEnabled(true);
+            saveButton_->setEnabled(true);
+        }
+    });
     connect(saveAction_, &QAction::triggered, this, &MainWindow::saveAll);
     closeAction_ = file->addAction(tr("Close project"));
     connect(closeAction_, &QAction::triggered, this, [this] {
@@ -504,7 +512,7 @@ void MainWindow::buildMenus() {
     buildAction_ = build->addAction(tr("Build"));
     buildAction_->setShortcut(QKeySequence(QStringLiteral("Ctrl+B")));
     connect(buildAction_, &QAction::triggered, this, [this] {
-        if (session_ && session_->canBuild() && !isBusy()) session_->build();
+        if (session_ && session_->canBuild() && !isBusy() && !recordingPending() && commitInput()) session_->build();
     });
     openBuildFolderAction_ = build->addAction(tr("Open build folder"));
     openBuildFolderAction_->setVisible(false);
@@ -518,7 +526,7 @@ void MainWindow::buildMenus() {
     playAction_ = build->addAction(tr("Play"));
     playAction_->setShortcut(QKeySequence(QStringLiteral("Ctrl+F5")));
     connect(playAction_, &QAction::triggered, this, [this] {
-        if (session_ && session_->canPlay() && !isBusy()) {
+        if (session_ && session_->canPlay() && !isBusy() && !recordingPending() && commitInput()) {
             showPlaytest();
             session_->play();
         }
@@ -526,7 +534,7 @@ void MainWindow::buildMenus() {
     playSelectedAction_ = build->addAction(tr("Play from selected"));
     playSelectedAction_->setShortcut(QKeySequence(QStringLiteral("F4")));
     connect(playSelectedAction_, &QAction::triggered, this, [this] {
-        if (session_ && session_->canPlay() && !session_->selectedStart().isEmpty() && !isBusy()) {
+        if (session_ && session_->canPlay() && !session_->selectedStart().isEmpty() && !isBusy() && commitInput()) {
             // The session reads its start before the Playtest view replaces
             // the editor that sets it.
             session_->playSelected();
@@ -1109,6 +1117,14 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared) {
     projectLock_ = std::move(lock);
     session_ = std::move(session);
     session_->attachHost(this);
+    if (auto* kit = dynamic_cast<sdk::KitSession*>(session_.get())) {
+        connect(kit, &sdk::KitSession::upgrading, this, [this](bool active) {
+            upgrading_ = active;
+            centralWidget()->setEnabled(!active);
+            menus()->setEnabled(!active);
+            updateDirtyState();
+        });
+    }
     projectPath_ = project.path();
     rememberRecent(projectPath_);
     const QString descriptor = currentDescriptor();
@@ -1589,7 +1605,7 @@ QString MainWindow::currentDescriptor() const {
 
 void MainWindow::resetRevision() {
     const QString descriptor = currentDescriptor();
-    if (descriptor.isEmpty() || isBusy()) return;
+    if (descriptor.isEmpty() || isBusy() || recordingPending()) return;
     const QString revision = QFileInfo(projectPath_).absoluteDir().dirName();
     const sdk::Profile profile = session_->profile();
     if (!frame::MessageDialog::confirm(
@@ -1623,7 +1639,7 @@ void MainWindow::resetRevision() {
 }
 
 void MainWindow::createPatch() {
-    if (!session_ || isBusy()) return;
+    if (!session_ || isBusy() || recordingPending() || !commitInput()) return;
     QString error;
     const sdk::ProjectFile project = sdk::ProjectFile::load(projectPath_, &error);
     const QString suggested =
@@ -1697,7 +1713,37 @@ void MainWindow::closeProject() {
     updateStatus();
 }
 
+bool MainWindow::recordingPending() const {
+    auto* kit = dynamic_cast<sdk::KitSession*>(session_.get());
+    return kit && kit->recordingPending();
+}
+
+bool MainWindow::commitInput() {
+    if (upgrading_) return false;
+    // A shortcut or a toolbar click need not move focus. Invalid integer
+    // input can also survive a focus change without editingFinished.
+    for (auto* edit : findChildren<QLineEdit*>()) {
+        if (edit->isVisible() && edit->property("projectInput").toBool() && edit->isModified() &&
+            !edit->hasAcceptableInput()) {
+            edit->setFocus();
+            edit->selectAll();
+            QApplication::beep();
+            return false;
+        }
+    }
+    auto* input = focusWidget();
+    if (input && input->property("projectInput").toBool()) input->clearFocus();
+    return true;
+}
+
 bool MainWindow::confirmDiscard(bool remembered) {
+    if (!commitInput()) return false;
+    if (recordingPending()) {
+        // Stop asynchronously. Only a subsequent close can decide whether
+        // to save the edit produced by the emulator and the Kit callback.
+        static_cast<sdk::KitSession*>(session_.get())->stopRecording();
+        return false;
+    }
     if (!session_ || !session_->isModified()) {
         return true;
     }
@@ -2114,8 +2160,8 @@ void MainWindow::scheduleDirtyState() {
 void MainWindow::updateDirtyState() {
     const bool open = session_ != nullptr;
     QUndoStack* undo = tasEditorShown() ? tasEditor_->undoStack() : open ? session_->undoStack() : nullptr;
-    undoAction_->setEnabled(undo && undo->canUndo());
-    redoAction_->setEnabled(undo && undo->canRedo());
+    undoAction_->setEnabled(!upgrading_ && undo && undo->canUndo());
+    redoAction_->setEnabled(!upgrading_ && undo && undo->canRedo());
     undoButton_->setEnabled(undoAction_->isEnabled());
     redoButton_->setEnabled(redoAction_->isEnabled());
     undoButton_->setToolTip(undo && undo->canUndo() ? tr("Undo %1 (Ctrl+Z)").arg(undo->undoText())
@@ -2124,8 +2170,9 @@ void MainWindow::updateDirtyState() {
                                                     : tr("Redo (Ctrl+Y)"));
     const bool modified = open && session_->isModified();
     const bool movieModified = tasEditor_ && tasEditor_->isModified();
-    saveAction_->setEnabled(modified || movieModified);
-    saveButton_->setEnabled(modified || movieModified);
+    const bool input = focusWidget() && focusWidget()->property("projectInput").toBool();
+    saveAction_->setEnabled(!upgrading_ && (modified || movieModified || input));
+    saveButton_->setEnabled(saveAction_->isEnabled());
     revertButton_->setEnabled(open && session_->canRevert(kind_, document_));
 
     int dirty = 0;
@@ -2172,7 +2219,7 @@ void MainWindow::refreshDiagnostics() {
 }
 
 void MainWindow::saveAll() {
-    if (!session_) {
+    if (!session_ || !commitInput()) {
         return;
     }
     QString error;
@@ -2341,11 +2388,11 @@ void MainWindow::setAudioLoop(bool loop) { audio_->setLooping(loop); }
 void MainWindow::updateActions() {
     const bool open = session_ != nullptr;
     const bool busy = isBusy();
-    const bool canBuild = open && session_->canBuild();
+    const bool canBuild = open && session_->canBuild() && !recordingPending();
     const bool canPlay = open && session_->canPlay();
     const QString start = canPlay ? session_->selectedStart() : QString();
     buildAction_->setEnabled(canBuild && !busy);
-    playAction_->setEnabled(canPlay && !busy);
+    playAction_->setEnabled(canPlay && !busy && !recordingPending());
     const QString label = canPlay ? session_->playSelectedLabel() : QString();
     playSelectedAction_->setEnabled(!start.isEmpty() && !busy);
     playSelectedAction_->setText(!label.isEmpty()  ? label
@@ -2568,7 +2615,7 @@ QVector<MovieChoice> movieChoices(const QJsonArray& movies) {
 
 void MainWindow::startMovie(int mode) {
     using Mode = runtime::MovieRequest::Mode;
-    if (!session_ || emulatorKind().isEmpty() || isBusy()) return;
+    if (!session_ || emulatorKind().isEmpty() || isBusy() || recordingPending()) return;
     const QString mame = runtime::ToolLocator::emulatorPath(QStringLiteral("mame"));
     if (mame.isEmpty()) {
         report(message(sdk::Severity::Error, QStringLiteral("playtest"),

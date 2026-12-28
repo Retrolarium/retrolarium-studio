@@ -135,6 +135,9 @@ private:
     void scheduleDirtyState();
     void updateStatus(const QString& transient = QString());
     void refreshDiagnostics();
+    bool commitInput();
+    bool recordingPending() const;
+    bool upgrading_ = false;
     void saveAll();
     void revertDocument();
     void chooseProject();

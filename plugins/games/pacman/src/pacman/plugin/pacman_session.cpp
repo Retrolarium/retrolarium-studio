@@ -722,17 +722,21 @@ void PacmanSession::upgradeDocuments(const QString& kind, const QString& documen
     step.failure = tr("Upgrading the project failed: %1");
     step.saveFirst = true;
     step.adopt = [this] {
-        // The new document joins the saved state; other unsaved edits stay.
+        // Undo snapshots taken before this upgrade lack the new resources.
+        const nes::Bundle bundle = nes::Bundle::load(bundlePath_);
+        bool changed = bundle != state_.bundle;
         const QString demo = tabDocument(project_, QStringLiteral("pacman.demo@1"));
         if (!demo.isEmpty() && state_.demo.isEmpty()) {
             demoPath_ = project_.resolve(demo);
             state_.demo = saved_.demo = loadJsonObject(demoPath_);
+            changed = true;
         }
         // Resources the bundle gained, read from the game; part of the
         // project from now on, not an edit to undo.
-        const nes::Bundle bundle = nes::Bundle::load(bundlePath_);
-        if (bundle != state_.bundle) {
+        if (changed) {
             state_.bundle = saved_.bundle = bundle;
+            revision_ = nextRevision_++;
+            undoStack()->clear();
         }
     };
     step.done = tr("Added the documents and resources this kit edits to the project.");

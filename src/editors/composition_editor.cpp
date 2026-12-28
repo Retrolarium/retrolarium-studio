@@ -279,6 +279,7 @@ void CompositionCanvas::mousePressEvent(QMouseEvent* event) {
     }
     for (const sdk::CompositionPiece& piece : model_->pieces()) {
         if (piece.id == hit && piece.movable) {
+            emit dragStarting();
             dragging_ = hit;
             pressPos_ = event->pos();
             model_->beginDrag(hit);
@@ -387,6 +388,9 @@ CompositionEditor::CompositionEditor(sdk::CompositionModel* model, QWidget* pare
     stripOuter->addWidget(stripScroll);
     layout->addWidget(strip_);
 
+    connect(canvas_, &CompositionCanvas::dragStarting, this, [this] {
+        if (playing_) setPlaying(false);
+    });
     timer_->setSingleShot(true);
     connect(timer_, &QTimer::timeout, this, &CompositionEditor::step);
     // Ctrl+wheel zooms about the mouse: the picture under it stays put.

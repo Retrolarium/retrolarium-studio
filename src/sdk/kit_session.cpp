@@ -4,6 +4,7 @@
 #include "sdk/plugin.hpp"
 
 #include <QDateTime>
+#include <QScopeGuard>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -115,7 +116,7 @@ void KitSession::runBuild(std::function<void(bool)> next, bool force) {
 void KitSession::buildThenPlan(std::function<void(bool)> next, bool force, const QStringList& plan,
                                std::shared_ptr<BuiltPlan> answer) {
     Host* h = host();
-    if (!h || h->isBusy()) {
+    if (!h || h->isBusy() || recordingPending()) {
         next(false);
         return;
     }
@@ -333,7 +334,7 @@ void KitSession::startEmulator(const EmulatorPlan& plan, ProcessSpec game) {
 
 void KitSession::runUpgrade(UpgradeStep step) {
     Host* h = host();
-    if (!h || h->isBusy()) {
+    if (!h || h->isBusy() || recordingPending()) {
         return;
     }
     QString error;
@@ -348,7 +349,9 @@ void KitSession::runUpgrade(UpgradeStep step) {
         return;
     }
     spec.label = step.label;
+    emit upgrading(true);
     h->runProcess(spec, [this, step](const ProcessResult& result) {
+        const auto restore = qScopeGuard([this] { emit upgrading(false); });
         if (!result.succeeded()) {
             if (!result.cancelled) {
                 report(Severity::Error, step.source, step.failure.arg(failureText(result)));

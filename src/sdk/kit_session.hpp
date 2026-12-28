@@ -52,8 +52,16 @@ public:
     bool isRecording() const { return recording_; }
     // Ends a recording as the Stop button does; it is applied as usual.
     void stopRecording();
+    bool recordingPending() const { return recording_ || joiningRecording_; }
+
+signals:
+    void upgrading(bool active);
 
 protected:
+    void setJoiningRecording(bool active) {
+        joiningRecording_ = active;
+        emit selectedStartChanged();
+    }
     explicit KitSession(QObject* parent = nullptr) : Session(parent) {}
 
     // What one build runs with; prepareBuild fills it in.
@@ -137,6 +145,7 @@ private:
     QString lastBuild_;
     QString buildArtifact_;
     bool recording_ = false;
+    bool joiningRecording_ = false;
 };
 
 }  // namespace rl::sdk

@@ -26,6 +26,7 @@
 #include <QJsonDocument>
 #include <QMap>
 #include <QSet>
+#include <QTimer>
 #include <QUndoStack>
 
 #include <algorithm>
@@ -1100,6 +1101,12 @@ void AlienSoldierSession::launchDemo(int demo, bool record) {
 }
 
 void AlienSoldierSession::applyRecording(int demo, const QString& path) {
+    if (host()->isBusy()) {
+        setJoiningRecording(true);
+        QTimer::singleShot(100, this, [this, demo, path] { applyRecording(demo, path); });
+        return;
+    }
+    setJoiningRecording(false);
     if (!QFileInfo::exists(path)) {
         report(sdk::Severity::Warning, QStringLiteral("demo"), tr("Nothing was recorded: the demo did not start."));
         return;
@@ -1127,7 +1134,9 @@ void AlienSoldierSession::applyRecording(int demo, const QString& path) {
         return;
     }
     spec.label = tr("Join the recording to demo %1").arg(demo + 1);
+    setJoiningRecording(true);
     host()->runProcess(spec, [this, demo](const sdk::ProcessResult& result) {
+        setJoiningRecording(false);
         if (!result.started || result.exitCode != 0) {
             report(sdk::Severity::Error, QStringLiteral("demo"), sdk::failureText(result));
             return;

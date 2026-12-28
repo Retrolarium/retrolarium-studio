@@ -69,6 +69,7 @@ public:
     QSize sizeHint() const override;
 
 signals:
+    void dragStarting();
     void zoomRequested(int delta, QPoint anchor);  // anchor: the mouse, canvas coordinates
     void zoomChanged();
     void actionFailed(const QString& message);

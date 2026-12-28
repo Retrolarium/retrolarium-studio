@@ -8,16 +8,24 @@ packaging a release.
 
 ### Editing and Playtest
 
+- Commit the active field before saving, building or closing. Finish demo
+  recordings before switching projects and pause animations when dragging a
+  part. Keep newly added resources across Undo after a project upgrade.
+
 - Open Nuts & Milk Japan from your ROM. Edit 50 stages, objects, graphics,
   metatiles, palettes, the title screen, motion, timers, music and sound
   effects. Preview pitch edits before saving and try the selected stage in MAME.
+
 - Open the output folder from the toolbar or Run menu after a successful build.
   Reopen Alien Soldier projects faster by reusing unchanged source exports.
+
 - Play inside Studio on macOS with keyboard input, Pause, Resume and Stop. Keep
   the emulator view alive until shutdown completes.
+
 - Choose from 20 interface languages and regional variants in Studio and Windows
   Setup. Both check font coverage before switching. Studio can fall back to
   English for a session while preserving the saved preference.
+
 - Use scrollable navigation and inspector panels in windows down to 960×540.
   Increase text size on macOS.
 
