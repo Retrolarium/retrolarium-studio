@@ -1,89 +1,84 @@
 # linux-amd64 redistribution review
 
-Pending owner review. The supported baseline under evaluation is Linux x86_64;
-glibc >= 2.34; GLIBCXX >= 3.4.30. SDK image
-`sha256:0c95b6323e35faf5382f5c2df0c4e13fca0223171c63b80a9fc71df4f08bd86b`.
+Pending owner review. The declared minimum is Linux x86_64; glibc >= 2.34;
+GLIBCXX >= 3.4.30. See [shared build evidence](qualification.md) and
+[the relink procedure](relink.md).
 
-## RC.13 SDK
+## SDK identity and control build
 
-The release profile uses the LLVM 21 image built from Longreach Qt
-`0fd6e6f3ae0b53de692e0734ae50f13c20c42b31`. Verify the image ID and
-`org.opencontainers.image.revision` label together. Repeat the checks below with
-this image before public release. The previous binary comparisons and link maps
-apply only to the earlier image.
+Image `sha256:0c95b6323e35faf5382f5c2df0c4e13fca0223171c63b80a9fc71df4f08bd86b`.
+The
+[Longreach recipe](https://github.com/OpenKaryon/longreach-qt/blob/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31/docker/qt5/linux/Dockerfile)
+uses `/opt/qt5-linux-amd64-llvm`. The
+[toolchain file](https://github.com/OpenKaryon/longreach-qt/blob/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31/cmake/qt5/toolchain-linux-lucid-llvm.cmake)
+is installed at `/opt/llvm-runtime-lucid/toolchain.cmake`. The installed prefix
+has 10,473 file or symlink paths and 266 static archives. Clean control rebuilt
+266 static archives. 265 of 266 original archives match by path and SHA-256. The
+full prefix path list and configuration summary match. All 39 Qt prefix archives
+identified by member contributions to Studio match byte for byte. The sole
+difference is `qml/QtWebView/libdeclarative_webview.a`. Its generated resource
+contains a build-dependent timestamp. This plugin is absent from the application
+links.
 
-## Previous image evidence
+| Item                     | SHA-256                                                            |
+| ------------------------ | ------------------------------------------------------------------ |
+| Longreach build log      | `0161d2e4e7276415fc904e2f5c1339ccd708ace78eb58e1f9f17fae9cedf7851` |
+| SDK export archive       | `cb69225d54c99bec5f54247fccb6410df60b074603260c4e045834f5ebd2e922` |
+| Initial input label      | `1ca80c5919e5f99e96ffd56e075784eee586b1f70dc0cc608a81d625131101ea` |
+| Final input label        | `1f6d1ec7cc86da7793967364ed3c0dce94696145dee171682fd8a9e6eaec1131` |
+| Source toolchain         | `09f2cae101e5df446040f87095d0fdcc56efd9a0b67a5d4a0a7d5ffe8194d4da` |
+| Installed toolchain      | `09f2cae101e5df446040f87095d0fdcc56efd9a0b67a5d4a0a7d5ffe8194d4da` |
+| Configuration summary    | `6e7374cb9cd07799ca7d8818bb132e2ef11773dab4ef1389b868e1f2f76dfd1c` |
+| Prefix path list         | `1562ee67f03b17dc549b916228c8175ecf1406fa36fcfb504b3e0be1e78795c2` |
+| Static archive manifest  | `143d0dcb249e1ac5cf05df1ca00d3fc4ac8f8194a4989a201d25f62c06bc4838` |
+| Control archive manifest | `dcf6fa072e6486606785aaea0e0d456790f84caf999651339bdbddd11de315ef` |
 
-`sha256:37881745f5ab30e25fbe0274558b63aef48e96aeb96050e561b8c418f1edde31`
+## Native linkage and redistribution
 
-The image history and labels identify the Ubuntu Lucid amd64 sysroot, glibc
-2.11, the gpl-enabled example build and the `bundled-xinput-str-sizeof-v1`
-overlay. The final COPY and RUN entries match
-`docker/qt5/linux/Dockerfile-xcb-compat` from
-[ce6f1b4](https://github.com/OpenKaryon/longreach-qt/commit/ce6f1b4a4a47c0d2c9c81493f9474f9a8cc9c749).
-This is a derived image. Reproduce the overlay on its base SDK when comparing
-the bundled XInput repair. The overlay recipe, both C files and the toolchain
-did not change between that revision and the reference below.
+The package inventory covers 77 distinct native binaries at 78 paths, including
+the private Python runtime and MAME.
 
-Read the history with `docker history --no-trunc IMAGE_ID` and inspect
-`Config.Labels` by immutable ID. For each file below, compare the recipe at
-`2c5327f` with the installed bytes from
-`docker run --rm --network none --entrypoint /bin/cat IMAGE_ID PATH`. The
-SHA-256 values matched on both sides.
+The installed toolchain matches the Lucid LLVM recipe. The SDK targets a glibc
+2.11 sysroot. The completed package has higher requirements. The release ABI
+inventory reports GLIBC 2.34 from MAME and SDL, GLIBCXX 3.4.30 and CXXABI 1.3.13
+from MAME. The DEB provides its own SDL 2 and Python libraries. Verify the
+system SDL2_ttf provider on the baseline installations.
 
-| Recipe input                                 | Installed path                                   | SHA-256                                                            |
-| -------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------ |
-| `scripts/tests/qt5-xcb-lucid-link.c`         | `/opt/longreach-xcb-compat/qt5-xcb-lucid-link.c` | `782fd7dfe988ba2124f524caaa5978fc9ef58e3699096108d9d21eea409b22b3` |
-| `scripts/build/qt5-lucid/xcb-lucid-compat.c` | `/opt/longreach-xcb-compat/xcb-lucid-compat.c`   | `29924ba1623a51c252ad3d0a4f395688367679c5345c6a7f849b4f14d31bc82f` |
-| `cmake/qt5/toolchain-linux-lucid-llvm.cmake` | `/opt/llvm-runtime-lucid/toolchain.cmake`        | `09f2cae101e5df446040f87095d0fdcc56efd9a0b67a5d4a0a7d5ffe8194d4da` |
+The map identifies Qt DBus, XcbQpa, GlxSupport, XkbCommonSupport and
+WaylandClient. It also names qxcb, XCB GLX integration, qwayland-generic,
+bradient, IVI, fullscreen, wl-shell and XDG shell plugins, the X11-XCB bridge,
+XCB extension and compatibility archives, xkbcommon, wayland-dlopen, libc++,
+libunwind, compiler-rt and libc_nonshared. The core libxcb, FreeType,
+fontconfig, GL, X11, Xext, ICE, SM and C runtime are dynamic dependencies. The
+Lucid recipe builds XCB compatibility directly. The old overlay image is not the
+selected SDK.
 
-The image predates the reference commit and carries no Git revision label. These
-checks establish agreement for the listed inputs. The original build checkout
-and the full Qt patch set cannot be inferred from that agreement.
+MAME uses the SDL backend and the system C++ runtime. A debugqt object in the
+MAME map does not establish a dependency on a shared Qt library. None appeared
+in the native imports. The private Python 3.11.18 library includes the OpenSSL
+3.5.10 version string. The bundled ncursesw reports 6.5.20240427. The CPython,
+OpenSSL and ncurses downloads matched the pinned python-build-standalone source
+inventory. See the
+[POSIX source list](../../resources/licenses/posix-python/manifest.json) and
+[X11 notices](../../resources/licenses/linux-x11/manifest.json).
 
-## Rebuild and compare
+Before release, verify the newly staged notices and perform installed-package
+acceptance on Ubuntu 22.04 and Debian 12. The Karyo run does not replace those
+baselines.
 
-Use
-[Longreach Qt](https://github.com/OpenKaryon/longreach-qt/tree/0fd6e6f3ae0b53de692e0734ae50f13c20c42b31)
-as the recipe reference for `make qt5-linux-amd64 LICENSE_PROFILE=gpl-enabled`.
-The image reports static OpenSource Qt 5.15.19. Verify the actual image history,
-profile, archive hashes and patch set against a clean rebuild before approval. A
-matching Qt version alone cannot establish that the build inputs match.
+## Control hashes
 
-Qt and LLVM 21.1.8 archive URLs and SHA-256 values are in the
-[Qt](../../resources/licenses/qt-llvm-extra/manifest.json) and
-[LLVM](../../resources/licenses/llvm-runtime/manifest.json) manifests. Compare
-the original [Qt notices](../../resources/licenses/qt-3rdparty/manifest.json)
-with this target. Their previous reviewed image ID differs. Include the Qt LGPL
-text and all applicable third-party notices. Verify the components of
-compiler-rt, libc++, libc++abi and libunwind against the actual map.
+With the RC epoch, the clean Studio build matched the installed executable byte
+for byte. The separate GUI pair rendered identical 1334 x 1000 PNG files on
+Karyo Linux.
 
-Build with `make build-linux-amd64` as described in
-[development](../../docs/developing.md). Check the private Studio and MAME link
-maps, dynamically loaded dependencies and packaged notices. Check the generated
-source index against downloads accessible without signing in, including
-recursive dependencies. Demonstrate rebuilding and relinking the application
-with a modified Qt from published inputs before approval.
-
-## Target-specific checks
-
-Use the XCB compatibility image variant and verify its `libxcb-lucid-compat`
-archive. The Studio link command includes Core, Gui, Widgets, Svg, Concurrent,
-DBus, XcbQpa, WaylandClient, XKB, XCB and image plugins. Reconcile system
-dependencies with the private SDL, ncurses, Python 3.11.18 and OpenSSL notices
-in the DEB.
-
-The Kit wheel builds four dynamic glibc tools on manylinux2014. Studio builds
-those programs independently with Longreach LLVM. Inspect the DEB's actual ELF
-imports and version requirements. Use `abi_providers` in `BUILD-INFO.json` to
-identify the files setting the package floor. Verify the installed package on
-Ubuntu 22.04 and Debian 12.
-
-## Previous link map observations
-
-The x86_64 Studio map contains members of Qt Core, Gui, Widgets, Svg, DBus,
-XcbQpa, WaylandClient, GlxSupport and XkbCommonSupport. It also shows XCB
-compatibility, Wayland shell plugins, HarfBuzz, PCRE2, JPEG, PNG, libc++,
-libunwind and compiler-rt. The link command lists Concurrent, but the inspected
-map does not identify a member from that archive. Keep the system FreeType
-dependency distinct from a bundled static copy.
+| Item                                          | SHA-256                                                            |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| RetrolariumStudio-0.3.0-rc.15-linux-amd64.deb | `2e713069be476c0cbf579c6f8a6ccc2c88eb30bda9e2e05b7ea992b2e09ae394` |
+| Original QtCore archive                       | `6a3c1fa638c3b05b29c100de803fc043c38c899c995af3cc43cc10716b6609c7` |
+| Modified QtCore archive                       | `e59c47be39ff630051215968f9ef40aa1d6f097d35f7b30a31e374f6e7f14a3b` |
+| Studio, RC.15                                 | `7f19679a4920aaa909a952a909ffb039a9093884db33358bd0c18358f6fb3498` |
+| Studio, GUI control                           | `8e04b34d4182efc9738b719218f580cae05878025e0d09bf5302d229de81363c` |
+| Studio, modified Qt                           | `b477ed625e481010037356e05207a880e68eefe09d5d9706be36362cc751bc49` |
+| Studio, modified Qt with RC epoch             | `6968a6a229594ff83887b59c97cb6c3f16b406535aac54993881f5891dc88c18` |
+| Karyo Linux PNG                               | `de571d2280839f571ceaf34628319f4e59febf164d1349e739a2c06eb1fa204a` |

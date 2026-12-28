@@ -8,12 +8,32 @@
       "evidence": [
         {
           "path": "packaging/reviews/win-i386.md",
-          "sha256": "5375fd49ad435855290cac587f293d6d1040ca06bd6d41535035fa3656e2e0b5"
+          "sha256": "2bca8eaf5d09e18bcede3f42e438e3ff7f867717bd3ef5b67432cf0b72e9be97"
+        },
+        {
+          "path": "packaging/reviews/qualification.md",
+          "sha256": "c1c92bd32ab6f531dbf53add5056dbdcb853a29d227321b79a28755621a224fb"
+        },
+        {
+          "path": "packaging/reviews/relink.md",
+          "sha256": "4f83d22aa0707fb9bc9edc8bc967f71493e6bda17883e3b0c5198aeaffb9971e"
+        },
+        {
+          "path": "packaging/reviews/microsoft/vc100-x86.md",
+          "sha256": "b144b1ac3b7d816edf2ff2d56f6c5d8ba6da741e1ec5d66b0a50aa78ed090065"
+        },
+        {
+          "path": "packaging/reviews/microsoft/xwin-crt.md",
+          "sha256": "8cbc7f76aa6c19eee6324cf09df84ce404884b8876153233f0464a2a35219c99"
+        },
+        {
+          "path": "packaging/reviews/microsoft/windows-sdk.md",
+          "sha256": "28b8fc95b68c1161efb189485d980d362bb12ad2c79146b7ce1a75aed8b251e3"
         }
       ],
       "remaining": [
-        "Confirm SDK origin, component notices and clean relink",
-        "Document VC100, static CRT and Windows SDK redistribution basis"
+        "Review SDK reproduction evidence and verify updated notices and sources in new packages",
+        "Reconcile the xwin channel inventory and document the distributor basis for VC100, static CRT and Windows SDK"
       ],
       "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
     },
@@ -23,12 +43,32 @@
       "evidence": [
         {
           "path": "packaging/reviews/win-amd64.md",
-          "sha256": "abf539040dcefb0ca9a4f3043ba01b65ef86891de9ebba4bef275378786a2dcc"
+          "sha256": "3745a97010d451faa202020a61d1ea6c987c22eab10b8dee99ca435afe80814f"
+        },
+        {
+          "path": "packaging/reviews/qualification.md",
+          "sha256": "c1c92bd32ab6f531dbf53add5056dbdcb853a29d227321b79a28755621a224fb"
+        },
+        {
+          "path": "packaging/reviews/relink.md",
+          "sha256": "4f83d22aa0707fb9bc9edc8bc967f71493e6bda17883e3b0c5198aeaffb9971e"
+        },
+        {
+          "path": "packaging/reviews/microsoft/vc100-x64.md",
+          "sha256": "484c9ad260f8e79cbd93e0ba8c84f8a0c7c6c9914959c50a173fd89868303755"
+        },
+        {
+          "path": "packaging/reviews/microsoft/xwin-crt.md",
+          "sha256": "8cbc7f76aa6c19eee6324cf09df84ce404884b8876153233f0464a2a35219c99"
+        },
+        {
+          "path": "packaging/reviews/microsoft/windows-sdk.md",
+          "sha256": "28b8fc95b68c1161efb189485d980d362bb12ad2c79146b7ce1a75aed8b251e3"
         }
       ],
       "remaining": [
-        "Confirm SDK origin, component notices and clean relink",
-        "Document VC100, static CRT and Windows SDK redistribution basis"
+        "Review SDK reproduction evidence and verify updated notices and sources in new packages",
+        "Reconcile the xwin channel inventory and document the distributor basis for VC100, static CRT and Windows SDK"
       ],
       "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
     },
@@ -38,12 +78,20 @@
       "evidence": [
         {
           "path": "packaging/reviews/linux-amd64.md",
-          "sha256": "e978ac822e430a4c90d1438a6ea82a1967e24177554f30c1ccdab82cf28c0489"
+          "sha256": "4e07e121fd6a7ade1657915c12064fbe7fa4e8f94e59ea5190b4d7c6c83c588a"
+        },
+        {
+          "path": "packaging/reviews/qualification.md",
+          "sha256": "c1c92bd32ab6f531dbf53add5056dbdcb853a29d227321b79a28755621a224fb"
+        },
+        {
+          "path": "packaging/reviews/relink.md",
+          "sha256": "4f83d22aa0707fb9bc9edc8bc967f71493e6bda17883e3b0c5198aeaffb9971e"
         }
       ],
       "remaining": [
-        "Confirm XCB SDK origin, component notices and clean relink",
-        "Review private runtime sources and installed package acceptance"
+        "Review SDK reproduction evidence and verify updated notices and sources in new packages",
+        "Accept installed packages on Ubuntu 22.04 and Debian 12"
       ],
       "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
     },
@@ -53,12 +101,20 @@
       "evidence": [
         {
           "path": "packaging/reviews/macos-amd64.md",
-          "sha256": "5c75882b82554629a71f6665da61de841652fea7b9d809e33bb0344ff487597a"
+          "sha256": "a61efcb9d5e8d69201abe49d4c4d04e29f1536ba31a36b2c8479c9b83142bf0e"
+        },
+        {
+          "path": "packaging/reviews/qualification.md",
+          "sha256": "c1c92bd32ab6f531dbf53add5056dbdcb853a29d227321b79a28755621a224fb"
+        },
+        {
+          "path": "packaging/reviews/relink.md",
+          "sha256": "4f83d22aa0707fb9bc9edc8bc967f71493e6bda17883e3b0c5198aeaffb9971e"
         }
       ],
       "remaining": [
-        "Confirm SDK origin, component notices and clean relink",
-        "Build on reviewed Mac hardware and accept installed package on minimum OS"
+        "Review SDK reproduction evidence and verify updated notices and sources in new packages",
+        "Document and approve the Mac build host and SDK basis, rebuild there and accept on macOS 10.13.6 and Ventura"
       ],
       "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31",
       "build_host": null

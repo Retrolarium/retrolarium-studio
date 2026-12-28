@@ -5,14 +5,14 @@ pending entry is a publication refusal, not an instruction to drop that target.
 
 Both build commands compare the Docker image ID with its pin. When
 `org.opencontainers.image.revision` is present they also require that revision
-to match the selected Longreach recipe. The four original SDKs predate the
-label. Their target reviews preserve the original evidence separately.
+to match the selected Longreach recipe. All four current images carry this
+label. See [the common checks](qualification.md) and
+[the Qt relink instructions](relink.md).
 
-Each target pairs `sdk_image` with `longreach_commit`. The RC.13 images carry
-the Longreach revision label. Use that exact checkout for Windows builds. Linux
-and macOS resolve the recipe from the pinned SDK record. Public builds and the
-release verifier require matching revisions. When revisions differ, `SOURCES.md`
-lists them by target.
+Each target pairs `sdk_image` with `longreach_commit`. Use that exact checkout
+for Windows builds. Linux and macOS resolve the recipe from the pinned SDK
+record. Public builds and the release verifier require matching revisions. When
+revisions differ, `SOURCES.md` lists them by target.
 
 Keep the macOS `build_host` field null until the owner approves a build machine.
 Record the approved model (hw.model), architecture, boolean `virtualized` from
@@ -35,10 +35,13 @@ relinking materials. Record the distributor's basis for using Microsoft
 redistributable and static CRT inputs separately from their file hashes. Do not
 commit license keys, private purchase records, ROMs or test reports.
 
-The current files are pending checklists for [Windows x86](win-i386.md),
+Read the pending reviews for [Windows x86](win-i386.md),
 [Windows x64](win-amd64.md), [Linux x64](linux-amd64.md) and
 [macOS x64](macos-amd64.md). Every edit requires updating the document hash in
-the target's `evidence` list.
+each affected target's `evidence` list, including shared pages and the relevant
+[VC100 x86](microsoft/vc100-x86.md), [VC100 x64](microsoft/vc100-x64.md),
+[static CRT](microsoft/xwin-crt.md) and [SDK](microsoft/windows-sdk.md)
+dossiers.
 
 The LLVM packaging commands request private linker maps for Studio and the
 Windows setup worker under `native/` and for MAME as `mame.map` beside that
