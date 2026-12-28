@@ -71,6 +71,10 @@
 #include <QtMath>
 #include <QtTest/QtTest>
 
+#ifdef Q_OS_MACOS
+#include <CoreGraphics/CoreGraphics.h>
+#endif
+
 #ifdef Q_OS_WIN
 #include <QtCore/qt_windows.h>
 #endif
@@ -1445,7 +1449,14 @@ private:
             // QPA mouse simulation sends Qt events but need not move the OS
             // cursor. The real Paste shortcut reads QCursor::pos(), so move
             // that visible pointer as well and verify it before pressing Paste.
+#ifdef Q_OS_MACOS
+            // Cocoa's synthetic mouse move can leave the pointer stationary.
+            // Quartz and Qt use global display points, including on Retina.
+            const QPoint target = canvas->mapToGlobal(destination);
+            const CGError moveError = CGWarpMouseCursorPosition(CGPointMake(target.x(), target.y()));
+#else
             QCursor::setPos(canvas->mapToGlobal(destination));
+#endif
             const QPoint cursorAfterSet = QCursor::pos();
             QTest::mouseMove(canvas, destination, 25);
             const auto cursorCell = [this, canvas] {
@@ -1472,6 +1483,9 @@ private:
             pointerEvidence.insert(QStringLiteral("qt_platform"), QGuiApplication::platformName());
             pointerEvidence.insert(QStringLiteral("qt_x_after_set"), cursorAfterSet.x());
             pointerEvidence.insert(QStringLiteral("qt_y_after_set"), cursorAfterSet.y());
+#ifdef Q_OS_MACOS
+            pointerEvidence.insert(QStringLiteral("macos_cursor_move_error"), int(moveError));
+#endif
 #ifdef Q_OS_WIN
             POINT systemPointer{};
             SetLastError(ERROR_SUCCESS);

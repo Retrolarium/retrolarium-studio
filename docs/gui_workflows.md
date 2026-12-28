@@ -57,6 +57,11 @@ Windows, unavailable input-desktop access fails before preparatory document
 edits. The report records the Qt platform and native cursor error; the driver
 does not change desktop permissions or antivirus settings.
 
+On macOS, the GUI driver moves the pointer with Core Graphics and records the
+return code in `paste_pointer.macos_cursor_move_error`. The driver checks the
+actual cursor cell through Qt before Paste, just as on the other platforms. A
+successful move request alone does not qualify the test.
+
 Both original Castle revisions fill their object and saved-state pools. Their
 Copy/Paste recipe therefore declares `delete_before_paste`: a fixed deletion
 through the real GUI, with exact remaining-state and Undo/Redo checks, followed
