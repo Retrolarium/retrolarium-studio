@@ -106,6 +106,9 @@ public:
     bool demoStart() const { return demoEditors_ > 0; }
     void playDemo(int demo, bool record);
 
+    // Whether Play can reuse the saved project, source snapshot and artifact.
+    bool buildIsCurrent() const;
+
     // The project's revision ("jp" or "eu").
     QString revisionId() const { return revision_; }
 
@@ -123,10 +126,6 @@ private:
     void launch(int stage);
     void launchDemo(int demo, bool record);
     void applyRecording(int demo, const QString& path);
-    // Whether the kit's last build result (build/studio-build-result.json)
-    // was built from the project file and the documents as they are now,
-    // and its ROM is still there.
-    bool buildIsCurrent() const;
     void setDocument(Doc doc, const QJsonObject& value, quint64 revision);
 
     Documents documents_;

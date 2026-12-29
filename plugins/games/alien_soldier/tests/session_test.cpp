@@ -18,6 +18,7 @@
 #include "sdk/project_file.hpp"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QElapsedTimer>
 #include <QDir>
 #include <QFile>
@@ -159,6 +160,39 @@ void scopedRevert() {
     expect(project.isValid(), error);
     auto session = AlienSoldierSession::open(project, &error);
     expect(session != nullptr, error);
+    {
+        const auto digest = [](const QString& fileName) {
+            QFile file(fileName);
+            expect(file.open(QIODevice::ReadOnly), fileName);
+            return QString::fromLatin1(QCryptographicHash::hash(file.readAll(), QCryptographicHash::Sha256).toHex());
+        };
+        QJsonArray inputs;
+        for (int i = 0; i < kDocCount; ++i) {
+            const auto doc = static_cast<Doc>(i);
+            if (!isEditable(doc)) continue;
+            const QString file = folder.filePath(documentPath(doc));
+            inputs.append(QJsonObject{{"path", QDir(root.path()).relativeFilePath(file)}, {"sha256", digest(file)}});
+        }
+        const QString record = folder.filePath(QStringLiteral("retrolarium-source-snapshot.json"));
+        const QString artifact = root.filePath(QStringLiteral("build/test.bin"));
+        write(artifact, "built");
+        QJsonObject report{{"schema", "retrolarium.studio-build-result"},
+                           {"status", "built"},
+                           {"project", QJsonObject{{"sha256", digest(path)}}},
+                           {"snapshot_sha256", digest(record)},
+                           {"documents", inputs},
+                           {"artifact", QJsonObject{{"path", "build/test.bin"}, {"sha256", digest(artifact)}}}};
+        const QString result = root.filePath(QStringLiteral("build/studio-build-result.json"));
+        write(result, QJsonDocument(report).toJson());
+        expect(session->buildIsCurrent(), QStringLiteral("reuse the complete build"));
+        write(record, R"({"revision":"test","generation":2})");
+        expect(!session->buildIsCurrent(), QStringLiteral("refresh after a source-only update"));
+        report["snapshot_sha256"] = digest(record);
+        inputs.removeLast();
+        report["documents"] = inputs;
+        write(result, QJsonDocument(report).toJson());
+        expect(!session->buildIsCurrent(), QStringLiteral("a new document needs a rebuild"));
+    }
     const QString levels = QStringLiteral("levels"), first = QStringLiteral("stage-01");
     const auto original = session->doc(Doc::Levels);
     const auto second = QStringLiteral("stage-02");

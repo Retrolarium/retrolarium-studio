@@ -1054,7 +1054,7 @@ bool AlienSoldierSession::buildIsCurrent() const {
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) return QString();
         QCryptographicHash hash(QCryptographicHash::Sha256);
-        hash.addData(&file);
+        if (!hash.addData(&file)) return QString();
         return QString::fromLatin1(hash.result().toHex());
     };
     QFile file(root.filePath(QStringLiteral("build/studio-build-result.json")));
@@ -1068,16 +1068,25 @@ bool AlienSoldierSession::buildIsCurrent() const {
         sha256(project_.path())) {
         return false;
     }
+    const QString snapshotHash = sha256(QDir(snapshot_).filePath(QStringLiteral("retrolarium-source-snapshot.json")));
+    if (snapshotHash.isEmpty() || snapshotHash != report.value(QStringLiteral("snapshot_sha256")).toString())
+        return false;
+    QSet<QString> remaining;
+    for (int i = 0; i < kDocCount; ++i) {
+        const auto doc = static_cast<Doc>(i);
+        if (isEditable(doc)) remaining.insert(kSnapshot + QLatin1Char('/') + documentPath(doc));
+    }
     for (const QJsonValue& value : report.value(QStringLiteral("documents")).toArray()) {
         const QJsonObject document = value.toObject();
-        if (document.value(QStringLiteral("sha256")).toString() !=
-            sha256(root.filePath(document.value(QStringLiteral("path")).toString()))) {
-            return false;
-        }
+        const QString path = document.value(QStringLiteral("path")).toString();
+        if (!remaining.remove(path)) return false;
+        const QString hash = sha256(root.filePath(path));
+        if (hash.isEmpty() || hash != document.value(QStringLiteral("sha256")).toString()) return false;
     }
+    if (!remaining.isEmpty()) return false;
     const QJsonObject artifact = report.value(QStringLiteral("artifact")).toObject();
-    return artifact.value(QStringLiteral("sha256")).toString() ==
-           sha256(root.filePath(artifact.value(QStringLiteral("path")).toString()));
+    const QString hash = sha256(root.filePath(artifact.value(QStringLiteral("path")).toString()));
+    return !hash.isEmpty() && hash == artifact.value(QStringLiteral("sha256")).toString();
 }
 
 void AlienSoldierSession::playDemo(int demo, bool record) {

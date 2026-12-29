@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Rebuild Alien Soldier before Play when the source snapshot or the set of
+  editable documents changes.
+
 - Respect the declared Mega Drive cartridge range and partial final words when
   displaying or repairing the header checksum.
 
