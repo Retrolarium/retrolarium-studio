@@ -279,16 +279,11 @@ QScrollArea* MapCanvas::scrollArea() const {
 
 void MapCanvas::mousePressEvent(QMouseEvent* event) {
     setFocus();
-    // The middle button drags the map around, whatever the tool.
+    if (panning_ || painting_ || !dragging_.isEmpty()) return;
     if (event->button() == Qt::MiddleButton) {
         panning_ = true;
         panFrom_ = event->globalPos();
         setCursor(Qt::ClosedHandCursor);
-        return;
-    }
-    // A second button during a stroke or a drag would restart it and lose
-    // what was painted so far.
-    if (painting_ || !dragging_.isEmpty()) {
         return;
     }
     const QPoint cell = cellAt(event->pos());
@@ -387,11 +382,12 @@ void MapCanvas::mouseReleaseEvent(QMouseEvent* event) {
         }
         return;
     }
+    if ((painting_ && event->button() == paintButton_) || (!dragging_.isEmpty() && event->button() == Qt::LeftButton))
+        finishGesture();
+}
+
+void MapCanvas::finishGesture() {
     if (painting_) {
-        // Only the button that began the stroke ends it.
-        if (event->button() != paintButton_) {
-            return;
-        }
         painting_ = false;
         paintButton_ = Qt::NoButton;
         model_->endStroke();

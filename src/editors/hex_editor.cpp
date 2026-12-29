@@ -62,10 +62,17 @@ HexView::HexView(sdk::HexModel* model, QWidget* parent) : QAbstractScrollArea(pa
         updateScroll();
         viewport()->update();
     });
+    anchor_ = placed_ = model_->cursor();
     // The view follows the cursor when something else moves it (Go to in the
     // inspector); a click leaves the rows where they are.
     connect(model_, &sdk::EditorModel::selectionChanged, this, [this] {
-        if (!selfMoving_ && model_->cursor() != placed_) showCursor();
+        if (!selfMoving_ && model_->cursor() != placed_) {
+            placed_ = anchor_ = model_->cursor();
+            pendingDigit_ = -1;
+            marking_ = false;
+            model_->clearSelection();
+            showCursor();
+        }
         placed_ = model_->cursor();
         viewport()->update();
     });
@@ -173,6 +180,11 @@ void HexView::showCursor() {
         bar->setValue(row - shown + 1);
     }
     viewport()->update();
+}
+
+void HexView::goToOffset(int offset) {
+    marking_ = false;
+    moveCursor(offset, false);
 }
 
 void HexView::moveCursor(int offset, bool extend) {
@@ -492,8 +504,7 @@ void HexEditor::goTo() {
         emit actionFailed(tr("An offset in the file, in hexadecimal: 0-%1.").arg(hex(hex_->size() - 1, 6)));
         return;
     }
-    hex_->setCursor(int(offset));
-    view_->showCursor();
+    view_->goToOffset(int(offset));
     view_->setFocus();
 }
 

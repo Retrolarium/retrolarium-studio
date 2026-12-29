@@ -71,6 +71,7 @@ class MapCanvas final : public QWidget {
 
 public:
     MapCanvas(sdk::TileMapModel* model, QWidget* parent = nullptr);
+    void finishGesture();
 
     int zoom() const { return zoom_; }
     void setZoom(int zoom);

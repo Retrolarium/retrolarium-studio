@@ -6,6 +6,12 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Use the full installed file list to preserve nested user files when
+  uninstalling on Windows.
+
+- Finish map edits before saving or changing documents, reset Hex selections on
+  jumps and respect cancellation in Recent.
+
 - Keep placement offsets during drags and edit the visible Alien Soldier map.
   Count encoded glyphs and keep repeated notes selected as their duration
   changes.

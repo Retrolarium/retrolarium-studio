@@ -5,6 +5,7 @@
 #include "editors/editor_view.hpp"
 #include "editors/emulator_view.hpp"
 #include "editors/mime.hpp"
+#include "editors/tilemap_editor.hpp"
 #include "frame/studio_dialog.hpp"
 #include "frame/title_bar.hpp"
 #include "runtime/audio_player.hpp"
@@ -1574,8 +1575,8 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
     runProcess(spec, [this, descriptor, revision, name, project, openAsItIs, digest, selection,
                       lock](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
-            openAsItIs();
             if (!result.cancelled) {
+                openAsItIs();
                 report(message(sdk::Severity::Error, QStringLiteral("project"),
                                tr("Getting the game ready failed: %1").arg(processError(result)), name));
             }
@@ -1755,6 +1756,9 @@ bool MainWindow::recordingPending() const {
 
 bool MainWindow::commitInput() {
     if (upgrading_) return false;
+    if (editor_) {
+        if (auto* canvas = editor_->findChild<editors::MapCanvas*>()) canvas->finishGesture();
+    }
     // Applying a field can rebuild the inspector or close the table editor.
     QVector<QPointer<QLineEdit>> pending;
     for (auto* edit : findChildren<QLineEdit*>()) {
@@ -1976,6 +1980,9 @@ void MainWindow::selectKind(const QString& kind) {
 void MainWindow::selectDocument(const QString& document) {
     if (!session_) {
         return;
+    }
+    if (editor_) {
+        if (auto* canvas = editor_->findChild<editors::MapCanvas*>()) canvas->finishGesture();
     }
     deferredDocument_ = false;
     document_ = document;

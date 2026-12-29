@@ -49,6 +49,7 @@ public:
 
     void copySelection();
     void showCursor();
+    void goToOffset(int offset);
 
 signals:
     void goToAsked();

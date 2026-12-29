@@ -294,12 +294,7 @@ void unregisterInstallation(const QString& directory) {
     }
 }
 
-// Examine only paths actually present under the old installation. Never
-// merge unknown programs into the new one. Leave a recoverable backup if
-// a path was neither shipped nor transferred. Legacy lists identify only
-// top-level entries, so retain their nested files conservatively.
-QStringList unaccountedFiles(const QString& root) {
-    const QStringList top = installList(root);
+QSet<QString> payloadPaths(const QString& root, const QStringList& top) {
     QSet<QString> shipped;
     QFile file(QDir(root).filePath(kPayloadList));
     if (listed(top, kPayloadList) && file.open(QIODevice::ReadOnly)) {
@@ -308,6 +303,13 @@ QStringList unaccountedFiles(const QString& root) {
             for (const auto& name : data.split('\n')) shipped.insert(QString::fromUtf8(name).toCaseFolded());
         }
     }
+    return shipped;
+}
+
+// Legacy lists identify only top-level entries. Preserve unknown nested files.
+QStringList unaccountedFiles(const QString& root) {
+    const QStringList top = installList(root);
+    const auto shipped = payloadPaths(root, top);
     QStringList left;
     const auto visit = [&](auto&& self, const QString& relative) -> void {
         const QString path = QDir(root).filePath(relative);
@@ -624,6 +626,23 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
     const QString self = QCoreApplication::applicationFilePath();
     const QFileInfoList entries =
         QDir(directory).entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
+    const auto shipped = payloadPaths(directory, ours);
+    // Enumerate the actual tree. Never interpret an inventory entry as a path to delete.
+    const auto removeOwned = [&](auto&& visit, const QString& relative) -> bool {
+        const QString path = QDir(directory).filePath(relative);
+        const auto attrs = GetFileAttributesW(nativePath(path).toStdWString().c_str());
+        if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
+        if (keptMamePaths().contains(relative, Qt::CaseInsensitive)) return request.removeUserData && removeTree(path);
+        if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
+            if (relative.contains(QLatin1Char('/')) && !shipped.contains(relative.toCaseFolded())) return false;
+            return removeTree(path);
+        }
+        bool empty = true;
+        for (const auto& child : topLevelEntries(path)) {
+            if (!visit(visit, relative + QLatin1Char('/') + child)) empty = false;
+        }
+        return empty && QDir().rmdir(path);
+    };
     QStringList left;
     for (int i = 0; i < entries.size(); ++i) {
         const QFileInfo& entry = entries.at(i);
@@ -650,19 +669,7 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
             left << entry.fileName();
             continue;
         }
-        if (entry.fileName().compare(QStringLiteral("mame"), Qt::CaseInsensitive) == 0) {
-            const DWORD attributes = GetFileAttributesW(nativePath(entry.absoluteFilePath()).toStdWString().c_str());
-            if (attributes == INVALID_FILE_ATTRIBUTES) {
-                left << entry.fileName();
-                continue;
-            }
-            if ((attributes & FILE_ATTRIBUTE_DIRECTORY) && !(attributes & FILE_ATTRIBUTE_REPARSE_POINT)) {
-                if (!removeMameProgramFiles(entry.absoluteFilePath(), request.removeUserData, removeTree))
-                    left << entry.fileName();
-                continue;
-            }
-        }
-        if (!removeTree(entry.absoluteFilePath())) left << entry.fileName();
+        if (!removeOwned(removeOwned, entry.fileName())) left << entry.fileName();
     }
     if (!left.isEmpty() && warning) {
         *warning = rlTr("setup", "Some files stayed in %1: %2. Delete them by hand.")
