@@ -353,8 +353,14 @@ bool SmbScreenModel::dragObject(const QString& id, QPoint topLeftCell) {
     const SmbScreen& screen = next.screens.at(s);
     if (c < 0 || c >= screen.commands.size()) return false;
     const int cell = topLeftCell.y() * screen.width + topLeftCell.x();
-    if (topLeftCell.x() < 0 || topLeftCell.y() < 0 || cell == screen.commands.at(c).address - screen.base) {
-        return false;
+    if (topLeftCell.x() < 0 || topLeftCell.x() >= screen.width || topLeftCell.y() < 0) return false;
+    if (cell == screen.commands.at(c).address - screen.base) {
+        if (strokeChanged_) {
+            stroke_ = next;
+            strokeChanged_ = false;
+            emit contentChanged();
+        }
+        return true;
     }
     try {
         next.moveCommand(s, c, cell, screen.commands.at(c).vertical);

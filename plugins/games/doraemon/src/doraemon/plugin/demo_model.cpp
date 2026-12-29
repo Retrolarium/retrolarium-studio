@@ -53,7 +53,16 @@ QString DoraemonDemoModel::buttonsText(const QJsonArray& buttons) {
 
 DoraemonDemoModel::DoraemonDemoModel(DoraemonSession* session)
     : TableModel(session), session_(session), attached_(session) {
-    connect(session_, &sdk::Session::contentChanged, this, &sdk::EditorModel::contentChanged);
+    connect(session_, &sdk::Session::contentChanged, this, [this] {
+        const int row = std::clamp(row_, 0, std::max(0, rowCount() - 1));
+        const bool moved = row != row_;
+        row_ = row;
+        emit contentChanged();
+        if (moved) {
+            emit selectionChanged();
+            emit toolsChanged();
+        }
+    });
     connect(session_, &sdk::Session::selectedStartChanged, this, &sdk::EditorModel::toolsChanged);
     // Play from selected runs the demo while this is open.
     session_->attachDemoEditor(true);
@@ -245,6 +254,8 @@ void DoraemonDemoModel::triggerAction(const QString& id) {
                              tr("The demo holds %1 steps.").arg(session_->demoCapacity()));
             return;
         }
+        if (list.isEmpty()) return;
+        row_ = std::clamp(row_, 0, int(list.size()) - 1);
         QJsonObject item = list.at(row_).toObject();
         item.insert(QStringLiteral("frames"), 32);
         list.insert(row_ + 1, item);

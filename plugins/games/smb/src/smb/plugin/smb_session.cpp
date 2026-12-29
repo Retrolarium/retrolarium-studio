@@ -578,6 +578,7 @@ void SmbSession::setDocument(const SmbResourceDocument& document, quint64 revisi
     document_ = document;
     revision_ = revision;
     painter_->clearCache();
+    if (routeStart_) selectRoute(start_.world, start_.course - 1);
     emit documentChanged();
     emit contentChanged();
     for (const sdk::Kind& k : kinds()) {
@@ -720,6 +721,7 @@ void SmbSession::useBank(const QString& levels) {
             levels_ = bank.levels;
             world_ = bank.world;
             start_ = {};
+            routeStart_ = false;
             emit startChanged();
             emit selectedStartChanged();
         }
@@ -764,18 +766,23 @@ QPair<int, int> SmbSession::levelOf(const QString& area, const QString& levels, 
     if (course.first <= 0) {
         return course;
     }
+    return {course.first, levelForStep(levels, world, course)};
+}
+
+int SmbSession::levelForStep(const QString& levels, const QString& world, QPair<int, int> course) const {
     const QStringList types = document_.areaTypes(levels);
     const QVector<SmbRoute> routes = document_.routes(world, course.first);
     int level = 1;
     for (int c = 0; c + 1 < course.second && c < routes.size(); ++c) {
         const QString name =
             QStringLiteral("%1_%2").arg(types.value(routes.at(c).areaType)).arg(routes.at(c).areaIndex + 1);
-        const int entrance = document_.area(levels, name).header.value(1);
+        const int entrance =
+            document_.areaNames(levels).contains(name) ? document_.area(levels, name).header.value(1) : -1;
         if (entrance != 6 && entrance != 7) {
             ++level;
         }
     }
-    return {course.first, level};
+    return level;
 }
 
 QPoint SmbSession::playerCell(const QString& area) const {
@@ -796,6 +803,7 @@ void SmbSession::setPlayerCell(const QString& area, QPoint cell) {
 }
 
 void SmbSession::selectStart(const QString& area) {
+    routeStart_ = false;
     const QPair<int, int> course = courseOf(area);
     start_.area = area;
     start_.cell = playerCell(area);
@@ -803,6 +811,23 @@ void SmbSession::selectStart(const QString& area) {
     start_.world = course.first > 0 ? course.first : 1;
     start_.course = course.first > 0 ? course.second : 1;
     start_.level = course.first > 0 ? levelOf(area).second : 1;
+    emit startChanged();
+    emit selectedStartChanged();
+}
+
+void SmbSession::selectRoute(int world, int step) {
+    if (world < 1 || world > document_.worldCount(world_)) return;
+    const auto routes = document_.routes(world_, world);
+    if (step < 0 || step >= routes.size()) return;
+    const auto& route = routes.at(step);
+    const auto area =
+        QStringLiteral("%1_%2").arg(document_.areaTypes(levels_).value(route.areaType)).arg(route.areaIndex + 1);
+    routeStart_ = true;
+    start_.world = world;
+    start_.course = step + 1;
+    start_.area = document_.areaNames(levels_).contains(area) ? area : QString();
+    start_.cell = start_.area.isEmpty() ? QPoint() : playerCell(area);
+    start_.level = levelForStep(levels_, world_, {world, step + 1});
     emit startChanged();
     emit selectedStartChanged();
 }

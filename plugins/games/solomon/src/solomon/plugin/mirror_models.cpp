@@ -163,7 +163,8 @@ bool SolomonMirrorSetsModel::setCell(int row, int column, const QString& value, 
         if (error) *error = QString::fromUtf8(e.what());
         return false;
     }
-    if (next.mirrorSetBytes() > next.mirrorSetCapacity()) {
+    if (next.mirrorSetBytes() > next.mirrorSetCapacity() &&
+        next.mirrorSetBytes() >= session_->rooms().mirrorSetBytes()) {
         if (error) {
             *error = tr("The mirror enemy sets share %1 bytes; this needs %2. Shorten another set first%3.")
                          .arg(next.mirrorSetCapacity())

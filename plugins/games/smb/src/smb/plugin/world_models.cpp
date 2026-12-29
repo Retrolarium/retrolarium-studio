@@ -87,13 +87,15 @@ QString byteHex(int value) {
 SmbRoutesModel::SmbRoutesModel(SmbSession* session) : TableModel(session), session_(session) {
     connect(session_, &SmbSession::documentChanged, this, &sdk::EditorModel::contentChanged);
     connect(session_, &SmbSession::startChanged, this, &sdk::EditorModel::toolsChanged);
-    // Open on the step that plays the current start area.
+    // A repeated area can belong to several worlds. Prefer the selected step.
+    const auto start = session_->start();
     for (int row = 0; row < rowCount(); ++row) {
-        if (areaAt(row) == session_->start().area) {
-            row_ = row;
-            break;
-        }
+        if (areaAt(row) != start.area) continue;
+        row_ = row;
+        if (stepAt(row) == qMakePair(start.world, start.course - 1)) break;
     }
+    const auto at = stepAt(row_);
+    if (at.first > 0 && areaAt(row_) == start.area) session_->selectRoute(at.first, at.second);
 }
 
 QPair<int, int> SmbRoutesModel::stepAt(int row) const {
@@ -222,10 +224,8 @@ bool SmbRoutesModel::isRowDirty(int row) const {
 void SmbRoutesModel::setCurrentRow(int row) {
     if (row != row_ && row >= 0 && row < rowCount()) {
         row_ = row;
-        const QString area = areaAt(row);
-        if (session_->document().areaNames(session_->levels()).contains(area)) {
-            session_->selectStart(area);
-        }
+        const auto at = stepAt(row);
+        session_->selectRoute(at.first, at.second);
         emit selectionChanged();
     }
 }
@@ -252,7 +252,7 @@ bool SmbRoutesModel::setArea(int row, const QString& area, QString* error) {
         tr("Route %1 step %2 to %3").arg(number).arg(step + 1).arg(areaLabel(name)),
         [world, number, step, route](SmbResourceDocument& d) { d.setRoute(world, number, step, route); }, error);
     if (ok && row == row_) {
-        session_->selectStart(name);
+        session_->selectRoute(number, step);
     }
     return ok;
 }

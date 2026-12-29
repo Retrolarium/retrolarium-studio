@@ -530,7 +530,7 @@ bool BossesModel::dragPiece(const QString& id, QPoint offset) {
     if (pose < 0 || joint.isNull()) return false;
     // A click is a drag that goes nowhere, give or take a hand's shake: it
     // changes nothing.
-    if (std::abs(offset.x()) + std::abs(offset.y()) < kClickSlop) return true;
+    if (std::abs(offset.x()) + std::abs(offset.y()) < kClickSlop) offset = QPoint();
     // The joint turns by as much as the bone from the parent towards the
     // part turns as it is dragged (the facing turns X round), from where
     // the pose had it when the drag began.

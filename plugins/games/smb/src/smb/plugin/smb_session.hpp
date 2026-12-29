@@ -106,6 +106,7 @@ public:
     QPoint playerCell(const QString& area) const;
     void setPlayerCell(const QString& area, QPoint cell);
     void selectStart(const QString& area);
+    void selectRoute(int world, int step);
     SmbStart start() const { return start_; }
     // The first world route step that plays an area, or {0, 0}.
     QPair<int, int> courseOf(const QString& area) const;
@@ -161,6 +162,8 @@ private:
     std::unique_ptr<SmbLevelPainter> painter_;
     QHash<QString, QPoint> playerCells_;
     SmbStart start_;
+    bool routeStart_ = false;
+    int levelForStep(const QString& levels, const QString& world, QPair<int, int> course) const;
     QString lighting_ = QStringLiteral("Auto");
     QString demoPath_;
     QJsonObject demo_;

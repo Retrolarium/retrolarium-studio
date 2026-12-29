@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep route starts and demo selections aligned through Undo, restore drag
+  origins and allow over-budget mirror sets to shrink.
+
 - Refresh generic tile ranges after NES header edits, recognize FDS projects and
   verify Flicky build inputs and output by content.
 

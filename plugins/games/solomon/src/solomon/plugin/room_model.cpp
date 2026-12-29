@@ -692,8 +692,13 @@ sdk::Inspection SolomonRoomModel::inspect() const {
     sdk::Inspection inspection;
     const SolomonRooms& r = rooms();
     const QStringList parts = selected_.split(QLatin1Char(':'));
-    if (parts.first() == QLatin1String("item") || parts.first() == QLatin1String("repeat")) {
-        const QJsonObject command = r.itemCommands(room_).at(parts.value(1).toInt()).toObject();
+    bool validIndex = false;
+    const int selectedIndex = parts.value(1).toInt(&validIndex);
+    const auto commands = r.itemCommands(room_);
+    if (validIndex && selectedIndex >= 0 && selectedIndex < commands.size() &&
+        (parts.first() == QLatin1String("item") || parts.first() == QLatin1String("repeat")) &&
+        commands.at(selectedIndex).toObject().value(QStringLiteral("kind")).toString() == parts.first()) {
+        const QJsonObject command = commands.at(selectedIndex).toObject();
         const int type = command.value(QStringLiteral("type")).toInt();
         inspection.kicker = parts.first() == QLatin1String("repeat") ? tr("Repeated item") : tr("Item");
         inspection.title = itemName(type);
@@ -813,7 +818,6 @@ sdk::Inspection SolomonRoomModel::inspect() const {
     }
     inspection.kicker = tr("Room");
     inspection.title = title();
-    const QJsonArray commands = r.itemCommands(room_);
     const QJsonObject last = commands.isEmpty() ? QJsonObject() : commands.last().toObject();
     QStringList signs{QStringLiteral("None")};
     for (int k = 0; k < 4 && bank() < 3; ++k) signs << constellationName(0xf0 | (bank() << 2) | k);
@@ -864,9 +868,13 @@ bool SolomonRoomModel::setField(const QString& key, const QVariant& value, QStri
     const QStringList parts = selected_.split(QLatin1Char(':'));
     if (key == QLatin1String("type") || key == QLatin1String("hiding")) {
         QJsonArray commands = next.itemCommands(room_);
-        const int c = parts.value(1).toInt();
-        if (c < 0 || c >= commands.size()) return false;
+        bool ok = false;
+        const int c = parts.value(1).toInt(&ok);
+        if (!ok || c < 0 || c >= commands.size() ||
+            (parts.first() != QLatin1String("item") && parts.first() != QLatin1String("repeat")))
+            return false;
         QJsonObject command = commands.at(c).toObject();
+        if (command.value(QStringLiteral("kind")).toString() != parts.first()) return false;
         int type = command.value(QStringLiteral("type")).toInt();
         int identity = type & 0x3f;
         int flags = type >= 0xc0 ? 0 : type & 0xc0;

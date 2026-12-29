@@ -205,7 +205,7 @@ sdk::Inspection ChrTileModel::inspect() const {
            "colours the editor; tiles carry no palette of their own.");
     inspection.engineTag = QStringLiteral("nes.chr-2bpp.v1");
     inspection.engine = {{tr("Resource"), resource_},
-                         {tr("Tile index"), QString::number(first_ + tile_)},
+                         {tr("Tile index"), QString::number(chrTile(tile_))},
                          {tr("Bytes"), tr("16 per tile, two bit planes")}};
     return inspection;
 }
