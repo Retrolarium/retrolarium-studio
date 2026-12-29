@@ -49,7 +49,8 @@ std::unique_ptr<RomSession> RomSession::open(const sdk::ProjectFile& project, QS
     std::unique_ptr<RomSession> session(new RomSession);
     session->project_ = project;
     session->platform_ = project.string(QStringLiteral("project.platform"));
-    if (session->platform_ != QLatin1String("nes") && session->platform_ != QLatin1String("megadrive")) {
+    if (session->platform_ != QLatin1String("nes") && session->platform_ != QLatin1String("megadrive") &&
+        session->platform_ != QLatin1String("fds")) {
         session->platform_.clear();
     }
     session->romPath_ = project.resolve(project.string(QStringLiteral("source.rom")));
@@ -63,6 +64,7 @@ std::unique_ptr<RomSession> RomSession::open(const sdk::ProjectFile& project, QS
     session->original_ = original.isEmpty() ? session->rom_ : readAll(project.resolve(original), &problem);
     if (session->original_.isEmpty()) session->original_ = session->rom_;
     session->saved_ = session->rom_;
+    session->cachedHeader_ = session->rom_.left(16);
     return session;
 }
 
@@ -74,6 +76,11 @@ sdk::Profile RomSession::profile() const {
         profile.platform = QStringLiteral("NES");
         profile.cpu = QStringLiteral("6502");
         profile.chip = QStringLiteral("2A03");
+    } else if (platform_ == QLatin1String("fds")) {
+        profile.badge = QStringLiteral("FDS");
+        profile.platform = QStringLiteral("Famicom Disk System");
+        profile.cpu = QStringLiteral("6502");
+        profile.chip = QStringLiteral("2A03 + 2C33");
     } else if (platform_ == QLatin1String("megadrive")) {
         profile.badge = QStringLiteral("MD");
         profile.platform = QStringLiteral("Mega Drive");
@@ -193,9 +200,15 @@ int RomSession::headerSize() const {
 QPair<int, int> RomSession::graphicsArea() const {
     if (platform_ == QLatin1String("nes")) {
         const int header = headerSize();
-        const int prg = rom_.size() >= 16 ? quint8(rom_.at(4)) * 16384 : 0;
-        const int chr = rom_.size() >= 16 ? quint8(rom_.at(5)) * 8192 : 0;
-        if (chr > 0 && header + prg + chr <= rom_.size()) return {header + prg, chr};
+        if (!header || header > rom_.size()) return {};
+        const bool extended = (quint8(rom_.at(7)) & 0x0c) == 8;
+        const int high = extended ? quint8(rom_.at(9)) : 0;
+        // Exponent/multiplier layouts need an explicit decoder. Keep only the manual view.
+        if ((high & 15) == 15 || (high >> 4) == 15) return {};
+        const int prg = (quint8(rom_.at(4)) + (high & 15) * 256) * 16384;
+        const int chr = (quint8(rom_.at(5)) + (high >> 4) * 256) * 8192;
+        if (header + prg + chr > rom_.size()) return {};
+        if (chr > 0) return {header + prg, chr};
         // CHR RAM: the patterns are somewhere in PRG ROM.
         return {header, rom_.size() - header};
     }
@@ -203,7 +216,7 @@ QPair<int, int> RomSession::graphicsArea() const {
 }
 
 QString RomSession::tileFormat() const {
-    if (platform_ == QLatin1String("nes")) return QStringLiteral("nes");
+    if (platform_ == QLatin1String("nes") || platform_ == QLatin1String("fds")) return QStringLiteral("nes");
     if (platform_ == QLatin1String("megadrive")) return QStringLiteral("md");
     const QString detected = detectedTileFormat();
     return detected.isEmpty() ? QStringLiteral("md") : detected;
@@ -213,13 +226,16 @@ QVector<tiles::Group> RomSession::tileGroups() const {
     if (groupsKnown_) return groups_;
     groupsKnown_ = true;
     const QPair<int, int> area = graphicsArea();
+    if (area.second <= 0) return {};
     if (platform_ == QLatin1String("nes") && area.first > headerSize()) {
         for (int at = 0; at < area.second; at += 8192) {
             const int length = std::min(8192, area.second - at);
             groups_.append({area.first + at, length / 16, QStringLiteral("nes"), 0});
         }
     } else if (platform_ == QLatin1String("nes")) {
-        groups_ = tiles::groups(original_, headerSize(), {QStringLiteral("nes")});
+        groups_ = tiles::groups(rom_, headerSize(), {QStringLiteral("nes")});
+    } else if (platform_ == QLatin1String("fds")) {
+        groups_ = tiles::groups(rom_, 0, {QStringLiteral("nes")});
     } else if (platform_ == QLatin1String("megadrive")) {
         // $000-$1FF: the 68000 vectors and the cartridge header.
         groups_ = tiles::groups(original_, 0x200, {QStringLiteral("md")});
@@ -315,6 +331,11 @@ void RomSession::applyRange(int offset, const QByteArray& bytes, quint64 revisio
 }
 
 void RomSession::changed() {
+    if (platform_ == QLatin1String("nes") && cachedHeader_ != rom_.left(16)) {
+        cachedHeader_ = rom_.left(16);
+        groupsKnown_ = detectedKnown_ = false;
+        groups_.clear();
+    }
     emit contentChanged();
     emit documentsChanged(QStringLiteral("hex"));
     emit documentsChanged(QStringLiteral("tiles"));

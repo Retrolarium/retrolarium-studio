@@ -255,6 +255,21 @@ int main(int argc, char** argv) {
         expect(mdTiles.penCount() == 16 && mdTiles.tilePixels(16)[0] == 1 && mdTiles.tilePixels(16)[1] == 2,
                "Mega Drive nibbles");
 
+        QTemporaryDir extendedDir;
+        QByteArray extended(16 + 256 * 16384 + 8192, 0);
+        extended.replace(0, 4, QByteArray("NES\x1a", 4));
+        extended[5] = 1;
+        extended[7] = 8;
+        extended[9] = 1;
+        auto large = project(extendedDir, QStringLiteral("nes"), extended);
+        expect(large->tileRange(bank).offset == 16 + 256 * 16384, "NES 2.0 uses the high PRG count");
+        large->write(9, QByteArray(1, char(15)), QStringLiteral("Exponent"));
+        expect(large->tileRange(bank).length == 0, "unsupported layout has no guessed bank");
+        large->undoStack()->undo();
+        expect(large->tileRange(bank).offset == 16 + 256 * 16384, "undo restores the bank");
+        large->undoStack()->redo();
+        expect(large->tileRange(bank).length == 0, "redo drops the bank");
+
         QTemporaryDir otherDir;
         auto other = project(otherDir, QStringLiteral("unknown"), QByteArray(64, '\x55'));
         expect(kindIds(*other) == QStringList({"hex", "tiles", "header"}), "an unknown system: no playtest");

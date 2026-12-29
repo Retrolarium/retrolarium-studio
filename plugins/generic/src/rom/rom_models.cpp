@@ -161,7 +161,16 @@ RomTileModel::RomTileModel(RomSession* session, const QString& document) : TileM
     length_ = range.length;
     format_ = range.format;
     pen_ = penCount() - 1;
-    connect(session_, &sdk::Session::contentChanged, this, &sdk::EditorModel::contentChanged);
+    connect(session_, &sdk::Session::contentChanged, this, [this, document] {
+        const auto current = session_->tileRange(document);
+        if (first_ != current.offset || length_ != current.length) {
+            first_ = offset_ = current.offset;
+            length_ = current.length;
+            tile_ = 0;
+            emit selectionChanged();
+        }
+        emit contentChanged();
+    });
 }
 
 QString RomTileModel::title() const { return tr("Tiles"); }
@@ -260,7 +269,7 @@ QVector<QColor> RomTileModel::penColors() const {
 QVector<quint8> RomTileModel::tilePixels(int tile) const {
     const QByteArray& rom = session_->rom();
     const int at = tileOffset(tile);
-    if (tile < 0 || at + format().bytes > rom.size()) return QVector<quint8>(64, 0);
+    if (tile < 0 || tile >= tileCount() || at + format().bytes > rom.size()) return QVector<quint8>(64, 0);
     const tiles::Pixels pixels = tiles::decode(format(), rom.constData() + at);
     return QVector<quint8>(pixels.begin(), pixels.end());
 }

@@ -218,6 +218,7 @@ private:
     // Reuse a current build. Kit plans every launch, including a replay.
     QByteArray builtInputs_;
     QString builtRom_;
+    QByteArray builtDigest_;
     int bonusPhase_ = 60;
     int demoEditors_ = 0;
     int demo_ = 0;

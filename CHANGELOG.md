@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Refresh generic tile ranges after NES header edits, recognize FDS projects and
+  verify Flicky build inputs and output by content.
+
 - Use the full installed file list to preserve nested user files when
   uninstalling on Windows.
 

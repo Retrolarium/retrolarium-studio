@@ -1200,7 +1200,14 @@ bool FlickySession::editSound(const QString& text, const std::function<void(Flic
 
 // ---------------------------------------------------------------- build and play
 
-namespace {}  // namespace
+namespace {
+QByteArray fileDigest(const QString& path) {
+    QFile file(path);
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    if (!file.open(QIODevice::ReadOnly) || !hash.addData(&file) || file.error() != QFile::NoError) return {};
+    return hash.result();
+}
+}  // namespace
 
 QByteArray FlickySession::buildInputs(const QString& writer) const {
     const QDir root(project_.directory());
@@ -1215,16 +1222,15 @@ QByteArray FlickySession::buildInputs(const QString& writer) const {
         }
     }
     files.sort();
-    QCryptographicHash hash(QCryptographicHash::Sha1);
-    const auto add = [&hash](const QString& name, const QFileInfo& info) {
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    files << writer;
+    for (const QString& name : files) {
+        const auto digest = fileDigest(root.filePath(name));
+        if (digest.isEmpty()) return {};
         hash.addData(name.toUtf8());
-        hash.addData(QByteArray::number(info.size()));
-        hash.addData(QByteArray::number(info.lastModified().toMSecsSinceEpoch()));
-    };
-    for (const QString& file : files) {
-        add(file, QFileInfo(root.filePath(file)));
+        hash.addData("\0", 1);
+        hash.addData(digest);
     }
-    add(writer, QFileInfo(writer));
     return hash.result();
 }
 
@@ -1240,13 +1246,15 @@ void FlickySession::loadBuildRecord() {
     const QJsonObject record = QJsonDocument::fromJson(file.readAll()).object();
     builtInputs_ = QByteArray::fromHex(record.value(QStringLiteral("inputs")).toString().toLatin1());
     builtRom_ = record.value(QStringLiteral("rom")).toString();
+    builtDigest_ = QByteArray::fromHex(record.value(QStringLiteral("sha256")).toString().toLatin1());
 }
 
 void FlickySession::saveBuildRecord() const {
     // Only build freshness survives a session. Kit supplies the command,
     // environment and working directory for each playtest.
     const auto bytes = QJsonDocument(QJsonObject{{QStringLiteral("inputs"), QString::fromLatin1(builtInputs_.toHex())},
-                                                 {QStringLiteral("rom"), builtRom_}})
+                                                 {QStringLiteral("rom"), builtRom_},
+                                                 {QStringLiteral("sha256"), QString::fromLatin1(builtDigest_.toHex())}})
                            .toJson();
     QString error;
     if (!project_.writeFile(buildRecordPath(), bytes, &error)) {
@@ -1264,7 +1272,8 @@ bool FlickySession::prepareBuild(BuildStep& step, QString* error) {
         return false;
     }
     step.inputs = buildInputs(writer);
-    step.upToDate = !step.force && step.inputs == builtInputs_ && QFileInfo::exists(builtRom_);
+    step.upToDate = !step.force && !step.inputs.isEmpty() && step.inputs == builtInputs_ && !builtDigest_.isEmpty() &&
+                    fileDigest(builtRom_) == builtDigest_;
     step.arguments = QStringList{QStringLiteral("--flicky-level-writer"), writer};
     step.environment.insert(QStringLiteral("RETROLARIUM_FLICKY_LEVEL_WRITER"), writer);
     return true;
@@ -1273,6 +1282,7 @@ bool FlickySession::prepareBuild(BuildStep& step, QString* error) {
 void FlickySession::built(const BuildStep& step, const QJsonObject& artifact) {
     builtInputs_ = step.inputs;
     builtRom_ = QDir(project_.directory()).absoluteFilePath(artifact.value(QStringLiteral("path")).toString());
+    builtDigest_ = fileDigest(builtRom_);
     saveBuildRecord();
 }
 

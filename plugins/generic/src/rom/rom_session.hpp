@@ -84,6 +84,7 @@ private:
     QString romPath_;
     QString platform_;
     QByteArray rom_;
+    QByteArray cachedHeader_;
     QByteArray original_;
     QByteArray saved_;  // the ROM as the project's file holds it
     quint64 revision_ = 0;
