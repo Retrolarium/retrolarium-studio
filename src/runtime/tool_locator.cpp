@@ -190,10 +190,15 @@ sdk::ProcessSpec ToolLocator::kitCommand(const QStringList& arguments, const QSt
 }
 
 QString ToolLocator::mameHome() {
+    QString custom = qEnvironmentVariable("RETROLARIUM_MAME_HOME");
+    if (!custom.isEmpty()) {
+        if (custom == QLatin1String("~") || custom.startsWith(QLatin1String("~/")))
+            custom.replace(0, 1, QDir::homePath());
+        return QDir::cleanPath(QFileInfo(custom).absoluteFilePath());
+    }
 #ifdef Q_OS_WIN
     // A standard Windows installation keeps MAME data beside the executable.
-    const QString custom = qEnvironmentVariable("RETROLARIUM_MAME_HOME");
-    return custom.isEmpty() ? QString() : QFileInfo(custom).absoluteFilePath();
+    return {};
 #else
     QString base = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
     if (base.isEmpty()) base = QDir::home().filePath(QStringLiteral(".retrolarium"));

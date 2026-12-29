@@ -65,6 +65,13 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    const QByteArray previousHome = qgetenv("RETROLARIUM_MAME_HOME");
+    const QString customHome = dir.filePath(QStringLiteral("MAME data"));
+    qputenv("RETROLARIUM_MAME_HOME", customHome.toLocal8Bit());
+    expect(ToolLocator::mameHome() == customHome, "explicit MAME home on every platform");
+    if (previousHome.isNull()) qunsetenv("RETROLARIUM_MAME_HOME");
+    else qputenv("RETROLARIUM_MAME_HOME", previousHome);
+
     const QByteArray previousDev = qgetenv("RETROLARIUM_DEV");
     qunsetenv("RETROLARIUM_DEV");
     // A regular installation must not discover a host Python or launcher.

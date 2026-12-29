@@ -211,6 +211,16 @@ int main(int argc, char** argv) {
             if (header.cell(row, 0) == QLatin1String("Mapper")) mapper = header.cell(row, 1) == QLatin1String("0");
         }
         expect(mapper, "the mapper read");
+        QByteArray oldNes = nes;
+        oldNes.replace(7, 9, "DiskDude!");
+        QTemporaryDir oldDir;
+        auto oldDump = project(oldDir, QStringLiteral("nes"), oldNes);
+        expect(rom::HeaderModel(oldDump.get()).cell(6, 1) == QStringLiteral("0"), "ignore old dumper tags");
+        oldNes[7] = char(0x48);
+        oldNes[8] = char(0x01);
+        QTemporaryDir modernDir;
+        auto modern = project(modernDir, QStringLiteral("nes"), oldNes);
+        expect(rom::HeaderModel(modern.get()).cell(6, 1) == QStringLiteral("320"), "keep NES 2.0 mapper bits");
 
         expect(session->save(&error), "saved");
         QFile working(nesDir.filePath(QStringLiteral("game.bin")));

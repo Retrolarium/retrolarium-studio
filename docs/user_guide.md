@@ -34,6 +34,10 @@ On Linux and macOS the studio keeps MAME settings, saves and your Disk System
 BIOS under the current user's application data folder, in the `mame` subfolder.
 The packaged emulator and its resources stay in the installation folder.
 
+Set `RETROLARIUM_MAME_HOME` to a writable directory to use the same MAME
+settings, saves and Disk System BIOS in Studio and Kit on any platform. Set it
+before starting Studio. Existing files stay in their original location.
+
 On Windows the default locations are as follows.
 
 | What                                                        | Where                                                                        |

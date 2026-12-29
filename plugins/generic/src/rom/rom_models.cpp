@@ -434,7 +434,9 @@ QVector<QPair<QString, QString>> HeaderModel::rows() const {
         rows.append({tr("PRG ROM"), capacity(quint8(rom.at(4)), high & 15, 16)});
         rows.append({tr("CHR ROM"),
                      (rom.at(5) || (high >> 4)) ? capacity(quint8(rom.at(5)), high >> 4, 8) : tr("none (CHR RAM)")});
-        const int mapper = (flags6 >> 4) | (flags7 & 0xf0) | (nes2 ? (quint8(rom.at(8)) & 15) << 8 : 0);
+        // Old dumper signatures such as DiskDude! occupy byte 7 too.
+        const bool archaic = !nes2 && (rom.at(12) || rom.at(13) || rom.at(14) || rom.at(15));
+        const int mapper = (flags6 >> 4) | (archaic ? 0 : flags7 & 0xf0) | (nes2 ? (quint8(rom.at(8)) & 15) << 8 : 0);
         rows.append({tr("Mapper"), QString::number(mapper)});
         rows.append({tr("Mirroring"), (flags6 & 0x08)   ? tr("four-screen")
                                       : (flags6 & 0x01) ? tr("vertical")

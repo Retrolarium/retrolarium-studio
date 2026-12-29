@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Read legacy iNES mapper numbers consistently with Core and honor
+  RETROLARIUM_MAME_HOME on Linux and macOS.
+
 - Check the revision before resuming movies, record the MAME machine for PAL
   timing and use the original board for direct ROM playtests. Movie commands
   also work with disassembly presets.
