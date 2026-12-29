@@ -254,6 +254,22 @@ int main(int argc, char** argv) {
         expect(quint8(drive->rom().at(0x18e)) == 0x12 && quint8(drive->rom().at(0x18f)) == 0x35,
                "the checksum written");
         expect(mdHeader.actions().isEmpty(), "and then right");
+        QByteArray padded(0x208, '\0');
+        padded.replace(0x100, 4, "SEGA");
+        padded.replace(0x200, 8, QByteArray::fromHex("0001000200030004"));
+        padded.replace(0x1a0, 8, QByteArray::fromHex("0010000000100203"));
+        padded[0x18f] = 3;
+        QTemporaryDir paddedDir;
+        auto shortRom = project(paddedDir, QStringLiteral("megadrive"), padded);
+        expect(rom::HeaderModel(shortRom.get()).actions().isEmpty(), "ignore padding after the declared ROM");
+        padded[0x1a7] = 2;
+        padded[0x202] = 2;
+        padded[0x203] = char(0xff);
+        QTemporaryDir oddDir;
+        auto odd = project(oddDir, QStringLiteral("megadrive"), padded);
+        rom::HeaderModel(odd.get()).triggerAction(QStringLiteral("fix-checksum"));
+        expect(odd->rom().mid(0x18e, 2) == QByteArray::fromHex("0201"), "zero-pad a partial final word");
+
         rom::RomTileModel mdTiles(drive.get());
         expect(mdTiles.penCount() == 16 && mdTiles.tilePixels(16)[0] == 1 && mdTiles.tilePixels(16)[1] == 2,
                "Mega Drive nibbles");

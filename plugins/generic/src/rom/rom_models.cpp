@@ -3,6 +3,7 @@
 #include "rom/rom_session.hpp"
 
 #include <QCryptographicHash>
+#include <QtEndian>
 
 #include <algorithm>
 
@@ -398,9 +399,15 @@ QString HeaderModel::cell(int row, int column) const {
 
 quint16 HeaderModel::megaDriveChecksum() const {
     const QByteArray& rom = session_->rom();
+    if (rom.size() < 0x200) return 0;
+    // The header holds inclusive CPU addresses. Bytes past a valid range
+    // are padding, even when the payload ends halfway through a word.
+    const quint32 start = qFromBigEndian<quint32>(rom.constData() + 0x1a0);
+    const quint32 end = qFromBigEndian<quint32>(rom.constData() + 0x1a4);
+    const quint64 size = quint64(end) + 1 - (start <= 0xffffff && start <= end ? start : 0);
+    const int limit = size >= 0x200 && size <= quint64(rom.size()) ? int(size) : rom.size();
     quint16 sum = 0;
-    for (int i = 0x200; i + 1 < rom.size(); i += 2)
-        sum = quint16(sum + ((quint8(rom.at(i)) << 8) | quint8(rom.at(i + 1))));
+    for (int i = 0x200; i < limit; ++i) sum = quint16(sum + (quint8(rom.at(i)) << ((i & 1) ? 0 : 8)));
     return sum;
 }
 

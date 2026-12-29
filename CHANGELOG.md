@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Respect the declared Mega Drive cartridge range and partial final words when
+  displaying or repairing the header checksum.
+
 - Keep route callbacks on the selected document, retain button combinations and
   reserve Pac-Man packet controls. Refresh notes on undo and show PAL music and
   effect durations.
