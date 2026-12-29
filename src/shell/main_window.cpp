@@ -490,6 +490,7 @@ void MainWindow::buildMenus() {
         {deleteFrameAction_, &TasEditorWindow::deleteFrame}};
     for (const auto& frameAction : frameActions) {
         frameAction.first->setEnabled(false);
+        frameAction.first->setVisible(false);
         const auto method = frameAction.second;
         connect(frameAction.first, &QAction::triggered, this, [this, method] {
             if (tasEditorShown()) (tasEditor_->*method)();
@@ -2034,6 +2035,7 @@ void MainWindow::installEditor() {
         services.processes = processes_;
         editor_ = editors::createEditorView(model_.get(), services, editorStack_);
         if (auto* view = qobject_cast<editors::EmulatorView*>(editor_.get())) {
+            view->setPlayAction(playSelectedAction_);
             connect(view, &editors::EmulatorView::playRequested, playSelectedAction_, &QAction::trigger);
             connect(view, &editors::EmulatorView::speedRequested, this, &MainWindow::stepEmulationSpeed);
         }
@@ -2514,6 +2516,8 @@ void MainWindow::updateActions() {
     stopGameAction_->setEnabled(live);
     stopGameAction_->setText(tas ? tr("Stop at the selected frame") : tr("Stop"));
     stopButton_->setEnabled(live);
+    for (auto* action : {cutFrameAction_, copyFrameAction_, pasteFrameAction_, insertFrameAction_, deleteFrameAction_})
+        action->setVisible(tas);
     const int frame = tas ? tasEditor_->selectedRow() : -1;
     cutFrameAction_->setEnabled(frame >= 0);
     copyFrameAction_->setEnabled(frame >= 0);
@@ -2575,7 +2579,7 @@ void MainWindow::stepStateSlot(int direction) {
         notifyEmulation(tr("State %1 selected (used)").arg(slot));
     } else {
         // When in the movie it was saved.
-        const int seconds = int(frame / 60.0 + 0.5);
+        const int seconds = emulator_->movie().secondsAt(frame);
         notifyEmulation(tr("State %1 selected (used, %2)")
                             .arg(slot)
                             .arg(QStringLiteral("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QLatin1Char('0'))));
@@ -2619,9 +2623,8 @@ void MainWindow::showEmulationEvent(const QString& result) {
         text = tr("State %1 is empty").arg(slot);
     } else if (event == QLatin1String("ended")) {
         text = tr("Movie ended: you have control");
-    } else if (event == QLatin1String("stopped")) {
-        text = emulator_->movie().mode == runtime::MovieRequest::Mode::Play ? tr("Movie stopped")
-                                                                            : tr("Movie stopped and saved");
+    } else if (event == QLatin1String("stopped") || event == QLatin1String("stopped-playback")) {
+        text = event == QLatin1String("stopped-playback") ? tr("Movie stopped") : tr("Movie stopped and saved");
     } else if (event == QLatin1String("recording")) {
         text = tr("End of movie: paused, recording on (Pause to go on)");
     } else if (event == QLatin1String("rewound")) {
@@ -2841,6 +2844,10 @@ void MainWindow::launchMovie(const QJsonObject& answer, int mode, const QString&
     movie.stopAt = stopAt;
     movie.closeAtEnd = closeAtEnd;
     const QJsonObject plan = answer.value(QStringLiteral("plan")).toObject();
+    const QString machine = plan.value(QStringLiteral("machine")).toString();
+    if (machine == QLatin1String("nespal") || machine == QLatin1String("snespal") ||
+        machine == QLatin1String("megadriv"))
+        movie.fps = 50;
     sdk::ProcessSpec spec = sdk::specFromPlan(plan);
     // A console NES in the studio's colours, as the game's own playtest has
     // it (a Vs. System board keeps its palette).
@@ -2860,8 +2867,17 @@ void MainWindow::launchMovie(const QJsonObject& answer, int mode, const QString&
     const bool recording = mode != int(Mode::Play);
     emulator_->start(
         spec, title,
-        [this, recording, file](const sdk::ProcessResult&) {
-            if (recording && QFileInfo::exists(file)) {
+        [this, recording, file](const sdk::ProcessResult& result) {
+            if (!result.succeeded() && !result.cancelled) {
+                const QString error = processError(result);
+                report(message(
+                    sdk::Severity::Error, QStringLiteral("playtest"),
+                    error.isEmpty()
+                        ? tr("  %1 failed with exit code %2.").arg(QFileInfo(file).fileName()).arg(result.exitCode)
+                        : tr("%1 cannot play: %2").arg(QFileInfo(file).fileName(), error),
+                    file));
+            } else if (recording && result.started && !result.crashed && result.exitCode == 0 &&
+                       emulator_->movieSaved()) {
                 const QString text = tr("Movie saved: %1").arg(QDir::toNativeSeparators(file));
                 if (toast_) toast_->showMessage(text);
                 report(message(sdk::Severity::Info, QStringLiteral("playtest"), text, QFileInfo(file).fileName()));
@@ -2869,6 +2885,10 @@ void MainWindow::launchMovie(const QJsonObject& answer, int mode, const QString&
         },
         movie);
     // The movie's title over the picture as it starts.
+    if (emulator_->phase() == runtime::EmulatorRunner::Phase::Idle) {
+        openEditorOnLaunch_ = false;
+        return;
+    }
     QString movieTitle = QFileInfo(file).completeBaseName();
     QFile text(file);
     const QString lines = !header.isEmpty()                ? header

@@ -12,7 +12,8 @@ def main():
     folder = script.parent
     status = folder / "status.txt"
     ack = 0
-    recording = mode in {"record", "stall"}
+    recording = mode in {"record", "stall", "retry"}
+    retry = mode == "retry"
     flush_at = None
     flush_serial = 0
     deadline = time.monotonic() + 20
@@ -28,11 +29,17 @@ def main():
                     continue
                 serial, verb = int(fields[0]), fields[1]
                 if verb == "stopmovie":
+                    if retry:
+                        retry = False
+                        ack = serial
+                        continue
                     if flush_at is None:
                         flush_at, flush_serial = time.monotonic() + 0.2, serial
                     if time.monotonic() < flush_at:
                         break
                     recording = False
+                    if mode == "retry":
+                        (folder / "status.txt.saved").write_text("saved", encoding="ascii")
                     ack = flush_serial
                 elif verb == "exit":
                     return 0

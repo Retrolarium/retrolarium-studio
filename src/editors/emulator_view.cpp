@@ -1,4 +1,5 @@
 #include "editors/emulator_view.hpp"
+#include <QAction>
 
 #include "runtime/emulator_runner.hpp"
 #include "runtime/process_runner.hpp"
@@ -422,6 +423,11 @@ QWidget* EmulatorView::createToolbar(QWidget* parent) {
     };
     // One label in every state, so the buttons after it never move.
     QPushButton* run = button(tr("Play from selected"), !settling && !emulator_->isRecording());
+    if (playAction_ && run->isEnabled()) {
+        const auto syncRun = [action = playAction_, run] { run->setEnabled(action->isEnabled()); };
+        syncRun();
+        connect(playAction_, &QAction::changed, run, syncRun);
+    }
     if (running && !emulator_->isRecording()) {
         run->setToolTip(tr("Rebuild and restart the game"));
     }
@@ -507,8 +513,8 @@ QWidget* EmulatorView::createToolbar(QWidget* parent) {
     layout->addWidget(emulation);
     const auto refresh = [this, emulation] {
         QStringList parts;
-        const auto clock = [](int frames) {
-            const int seconds = int(frames / 60.0 + 0.5);
+        const auto clock = [this](int frames) {
+            const int seconds = runner_->movie().secondsAt(frames);
             return QStringLiteral("%1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QLatin1Char('0'));
         };
         const QString mode = runner_->movieMode();

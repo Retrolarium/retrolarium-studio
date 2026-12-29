@@ -529,7 +529,7 @@ local function read_runs(path)
 end
 -- Written beside the movie, then put in its place: a write that fails (a
 -- full disk) leaves the movie as it was last saved, and says so.
-local function write_movie()
+local function write_movie(final)
     if movie_file == "" or movie_mode ~= "record" then return end
     local temporary = movie_file .. ".tmp"
     local file = io.open(temporary, "w")
@@ -548,6 +548,12 @@ local function write_movie()
             ok = os.rename(temporary, movie_file) ~= nil
             if ok then os.remove(backup) else os.rename(backup, movie_file) end
         end
+    end
+    -- Only a final write can confirm this session. A periodic save or an
+    -- older movie at the same path does not confirm the end of a recording.
+    if final and ok then
+        local receipt = io.open(status_file .. ".saved", "w")
+        if receipt then receipt:write("saved") receipt:close() end
     end
     if not ok then set_event("movie-not-saved") end
     return ok
@@ -661,7 +667,7 @@ end
         end
     end
     if (recording or playing) and not own then
-        write_movie()
+        write_movie(true)
         set_pads(nil)
         movie_mode = ""
         done = frame or 0
@@ -685,7 +691,7 @@ end))
 -- generation already ended in the stop notifier above, and this one only
 -- ever sees its own machine stop: the next script drops it before it runs.
 table.insert(_G.retrolarium_subscriptions, emu.add_machine_stop_notifier(function()
-    write_movie()
+    write_movie(true)
 end))
 
 -- The pads for the frame after `done`: the movie's while one plays, else
@@ -953,16 +959,17 @@ local function run_action(verb, argument)
             if machine.paused then emu.step() end
         end
     elseif verb == "stopmovie" then
-        local saved = write_movie() ~= false
+        local saved = write_movie(true)
+        if saved == false then return end
         if movie_mode == "play" or movie_mode == "resume" then set_pads(nil) end
         movie_mode = ""
-        if saved then set_event("stopped") end
+        set_event(saved and "stopped" or "stopped-playback")
     elseif verb == "flush" then
         write_movie()
     elseif verb == "exit" then
         -- The studio stops the game: MAME embedded in it gets no close
         -- message of its own, so it ends from here (the movie is written).
-        write_movie()
+        write_movie(true)
         machine:exit()
     elseif verb == "rewind" then
         rewind(tonumber(argument) or 1)
@@ -1342,6 +1349,21 @@ QString mameKey(const QKeyEvent* event) {
     const bool keypad = event->modifiers() & Qt::KeypadModifier;
     if (key >= Qt::Key_A && key <= Qt::Key_Z) {
         return QStringLiteral("KEYCODE_") + QChar(key);
+    }
+    // Keep the default pad buttons on their physical keys with a non-Latin layout.
+    if (key >= 0x80 && key < Qt::Key_Escape) {
+#ifdef Q_OS_MACOS
+        const auto position = event->nativeVirtualKey();
+        constexpr quint32 z = 6;
+#elif defined(Q_OS_WIN)
+        const auto position = event->nativeScanCode();
+        constexpr quint32 z = 0x2c;
+#else
+        const auto position = event->nativeScanCode();
+        constexpr quint32 z = 52;  // XKB keycode (evdev + 8)
+#endif
+        if (position == z) return QStringLiteral("KEYCODE_Z");
+        if (position == z + 1) return QStringLiteral("KEYCODE_X");
     }
     if (key >= Qt::Key_0 && key <= Qt::Key_9) {
         return QStringLiteral("KEYCODE_%1%2").arg(QChar(key)).arg(keypad ? QStringLiteral("_PAD") : QString());
@@ -2020,7 +2042,11 @@ bool EmulatorRunner::writeControl(const sdk::ProcessSpec& spec, const QStringLis
         copied = match.capturedEnd();
     }
     text += script.mid(copied);
-    file.write(text.toUtf8());
+    const QByteArray bytes = text.toUtf8();
+    if (file.write(bytes) != bytes.size() || !file.flush()) {
+        *error = file.errorString();
+        return false;
+    }
     return true;
 }
 
@@ -2052,6 +2078,7 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
         return;
     }
     movie_ = movie;
+    movieSaved_ = false;
     actions_.clear();
     actionSerial_ = 0;
     eventSerial_ = 0;
@@ -2160,6 +2187,16 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
             sendAction(QStringLiteral("speed"), QString::number(speed_));
         }
     } else {
+        if (movieRun) {
+            sdk::ProcessResult result;
+            result.error = error.isEmpty() ? stage_->errorString() : error;
+            auto callback = std::move(finished_);
+            stage_.reset();
+            cart_.clear();
+            notifyStopped();
+            if (callback) callback(result);
+            return;
+        }
         append(tr("Fast start and hot reload are off: %1").arg(error.isEmpty() ? stage_->errorString() : error));
         cart_.clear();
         // Without the control script nothing writes the staged ready file:
@@ -2263,6 +2300,12 @@ void EmulatorRunner::launchProcess(const sdk::ProcessSpec& spec, const QStringLi
                 append(stopping_ ? tr("Stopped.") : tr("Exited with code %1.").arg(code));
                 // The script's last word, before its folder goes.
                 readStatus();
+                if (status == QProcess::NormalExit && code == 0 && stage_ &&
+                    (movie_.mode == MovieRequest::Mode::Resume || movie_.mode == MovieRequest::Mode::Record)) {
+                    QFile receipt(stage_->filePath(QStringLiteral("status.txt.saved")));
+                    movieSaved_ = receipt.open(QIODevice::ReadOnly) && receipt.readAll() == "saved" &&
+                                  QFileInfo::exists(movie_.file);
+                }
                 statusTimer_->stop();
                 controls_ = false;
                 movieMode_ = QStringLiteral("none");
@@ -2503,6 +2546,15 @@ void EmulatorRunner::pollMovieFlush() {
     const bool timedOut = movieFlushClock_.elapsed() >= kMovieFlushMs;
     if (!acknowledged && !timedOut) return;
     movieFlushTimer_->stop();
+    if (acknowledged && movieMode_ == QLatin1String("record") && finished_) {
+        // Stop was acknowledged but the file could not be replaced. Keep the
+        // recording available for another attempt and do not start a new game.
+        movieFlushed_ = {};
+        stopping_ = false;
+        cancelPending();
+        setPhase(Phase::Running);
+        return;
+    }
     if (!acknowledged) append(tr("The movie may have lost its last seconds: the emulator did not answer."));
     auto done = std::move(movieFlushed_);
     movieFlushed_ = {};

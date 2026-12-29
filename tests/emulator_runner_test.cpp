@@ -70,6 +70,25 @@ int main(int argc, char** argv) {
         expect(changes == QStringList{QStringLiteral("+KEYCODE_1"), QStringLiteral("-KEYCODE_1"),
                                       QStringLiteral("+KEYCODE_TAB"), QStringLiteral("-KEYCODE_TAB")},
                "Shift does not leave a digit or Tab pressed");
+        changes.clear();
+#ifdef Q_OS_WIN
+        constexpr quint32 scan = 0x2c;
+#else
+        constexpr quint32 scan = 52;
+#endif
+        for (int i = 0; i < 2; ++i) {
+            QKeyEvent press(QEvent::KeyPress, i ? 0x0427 : 0x042F, Qt::NoModifier, scan + i, 6 + i, 0);
+            QKeyEvent release(QEvent::KeyRelease, i ? Qt::Key_X : Qt::Key_Z, Qt::NoModifier, scan + i, 6 + i, 0);
+            keys.eventFilter(&keys, &press);
+            keys.eventFilter(&keys, &release);
+        }
+        expect(changes == QStringList{QStringLiteral("+KEYCODE_Z"), QStringLiteral("-KEYCODE_Z"),
+                                      QStringLiteral("+KEYCODE_X"), QStringLiteral("-KEYCODE_X")},
+               "physical pad keys survive layout changes");
+        MovieRequest clock;
+        expect(clock.secondsAt(3000) == 50, "NTSC movie time");
+        clock.fps = 50;
+        expect(clock.secondsAt(3000) == 60, "PAL movie time");
     }
     if (app.arguments().contains(QStringLiteral("--keys-only"))) return failures == 0 ? 0 : 1;
     if (argc != 2) return 2;
@@ -120,6 +139,32 @@ int main(int argc, char** argv) {
     expect(oldCalls == 1 && oldCancelled && stopped == 1, "old callback and stopped run exactly once");
     runner.stop();
     expect(waitFor([&] { return !runner.isRunning() && newCalls == 1; }), "replacement stops normally");
+
+    QFile previous(movie.file);
+    expect(previous.open(QIODevice::WriteOnly) && previous.write("previous") == 8, "existing movie");
+    previous.close();
+    movie.mode = MovieRequest::Mode::Resume;
+    const QString resume = temporary.filePath(QStringLiteral("resume.ready"));
+    bool resumed = false;
+    runner.start(
+        spec(QStringLiteral("plain"), resume), QStringLiteral("resume"), [&](const ProcessResult&) { resumed = true; },
+        movie);
+    expect(waitFor([&] { return QFile::exists(resume); }), "resume starts");
+    runner.stop();
+    expect(waitFor([&] { return resumed; }) && !runner.movieSaved(), "old movie alone does not confirm a save");
+
+    const QString retry = temporary.filePath(QStringLiteral("retry.ready"));
+    bool saved = false;
+    runner.start(
+        spec(QStringLiteral("retry"), retry), QStringLiteral("retry"),
+        [&](const ProcessResult&) { saved = runner.movieSaved(); }, movie);
+    expect(waitFor([&] { return runner.movieMode() == QLatin1String("record"); }), "resume reaches recording");
+    runner.stop();
+    expect(waitFor([&] { return runner.phase() == EmulatorRunner::Phase::Running; }) && !saved,
+           "failed save leaves the movie open");
+    runner.stop();
+    expect(waitFor([&] { return saved && !runner.isRunning(); }), "retry confirms a final save in this session");
+    movie.mode = MovieRequest::Mode::Record;
 
     // A nonresponsive recording times out without blocking, and a queued
     // replacement cancelled by Stop never starts.

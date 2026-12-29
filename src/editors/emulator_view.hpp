@@ -4,6 +4,7 @@
 
 #include <QPointer>
 
+class QAction;
 class QPushButton;
 class QSplitter;
 
@@ -33,6 +34,7 @@ public:
     EmulatorView(sdk::EmulatorModel* model, runtime::EmulatorRunner* runner, runtime::ProcessRunner* processes,
                  QWidget* parent = nullptr);
     ~EmulatorView() override;
+    void setPlayAction(QAction* action) { playAction_ = action; }
 
     QWidget* createToolbar(QWidget* parent) override;
 
@@ -49,6 +51,7 @@ signals:
 private:
     void updateState();
 
+    QAction* playAction_ = nullptr;
     sdk::EmulatorModel* emulator_;
     runtime::EmulatorRunner* runner_;
     runtime::ProcessRunner* processes_;

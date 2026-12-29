@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Match Playtest controls to the selected start, keep pad keys working across
+  keyboard layouts and show PAL movie times. Check movie startup and final
+  saves, and keep a recording open when Stop cannot save it.
+
 - Cancel pending previews on Stop, respect muted channels and clock Mega Drive
   noise once per full PSG period.
 

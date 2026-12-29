@@ -71,6 +71,8 @@ struct MovieRequest {
     QString stateKey;         // the save-state folder for this image (its SHA-1)
     int stopAt = 0;           // Play: end the run at this frame (0: no)
     bool closeAtEnd = false;  // Play: end the run when the movie ends
+    int fps = 60;
+    int secondsAt(int frame) const { return int(frame / double(fps) + 0.5); }
 };
 
 // A RAM cell the watch overlay shows: its name and bytes of the main CPU.
@@ -154,6 +156,7 @@ public:
     int movieFrame() const { return movieFrame_; }
     int movieLength() const { return movieLength_; }
     const MovieRequest& movie() const { return movie_; }
+    bool movieSaved() const { return movieSaved_; }
     void stopMovie();
     // Back by frames, paused there: the run keeps states of its last
     // seconds and plays the frames after one again.
@@ -279,6 +282,7 @@ private:
     int slot_ = 0;
     QString stateDir_;
     MovieRequest movie_;
+    bool movieSaved_ = false;
     bool showInput_ = false;
     bool showWatch_ = false;
     QVector<WatchCell> watch_;
