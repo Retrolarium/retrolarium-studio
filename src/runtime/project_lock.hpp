@@ -24,7 +24,7 @@ public:
     // The lock for the project at `projectPath`, or null. Null with `held`
     // true: another studio (process `ownerPid`, 0 if unknown) has it, or this
     // one through another lock. Null with `held` false: the lock file could
-    // not be written (a read-only folder); the project may open unlocked.
+    // not be written (a read-only folder); the caller must decline the open.
     static std::unique_ptr<ProjectLock> acquire(const QString& projectPath, bool* held, qint64* ownerPid);
     static QString lockPath(const QString& projectPath);
 

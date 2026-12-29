@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep failed movie saves available for retry before closing or loading a state.
+  Preserve held keys during updates, refuse an unavailable project lock and
+  leave unreadable emulator settings intact.
+
 - Match Playtest controls to the selected start, keep pad keys working across
   keyboard layouts and show PAL movie times. Check movie startup and final
   saves, and keep a recording open when Stop cannot save it.

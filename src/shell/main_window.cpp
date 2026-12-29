@@ -425,6 +425,9 @@ void MainWindow::buildMenus() {
     connect(saveAction_, &QAction::triggered, this, &MainWindow::saveAll);
     closeAction_ = file->addAction(tr("Close project"));
     connect(closeAction_, &QAction::triggered, this, [this] {
+        if (isBusy() && !frame::MessageDialog::confirm(this, tr("Close project"), tr("A task is still running"),
+                                                       tr("Exiting now stops it before it finishes."), tr("Stop")))
+            return;
         if (confirmDiscard(false)) {
             closeProject();
         }
@@ -1659,6 +1662,7 @@ void MainWindow::resetRevision() {
         report(message(sdk::Severity::Error, QStringLiteral("project"), error, QFileInfo(descriptor).fileName()));
         return;
     }
+    if (!emulator_->finishMovieNow()) return;
     const QString project = projectPath_;
     // The session's unsaved edits go with the saved ones.
     auto lock = projectLock_;
@@ -1795,6 +1799,10 @@ bool MainWindow::confirmDiscard(bool remembered) {
         static_cast<sdk::KitSession*>(session_.get())->stopRecording();
         return false;
     }
+    if (!emulator_->finishMovieNow()) {
+        refuseAction(tr("The movie could not be written: the file keeps its last save"));
+        return false;
+    }
     if (!session_ || !session_->isModified()) {
         return true;
     }
@@ -1901,8 +1909,12 @@ bool MainWindow::lockProject(const QString& path, std::shared_ptr<runtime::Proje
     bool held = false;
     qint64 owner = 0;
     *lock = runtime::ProjectLock::acquire(path, &held, &owner);
-    if (*lock || !held) {
-        return true;
+    if (*lock) return true;
+    if (!held) {
+        frame::MessageDialog::inform(this, tr("Open project"),
+                                     tr("%1 cannot be opened").arg(QFileInfo(path).fileName()),
+                                     QDir::toNativeSeparators(runtime::ProjectLock::lockPath(path)));
+        return false;
     }
     frame::MessageDialog::inform(
         this, tr("Open project"), tr("The project is already open in another Retrolarium Studio window"),

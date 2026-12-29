@@ -122,6 +122,7 @@ public:
     // Discard callbacks that belong to a project being closed, then stop.
     void abandon();
     // Ends the emulator before returning.
+    bool finishMovieNow();
     void stopNow();
     bool togglePause();
     void focusEmulator();
@@ -205,7 +206,6 @@ private:
     void readStatus();
     QString statePath(int slot) const;
     void finishMovie(std::function<void()> done);
-    void finishMovieNow();  // Only the bounded application-shutdown path.
     void pollMovieFlush();
     void beginStop();
     void requestExit();

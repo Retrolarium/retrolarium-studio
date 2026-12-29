@@ -1,4 +1,5 @@
 #include "runtime/emulator_runner.hpp"
+#include <cstdio>
 
 #include "runtime/mame_config.hpp"
 #ifdef Q_OS_MACOS
@@ -189,6 +190,7 @@ local fast_forward = false
 -- A movie that plays owns the pads: the keys then only fast-forward.
 local function apply_keys(press)
     local file = io.open(keys_file, "r")
+    if press and not file then return end
     local text = ""
     if file ~= nil then
         text = file:read("a") or ""
@@ -667,7 +669,10 @@ end
         end
     end
     if (recording or playing) and not own then
-        write_movie(true)
+        if write_movie(true) == false then
+            emu.pause()
+            return
+        end
         set_pads(nil)
         movie_mode = ""
         done = frame or 0
@@ -952,6 +957,9 @@ local function run_action(verb, argument)
             -- state loads at the end of it: the game then reads what it read
             -- when the state was saved, not the keys held at F8.
             local saved, frame = read_runs(argument .. ".input")
+            if movie_mode == "record" and (not saved or not frame or #saved ~= frame) then
+                if write_movie() == false then return end
+            end
             for field in pairs(held) do field:clear_value() end
             held, keys_text = {}, ""
             set_pads(saved ~= nil and frame ~= nil and frame > 0 and saved[frame] or nil)
@@ -1716,8 +1724,7 @@ bool replaceFile(const QString& path, const QByteArray& data) {
     }
     return false;
 #else
-    QFile::remove(path);
-    return QFile::rename(file.fileName(), path);
+    return std::rename(QFile::encodeName(file.fileName()).constData(), QFile::encodeName(path).constData()) == 0;
 #endif
 }
 
@@ -2474,12 +2481,12 @@ void EmulatorRunner::acknowledgeWarnings(const sdk::ProcessSpec& spec, const QSt
     }
 }
 
-void EmulatorRunner::finishMovieNow() {
+bool EmulatorRunner::finishMovieNow() {
     // MAME embedded in the studio may be ended before its own stop handler
     // runs: a recording is written by the script first, and the studio waits
     // (briefly) until the script says it has done it.
     if (!controls_ || !process_ || movieMode_ != QLatin1String("record")) {
-        return;
+        return true;
     }
     sendAction(QStringLiteral("stopmovie"));
     const int serial = actionSerial_;
@@ -2488,11 +2495,12 @@ void EmulatorRunner::finishMovieNow() {
     while (clock.elapsed() < kMovieFlushMs) {
         readStatus();
         if (actions_.isEmpty() || actions_.first().section(QLatin1Char(' '), 0, 0).toInt() > serial) {
-            return;
+            return movieMode_ != QLatin1String("record");
         }
         QThread::msleep(20);
     }
     append(tr("The movie may have lost its last seconds: the emulator did not answer."));
+    return false;
 }
 
 bool EmulatorRunner::cancelProbe() {

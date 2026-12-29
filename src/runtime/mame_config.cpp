@@ -177,7 +177,13 @@ bool enableSkipWarnings(const QString& workingDirectory, bool* changed, QString*
     QByteArray text;
     {
         QFile file(path);
-        if (file.open(QIODevice::ReadOnly)) text = file.readAll();
+        if (file.exists()) {
+            if (file.open(QIODevice::ReadOnly)) text = file.readAll();
+            if (!file.isOpen() || file.error() != QFile::NoError) {
+                if (error) *error = file.errorString();
+                return false;
+            }
+        }
     }
     // The option's line ("skip_warnings   1"), whatever its spacing.
     static const QByteArray kOption("skip_warnings");
