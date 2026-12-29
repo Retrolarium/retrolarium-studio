@@ -184,9 +184,11 @@ private:
     // Run > Movie: asks the kit how this version runs from power-on and what
     // movies it has, then records, resumes or plays one.
     static QString movieFileName(const QString& folder, const QString& title, const QString& active);
+    static QString resumeMovieFile(const QString& path, const QJsonObject& answer, const QString& active,
+                                   QString* header, QString* error);
     void startMovie(int mode);
-    void launchMovie(const QJsonObject& answer, int mode, const QString& file, const QString& header, int stopAt,
-                     bool closeAtEnd, const QString& origin = QString());
+    void launchMovie(const QJsonObject& answer, int mode, QString file, QString header, int stopAt, bool closeAtEnd,
+                     const QString& origin = QString());
     // Run > Movie > TAS editor: on the movie that plays, or on one chosen
     // to play first.
     void openTasEditor();

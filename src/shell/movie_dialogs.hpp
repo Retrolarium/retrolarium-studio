@@ -23,6 +23,7 @@ struct MovieChoice {
     QString source;  // "mame" for a movie recorded in the studio
     int frames = 0;
     double seconds = 0;
+    bool approximate = false;
 };
 
 // What a new recording says about itself (the movie's header).

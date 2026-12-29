@@ -171,10 +171,10 @@ PickMovieDialog::PickMovieDialog(Purpose purpose, const QString& game, const QVe
     list_->setMinimumWidth(620);
     list_->setFixedHeight(220);
     for (const MovieChoice& movie : movies_) {
+        const QString length = (movie.approximate ? QStringLiteral("~") : QString()) + duration(movie.seconds);
         const bool usable = purpose == Purpose::Play || movie.source == QLatin1String("mame");
-        auto* item =
-            new QTreeWidgetItem(list_, {movie.title.isEmpty() ? movie.file : movie.title, movieKindLabel(movie.kind),
-                                        duration(movie.seconds), movie.author, movie.description});
+        auto* item = new QTreeWidgetItem(list_, {movie.title.isEmpty() ? movie.file : movie.title,
+                                                 movieKindLabel(movie.kind), length, movie.author, movie.description});
         item->setToolTip(0, movie.file);
         item->setToolTip(4, movie.description);
         if (!usable) {

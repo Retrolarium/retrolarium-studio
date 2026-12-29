@@ -11,7 +11,8 @@ packaging a release.
 
 - Check the revision before resuming movies, record the MAME machine for PAL
   timing and use the original board for direct ROM playtests. Movie commands
-  also work with disassembly presets.
+  also work with disassembly presets. Continue recordings without a ROM hash in
+  a separate copy and mark estimated durations with a tilde.
 
 - Rebuild Alien Soldier before Play when the source snapshot or the set of
   editable documents changes.

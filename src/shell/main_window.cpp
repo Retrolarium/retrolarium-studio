@@ -2720,12 +2720,44 @@ QVector<MovieChoice> movieChoices(const QJsonObject& answer, bool resume) {
         choice.source = m.value(QStringLiteral("source")).toString();
         choice.frames = m.value(QStringLiteral("frames")).toInt();
         choice.seconds = m.value(QStringLiteral("seconds")).toDouble();
+        choice.approximate = m.value(QStringLiteral("machine")).toString().isEmpty() &&
+                             (recorded.isEmpty() || recorded.compare(sha1, Qt::CaseInsensitive) != 0);
         choices << choice;
     }
     return choices;
 }
 
 }  // namespace
+
+// Kit has checked the platform and any recorded digest. Without a digest
+// we cannot establish the revision, so continue on a separate take.
+QString MainWindow::resumeMovieFile(const QString& path, const QJsonObject& answer, const QString& active,
+                                    QString* header, QString* error) {
+    const QStringList lines = header->split(QLatin1Char('\n'));
+    const auto hasField = [&lines](const QString& prefix) {
+        for (const QString& line : lines)
+            if (line.startsWith(prefix) && !line.mid(prefix.size()).trimmed().isEmpty()) return true;
+        return false;
+    };
+    const QString machine = answer.value(QStringLiteral("plan")).toObject().value(QStringLiteral("machine")).toString();
+    if (!machine.isEmpty() && !hasField(QStringLiteral("machine ")))
+        *header += QStringLiteral("machine %1\n").arg(machine);
+    if (hasField(QStringLiteral("rom "))) return path;
+    const QString folder = answer.value(QStringLiteral("movies_dir")).toString();
+    const QString sha1 = answer.value(QStringLiteral("rom")).toObject().value(QStringLiteral("sha1")).toString();
+    if (folder.isEmpty() || sha1.isEmpty() || !QDir().mkpath(folder)) {
+        *error = tr("The movie could not be written: the file keeps its last save");
+        return {};
+    }
+    const QString copy = movieFileName(folder, QFileInfo(path).completeBaseName(), active);
+    QFile source(path);
+    if (!source.copy(copy)) {
+        *error = source.errorString();
+        return {};
+    }
+    *header += QStringLiteral("rom %1\n").arg(sha1);
+    return copy;
+}
 
 void MainWindow::startMovie(int mode) {
     using Mode = runtime::MovieRequest::Mode;
@@ -2823,8 +2855,8 @@ void MainWindow::startMovie(int mode) {
             }
         }
         // Played as MAME plays it: the kit lines another emulator's movie up
-        // with MAME's frames and power-on state. A recording goes on in its
-        // own file, from the power-on state the kit gives it.
+        // with MAME's frames and power-on state. Legacy recordings without
+        // a ROM digest continue in a copy once the user confirms the switch.
         // The current movie must stay usable if the user declines to
         // replace it after preparation, including its TAS working copy.
         const QDir movies(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
@@ -2862,10 +2894,19 @@ void MainWindow::startMovie(int mode) {
     });
 }
 
-void MainWindow::launchMovie(const QJsonObject& answer, int mode, const QString& file, const QString& header,
-                             int stopAt, bool closeAtEnd, const QString& origin) {
+void MainWindow::launchMovie(const QJsonObject& answer, int mode, QString file, QString header, int stopAt,
+                             bool closeAtEnd, const QString& origin) {
     using Mode = runtime::MovieRequest::Mode;
     if (emulatorKind().isEmpty() || !confirmMovieEdits()) return;
+    if (mode == int(Mode::Resume)) {
+        QString error;
+        const QString copy = resumeMovieFile(file, answer, emulator_->movie().file, &header, &error);
+        if (copy.isEmpty()) {
+            report(message(sdk::Severity::Error, QStringLiteral("playtest"), error, file));
+            return;
+        }
+        file = copy;
+    }
     if (tasEditor_ && tasEditor_->isModified()) tasEditor_->discard();
     runtime::MovieRequest movie;
     movie.mode = Mode(mode);

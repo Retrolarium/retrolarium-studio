@@ -19,6 +19,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QIntValidator>
+#include <QJsonObject>
 #include <QLineEdit>
 #include <QMouseEvent>
 #include <QPushButton>
@@ -306,6 +307,25 @@ public:
         expect(write(active, "# retrolarium movie 1\nplatform nes\nsource mame\nframes 1\noffset 0\n---\n1 00 00\n") &&
                    MainWindow::movieFileName(home.path(), title, {}) == next,
                "the saved first take keeps its name");
+        const QString sha1(40, QLatin1Char('a'));
+        const QJsonObject plan{
+            {QStringLiteral("movies_dir"), home.path()},
+            {QStringLiteral("rom"), QJsonObject{{QStringLiteral("sha1"), sha1}}},
+            {QStringLiteral("plan"), QJsonObject{{QStringLiteral("machine"), QStringLiteral("nespal")}}}};
+        QString header = QStringLiteral("platform nes\nsource mame\n");
+        const QString take = MainWindow::resumeMovieFile(active, plan, next, &header, &error);
+        QFile original(active);
+        QFile resumed(take);
+        expect(!take.isEmpty() && take != active && take != next && original.open(QIODevice::ReadOnly) &&
+                   resumed.open(QIODevice::ReadOnly) && original.readAll() == resumed.readAll(),
+               "resume without a revision preserves the original and the reserved take");
+        expect(header.contains(QStringLiteral("rom ") + sha1) && header.contains(QStringLiteral("machine nespal")),
+               "the next save records the selected revision and machine");
+        const QString bound = header;
+        expect(MainWindow::resumeMovieFile(take, plan, {}, &header, &error) == take && header == bound,
+               "a bound take continues in place without duplicate fields");
+        original.close();
+        resumed.close();
         const QString working = home.filePath(QStringLiteral("working.rlmovie"));
         window.tasEditor_ = new TasEditorWindow(window.emulator_, &window);
         auto* editor = window.tasEditor_;
