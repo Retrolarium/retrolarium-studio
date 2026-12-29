@@ -32,7 +32,7 @@ void playKitWav(AlienSoldierSession* owner, sdk::ProcessSpec spec, const QString
     const QString directory = owner->projectDirectory();
     QPointer<AlienSoldierSession> session = owner;
     // The model may close before rendering ends; capture values only.
-    host->runProcess(spec, [host, session, directory, label](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, session, directory, label](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             if (!result.cancelled && session) {
                 session->report(sdk::Severity::Error, QStringLiteral("sound"),
@@ -276,6 +276,10 @@ bool SoundModel::editNote(const QString& id, int pitch, int length) {
 void SoundModel::endEdit() { session_->commit(Doc::Sound, editBefore_, editRevision_, tr("Edit note")); }
 
 void SoundModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) return;
     QStringList arguments{QStringLiteral("studio"),
@@ -318,7 +322,7 @@ void SoundModel::preview() {
 }
 
 void SoundModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool SoundModel::previewLoops() const {
@@ -437,7 +441,7 @@ void SampleModel::preview() {
 }
 
 void SampleModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool SampleModel::previewLoops() const {

@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Cancel pending previews on Stop, respect muted channels and clock Mega Drive
+  noise once per full PSG period.
+
 - Keep route starts and demo selections aligned through Undo, restore drag
   origins and allow over-budget mirror sets to shrink.
 

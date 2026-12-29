@@ -201,6 +201,10 @@ bool CastleExcellentMusicModel::setField(const QString& key, const QVariant& val
 }
 
 void CastleExcellentMusicModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) return;
     const QString directory = QDir(session_->projectDirectory()).filePath(QStringLiteral("build/sound-preview"));
@@ -231,7 +235,7 @@ void CastleExcellentMusicModel::preview() {
     spec.label = tr("Render %1").arg(title());
     const QString label = title();
     CastleExcellentSession* session = session_;
-    host->runProcess(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
         if (!result.succeeded() || !QFileInfo(wav).isFile()) {
             if (!result.cancelled) {
                 report(
@@ -246,7 +250,7 @@ void CastleExcellentMusicModel::preview() {
 }
 
 void CastleExcellentMusicModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool CastleExcellentMusicModel::previewLoops() const {
@@ -499,7 +503,7 @@ void CastleExcellentSequenceModel::preview() {
     spec.label = tr("Render %1").arg(title());
     CastleExcellentSession* session = session_;
     const QString label = title();
-    host->runProcess(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
         if (!result.succeeded() || !QFileInfo(wav).isFile()) {
             if (!result.cancelled) report(session, tr("Rendering %1 failed.").arg(label));
             return;
@@ -509,7 +513,7 @@ void CastleExcellentSequenceModel::preview() {
 }
 
 void CastleExcellentSequenceModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool CastleExcellentSequenceModel::previewLoops() const {

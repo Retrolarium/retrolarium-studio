@@ -495,6 +495,10 @@ QString SmbMusicModel::statusText() const {
 // ---------------------------------------------------------------- listening
 
 void SmbMusicModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) {
         return;
@@ -541,7 +545,7 @@ void SmbMusicModel::preview() {
     }
     spec.label = tr("Render %1").arg(header_);
     const QString header = header_;
-    host->runProcess(spec, [host, wav, header](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, wav, header](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             if (!result.cancelled) {
                 sdk::Diagnostic d;
@@ -569,7 +573,7 @@ void SmbMusicModel::preview() {
 
 void SmbMusicModel::stopPreview() {
     if (sdk::Host* host = session_->host()) {
-        host->stopAudio();
+        host->stopAudioPreview();
     }
 }
 

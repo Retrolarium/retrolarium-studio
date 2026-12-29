@@ -54,6 +54,17 @@ public:
     // Plays a WAV file (sound previews); a new call replaces the last one.
     virtual void playAudio(const QString& wavPath) = 0;
     virtual void stopAudio() = 0;
+    // Stop also retires a render that has not produced a WAV yet.
+    void stopAudioPreview() {
+        ++previewRequest_;
+        stopAudio();
+    }
+    void renderAudioPreview(const ProcessSpec& spec, std::function<void(const ProcessResult&)> done) {
+        const auto request = ++previewRequest_;
+        runProcess(spec, [this, request, done](const ProcessResult& result) {
+            if (request == previewRequest_) done(result);
+        });
+    }
     // Whether the shared audio backend accepted and is currently playing a
     // preview. This reports backend state, not whether speakers are audible.
     virtual bool audioPreviewActive() const { return false; }
@@ -64,6 +75,9 @@ public:
     // plays takes effect at the end of the current pass.
     virtual bool audioLoops() const = 0;
     virtual void setAudioLoop(bool loop) = 0;
+
+private:
+    quint64 previewRequest_ = 0;
 };
 
 // A plugin command in the Project menu, e.g. "Import Flicky (UE) from ROM…".

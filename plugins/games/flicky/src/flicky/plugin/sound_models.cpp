@@ -189,6 +189,10 @@ void SoundHeaderModel::endEdit() {
 }
 
 void SoundHeaderModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) {
         return;
@@ -239,7 +243,7 @@ void SoundHeaderModel::preview() {
     const QString projectDirectory = session_->projectDirectory();
     const QString id = id_;
     // The model may close before rendering ends; capture values only.
-    host->runProcess(spec, [host, projectDirectory, id](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, projectDirectory, id](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             if (!result.cancelled) {
                 sdk::Diagnostic d;
@@ -271,7 +275,7 @@ void SoundHeaderModel::preview() {
 
 void SoundHeaderModel::stopPreview() {
     if (sdk::Host* host = session_->host()) {
-        host->stopAudio();
+        host->stopAudioPreview();
     }
 }
 

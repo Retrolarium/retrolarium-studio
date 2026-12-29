@@ -439,6 +439,13 @@ public:
     virtual int currentChannel() const = 0;
     virtual void setCurrentChannel(int channel) = 0;
     virtual void setChannelMuted(int channel, bool muted);
+    virtual bool canMuteChannels() const { return false; }
+    bool allChannelsMuted() const {
+        const auto list = channels();
+        for (const auto& item : list)
+            if (!item.muted) return false;
+        return !list.isEmpty();
+    }
 
     virtual QVector<SequencerNote> notes(int channel) const = 0;
     virtual int pitchMinimum() const { return 0; }

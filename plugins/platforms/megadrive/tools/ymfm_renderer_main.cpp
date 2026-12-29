@@ -94,7 +94,9 @@ private:
                 m_tone_output[channel] = !m_tone_output[channel];
             }
         }
-        uint16_t noise_period = (m_noise & 3) == 3 ? std::max<uint16_t>(1, m_period[2]) : uint16_t(16 << (m_noise & 3));
+        // Shift on a full tone cycle, not both square-wave edges.
+        const unsigned noise_period =
+            (m_noise & 3) == 3 ? 2u * std::max<uint16_t>(1, m_period[2]) : 32u << (m_noise & 3);
         if (++m_noise_counter >= noise_period) {
             m_noise_counter = 0;
             uint16_t feedback = (m_noise & 4) ? ((m_lfsr ^ (m_lfsr >> 3)) & 1) : (m_lfsr & 1);

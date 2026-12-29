@@ -65,6 +65,7 @@ void DoraemonMusicModel::setCurrentChannel(int channel) {
 void DoraemonMusicModel::setChannelMuted(int channel, bool muted) {
     if (muted) muted_.insert(channel);
     else muted_.remove(channel);
+    emit contentChanged();
     emit toolsChanged();
 }
 
@@ -214,6 +215,10 @@ bool DoraemonMusicModel::setField(const QString& key, const QVariant& value, QSt
 }
 
 void DoraemonMusicModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) return;
     QString error;
@@ -250,7 +255,7 @@ void DoraemonMusicModel::preview() {
     spec.label = tr("Render %1").arg(title());
     DoraemonSession* session = session_;
     const QString label = title();
-    host->runProcess(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
         if (!result.succeeded() || !QFileInfo(wav).isFile()) {
             if (!result.cancelled)
                 session->report(sdk::Severity::Error, QStringLiteral("sound"), tr("Rendering %1 failed.").arg(label));
@@ -261,7 +266,7 @@ void DoraemonMusicModel::preview() {
 }
 
 void DoraemonMusicModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool DoraemonMusicModel::previewLoops() const {

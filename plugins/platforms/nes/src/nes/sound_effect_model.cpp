@@ -269,6 +269,7 @@ void SoundEffectModel::setChannelMuted(int channel, bool muted) {
     if (muted) muted_.insert(channel);
     else muted_.remove(channel);
     emit toolsChanged();
+    emit contentChanged();
 }
 
 QVector<sdk::SequencerNote> SoundEffectModel::notes(int channel) const {
@@ -418,6 +419,10 @@ bool SoundEffectModel::setField(const QString& key, const QVariant& value, QStri
 QString SoundEffectModel::statusText() const { return tr("Sound effect · %1").arg(effect_.title); }
 
 void SoundEffectModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) return;
     QString error;
@@ -440,7 +445,7 @@ void SoundEffectModel::preview() {
     }
     spec.label = tr("Render %1").arg(effect_.title);
     QPointer<SoundEffectModel> self(this);
-    host->runProcess(spec, [self, host, wav](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [self, host, wav](const sdk::ProcessResult& result) {
         if (!result.succeeded() || !QFileInfo(wav).isFile()) {
             if (self && !result.cancelled) self->report(tr("Rendering %1 failed.").arg(self->effect_.title));
             return;
@@ -450,7 +455,7 @@ void SoundEffectModel::preview() {
 }
 
 void SoundEffectModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool SoundEffectModel::previewLoops() const {

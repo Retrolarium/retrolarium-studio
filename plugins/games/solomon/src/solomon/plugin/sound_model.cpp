@@ -309,6 +309,10 @@ void SolomonSoundModel::endEdit() {
 }
 
 void SolomonSoundModel::preview() {
+    if (allChannelsMuted()) {
+        stopPreview();
+        return;
+    }
     sdk::Host* host = session_->host();
     if (!host || host->isBusy()) return;
     const QString directory = QDir(session_->projectDirectory()).filePath(QStringLiteral("build/sound-preview"));
@@ -346,7 +350,7 @@ void SolomonSoundModel::preview() {
     }
     spec.label = tr("Render %1").arg(programLabel(program_));
     const QString label = programLabel(program_);
-    host->runProcess(spec, [host, wav, label](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, wav, label](const sdk::ProcessResult& result) {
         if (!result.succeeded() || !QFileInfo(wav).isFile()) {
             if (!result.cancelled) {
                 sdk::Diagnostic d;
@@ -364,7 +368,7 @@ void SolomonSoundModel::preview() {
 }
 
 void SolomonSoundModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool SolomonSoundModel::previewLoops() const {

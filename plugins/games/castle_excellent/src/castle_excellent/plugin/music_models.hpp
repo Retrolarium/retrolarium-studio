@@ -31,6 +31,7 @@ public:
     QVector<sdk::SequencerChannel> channels() const override;
     int currentChannel() const override { return channel_; }
     void setCurrentChannel(int channel) override;
+    bool canMuteChannels() const override { return true; }
     void setChannelMuted(int channel, bool muted) override;
 
     QVector<sdk::SequencerNote> notes(int channel) const override;

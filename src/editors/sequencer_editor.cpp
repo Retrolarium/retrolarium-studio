@@ -60,7 +60,7 @@ protected:
     }
     void mousePressEvent(QMouseEvent* event) override {
         if (event->button() != Qt::LeftButton) return;
-        if (muteRect().contains(event->pos())) {
+        if (onMute && muteRect().contains(event->pos())) {
             if (onMute) onMute();
         } else if (onSelect) {
             onSelect();
@@ -81,6 +81,7 @@ protected:
         const QString label =
             channel_.detail.isEmpty() ? channel_.label : QStringLiteral("%1  %2").arg(channel_.label, channel_.detail);
         painter.drawText(text, Qt::AlignVCenter, painter.fontMetrics().elidedText(label, Qt::ElideRight, text.width()));
+        if (!onMute) return;
         const QRect mute = muteRect();
         if (channel_.muted) {
             painter.fillRect(mute, t.accent);
@@ -358,9 +359,10 @@ void SequencerEditor::rebuildChannels() {
         row->onSelect = [model, i] {
             if (model) model->setCurrentChannel(i);
         };
-        row->onMute = [model, i, muted] {
-            if (model) model->setChannelMuted(i, !muted);
-        };
+        if (model->canMuteChannels())
+            row->onMute = [model, i, muted] {
+                if (model) model->setChannelMuted(i, !muted);
+            };
         channels_->addWidget(row);
     }
     channels_->addStretch(1);

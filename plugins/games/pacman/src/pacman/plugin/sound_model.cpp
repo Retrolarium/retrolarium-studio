@@ -265,7 +265,7 @@ void PacmanSoundModel::preview() {
     spec.label = tr("Render %1").arg(title_);
     PacmanSession* session = session_;
     const QString label = title_;
-    host->runProcess(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
+    host->renderAudioPreview(spec, [host, session, wav, label](const sdk::ProcessResult& result) {
         if (!result.succeeded() || !QFileInfo(wav).isFile()) {
             if (!result.cancelled) {
                 session->report(sdk::Severity::Error, QStringLiteral("sound"), tr("Rendering %1 failed.").arg(label));
@@ -277,7 +277,7 @@ void PacmanSoundModel::preview() {
 }
 
 void PacmanSoundModel::stopPreview() {
-    if (sdk::Host* host = session_->host()) host->stopAudio();
+    if (sdk::Host* host = session_->host()) host->stopAudioPreview();
 }
 
 bool PacmanSoundModel::previewLoops() const {

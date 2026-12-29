@@ -212,7 +212,7 @@ void NutsMilkMusicModel::preview() {
     setPreviewStatus(tr("Rendering current %1 · fixed score preview").arg(title()));
     QPointer<NutsMilkMusicModel> self(this);
     host->runProcess(spec, [self, directory, wavPath](const sdk::ProcessResult& result) {
-        if (!self) return;
+        if (!self || !self->previewPending_) return;
         self->previewPending_ = false;
         self->lastPreviewReport_ = QJsonDocument::fromJson(result.standardOutput).object();
         sdk::Host* currentHost = self->session_->host();

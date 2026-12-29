@@ -82,7 +82,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.cpp",
-                "sha256": "ad55efa0df4816fa30293a6ac4adb584e60d6a51da967a64dbc3b49c726a9169"
+                "sha256": "31cf5593d928ea3cc53fd701e04d2cd093fb7d5f03b14d8383fa803f8ecd8012"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.hpp",
@@ -94,7 +94,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -106,7 +106,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -158,7 +158,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.cpp",
-                "sha256": "ad55efa0df4816fa30293a6ac4adb584e60d6a51da967a64dbc3b49c726a9169"
+                "sha256": "31cf5593d928ea3cc53fd701e04d2cd093fb7d5f03b14d8383fa803f8ecd8012"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.hpp",
@@ -170,7 +170,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -182,7 +182,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -234,7 +234,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.cpp",
-                "sha256": "ad55efa0df4816fa30293a6ac4adb584e60d6a51da967a64dbc3b49c726a9169"
+                "sha256": "31cf5593d928ea3cc53fd701e04d2cd093fb7d5f03b14d8383fa803f8ecd8012"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.hpp",
@@ -246,7 +246,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -258,7 +258,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -352,7 +352,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.cpp",
-                "sha256": "ad55efa0df4816fa30293a6ac4adb584e60d6a51da967a64dbc3b49c726a9169"
+                "sha256": "31cf5593d928ea3cc53fd701e04d2cd093fb7d5f03b14d8383fa803f8ecd8012"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.hpp",
@@ -364,7 +364,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -376,7 +376,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -428,7 +428,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.cpp",
-                "sha256": "ad55efa0df4816fa30293a6ac4adb584e60d6a51da967a64dbc3b49c726a9169"
+                "sha256": "31cf5593d928ea3cc53fd701e04d2cd093fb7d5f03b14d8383fa803f8ecd8012"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.hpp",
@@ -440,7 +440,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -452,7 +452,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -504,7 +504,7 @@
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.cpp",
-                "sha256": "ad55efa0df4816fa30293a6ac4adb584e60d6a51da967a64dbc3b49c726a9169"
+                "sha256": "31cf5593d928ea3cc53fd701e04d2cd093fb7d5f03b14d8383fa803f8ecd8012"
               },
               {
                 "file": "plugins/games/pacman/src/pacman/plugin/sound_model.hpp",
@@ -516,7 +516,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -528,7 +528,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -624,11 +624,11 @@
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.cpp",
-                "sha256": "6944a4bce61dbf12eeb437a7048985a4a3ddb15434273409c92151b0f6b149f8"
+                "sha256": "cf31757a31b6fd9e8ac035daaad228cc245ee6512a28e2d51d8a0f587cad14bc"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.hpp",
-                "sha256": "e706f81a1c474ec76aad4e80ecddc572d21a489e659fd959637f9cc3a8e83b5c"
+                "sha256": "a830fcf16251e8e5c00a1d287904d0901fe5747257fad6dc7194e5f23a72a44a"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/room_model.hpp",
@@ -652,7 +652,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -664,7 +664,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -712,11 +712,11 @@
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.cpp",
-                "sha256": "6944a4bce61dbf12eeb437a7048985a4a3ddb15434273409c92151b0f6b149f8"
+                "sha256": "cf31757a31b6fd9e8ac035daaad228cc245ee6512a28e2d51d8a0f587cad14bc"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.hpp",
-                "sha256": "e706f81a1c474ec76aad4e80ecddc572d21a489e659fd959637f9cc3a8e83b5c"
+                "sha256": "a830fcf16251e8e5c00a1d287904d0901fe5747257fad6dc7194e5f23a72a44a"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/room_model.hpp",
@@ -740,7 +740,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -752,7 +752,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -845,11 +845,11 @@
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.cpp",
-                "sha256": "6944a4bce61dbf12eeb437a7048985a4a3ddb15434273409c92151b0f6b149f8"
+                "sha256": "cf31757a31b6fd9e8ac035daaad228cc245ee6512a28e2d51d8a0f587cad14bc"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.hpp",
-                "sha256": "e706f81a1c474ec76aad4e80ecddc572d21a489e659fd959637f9cc3a8e83b5c"
+                "sha256": "a830fcf16251e8e5c00a1d287904d0901fe5747257fad6dc7194e5f23a72a44a"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/room_model.hpp",
@@ -873,7 +873,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -885,7 +885,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -933,11 +933,11 @@
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.cpp",
-                "sha256": "6944a4bce61dbf12eeb437a7048985a4a3ddb15434273409c92151b0f6b149f8"
+                "sha256": "cf31757a31b6fd9e8ac035daaad228cc245ee6512a28e2d51d8a0f587cad14bc"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/music_models.hpp",
-                "sha256": "e706f81a1c474ec76aad4e80ecddc572d21a489e659fd959637f9cc3a8e83b5c"
+                "sha256": "a830fcf16251e8e5c00a1d287904d0901fe5747257fad6dc7194e5f23a72a44a"
               },
               {
                 "file": "plugins/games/castle_excellent/src/castle_excellent/plugin/room_model.hpp",
@@ -961,7 +961,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -973,7 +973,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1063,11 +1063,11 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.cpp",
-                "sha256": "5b86081c14dc6f864f18b011a7cc4a42569dda24cc98f71b47264730ba1c89cb"
+                "sha256": "fd0cc56e5c60d56ddc5895e9890aab29eff27e214fcd35e354cdf7fbdfb2aaae"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.hpp",
-                "sha256": "1e00a0a2c1a2e9605fc788c9b438d033d14f1f607a8fd8b069c7c513d03d68b4"
+                "sha256": "dcd80818ecf88aab3415bd022996bf66ee4560935467891920b7cb4e124639dd"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/playtest_model.hpp",
@@ -1095,7 +1095,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1107,7 +1107,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1155,11 +1155,11 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.cpp",
-                "sha256": "5b86081c14dc6f864f18b011a7cc4a42569dda24cc98f71b47264730ba1c89cb"
+                "sha256": "fd0cc56e5c60d56ddc5895e9890aab29eff27e214fcd35e354cdf7fbdfb2aaae"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.hpp",
-                "sha256": "1e00a0a2c1a2e9605fc788c9b438d033d14f1f607a8fd8b069c7c513d03d68b4"
+                "sha256": "dcd80818ecf88aab3415bd022996bf66ee4560935467891920b7cb4e124639dd"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/playtest_model.hpp",
@@ -1187,7 +1187,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1199,7 +1199,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1247,11 +1247,11 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.cpp",
-                "sha256": "5b86081c14dc6f864f18b011a7cc4a42569dda24cc98f71b47264730ba1c89cb"
+                "sha256": "fd0cc56e5c60d56ddc5895e9890aab29eff27e214fcd35e354cdf7fbdfb2aaae"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.hpp",
-                "sha256": "1e00a0a2c1a2e9605fc788c9b438d033d14f1f607a8fd8b069c7c513d03d68b4"
+                "sha256": "dcd80818ecf88aab3415bd022996bf66ee4560935467891920b7cb4e124639dd"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/playtest_model.hpp",
@@ -1279,7 +1279,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1291,7 +1291,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1365,11 +1365,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -1413,7 +1413,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1425,7 +1425,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1505,11 +1505,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -1553,7 +1553,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1565,7 +1565,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1645,11 +1645,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -1693,7 +1693,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1705,7 +1705,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1785,11 +1785,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -1833,7 +1833,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1845,7 +1845,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1925,11 +1925,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -1973,7 +1973,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -1985,7 +1985,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2065,11 +2065,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -2113,7 +2113,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2125,7 +2125,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2205,11 +2205,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "c11b1ad87e33342e411f2f91a9a950686bae16a537a6b1cfc29e9fa06a3011a1"
+                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
-                "sha256": "b6de8a63a3ece8530ec7d5f283c5c17a0d888d751f42dd791ebd8f2b7afed760"
+                "sha256": "b5154f081da6be099a973df6daefaa40b6ab3c9d90d8725fd572ce44bf1043b0"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/player_models.hpp",
@@ -2253,7 +2253,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2265,7 +2265,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2365,11 +2365,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2381,7 +2381,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2393,7 +2393,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2445,11 +2445,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2461,7 +2461,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2473,7 +2473,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2525,11 +2525,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2541,7 +2541,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2553,7 +2553,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2647,11 +2647,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2663,7 +2663,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2675,7 +2675,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2727,11 +2727,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2743,7 +2743,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2755,7 +2755,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2807,11 +2807,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2823,7 +2823,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2835,7 +2835,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2929,11 +2929,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -2945,7 +2945,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -2957,7 +2957,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3009,11 +3009,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -3025,7 +3025,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3037,7 +3037,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3089,11 +3089,11 @@
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.cpp",
-                "sha256": "4afb40dfb2f138921d683dee177859a9ac45670c6ae894559ca837a9be5d5bc4"
+                "sha256": "8bf4b1b2b25854802dba58a1ff6f3b9abae9cc217d9f187f24b1b5a0e862db00"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/sound_model.hpp",
-                "sha256": "493daab8efaadeae0e59b231399af0941741a9592f6ba10b2fff0c774e09b26b"
+                "sha256": "300b44d5a176813496ba046dc5fbcff1ff1f00251eae34d6765f83947e3a8fc7"
               },
               {
                 "file": "plugins/games/solomon/src/solomon/plugin/text_models.hpp",
@@ -3105,7 +3105,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3117,7 +3117,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3219,11 +3219,11 @@
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/sound_models.cpp",
-                "sha256": "9d6785116e461d2ab06e6442e980210f5b2288e9882aec0f9a7b7029fa85bf9f"
+                "sha256": "715c440b21f2fe332e0450614ac57c22b7a710af39cf5217b50c215b83edf9b2"
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/sound_models.hpp",
-                "sha256": "b3a0e0f4c6261c00edd7c3331cd7c658c6e380899f428a509d0416807162a9c2"
+                "sha256": "231818592997dc7305b0a7a1db559c9f1792b90a0f75d0149a51965e250381e6"
               },
               {
                 "file": "plugins/games/flicky/src/flicky/plugin/sprite_models.hpp",
@@ -3235,7 +3235,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3247,7 +3247,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3375,11 +3375,11 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
+                "sha256": "2917847b1cb4dd5b4ad97022f9f43e5693c2225df795689c800bae1485ca46cc"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
-                "sha256": "9c891f530c95b664a14d5d78420e1af0078c057189067a5c17b75df50cd39965"
+                "sha256": "57dad5353c4673a89de6a0439333f39fa884ebf75a5ff381549bc722f157256e"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
@@ -3395,7 +3395,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3407,7 +3407,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3487,11 +3487,11 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
+                "sha256": "2917847b1cb4dd5b4ad97022f9f43e5693c2225df795689c800bae1485ca46cc"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
-                "sha256": "9c891f530c95b664a14d5d78420e1af0078c057189067a5c17b75df50cd39965"
+                "sha256": "57dad5353c4673a89de6a0439333f39fa884ebf75a5ff381549bc722f157256e"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
@@ -3507,7 +3507,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3519,7 +3519,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3644,11 +3644,11 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
+                "sha256": "2917847b1cb4dd5b4ad97022f9f43e5693c2225df795689c800bae1485ca46cc"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
-                "sha256": "9c891f530c95b664a14d5d78420e1af0078c057189067a5c17b75df50cd39965"
+                "sha256": "57dad5353c4673a89de6a0439333f39fa884ebf75a5ff381549bc722f157256e"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
@@ -3664,7 +3664,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3676,7 +3676,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3756,11 +3756,11 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
+                "sha256": "2917847b1cb4dd5b4ad97022f9f43e5693c2225df795689c800bae1485ca46cc"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
-                "sha256": "9c891f530c95b664a14d5d78420e1af0078c057189067a5c17b75df50cd39965"
+                "sha256": "57dad5353c4673a89de6a0439333f39fa884ebf75a5ff381549bc722f157256e"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
@@ -3776,7 +3776,7 @@
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
-                "sha256": "a8224c3b54b2eec198ae61f49dbcc571b6bdbd7e4c9bd0007b62d13750cdee2c"
+                "sha256": "b89a2047bcd0fafd4d8fd3d0a4171750f6e13202afb9bcbf1bb2542e1939db52"
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
@@ -3788,7 +3788,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "3615be4cd112abfb108ca9d42ddcbd1d5119fce7cdbd4397f72239f01b4e9efb"
+                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3885,7 +3885,7 @@
               },
               {
                 "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_music_model.cpp",
-                "sha256": "652bb5605ae9f9bf37283687948d453e873e2ef0f23de362c288302cc5a34f50"
+                "sha256": "db28ccf5cfdcbce13b569bed4e0ceafef94f01026066363e7e93d84a1e51193e"
               }
             ]
           }

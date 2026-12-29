@@ -1725,7 +1725,7 @@ void MainWindow::closeProject() {
     processes_->abandon();
     emulator_->abandon();
     emulator_->clearLog();
-    audio_->stop();
+    stopAudioPreview();
     releaseEditor();
     if (session_) session_->disconnect(this);
     retiringEditors_->releaseSession(std::move(session_));
