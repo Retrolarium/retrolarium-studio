@@ -15,6 +15,7 @@
 #include "sdk/plugin.hpp"
 #include "sdk/snapshot_command.hpp"
 
+#include <QFileInfo>
 #include <QFile>
 #include <QJsonArray>
 #include <QSet>
@@ -104,6 +105,7 @@ std::unique_ptr<CastleExcellentSession> CastleExcellentSession::open(const sdk::
         if (!screensDocument.isEmpty()) {
             session->screensPath_ = project.resolve(screensDocument);
             session->state_.screens = loadJsonObject(session->screensPath_);
+            session->rememberScreens();
         }
         session->saved_ = session->state_;
         const nes::Bundle& g = session->state_.graphics;
@@ -722,6 +724,18 @@ void CastleExcellentSession::playDemo(bool record) {
     if (!isRecording()) launchDemo(record);
 }
 
+void CastleExcellentSession::rememberScreens() {
+    originalScreens_ = state_.screens;
+    const QString path = project_.resolve(QStringLiteral("original/screens.json"));
+    if (!QFileInfo::exists(path)) return;
+    const QJsonObject original = loadJsonObject(path);
+    const auto tiles = [](const QJsonObject& doc) {
+        return doc.value(QStringLiteral("screens")).toArray().at(0).toObject().value(QStringLiteral("tiles")).toArray();
+    };
+    if (!tiles(original).isEmpty() && tiles(original).size() == tiles(state_.screens).size())
+        originalScreens_ = original;
+}
+
 bool CastleExcellentSession::editScreens(const QString& text, const QJsonObject& next, QString* error) {
     if (state_.screens.isEmpty()) return false;
     return edit(text, [next](CastleExcellentState& s) { s.screens = next; }, error);
@@ -744,6 +758,7 @@ void CastleExcellentSession::upgradeDocuments(const QString& kind, const QString
         if (!screensDocument.isEmpty() && state_.screens.isEmpty()) {
             screensPath_ = project_.resolve(screensDocument);
             state_.screens = saved_.screens = loadJsonObject(screensPath_);
+            rememberScreens();
         }
     };
     step.done = tr("Added the title demo and the screens to the project.");

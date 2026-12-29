@@ -535,8 +535,8 @@ sdk::Inspection SolomonAnimationModel::inspect() const {
         palette.key = QStringLiteral("palette");
         palette.label = tr("Palette");
         palette.type = sdk::Field::Type::Choice;
-        palette.value = tr("SPR %1").arg(h.palette);
         palette.choices = QStringList{tr("SPR 0"), tr("SPR 1"), tr("SPR 2"), tr("SPR 3")};
+        palette.value = palette.choices.value(h.palette);
         inspection.fields = {pattern, hflip, vflip, palette};
         inspection.note =
             tr("8x16 sprites: an even pattern pair comes from the sprite table, an odd "
@@ -624,14 +624,20 @@ bool SolomonAnimationModel::setField(const QString& key, const QVariant& value, 
     }
     if (key == QLatin1String("hflip") || key == QLatin1String("vflip") || key == QLatin1String("palette")) {
         const QString text = value.toString();
+        int palette = -1;
+        if (key == QLatin1String("palette")) {
+            for (const auto& field : inspect().fields)
+                if (field.key == key) palette = field.choices.indexOf(text);
+            if (palette < 0) return false;
+        }
         return editFrame(
             tr("Edit a frame of %1").arg(title()),
-            [key, text, half](QJsonObject& record) {
+            [key, text, half, palette](QJsonObject& record) {
                 const int flags = record.value(QStringLiteral("flags")).toInt();
                 Half h = unpack(flags, half);
                 if (key == QLatin1String("hflip")) h.hflip = text == QLatin1String("yes");
                 else if (key == QLatin1String("vflip")) h.vflip = text == QLatin1String("yes");
-                else h.palette = std::clamp(text.section(QLatin1Char(' '), 1).toInt(), 0, 3);
+                else h.palette = palette;
                 record.insert(QStringLiteral("flags"), pack(flags, half, h));
             },
             error);

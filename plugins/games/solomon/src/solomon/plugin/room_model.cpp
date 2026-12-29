@@ -934,9 +934,11 @@ bool SolomonRoomModel::setField(const QString& key, const QVariant& value, QStri
     if (key == QLatin1String("enemy_set") || key == QLatin1String("schedule")) {
         const QString mirror = parts.value(1);
         if (!mirror.startsWith(QLatin1String("mirror_"))) return false;
-        bool ok = false;
-        const int index = value.toString().section(QLatin1Char(' '), 1, 1).toInt(&ok);
-        if (!ok) return false;
+        int index = -1;
+        for (const auto& field : inspect().fields) {
+            if (field.key == key) index = field.choices.indexOf(value.toString());
+        }
+        if (index < 0) return false;
         QJsonObject metadata = next.metadata(room_);
         metadata.insert(
             mirror + (key == QLatin1String("enemy_set") ? QStringLiteral("_enemy_set") : QStringLiteral("_schedule")),

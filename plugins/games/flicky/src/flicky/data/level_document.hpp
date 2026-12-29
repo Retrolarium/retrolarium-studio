@@ -33,6 +33,7 @@ public:
 class FlickyLevelDocument final {
 public:
     static FlickyLevelDocument load(const QString& path);
+    void adoptBaseline(const FlickyLevelDocument& original) { baselineObjects_ = original.objects_; }
     static FlickyLevelDocument fromJson(const QJsonObject& root);
 
     [[nodiscard]] QJsonObject toJson() const;

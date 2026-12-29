@@ -445,7 +445,7 @@ void CastleExcellentScreenTextModel::findLines() {
     // The ending's lines as the source drew them: runs of font codes between
     // the picture tiles, each free to grow over the blanks after it.
     lines_.clear();
-    const QJsonArray tiles = session_->savedScreens()
+    const QJsonArray tiles = session_->originalScreens()
                                  .value(QStringLiteral("screens"))
                                  .toArray()
                                  .at(0)

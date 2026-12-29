@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Use original Flicky placements and Castle ending lines after reopening, and
+  select rounds, palettes and mirror schedules by choice index in every
+  language.
+
 - Confirm state operations after the emulator responds, compare movie commands
   when loading and handle audio preview failures on Linux and macOS.
 

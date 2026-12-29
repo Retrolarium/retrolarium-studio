@@ -98,6 +98,7 @@ public:
     // GAME OVER message); empty in projects made before it.
     const QJsonObject& screensDocument() const { return state_.screens; }
     const QJsonObject& savedScreens() const { return saved_.screens; }
+    const QJsonObject& originalScreens() const { return originalScreens_; }
     bool editScreens(const QString& text, const QJsonObject& next, QString* error);
 
     const QJsonObject& demo() const { return state_.demo; }
@@ -129,6 +130,8 @@ private:
     QString graphicsPath_;
     QString demoPath_;
     QString screensPath_;
+    QJsonObject originalScreens_;
+    void rememberScreens();
     QString musicId_;
     int demoEditors_ = 0;
     CastleExcellentState state_;

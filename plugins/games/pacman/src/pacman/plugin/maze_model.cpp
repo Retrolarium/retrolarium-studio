@@ -313,12 +313,14 @@ QVector<sdk::ViewOption> PacmanMazeModel::viewOptions() const {
     round.key = QStringLiteral("round");
     round.label = tr("Start");
     for (int r = 1; r <= 23; ++r) round.choices << tr("Round %1").arg(r);
-    round.value = session_->selectedStart();
+    round.value = round.choices.value(session_->startRound() - 1);
     return {round};
 }
 
 void PacmanMazeModel::setViewOption(const QString& key, const QString& value) {
-    if (key == QLatin1String("round")) session_->setStartRound(value.section(QLatin1Char(' '), 1).toInt());
+    if (key != QLatin1String("round")) return;
+    const int round = viewOptions().first().choices.indexOf(value);
+    if (round >= 0) session_->setStartRound(round + 1);
 }
 
 }  // namespace rl::pacman

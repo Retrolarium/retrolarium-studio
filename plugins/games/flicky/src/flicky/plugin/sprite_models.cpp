@@ -203,7 +203,9 @@ QVector<sdk::ViewOption> MappingModel::viewOptions() const {
 
 void MappingModel::setViewOption(const QString& key, const QString& value) {
     if (key == QLatin1String("palette")) {
-        session_->setPaletteRound(value.section(QLatin1Char(' '), 1).toInt() - 1);
+        const int round = roundChoices().indexOf(value);
+        if (round < 0) return;
+        session_->setPaletteRound(round);
         emit contentChanged();
         emit toolsChanged();
     }
@@ -419,7 +421,9 @@ QVector<sdk::ViewOption> AnimationModel::viewOptions() const {
 
 void AnimationModel::setViewOption(const QString& key, const QString& value) {
     if (key == QLatin1String("palette")) {
-        session_->setPaletteRound(value.section(QLatin1Char(' '), 1).toInt() - 1);
+        const int round = roundChoices().indexOf(value);
+        if (round < 0) return;
+        session_->setPaletteRound(round);
         emit contentChanged();
         emit toolsChanged();
     }

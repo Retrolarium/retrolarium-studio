@@ -89,9 +89,7 @@ sdk::Kind kind(const char* id, const char* label, sdk::EditorType editor) {
 QString two(int value) { return QStringLiteral("%1").arg(value, 2, 10, QLatin1Char('0')); }
 
 template <class T>
-void loadTracked(Tracked<T>& tracked, const QString& path, const QString& sourceRoot) {
-    tracked.path = path;
-    tracked.doc = std::make_shared<T>(T::load(path));
+void adoptOriginal(T& doc, const QString& path, const QString& sourceRoot) {
     // A game repository keeps the documents as first extracted in original/
     // beside flicky-source/: Revert goes back to those, whatever was saved
     // since. Without them, to the documents as opened.
@@ -99,10 +97,17 @@ void loadTracked(Tracked<T>& tracked, const QString& path, const QString& source
         QDir(sourceRoot).absoluteFilePath(QStringLiteral("../original/") + QDir(sourceRoot).relativeFilePath(path));
     if (QFileInfo::exists(pristine)) {
         try {
-            tracked.doc->adoptBaseline(T::load(pristine));
+            doc.adoptBaseline(T::load(pristine));
         } catch (const std::exception&) {
         }
     }
+}
+
+template <class T>
+void loadTracked(Tracked<T>& tracked, const QString& path, const QString& sourceRoot) {
+    tracked.path = path;
+    tracked.doc = std::make_shared<T>(T::load(path));
+    adoptOriginal(*tracked.doc, path, sourceRoot);
     tracked.saved = *tracked.doc;
 }
 
@@ -133,6 +138,7 @@ std::unique_ptr<FlickySession> FlickySession::open(const sdk::ProjectFile& proje
         session->levelsPath_ = require(QStringLiteral("flicky.levels"));
         session->sourceRoot_ = project.resolve(QStringLiteral("flicky-source"));
         session->levels_ = FlickyLevelDocument::load(session->levelsPath_);
+        adoptOriginal(session->levels_, session->levelsPath_, session->sourceRoot_);
         session->savedLevels_ = session->levels_;
         loadTracked(session->graphics_, require(QStringLiteral("flicky.graphics")), session->sourceRoot_);
         loadTracked(session->semantics_, require(QStringLiteral("flicky.semantics")), session->sourceRoot_);
