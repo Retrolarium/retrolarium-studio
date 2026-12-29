@@ -137,6 +137,57 @@ int LevelsModel::sceneStage() const {
     return shown.isEmpty() ? 0 : shown.first();
 }
 
+const Scene& LevelsModel::baseScene() const {
+    const Scene& scene = session_->stage(sceneStage());
+    if (arena_ >= 0) {
+        int apart = -1;
+        for (std::size_t i = 0; i < scene.arenas.size(); ++i)
+            if (!scene.arenaInline[i] && ++apart == arena_) return scene.arenas[i];
+    }
+    return scene;
+}
+
+// Match planes() and renderScene(): the first stage owns an overlap, and
+// later loads cover inline arenas. Return disjoint areas for scoped Revert.
+QVector<QPair<const Scene*, QRegion>> LevelsModel::chunkRegions() const {
+    QVector<QPair<const Scene*, QRegion>> result;
+    const QRect shown = area();
+    auto add = [&result, shown](const Scene& scene, QRegion region) {
+        for (auto i = scene.later.size(); i-- > 0;) {
+            if (scene.laterFrom[i] > shown.right()) continue;
+            const QRect range = QRect(QPoint(scene.laterFrom[i], shown.top()), shown.bottomRight());
+            const QRegion part = region.intersected(range);
+            if (!part.isEmpty()) result.append(qMakePair(&scene.later[i], part));
+            region -= part;
+        }
+        for (auto i = scene.arenas.size(); i-- > 0;) {
+            if (!scene.arenaInline[i]) continue;
+            const QRegion part = region.intersected(scene.arenaRects[i]);
+            if (!part.isEmpty()) result.append(qMakePair(&scene.arenas[i], part));
+            region -= part;
+        }
+        if (!region.isEmpty()) result.append(qMakePair(&scene, region));
+    };
+    QRegion remaining(shown);
+    if (stage_ < 0) {
+        for (int stage : stages()) {
+            QRegion own;
+            for (const QRect& part : session_->stageParts(stage)) own += part;
+            const QRegion visible = remaining.intersected(own);
+            if (!visible.isEmpty()) add(session_->stage(stage), visible);
+            remaining -= visible;
+        }
+    }
+    if (!remaining.isEmpty()) add(baseScene(), remaining);
+    return result;
+}
+
+const Scene& LevelsModel::chunkScene(QPoint at) const {
+    for (const auto& part : chunkRegions())
+        if (part.second.contains(at)) return *part.first;
+    return baseScene();
+}
+
 QRect LevelsModel::area() const {
     if (arena_ >= 0) return session_->stageArenas(stage_).value(arena_);
     QRect united;
@@ -407,21 +458,7 @@ QImage LevelsModel::planes(const QRect& shown) const {
     if (!planes_.isNull() && planesGeneration_ == session_->sceneGeneration() && planesArea_ == shown &&
         planesShown_ == which)
         return planes_;
-    QImage image;
-    if (arena_ >= 0) {
-        // The arena's own scene: the maps, art and colours its boss brings.
-        const Scene& scene = session_->stage(stage_);
-        int apart = -1;
-        for (std::size_t index = 0; index < scene.arenas.size(); ++index) {
-            if (!scene.arenaInline[index] && ++apart == arena_) {
-                image = renderScene(scene.arenas[index], shown, planeA_, planeB_, &planesHigh_);
-                break;
-            }
-        }
-        if (image.isNull()) image = renderScene(scene, shown, planeA_, planeB_, &planesHigh_);
-    } else {
-        image = renderScene(session_->stage(sceneStage()), shown, planeA_, planeB_, &planesHigh_);
-    }
+    QImage image = renderScene(baseScene(), shown, planeA_, planeB_, &planesHigh_);
     if (stage_ < 0) {
         // Each stage's part from its own scene: a stage that loads more
         // chunks (stage 12's boat) or swaps its maps (stage 19's factory)
@@ -661,6 +698,11 @@ void LevelsModel::selectObject(const QString& id) {
 void LevelsModel::beginDrag(const QString& id) {
     selectObject(id);
     dragStartX_ = selectedPlacement_.value(QStringLiteral("x")).toInt();
+    dragStart_ = QPoint(dragStartX_, selectedPlacement_.value(QStringLiteral("y")).toInt());
+    const auto [stage, index] = placementOf(selected_);
+    if (stage < 0) return;
+    const QPoint top = objectRect(stage, index).topLeft() + objectPosition(stage, index) - area().topLeft();
+    dragCell_ = QPoint(int(std::floor(top.x() / 8.0)), int(std::floor(top.y() / 8.0)));
     strokeBefore_ = session_->doc(Doc::Levels);
     strokeRevision_ = session_->revision(Doc::Levels);
 }
@@ -669,12 +711,14 @@ bool LevelsModel::dragObject(const QString& id, QPoint topLeftCell) {
     if (id.isEmpty() || id != selected_ || strokeBefore_.isEmpty()) return false;
     const auto [stage, index] = placementOf(id);
     QJsonArray items = entries(stage);
-    const QRect rect = objectRect(stage, index);
-    const QPoint position =
-        world(topLeftCell) - QPoint(int(std::floor(rect.left() / 8.0)) * 8, int(std::floor(rect.top() / 8.0)) * 8);
-    selectedPlacement_.insert(QStringLiteral("x"), std::clamp(position.x(), 0, 0x7FFE));
-    selectedPlacement_.insert(QStringLiteral("y"),
-                              std::clamp(position.y() - session_->stageStart(stage).y() + kSpriteOrigin, 0, 0xFFFF));
+    const QPoint position = dragStart_ + (topLeftCell - dragCell_) * 8;
+    const int x = std::clamp(position.x(), 0, 0x7FFE);
+    const int y = std::clamp(position.y(), 0, 0xFFFF);
+    if (x == selectedPlacement_.value(QStringLiteral("x")).toInt() &&
+        y == selectedPlacement_.value(QStringLiteral("y")).toInt())
+        return false;
+    selectedPlacement_.insert(QStringLiteral("x"), x);
+    selectedPlacement_.insert(QStringLiteral("y"), y);
     items.replace(index, selectedPlacement_);
     setEntries(session_->live(Doc::Levels), stage, items);
     session_->touch(Doc::Levels);
@@ -834,7 +878,7 @@ bool LevelsModel::placeTemplate(const QString& id, QPoint cell, QString* error) 
 
 // ---------------------------------------------------------------- chunks
 
-int LevelsModel::chunkCount() const { return rl::alien_soldier::chunkCount(session_->stage(sceneStage()), 0); }
+int LevelsModel::chunkCount() const { return rl::alien_soldier::chunkCount(baseScene(), 0); }
 
 QVector<sdk::CellBrush> LevelsModel::brushes() const {
     QVector<sdk::CellBrush> result;
@@ -852,7 +896,7 @@ void LevelsModel::setCurrentBrush(int value) {
 sdk::Library LevelsModel::sheet() const {
     sdk::Library library;
     if (layer_ != kChunks) return library;
-    const Scene& scene = session_->stage(sceneStage());
+    const Scene& scene = baseScene();
     library.hint = tr("pick a chunk, then paint the coarse map");
     library.grid = true;
     library.columns = 4;
@@ -897,17 +941,19 @@ bool LevelsModel::placeObject(const QString& libraryItem, QPoint cell, QString* 
 QString LevelsModel::currentLibraryItem() const { return layer_ == kChunks ? QString::number(brush_) : picked_; }
 
 int LevelsModel::coarseValueIndex(QPoint cell, QString* payload) const {
-    const Scene& scene = session_->stage(sceneStage());
-    const QPoint at = world(cell);
+    const QPoint point = world(cell);
+    const Scene& scene = chunkScene(point);
+    const QPoint at = scene.planes[0].project(point);
     const int offset = scene.coarseOffset(0, at.x(), at.y());
     const MapValue value = mapValueAt(session_->doc(Doc::Maps), session_->doc(Doc::Screens), scene, offset);
     if (payload) *payload = value.payload;
-    return value.index;
+    return value.doc == Doc::Maps ? value.index : -1;
 }
 
 int LevelsModel::cellValue(QPoint cell) const {
-    const Scene& scene = session_->stage(sceneStage());
-    const QPoint at = world(cell);
+    const QPoint point = world(cell);
+    const Scene& scene = chunkScene(point);
+    const QPoint at = scene.planes[0].project(point);
     const int offset = scene.coarseOffset(0, at.x(), at.y());
     return offset < 0 || offset >= scene.ram.size() ? 0 : quint8(scene.ram.at(offset));
 }
@@ -927,11 +973,14 @@ void LevelsModel::beginStroke() {
 }
 
 bool LevelsModel::paintCell(QPoint cell, int value) {
-    const Scene& scene = session_->stage(sceneStage());
-    const QPoint at = world(cell);
+    const QPoint point = world(cell);
+    const Scene& scene = chunkScene(point);
+    const QPoint at = scene.planes[0].project(point);
     const int offset = scene.coarseOffset(0, at.x(), at.y());
     const MapValue target = mapValueAt(session_->doc(Doc::Maps), session_->doc(Doc::Screens), scene, offset);
-    if (target.index < 0 || target.doc != Doc::Maps || value < 0 || value >= std::max(1, chunkCount())) return false;
+    if (target.index < 0 || target.doc != Doc::Maps || value < 0 ||
+        value >= std::max(1, rl::alien_soldier::chunkCount(scene, 0)))
+        return false;
     if (cellValue(cell) == value) return true;
     try {
         setMapValue(session_->live(Doc::Maps), target, value);

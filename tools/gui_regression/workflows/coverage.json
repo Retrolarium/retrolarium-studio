@@ -98,7 +98,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -174,7 +174,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -250,7 +250,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -368,7 +368,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -444,7 +444,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -520,7 +520,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -656,7 +656,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -744,7 +744,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -877,7 +877,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -965,7 +965,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1059,7 +1059,7 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/map_model.hpp",
-                "sha256": "6bdccbd2af4ae5dc46df2e0568c4fd07d23f737db1ff4e827684812012174df5"
+                "sha256": "21afa0b7387f84cbc476ac3e6c2463376aff507ee1a7421ceff2031dff48a7e3"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.cpp",
@@ -1099,7 +1099,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1151,7 +1151,7 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/map_model.hpp",
-                "sha256": "6bdccbd2af4ae5dc46df2e0568c4fd07d23f737db1ff4e827684812012174df5"
+                "sha256": "21afa0b7387f84cbc476ac3e6c2463376aff507ee1a7421ceff2031dff48a7e3"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.cpp",
@@ -1191,7 +1191,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1243,7 +1243,7 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/map_model.hpp",
-                "sha256": "6bdccbd2af4ae5dc46df2e0568c4fd07d23f737db1ff4e827684812012174df5"
+                "sha256": "21afa0b7387f84cbc476ac3e6c2463376aff507ee1a7421ceff2031dff48a7e3"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/music_model.cpp",
@@ -1283,7 +1283,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1417,7 +1417,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1557,7 +1557,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1697,7 +1697,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1837,7 +1837,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -1977,7 +1977,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2117,7 +2117,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2257,7 +2257,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2385,7 +2385,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2465,7 +2465,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2545,7 +2545,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2667,7 +2667,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2747,7 +2747,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2827,7 +2827,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -2949,7 +2949,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3029,7 +3029,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3109,7 +3109,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3239,7 +3239,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3331,7 +3331,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
+                "sha256": "89fd9689063e10088ac759c29a15d1578255bb3748d45a6023b0ae8f7d5e71e2"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3367,7 +3367,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "15676767d94c45363b8989854fb4c00c654de989c94bbb74cca53b45611c5e51"
+                "sha256": "1a83680c5338efd7ad140851b4aba0d31c73c1b68df23ebfa2c47074aef565ec"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3375,7 +3375,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "85bcb8461c2cb9af9ee688dfc6fff344c9eeed508eb41e02ca6a9a489654f3d7"
+                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
@@ -3383,7 +3383,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
-                "sha256": "47683c4f2cf8351c496f7517ca2cde6fcdc2e67fb142d0627c6bb1651b926534"
+                "sha256": "19c563bc5f60a64300e208846ccb3860e2a79eae0b4f08792d253834cd25981b"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/tiles_model.hpp",
@@ -3399,7 +3399,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3443,7 +3443,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
+                "sha256": "89fd9689063e10088ac759c29a15d1578255bb3748d45a6023b0ae8f7d5e71e2"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3479,7 +3479,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "15676767d94c45363b8989854fb4c00c654de989c94bbb74cca53b45611c5e51"
+                "sha256": "1a83680c5338efd7ad140851b4aba0d31c73c1b68df23ebfa2c47074aef565ec"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3487,7 +3487,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "85bcb8461c2cb9af9ee688dfc6fff344c9eeed508eb41e02ca6a9a489654f3d7"
+                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
@@ -3495,7 +3495,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
-                "sha256": "47683c4f2cf8351c496f7517ca2cde6fcdc2e67fb142d0627c6bb1651b926534"
+                "sha256": "19c563bc5f60a64300e208846ccb3860e2a79eae0b4f08792d253834cd25981b"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/tiles_model.hpp",
@@ -3511,7 +3511,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3600,7 +3600,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
+                "sha256": "89fd9689063e10088ac759c29a15d1578255bb3748d45a6023b0ae8f7d5e71e2"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3636,7 +3636,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "15676767d94c45363b8989854fb4c00c654de989c94bbb74cca53b45611c5e51"
+                "sha256": "1a83680c5338efd7ad140851b4aba0d31c73c1b68df23ebfa2c47074aef565ec"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3644,7 +3644,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "85bcb8461c2cb9af9ee688dfc6fff344c9eeed508eb41e02ca6a9a489654f3d7"
+                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
@@ -3652,7 +3652,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
-                "sha256": "47683c4f2cf8351c496f7517ca2cde6fcdc2e67fb142d0627c6bb1651b926534"
+                "sha256": "19c563bc5f60a64300e208846ccb3860e2a79eae0b4f08792d253834cd25981b"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/tiles_model.hpp",
@@ -3668,7 +3668,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",
@@ -3712,7 +3712,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/levels_model.hpp",
-                "sha256": "764303b106e33a5c6752cd9f539cf909be1647a30849828cc6542bc1c19503e6"
+                "sha256": "89fd9689063e10088ac759c29a15d1578255bb3748d45a6023b0ae8f7d5e71e2"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/map_edits.hpp",
@@ -3748,7 +3748,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.cpp",
-                "sha256": "15676767d94c45363b8989854fb4c00c654de989c94bbb74cca53b45611c5e51"
+                "sha256": "1a83680c5338efd7ad140851b4aba0d31c73c1b68df23ebfa2c47074aef565ec"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/session.hpp",
@@ -3756,7 +3756,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.cpp",
-                "sha256": "85bcb8461c2cb9af9ee688dfc6fff344c9eeed508eb41e02ca6a9a489654f3d7"
+                "sha256": "7799c388df3ac3ca4a428d5babf35e9e74f00d3870a9c2b437f7f31b77d90643"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/sound_model.hpp",
@@ -3764,7 +3764,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/text_model.hpp",
-                "sha256": "47683c4f2cf8351c496f7517ca2cde6fcdc2e67fb142d0627c6bb1651b926534"
+                "sha256": "19c563bc5f60a64300e208846ccb3860e2a79eae0b4f08792d253834cd25981b"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/tiles_model.hpp",
@@ -3780,7 +3780,7 @@
               },
               {
                 "file": "src/editors/tilemap_editor.cpp",
-                "sha256": "8f1c15b3f545e688fbf5c83a3630131936fb2117f3dd4716f80d3aafb5bf4a1c"
+                "sha256": "84882c26c40b94b149d9a81df5406b4e8bb8b1b0fdf4bf790f6b346c34c072fe"
               },
               {
                 "file": "src/sdk/editor_model.cpp",

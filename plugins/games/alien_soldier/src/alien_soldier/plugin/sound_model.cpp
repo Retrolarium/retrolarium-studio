@@ -203,12 +203,14 @@ QVector<SoundModel::Event> SoundModel::walk(int channel) const {
 
 QVector<sdk::SequencerNote> SoundModel::notes(int channel) const {
     QVector<sdk::SequencerNote> result;
+    // Editing a duration shifts later repetitions in time but not in decode order.
+    int ordinal = 0;
     for (const Event& event : walk(channel)) {
         sdk::SequencerNote note;
         note.id = QStringLiteral("%1:%2:%3")
                       .arg(channel)
                       .arg(event.offset >= 0 ? event.offset : event.durationOffset)
-                      .arg(event.start);
+                      .arg(ordinal++);
         note.start = event.start;
         note.length = event.length;
         note.pitch = event.note == 0x80 ? -1 : std::clamp(event.note - 0x81 + event.transpose, 0, 95);
@@ -226,9 +228,10 @@ QString SoundModel::pitchName(int pitch) const {
 std::optional<SoundModel::Event> SoundModel::eventOf(const QString& id) const {
     const QStringList parts = id.split(QLatin1Char(':'));
     if (parts.size() != 3) return std::nullopt;
+    int ordinal = 0;
     for (const Event& event : walk(parts.at(0).toInt())) {
-        if ((event.offset >= 0 ? event.offset : event.durationOffset) == parts.at(1).toInt() &&
-            event.start == parts.at(2).toInt()) {
+        if (ordinal++ != parts.at(2).toInt()) continue;
+        if ((event.offset >= 0 ? event.offset : event.durationOffset) == parts.at(1).toInt()) {
             return event;
         }
     }

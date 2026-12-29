@@ -102,9 +102,10 @@ private:
     int cell_ = -1;
     QHash<int, int> stroke_;  // cell -> painted block
     QString layer_ = QStringLiteral("blocks");
-    int object_ = -1;                    // selected placement
-    bool startSelected_ = false;         // the playtest start is selected
-    int scheduled_ = -1;                 // selected World 3 schedule slot
+    int object_ = -1;             // selected placement
+    bool startSelected_ = false;  // the playtest start is selected
+    int scheduled_ = -1;          // selected World 3 schedule slot
+    QPoint dragOrigin_, dragCell_;
     std::optional<QJsonArray> dragged_;  // the list while a placement is dragged
     mutable QImage base_;
     mutable quint64 baseRevision_ = ~quint64(0);

@@ -32,7 +32,6 @@ public:
     QString cell(int row, int column) const override;
     bool isRowDirty(int row) const override;
     sdk::Budget cellBudget(int row, int column) const override;
-    int maxLength(int row, int column) const override;
     int currentRow() const override { return row_; }
     void setCurrentRow(int row) override;
     bool setCell(int row, int column, const QString& value, QString* error) override;

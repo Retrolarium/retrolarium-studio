@@ -147,6 +147,7 @@ private:
     QPoint lastPaintCell_;
     QString dragging_;
     QPoint dragOffset_;
+    QPoint lastDragCell_;
 };
 
 }  // namespace rl::editors

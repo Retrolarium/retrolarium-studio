@@ -6,11 +6,13 @@
 #include <QHash>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QRegion>
 #include <QPair>
 
 namespace rl::alien_soldier {
 
 class AlienSoldierSession;
+struct Scene;
 struct SpriteContext;
 
 // A level (a block set) or one stage of it: the part of the coarse map the
@@ -81,6 +83,9 @@ private:
     // The stages shown, and the one whose scene draws them.
     QVector<int> stages() const;
     int sceneStage() const;
+    const Scene& baseScene() const;
+    QVector<QPair<const Scene*, QRegion>> chunkRegions() const;
+    const Scene& chunkScene(QPoint at) const;
     // The scene area shown (cell (0, 0) is its top left corner).
     QRect area() const;
     QPoint world(QPoint cell) const;
@@ -141,6 +146,7 @@ private:
     QString selected_;
     QJsonObject selectedPlacement_;
     int dragStartX_ = 0;
+    QPoint dragStart_, dragCell_;
     struct ObjectTemplate {
         QJsonObject placement;
         QPoint offset;

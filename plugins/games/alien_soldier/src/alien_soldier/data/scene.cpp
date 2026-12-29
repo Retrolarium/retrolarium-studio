@@ -509,10 +509,8 @@ QImage renderPart(const Scene& scene, const QRect& area, bool drawA, bool drawB,
                 }
                 if (!scene.planes[plane].present || (plane == 0 ? !drawA : !drawB)) continue;
                 const Plane& source = scene.planes[plane];
-                int planeX = (x >> source.shift) + source.origin.x();
-                if (source.fixedX >= 0) planeX = source.fixedX + ((planeX - source.fixedX) % 512 + 512) % 512;
-                if (source.wrap > 0) planeX = ((planeX % source.wrap) + source.wrap) % source.wrap;
-                colour[plane] = pixelOf(plane, planeX, y + source.origin.y(), &priority[plane]);
+                const QPoint at = source.project(QPoint(x, y));
+                colour[plane] = pixelOf(plane, at.x(), at.y(), &priority[plane]);
             }
             int chosen = 0;
             for (int pass = 1; pass >= 0 && !chosen; --pass) {

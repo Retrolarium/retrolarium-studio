@@ -48,6 +48,12 @@ struct Plane {
     // A plane the stage never streams keeps the 64 cells (512 pixels) the
     // entry drew from this X, repeated (-1: streamed).
     int fixedX = -1;
+    QPoint project(QPoint point) const {
+        int x = (point.x() >> shift) + origin.x();
+        if (fixedX >= 0) x = fixedX + ((x - fixedX) % 512 + 512) % 512;
+        if (wrap > 0) x = ((x % wrap) + wrap) % wrap;
+        return QPoint(x, point.y() + origin.y());
+    }
 };
 
 struct RamWrite {

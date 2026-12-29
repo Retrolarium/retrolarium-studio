@@ -710,6 +710,15 @@ QSize DoraemonMapModel::cellSize() const { return objectLayer() ? QSize(8, 8) : 
 void DoraemonMapModel::beginDrag(const QString& id) {
     if (!objectLayer() || !id.startsWith(QLatin1String("obj:"))) return;
     dragged_ = records();
+    if (world_ == World::Three) {
+        const auto record = dragged_->at(id.mid(4).toInt()).toObject();
+        QPoint origin;
+        objectImage(record, &origin);
+        dragCell_ = QPoint(origin.x() / 8, origin.y() / 8);
+        const int room = record.value(QStringLiteral("room")).toInt();
+        dragOrigin_ = QPoint((room % 8) * 256 + record.value(QStringLiteral("x")).toInt(),
+                             (room / 8) * 256 + record.value(QStringLiteral("y")).toInt());
+    }
 }
 
 bool DoraemonMapModel::dragObject(const QString& id, QPoint topLeftCell) {
@@ -724,18 +733,16 @@ bool DoraemonMapModel::dragObject(const QString& id, QPoint topLeftCell) {
     const int i = id.mid(4).toInt();
     if (i < 0 || i >= dragged_->size()) return false;
     QJsonObject record = dragged_->at(i).toObject();
-    QPoint origin;
-    objectImage(record, &origin);
     if (world_ == World::Three) {
         // Pixels across the whole map: the room follows the position.
         const int room = record.value(QStringLiteral("room")).toInt();
-        const QPoint entity((room % 8) * 256 + record.value(QStringLiteral("x")).toInt(),
-                            (room / 8) * 256 + record.value(QStringLiteral("y")).toInt());
-        const QPoint px = QPoint(topLeftCell.x() * 8, topLeftCell.y() * 8) - (origin - entity);
+        const QPoint px = dragOrigin_ + (topLeftCell - dragCell_) * 8;
         const int wx = std::clamp(px.x(), 0, width_ * 32 - 1);
         const int wy = std::clamp(px.y(), 0, height_ * 32 - 1);
         const int nextRoom = (wy / 256) * 8 + wx / 256;
-        if (nextRoom == room && wx % 256 == entity.x() % 256 && wy % 256 == entity.y() % 256) return false;
+        if (nextRoom == room && wx % 256 == record.value(QStringLiteral("x")).toInt() &&
+            wy % 256 == record.value(QStringLiteral("y")).toInt())
+            return false;
         record.insert(QStringLiteral("room"), nextRoom);
         record.insert(QStringLiteral("x"), wx % 256);
         record.insert(QStringLiteral("y"), wy % 256);
@@ -743,6 +750,8 @@ bool DoraemonMapModel::dragObject(const QString& id, QPoint topLeftCell) {
         emit contentChanged();
         return true;
     }
+    QPoint origin;
+    objectImage(record, &origin);
     // The drag moves the drawn sprite; the record holds its origin cell.
     const QPoint offset = origin - QPoint(record.value(QStringLiteral("x")).toInt() * 8,
                                           record.value(QStringLiteral("y")).toInt() * 8 - 1);

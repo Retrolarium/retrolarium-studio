@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep placement offsets during drags and edit the visible Alien Soldier map.
+  Count encoded glyphs and keep repeated notes selected as their duration
+  changes.
+
 - Use original Flicky placements and Castle ending lines after reopening, and
   select rounds, palettes and mirror schedules by choice index in every
   language.

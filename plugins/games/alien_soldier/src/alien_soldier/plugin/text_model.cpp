@@ -152,14 +152,16 @@ sdk::Budget TextModel::cellBudget(int row, int column) const {
     Q_UNUSED(column);
     // The glyphs a text spells, the padding spaces after it not counted.
     sdk::Budget budget;
-    budget.capacity = maxLength(row, 1);
-    budget.used = int(decode(record(row)).trimmed().size());
+    const auto item = record(row);
+    const QString roles = item.value(QStringLiteral("roles")).toString();
+    const auto values = item.value(QStringLiteral("values")).toArray();
+    const int blank = characters_.indexOf(QStringLiteral(" "));
+    for (int i = 0; i < roles.size(); ++i) {
+        if (roles.at(i) != QLatin1Char('g')) continue;
+        ++budget.capacity;
+        if (values.at(i).toInt() != blank) budget.used = budget.capacity;
+    }
     return budget;
-}
-
-int TextModel::maxLength(int row, int column) const {
-    Q_UNUSED(column);
-    return record(row).value(QStringLiteral("roles")).toString().count(QLatin1Char('g'));
 }
 
 bool TextModel::isRowDirty(int row) const {

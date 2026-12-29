@@ -135,15 +135,16 @@ void scopedRevert() {
                          "handlers":{"$4":"Example"},
                          "spawn_lists":[{"label":"shared","placements":[]},
                                         {"label":"local","placements":[
-                                            {"x":48,"y":160,"type":5,"parameter":7,"slot_first":50720,"slot_limit":50816}
+                                            {"x":49,"y":161,"type":5,"parameter":7,"slot_first":50720,"slot_limit":50816}
                                         ]}]})";
         } else if (which == Doc::Maps) {
-            data = R"({"payloads":[{"label":"map","values":[1,1]}]})";
+            data = R"({"payloads":[{"label":"map","values":[1,1]}, {"label":"fight","values":[3,4]}]})";
         } else if (which == Doc::Stages) {
             data = R"({"block_sets":[{"id":"test","stages":[0,1,2]}],"scenes":[
                 {"record":"A","area":{"x":0,"width":256,"height":224},
                  "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]},
                 {"record":"B","area":{"x":256,"width":256,"height":224},
+                 "arenas":[{"x":0,"y":0,"width":256,"height":224,"map_writes":[{"source":"fight","ram":4294901760}]}],
                  "planes":[{"coarse":4294901760},null],"map_writes":[{"source":"map","ram":4294901760}]},
                 {"record":"C","area":{"x":0,"width":256,"height":224}}
             ]})";
@@ -235,6 +236,23 @@ void scopedRevert() {
                QStringLiteral("revert restores shared list"));
         auto stage = session->openEditor(levels, third);
         auto* local = qobject_cast<sdk::TileMapModel*>(stage.get());
+        const auto placed = local->objects().first();
+        local->beginDrag(placed.id);
+        expect(!local->dragObject(placed.id, placed.cells.topLeft()), QStringLiteral("keep fractional cell position"));
+        expect(local->dragObject(placed.id, placed.cells.topLeft() + QPoint(1, 1)), QStringLiteral("one cell drag"));
+        local->endDrag();
+        const auto shifted = session->doc(Doc::Levels)
+                                 .value(QStringLiteral("spawn_lists"))
+                                 .toArray()
+                                 .last()
+                                 .toObject()
+                                 .value(QStringLiteral("placements"))
+                                 .toArray()
+                                 .first()
+                                 .toObject();
+        expect(shifted.value(QStringLiteral("x")).toInt() == 57 && shifted.value(QStringLiteral("y")).toInt() == 169,
+               QStringLiteral("keep pixel offsets"));
+        session->undoStack()->undo();
         const auto id = local->inspect().library.items.first().id;
         expect(local->removeObject(local->objects().first().id, &error) && local->objects().isEmpty() &&
                    local->inspect().library.items.size() == 1,
@@ -245,6 +263,9 @@ void scopedRevert() {
         const auto beforeDrag = session->doc(Doc::Levels);
         const auto selected = local->selectedObject();
         local->beginDrag(selected);
+        expect(!local->dragObject(selected, local->objects().first().cells.topLeft()) &&
+                   session->doc(Doc::Levels) == beforeDrag,
+               QStringLiteral("no movement inside a cell"));
         expect(local->dragObject(selected, {10, 2}), QStringLiteral("move across another spawn"));
         local->endDrag();
         expect(local->selectedObject() == local->objects().last().id, QStringLiteral("keep moved object selected"));
@@ -256,6 +277,22 @@ void scopedRevert() {
         local->setCurrentLayer(QStringLiteral("chunks"));
         expect(local->inspect().library.items.isEmpty() && !local->placeObject(id, {0, 0}, &error),
                QStringLiteral("object tools on chunk layer"));
+    }
+    {
+        const QString arena = QStringLiteral("arena-02-1");
+        auto editor = session->openEditor(levels, arena);
+        auto* view = qobject_cast<sdk::TileMapModel*>(editor.get());
+        expect(view && view->cellValue({0, 0}) == 3, QStringLiteral("read the arena map"));
+        const auto before = session->doc(Doc::Maps);
+        view->beginStroke();
+        expect(view->paintCell({0, 0}, 0), QStringLiteral("paint the arena"));
+        view->endStroke();
+        expect(view->cellValue({0, 0}) == 0 &&
+                   session->doc(Doc::Maps).value(QStringLiteral("payloads")).toArray().first() ==
+                       before.value(QStringLiteral("payloads")).toArray().first(),
+               QStringLiteral("base map retained"));
+        expect(session->revert(levels, arena, &error) && session->doc(Doc::Maps) == before,
+               QStringLiteral("revert the arena"));
     }
     const auto change = [&](const QString& id) {
         auto editor = session->openEditor(levels, id);
@@ -294,6 +331,32 @@ void scopedRevert() {
     expect(session->revert(demo, QStringLiteral("demo-1"), &error) &&
                session->doc(Doc::Demos).value(demos).toArray() == expected,
            QStringLiteral("demo two retained"));
+
+    // Two visits to one rest instruction, then stop. Duration changes the
+    // second visit's time but should leave its identity intact.
+    session->live(Doc::Sound) = QJsonDocument::fromJson(R"({"payloads":[{"label":"loop","data":"8002F70002FFFAF2",
+        "channels":[{"sequence":0}],"instructions":[{"offset":0,"size":2},{"offset":2,"size":5},{"offset":7,"size":1}]}]})")
+                                    .object();
+    session->touch(Doc::Sound);
+    auto sound = session->openEditor(QStringLiteral("sound"), QStringLiteral("loop"));
+    auto* roll = qobject_cast<sdk::SequencerModel*>(sound.get());
+    expect(roll && roll->notes(0).size() == 2, QStringLiteral("repeat a rest"));
+    const QString repeat = roll->notes(0).last().id;
+    roll->beginEdit(repeat);
+    expect(roll->editNote(repeat, -1, 3) && roll->editNote(repeat, -1, 4) && roll->notes(0).last().length == 4,
+           QStringLiteral("resize a repeated rest twice"));
+    roll->endEdit();
+
+    session->live(Doc::Text) =
+        QJsonDocument::fromJson(R"({"payloads":[{"label":"line","records":[{"roles":"gg","values":[7,8]}]}]})")
+            .object();
+    session->touch(Doc::Text);
+    auto text = session->openEditor(QStringLiteral("text"), QStringLiteral("line"));
+    auto* line = qobject_cast<sdk::TableModel*>(text.get());
+    expect(line && line->maxLength(0, 1) < 0 && line->setCell(0, 1, QStringLiteral("[$01][$02]"), &error),
+           QStringLiteral("accept two glyph escapes"));
+    expect(line->cellBudget(0, 2).capacity == 2 && !line->setCell(0, 1, QStringLiteral("[$01][$02][$03]"), &error),
+           QStringLiteral("measure encoded glyphs"));
 }
 
 }  // namespace

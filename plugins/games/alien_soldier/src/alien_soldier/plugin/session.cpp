@@ -857,17 +857,22 @@ bool AlienSoldierSession::revert(const QString& kind, const QString& document, Q
                 if (level->arena_ < 0 && indexOfLabel(doc(Doc::Levels).value(lists).toArray(), list) >= 0)
                     restore.item(Doc::Levels, lists, list);
             }
-            const Scene& scene = this->stage(level->sceneStage());
-            const QRect area = level->area();
-            QSet<int> offsets;
-            // Each coarse map cell spans 256 pixels, with a plane-specific Y offset.
-            const int shift = scene.planes[0].yOffset;
-            for (int y = area.top(); y <= area.bottom(); y += 256 - ((y + shift) & 255)) {
-                for (int x = area.left(); x <= area.right(); x += 256 - (x & 255)) {
-                    offsets.insert(scene.coarseOffset(0, x, y));
+            const QPoint start = level->area().topLeft();
+            for (const auto& region : level->chunkRegions()) {
+                const Scene& scene = *region.first;
+                QSet<int> offsets;
+                for (const QRect& part : region.second) {
+                    const int firstX = part.left() + ((start.x() - part.left()) & 7);
+                    const int firstY = part.top() + ((start.y() - part.top()) & 7);
+                    for (int y = firstY; y <= part.bottom(); y += 8) {
+                        for (int x = firstX; x <= part.right(); x += 8) {
+                            const QPoint at = scene.planes[0].project(QPoint(x, y));
+                            offsets.insert(scene.coarseOffset(0, at.x(), at.y()));
+                        }
+                    }
                 }
+                restore.map(scene, offsets, false);
             }
-            restore.map(scene, offsets, false);
         } else if (kind == QLatin1String("metatiles") && document.startsWith(QLatin1String("obj:"))) {
             for (const auto& group : doc(Doc::Objects).value(QStringLiteral("groups")).toArray()) {
                 const QJsonObject object = group.toObject();

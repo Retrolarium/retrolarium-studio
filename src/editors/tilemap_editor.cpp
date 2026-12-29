@@ -342,6 +342,7 @@ void MapCanvas::mousePressEvent(QMouseEvent* event) {
             if (object.id == hit && object.movable) {
                 dragging_ = hit;
                 dragOffset_ = cell - object.cells.topLeft();
+                lastDragCell_ = cell;
                 model_->beginDrag(hit);
             }
         }
@@ -372,7 +373,8 @@ void MapCanvas::mouseMoveEvent(QMouseEvent* event) {
     if (painting_ && insideMap(cell) && cell != lastPaintCell_) {
         paintLine(lastPaintCell_, cell, paintValue_);
         lastPaintCell_ = cell;
-    } else if (!dragging_.isEmpty()) {
+    } else if (!dragging_.isEmpty() && cell != lastDragCell_) {
+        lastDragCell_ = cell;
         model_->dragObject(dragging_, cell - dragOffset_);
     }
 }
