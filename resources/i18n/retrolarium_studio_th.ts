@@ -11220,6 +11220,10 @@
         <translation>บันทึกสถานะ %1 (แทนที่)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>ดำเนินการกับสถานะในช่อง %1 ไม่สำเร็จ</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>บันทึกสถานะ %1 แล้ว</translation>
     </message>

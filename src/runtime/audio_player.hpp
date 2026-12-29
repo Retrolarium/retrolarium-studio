@@ -28,6 +28,7 @@ public:
 
 signals:
     void stateChanged(bool playing);
+    void playbackFailed(const QString& reason);
 
 private:
     // Starts the copy from its beginning, looping or once.

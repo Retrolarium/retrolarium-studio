@@ -11562,6 +11562,10 @@
         <translation>ステート %1 をセーブしました（上書き）</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>スロット %1 のステート操作に失敗しました</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>ステート %1 をセーブしました</translation>
     </message>

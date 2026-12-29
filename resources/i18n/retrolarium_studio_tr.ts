@@ -11220,6 +11220,10 @@
         <translation>%1 durumu kaydedildi (değiştirildi)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>%1 numaralı yuvadaki durum işlemi başarısız oldu</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>%1 durumu kaydedildi</translation>
     </message>

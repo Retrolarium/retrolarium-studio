@@ -88,19 +88,35 @@ void AudioPlayer::start() {
         fallback_->deleteLater();
     }
     fallback_ = new QProcess(this);
+#ifdef Q_OS_MACOS
+    const QString player = QStringLiteral("/usr/bin/afplay");
+#else
     const QString player = QStandardPaths::findExecutable(QStringLiteral("paplay")).isEmpty()
                                ? QStringLiteral("aplay")
                                : QStringLiteral("paplay");
-    connect(fallback_, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this, [this] {
-        if (looping_) {
-            start();
-            return;
-        }
-        playing_ = false;
-        emit stateChanged(false);
+#endif
+    connect(fallback_, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
+        if (error != QProcess::FailedToStart) return;
+        const QString reason = fallback_->errorString();
+        stop();
+        emit playbackFailed(reason);
     });
-    fallback_->start(player, {copy_});
+    connect(fallback_, QOverload<int, QProcess::ExitStatus>::of(&QProcess::finished), this,
+            [this](int code, QProcess::ExitStatus status) {
+                if (code != 0 || status != QProcess::NormalExit) {
+                    QString reason = QString::fromLocal8Bit(fallback_->readAllStandardError()).trimmed();
+                    if (reason.isEmpty()) reason = fallback_->program() + QStringLiteral(" (%1)").arg(code);
+                    stop();
+                    emit playbackFailed(reason);
+                } else if (looping_) {
+                    start();
+                } else {
+                    playing_ = false;
+                    emit stateChanged(false);
+                }
+            });
     playing_ = true;
+    fallback_->start(player, {copy_});
 #endif
     armPassEnd();
 }

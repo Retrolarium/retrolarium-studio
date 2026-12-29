@@ -11660,6 +11660,10 @@
         <translation>Stan %1 zapisany (zastąpiony)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Operacja na stanie w slocie %1 nie powiodła się</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Stan %1 zapisany</translation>
     </message>

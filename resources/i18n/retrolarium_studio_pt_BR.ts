@@ -11611,6 +11611,10 @@
         <translation>Estado %1 salvo (substituído)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Falha na operação com o estado do slot %1</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Estado %1 salvo</translation>
     </message>

@@ -229,6 +229,9 @@ MainWindow::MainWindow(QWidget* parent) : StudioWindow(parent) {
     emulator_ = new runtime::EmulatorRunner(this);
     retiringEditors_ = std::make_unique<editors::EditorRetirement>(emulator_);
     audio_ = new runtime::AudioPlayer(this);
+    connect(audio_, &runtime::AudioPlayer::playbackFailed, this, [this](const QString& reason) {
+        report(message(sdk::Severity::Error, QStringLiteral("audio"), reason, QString()));
+    });
     romHasher_ = new runtime::RomHasher(this);
     connect(romHasher_, &runtime::RomHasher::stateChanged, this, [this] {
         updateActions();
@@ -620,23 +623,10 @@ void MainWindow::buildMenus() {
     build->addSeparator();
     saveStateAction_ = build->addAction(tr("Save state"));
     saveStateAction_->setShortcut(QKeySequence(Qt::Key_F5));
-    connect(saveStateAction_, &QAction::triggered, this, [this] {
-        const int slot = emulator_->stateSlot();
-        const bool replaced = emulator_->slotHasState(slot);
-        emulator_->saveState();
-        notifyEmulation(replaced ? tr("State %1 saved (replaced)").arg(slot) : tr("State %1 saved").arg(slot));
-    });
+    connect(saveStateAction_, &QAction::triggered, emulator_, &runtime::EmulatorRunner::saveState);
     loadStateAction_ = build->addAction(tr("Load state"));
     loadStateAction_->setShortcut(QKeySequence(Qt::Key_F8));
-    connect(loadStateAction_, &QAction::triggered, this, [this] {
-        const int slot = emulator_->stateSlot();
-        if (!emulator_->slotHasState(slot)) {
-            notifyEmulation(tr("State %1 is empty").arg(slot));
-            return;
-        }
-        emulator_->loadState();
-        notifyEmulation(tr("State %1 loaded").arg(slot));
-    });
+    connect(loadStateAction_, &QAction::triggered, emulator_, &runtime::EmulatorRunner::loadState);
     previousSlotAction_ = build->addAction(tr("Previous state slot"));
     previousSlotAction_->setShortcut(QKeySequence(Qt::Key_F6));
     connect(previousSlotAction_, &QAction::triggered, this, [this] { stepStateSlot(-1); });
@@ -2604,12 +2594,20 @@ void MainWindow::stepEmulationSpeed(int direction) {
     setEmulationSpeed(kSpeeds[next]);
 }
 
-void MainWindow::showEmulationEvent(const QString& event) {
-    const int slot = emulator_->stateSlot();
+void MainWindow::showEmulationEvent(const QString& result) {
+    const QString event = result.section(QLatin1Char(' '), 0, 0);
+    bool hasSlot = false;
+    const int reported = result.section(QLatin1Char(' '), 1, 1).toInt(&hasSlot);
+    const int slot = hasSlot ? reported : emulator_->stateSlot();
     QString text;
-    // Saved and loaded were shown when asked for.
-    if (event == QLatin1String("saved") || event == QLatin1String("loaded")) {
-        return;
+    if (event == QLatin1String("saved")) {
+        text = tr("State %1 saved").arg(slot);
+    } else if (event == QLatin1String("replaced")) {
+        text = tr("State %1 saved (replaced)").arg(slot);
+    } else if (event == QLatin1String("loaded")) {
+        text = tr("State %1 loaded").arg(slot);
+    } else if (event == QLatin1String("state-error")) {
+        text = tr("State operation failed for slot %1").arg(slot);
     } else if (event == QLatin1String("no-state")) {
         text = tr("State %1 is empty").arg(slot);
     } else if (event == QLatin1String("ended")) {

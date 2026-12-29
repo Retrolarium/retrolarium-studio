@@ -11316,6 +11316,10 @@
         <translation>Стан %1 збережено (замінено)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Не вдалося виконати операцію зі збереженням у слоті %1</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Стан %1 збережено</translation>
     </message>

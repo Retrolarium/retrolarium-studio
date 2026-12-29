@@ -11220,6 +11220,10 @@
         <translation>已儲存狀態 %1（已取代）</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>存檔欄位 %1 的狀態操作失敗</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>已儲存狀態 %1</translation>
     </message>

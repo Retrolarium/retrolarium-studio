@@ -66,7 +66,8 @@ constexpr int kRewriteMs =
 //   names one of those keys;
 // - runs the plan's own scripts unchanged, in the order the plan gives them
 //   (MAME alone would keep only the last -autoboot_script).
-const char* kControlScript = R"LUA(-- Written by Retrolarium Studio for the running playtest.
+const char* kControlScript =
+    R"LUA(-- Written by Retrolarium Studio for the running playtest.
 local cart = [==[@CART@]==]
 local command_file = [==[@COMMAND@]==]
 local keys_file = [==[@KEYS@]==]
@@ -377,7 +378,7 @@ local function due(last, every)
 end
 
 )LUA"
-                             R"LUA(-- A hot reload hard-resets the machine and runs this script again: the
+    R"LUA(-- A hot reload hard-resets the machine and runs this script again: the
 -- speed chosen, the events counted and the actions taken carry over in _G,
 -- as the studio keeps counting them.
 local speed = _G.retrolarium_speed or 100   -- percent; 0 runs without a limit
@@ -594,22 +595,49 @@ end
 -- Save states carry their frame count and the movie up to it beside them
 -- (<state>.input), so loading one while recording goes back to that point
 -- of the movie.
-local pending_save = nil
+local pending_save, pending_load, latched_load, load_paused = nil, nil, nil, false
 local pending_osd, osd_wait = nil, 0
+local state_deadline = 0
+local function state_event(name, path)
+    set_event(name .. " " .. (path:match("slot(%d+)%.sta$") or ""))
+end
+-- MAME saves asynchronously. Capture the matching frame in the pre-save
+-- callback, but wait until the next control tick before publishing either file.
 table.insert(_G.retrolarium_subscriptions, emu.add_machine_pre_save_notifier(function()
     if _G.retrolarium_generation ~= generation or pending_save == nil then return end
     local count = math.min(done, #log)
-    local file = io.open(pending_save .. ".input", "w")
-    if file ~= nil then
-        file:write("frame ", done, "\n")
-        if movie_mode ~= "" and count > 0 then file:write(runs_text(count), "\n") end
-        file:close()
-    end
-    set_event("saved")
-    pending_save = nil
+    local file = io.open(pending_save.path .. ".input.pending", "w")
+    local ok = file ~= nil and file:write("frame ", done, "\n") ~= nil
+    if ok and movie_mode ~= "" and count > 0 then ok = file:write(runs_text(count), "\n") ~= nil end
+    if file then ok = file:close() and ok end
+    pending_save.ready = not not ok
 end))
-local pending_load, latched_load, load_paused = nil, nil, false
-table.insert(_G.retrolarium_subscriptions, emu.add_machine_post_load_notifier(function()
+local function publish_state(path)
+    local input, state = path .. ".input", path .. ".pending"
+    local file = io.open(state, "rb")
+    if not file then return false end
+    local size = file:seek("end")
+    file:close()
+    if not size or size <= 32 or exists(path .. ".previous") or exists(input .. ".previous") then return false end
+    local had_state, had_input = exists(path), exists(input)
+    if had_state and not os.rename(path, path .. ".previous") then return false end
+    if had_input and not os.rename(input, input .. ".previous") then
+        if had_state then os.rename(path .. ".previous", path) end
+        return false
+    end
+    local moved = os.rename(state, path)
+    if not moved or not os.rename(input .. ".pending", input) then
+        if moved then os.remove(path) end
+        if had_state then os.rename(path .. ".previous", path) end
+        if had_input then os.rename(input .. ".previous", input) end
+        return false
+    end
+    if had_input then os.remove(input .. ".previous") end
+    if had_state then os.remove(path .. ".previous") end
+    return had_state and "replaced" or "saved"
+end
+)LUA"
+    R"LUA(table.insert(_G.retrolarium_subscriptions, emu.add_machine_post_load_notifier(function()
     if _G.retrolarium_generation ~= generation or pending_load == nil then return end
     local path = pending_load
     pending_load, last_time = nil, now_time()
@@ -625,7 +653,8 @@ table.insert(_G.retrolarium_subscriptions, emu.add_machine_post_load_notifier(fu
     local own = frame ~= nil and saved ~= nil and #saved == frame
     if playing and own then
         for i = 1, frame do
-            if log[i] == nil or log[i][1] ~= saved[i][1] or log[i][2] ~= saved[i][2] then
+            if log[i] == nil or log[i][1] ~= saved[i][1] or log[i][2] ~= saved[i][2]
+                    or log[i][3] ~= saved[i][3] then
                 own = false
                 break
             end
@@ -636,7 +665,7 @@ table.insert(_G.retrolarium_subscriptions, emu.add_machine_post_load_notifier(fu
         set_pads(nil)
         movie_mode = ""
         done = frame or 0
-        set_event("foreign-state")
+        state_event("foreign-state", path)
         return
     end
     done = frame or 0
@@ -650,7 +679,7 @@ table.insert(_G.retrolarium_subscriptions, emu.add_machine_post_load_notifier(fu
     else
         set_pads(nil)
     end
-    set_event("loaded")
+    state_event("loaded", path)
 end))
 -- The movie is kept when the machine stops (the window closed). The
 -- generation already ended in the stop notifier above, and this one only
@@ -662,7 +691,7 @@ end))
 -- The pads for the frame after `done`: the movie's while one plays, else
 -- the ones that frame had before (a rewind runs it again).
 )LUA"
-                             R"LUA(local function pads_of(frame)
+    R"LUA(local function pads_of(frame)
     if movie_mode == "play" or movie_mode == "resume" then return log[frame] end
     return inputs[frame]
 end
@@ -893,16 +922,22 @@ local function run_action(verb, argument)
             emu.pause()
         end
     elseif verb == "save" then
-        pending_save = argument
+        if pending_save or pending_load or latched_load then return end
+        os.remove(argument .. ".pending")
+        if exists(argument .. ".pending") then state_event("state-error", argument) return end
+        pending_save = {path = argument}
+        state_deadline = real_ms() + 5000
         -- Asking MAME to save (or load) lifts its pause; a paused game
         -- stays paused, and the state is still written.
         local paused = machine.paused
-        machine:save(argument)
+        machine:save(argument .. ".pending")
         if paused then emu.pause() end
     elseif verb == "load" then
+        if pending_save or pending_load or latched_load then return end
+        state_deadline = real_ms() + 5000
         local file = io.open(argument, "r")
         if file == nil then
-            set_event("no-state")
+            state_event("no-state", argument)
         else
             file:close()
             -- A state holds the machine, not the pads' latch, which the game
@@ -996,7 +1031,7 @@ end
 
 -- The movie's frame over the picture, as Gens shows it: frame/length while
 )LUA"
-                             R"LUA(-- it plays, REC and the frame while it records. Drawn in MAME's frame-done
+    R"LUA(-- it plays, REC and the frame while it records. Drawn in MAME's frame-done
 -- callback (a frame notifier is too late), in the screen's pixels.
 -- The input overlay draws pad one: the d-pad as a cross, the other buttons
 -- held as their names; the watch overlay the RAM cells, one a line.
@@ -1145,6 +1180,20 @@ local function control_tick()
                 set_pads(inputs[done + 1])
             end
         end
+    end
+    if pending_save and (pending_save.ready ~= nil or real_ms() > state_deadline) then
+        local path = pending_save.path
+        local result = pending_save.ready and publish_state(path)
+        if not result then
+            os.remove(path .. ".pending")
+            os.remove(path .. ".input.pending")
+        end
+        state_event(result or "state-error", path)
+        pending_save = nil
+    elseif (pending_load or latched_load) and real_ms() > state_deadline then
+        state_event("state-error", pending_load or latched_load)
+        pending_load, latched_load = nil, nil
+        set_pads(nil)
     end
     -- Actions after the frame is counted: a save then holds that frame, and
     -- a load waits a whole frame for the pads' latch.
@@ -1785,7 +1834,10 @@ void EmulatorRunner::saveState() {
     if (!controls_ || !process_ || stateDir_.isEmpty()) {
         return;
     }
-    QDir().mkpath(stateDir_);
+    if (!QDir().mkpath(stateDir_)) {
+        emit emulationEvent(QStringLiteral("state-error %1").arg(slot_));
+        return;
+    }
     sendAction(QStringLiteral("save"), QDir::fromNativeSeparators(statePath(slot_)));
 }
 

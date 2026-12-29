@@ -11611,6 +11611,10 @@
         <translation>État %1 sauvegardé (remplacé)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Échec de l’opération sur l’état de l’emplacement %1</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>État %1 sauvegardé</translation>
     </message>

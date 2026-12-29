@@ -11460,6 +11460,10 @@
         <translation>تم حفظ الحالة %1 (تم الاستبدال)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>تعذّر تنفيذ عملية الحالة في الخانة %1</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>تم حفظ الحالة %1</translation>
     </message>

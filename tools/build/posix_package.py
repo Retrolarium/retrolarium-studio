@@ -103,7 +103,10 @@ def package(target, stage, app, provenance, delivery):
             *["-l" + directory for directory in library_paths],
             *["-e" + str(path) for path in executables if not path.is_symlink()],
         ]
-        deps = subprocess.check_output(args, cwd=check, text=True).strip().split("=", 1)[1] + ", ca-certificates"
+        deps = (
+            subprocess.check_output(args, cwd=check, text=True).strip().split("=", 1)[1]
+            + ", ca-certificates, pulseaudio-utils | alsa-utils"
+        )
         deb_version = version.replace("-rc.", "~rc").replace("-local", "~local")
         (control / "control").write_text(
             f"Package: retrolarium-studio\nVersion: {deb_version}\nArchitecture: amd64\nMaintainer: Retrolarium\nSection: editors\nPriority: optional\nDepends: {deps}\nDescription: Retrolarium Studio\n Built through Longreach Qt with LLVM.\n"

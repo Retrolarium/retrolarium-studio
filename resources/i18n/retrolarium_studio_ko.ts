@@ -11220,6 +11220,10 @@
         <translation>상태 %1 저장됨 (교체됨)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>슬롯 %1의 상태 작업에 실패했습니다</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>상태 %1 저장됨</translation>
     </message>

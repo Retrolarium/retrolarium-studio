@@ -11562,6 +11562,10 @@
         <translation>已保存存档 %1（已覆盖）</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>存档位 %1 的状态操作失败</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>已保存存档 %1</translation>
     </message>

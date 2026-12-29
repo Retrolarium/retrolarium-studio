@@ -11316,6 +11316,10 @@
         <translation>Stav %1 uložen (nahrazen)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Operace se stavem ve slotu %1 selhala</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Stav %1 uložen</translation>
     </message>

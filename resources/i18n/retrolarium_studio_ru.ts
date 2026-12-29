@@ -11660,6 +11660,10 @@
         <translation>Сейв %1 перезаписан</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Не удалось выполнить операцию с сохранением в слоте %1</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Сейв %1 сохранён</translation>
     </message>

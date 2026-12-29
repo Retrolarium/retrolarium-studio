@@ -11220,6 +11220,10 @@
         <translation>Đã lưu trạng thái %1 (thay thế)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Thao tác với trạng thái ở ô %1 thất bại</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Đã lưu trạng thái %1</translation>
     </message>

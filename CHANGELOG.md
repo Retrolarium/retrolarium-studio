@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Confirm state operations after the emulator responds, compare movie commands
+  when loading and handle audio preview failures on Linux and macOS.
+
 - Carry document selection through project preparation, refresh document details
   after edits and share playtest input handling across toolbars.
 

@@ -11611,6 +11611,10 @@
         <translation>Speicherstand %1 gesichert (ersetzt)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Aktion für Speicherstand %1 fehlgeschlagen</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Speicherstand %1 gesichert</translation>
     </message>

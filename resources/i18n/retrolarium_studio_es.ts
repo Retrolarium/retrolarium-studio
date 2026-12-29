@@ -11611,6 +11611,10 @@
         <translation>Estado %1 guardado (reemplazado)</translation>
     </message>
     <message>
+        <source>State operation failed for slot %1</source>
+        <translation>Falló la operación con el estado de la ranura %1</translation>
+    </message>
+    <message>
         <source>State %1 saved</source>
         <translation>Estado %1 guardado</translation>
     </message>
