@@ -2700,10 +2700,16 @@ QString studioMovieHeader(const QString& path) {
     return studio ? header : QString();
 }
 
-QVector<MovieChoice> movieChoices(const QJsonArray& movies) {
+QVector<MovieChoice> movieChoices(const QJsonObject& answer, bool resume) {
+    const QJsonArray movies = answer.value(QStringLiteral("movies")).toArray();
+    const QString sha1 = answer.value(QStringLiteral("rom")).toObject().value(QStringLiteral("sha1")).toString();
     QVector<MovieChoice> choices;
     for (const QJsonValue& value : movies) {
         const QJsonObject m = value.toObject();
+        const QString recorded = m.value(QStringLiteral("rom")).toString().trimmed();
+        if (resume && (m.value(QStringLiteral("platform")) != answer.value(QStringLiteral("platform")) ||
+                       (!recorded.isEmpty() && recorded.compare(sha1, Qt::CaseInsensitive) != 0)))
+            continue;
         MovieChoice choice;
         choice.path = m.value(QStringLiteral("path")).toString();
         choice.file = m.value(QStringLiteral("file")).toString();
@@ -2743,9 +2749,14 @@ void MainWindow::startMovie(int mode) {
     } else {
         QString error;
         const sdk::ProjectFile project = sdk::ProjectFile::load(projectPath_, &error);
-        const QString rom =
-            QFileInfo(projectPath_).absoluteDir().absoluteFilePath(project.string(QStringLiteral("source.rom")));
-        arguments << QStringLiteral("--rom") << rom << QStringLiteral("--movies-root")
+        if (!project.string(QStringLiteral("source.rom")).isEmpty()) {
+            arguments << QStringLiteral("--rom") << project.resolve(project.string(QStringLiteral("source.rom")));
+            const QString original = project.string(QStringLiteral("source.sha256"));
+            if (!original.isEmpty()) arguments << QStringLiteral("--original-sha256") << original;
+        } else {
+            arguments << QStringLiteral("--project") << projectPath_;
+        }
+        arguments << QStringLiteral("--movies-root")
                   << QDir(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation))
                          .filePath(QStringLiteral("movies"));
         directory = QFileInfo(projectPath_).absolutePath();
@@ -2774,9 +2785,10 @@ void MainWindow::startMovie(int mode) {
             const MovieDescription description = dialog.description();
             QDir().mkpath(folder);
             QString header =
-                QStringLiteral("platform %1\nsource mame\nrom %2\n")
+                QStringLiteral("platform %1\nsource mame\nrom %2\nmachine %3\n")
                     .arg(answer.value(QStringLiteral("platform")).toString(),
-                         answer.value(QStringLiteral("rom")).toObject().value(QStringLiteral("sha1")).toString());
+                         answer.value(QStringLiteral("rom")).toObject().value(QStringLiteral("sha1")).toString(),
+                         answer.value(QStringLiteral("plan")).toObject().value(QStringLiteral("machine")).toString());
             const QList<QPair<QString, QString>> fields{{QStringLiteral("title"), description.title},
                                                         {QStringLiteral("kind"), description.kind},
                                                         {QStringLiteral("author"), description.author},
@@ -2793,7 +2805,7 @@ void MainWindow::startMovie(int mode) {
         }
         const auto purpose =
             mode == int(Mode::Play) ? PickMovieDialog::Purpose::Play : PickMovieDialog::Purpose::Resume;
-        PickMovieDialog dialog(purpose, game, movieChoices(answer.value(QStringLiteral("movies")).toArray()), this);
+        PickMovieDialog dialog(purpose, game, movieChoices(answer, mode == int(Mode::Resume)), this);
         if (dialog.exec() != QDialog::Accepted || dialog.path().isEmpty()) {
             openEditorOnLaunch_ = false;
             return;
@@ -2822,9 +2834,12 @@ void MainWindow::startMovie(int mode) {
         }
         QDir().mkpath(QFileInfo(prepared).absolutePath());
         QString error;
-        sdk::ProcessSpec again =
-            kitCommand(arguments + QStringList{QStringLiteral("--movie"), path, QStringLiteral("--prepared"), prepared},
-                       directory, &error);
+        // Browse can select a file outside the filtered list. Kit checks
+        // the actual recording against the image before we reuse its path.
+        QStringList prepare =
+            arguments + QStringList{QStringLiteral("--movie"), path, QStringLiteral("--prepared"), prepared};
+        if (mode == int(Mode::Resume)) prepare << QStringLiteral("--resume");
+        sdk::ProcessSpec again = kitCommand(prepare, directory, &error);
         again.label = tr("Prepare %1").arg(QFileInfo(path).fileName());
         const int stopAt = dialog.stopAt();
         const bool closeAtEnd = dialog.closeAtEnd();

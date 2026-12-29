@@ -27,6 +27,7 @@ void expect(bool condition, const char* message) {
 const char* const kMovie =
     "# retrolarium movie 1\n"
     "platform nes\n"
+    "machine nespal\n"
     "source mame from fm2 TASVideos 1795M (agwawaf)\n"
     "title A test\n"
     "frames 9\n"

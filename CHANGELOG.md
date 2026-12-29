@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Check the revision before resuming movies, record the MAME machine for PAL
+  timing and use the original board for direct ROM playtests. Movie commands
+  also work with disassembly presets.
+
 - Rebuild Alien Soldier before Play when the source snapshot or the set of
   editable documents changes.
 

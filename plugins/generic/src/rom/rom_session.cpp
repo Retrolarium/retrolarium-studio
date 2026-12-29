@@ -397,6 +397,8 @@ void RomSession::play() {
     QString error;
     sdk::ProcessSpec spec =
         h->kitCommand({QStringLiteral("movie"), QStringLiteral("plan"), QStringLiteral("--rom"), copy,
+                       QStringLiteral("--original-sha256"),
+                       QString::fromLatin1(QCryptographicHash::hash(original_, QCryptographicHash::Sha256).toHex()),
                        QStringLiteral("--movies-root"), movies, QStringLiteral("--mame"), mame},
                       project_.directory(), &error);
     if (spec.program.isEmpty()) {
