@@ -10,6 +10,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QSet>
 #include <QSettings>
 #include <QVector>
 #include <QTemporaryDir>
@@ -119,8 +120,22 @@ QStringList topLevelEntries(const QString& directory) {
     return QDir(directory).entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
 }
 
+// Keep the top-level list readable by older uninstallers. Updates also
+// need the full names to distinguish packaged files from later additions.
+const QString kPayloadList = QStringLiteral("installed-payload.txt");
+
+bool writePayloadList(const QString& directory, const PayloadManifest& manifest) {
+    QFile file(QDir(directory).filePath(kPayloadList));
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
+    for (const PayloadEntry& entry : manifest.files) {
+        const auto line = entry.path.toUtf8() + '\n';
+        if (file.write(line) != line.size()) return false;
+    }
+    return file.flush();
+}
+
 bool writeInstallList(const QString& directory, const PayloadManifest& manifest) {
-    QStringList names{kUninstallerName, kInstallListName};
+    QStringList names{kUninstallerName, kInstallListName, kPayloadList};
     for (const PayloadEntry& entry : manifest.files) {
         const QString name = entry.path.section(QLatin1Char('/'), 0, 0);
         if (!names.contains(name, Qt::CaseInsensitive)) names << name;
@@ -279,6 +294,46 @@ void unregisterInstallation(const QString& directory) {
     }
 }
 
+// Examine only paths actually present under the old installation. Never
+// merge unknown programs into the new one. Leave a recoverable backup if
+// a path was neither shipped nor transferred. Legacy lists identify only
+// top-level entries, so retain their nested files conservatively.
+QStringList unaccountedFiles(const QString& root) {
+    const QStringList top = installList(root);
+    QSet<QString> shipped;
+    QFile file(QDir(root).filePath(kPayloadList));
+    if (listed(top, kPayloadList) && file.open(QIODevice::ReadOnly)) {
+        const auto data = file.readAll();
+        if (file.error() == QFileDevice::NoError) {
+            for (const auto& name : data.split('\n')) shipped.insert(QString::fromUtf8(name).toCaseFolded());
+        }
+    }
+    QStringList left;
+    const auto visit = [&](auto&& self, const QString& relative) -> void {
+        const QString path = QDir(root).filePath(relative);
+        const auto attrs = GetFileAttributesW(nativePath(path).toStdWString().c_str());
+        if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_REPARSE_POINT)) {
+            left << nativePath(relative);
+            return;
+        }
+        for (const auto& kept : keptMamePaths()) {
+            if (relative.compare(kept, Qt::CaseInsensitive) == 0) return;  // handled by keepUserFiles
+        }
+        if (attrs & FILE_ATTRIBUTE_DIRECTORY) {
+            if (shipped.isEmpty() || !QFileInfo(path).isReadable()) {
+                left << nativePath(relative);
+                return;
+            }
+            for (const auto& child : topLevelEntries(path)) self(self, relative + QLatin1Char('/') + child);
+        } else if (!shipped.contains(relative.toCaseFolded()) &&
+                   (relative.contains(QLatin1Char('/')) || !listed(top, relative))) {
+            left << nativePath(relative);
+        }
+    };
+    for (const auto& name : topLevelEntries(root)) visit(visit, name);
+    return left;
+}
+
 // Copies what the user added to the old installation (the Disk System BIOS,
 // MAME's settings) into the new one. Return the relative paths that still
 // need the old installation so Setup can show where to recover them.
@@ -424,7 +479,7 @@ bool install(const Request& request, const Progress& progress, QString* error, Q
                                     QDir(staging.path()).filePath(kUninstallerName), error)) {
         return false;
     }
-    if (!writeInstallList(staging.path(), request.manifest)) {
+    if (!writePayloadList(staging.path(), request.manifest) || !writeInstallList(staging.path(), request.manifest)) {
         if (error) *error = rlTr("setup", "Could not move the new files into place.");
         return false;
     }
@@ -527,6 +582,8 @@ bool install(const Request& request, const Progress& progress, QString* error, Q
         for (const QString& name : carried) {
             if (!QDir().rename(QDir(previous).filePath(name), QDir(target).filePath(name))) left << name;
         }
+        left.append(unaccountedFiles(previous));
+        left.removeDuplicates();
         if (left.isEmpty()) {
             removeTree(previous);
         } else if (warning) {

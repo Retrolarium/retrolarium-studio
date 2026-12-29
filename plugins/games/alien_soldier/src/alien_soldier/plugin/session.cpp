@@ -1076,7 +1076,7 @@ bool AlienSoldierSession::buildIsCurrent() const {
 }
 
 void AlienSoldierSession::playDemo(int demo, bool record) {
-    if (!isRecording()) launchDemo(demo, record);
+    if (!recordingPending()) launchDemo(demo, record);
 }
 
 void AlienSoldierSession::launchDemo(int demo, bool record) {

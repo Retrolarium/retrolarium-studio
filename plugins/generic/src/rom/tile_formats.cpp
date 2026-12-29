@@ -136,7 +136,7 @@ Pixels decode(const Format& format, const char* data) {
 }
 
 void encode(const Format& format, const Pixels& pixels, char* data) {
-    std::fill(data, data + format.bytes, '\0');
+    if (format.layout != Layout::Mode7) std::fill(data, data + format.bytes, '\0');
     for (int y = 0; y < 8; ++y) {
         for (int x = 0; x < 8; ++x) {
             const int pen = pixels[y * 8 + x];

@@ -157,7 +157,7 @@ QVector<QColor> vividPens(int count) {
 
 RomTileModel::RomTileModel(RomSession* session, const QString& document) : TileModel(session), session_(session) {
     const RomSession::TileRange range = session_->tileRange(document);
-    offset_ = range.offset;
+    first_ = offset_ = range.offset;
     length_ = range.length;
     format_ = range.format;
     pen_ = penCount() - 1;
@@ -231,7 +231,7 @@ void RomTileModel::setViewOption(const QString& key, const QString& value) {
 }
 
 bool RomTileModel::shiftStart(int bytes) {
-    const int offset = std::clamp(offset_ + bytes, 0, std::max(0, int(session_->rom().size()) - 1));
+    const int offset = std::clamp(offset_ + bytes, first_, first_ + std::max(0, length_ - format().bytes));
     if (offset == offset_) return false;
     offset_ = offset;
     tile_ = std::clamp(tile_, 0, std::max(0, tileCount() - 1));
@@ -241,7 +241,7 @@ bool RomTileModel::shiftStart(int bytes) {
 }
 
 int RomTileModel::tileCount() const {
-    const int length = std::min(length_, int(session_->rom().size()) - offset_);
+    const int length = std::min(first_ + length_, int(session_->rom().size())) - offset_;
     return std::max(0, length / format().bytes);
 }
 
@@ -267,7 +267,7 @@ QVector<quint8> RomTileModel::tilePixels(int tile) const {
 
 void RomTileModel::writePixels(QByteArray* bytes, int tile, const QVector<quint8>& pixels) const {
     const int at = tileOffset(tile);
-    if (at + format().bytes > bytes->size()) return;
+    if (tile < 0 || tile >= tileCount() || at + format().bytes > bytes->size()) return;
     tiles::Pixels packed{};
     std::copy_n(pixels.begin(), std::min<int>(64, pixels.size()), packed.begin());
     tiles::encode(format(), packed, bytes->data() + at);

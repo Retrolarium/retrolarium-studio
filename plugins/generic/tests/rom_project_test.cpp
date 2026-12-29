@@ -83,8 +83,11 @@ void tileFormats() {
     for (const rom::tiles::Format& format : rom::tiles::formats()) {
         rom::tiles::Pixels pixels{};
         for (int i = 0; i < 64; ++i) pixels[i] = quint8((i * 7 + i / 8) % (1 << format.bits));
-        QByteArray packed(format.bytes, '\0');
+        QByteArray packed(format.bytes, char(0x55));
         rom::tiles::encode(format, pixels, packed.data());
+        if (format.layout == rom::tiles::Layout::Mode7) {
+            for (int i = 0; i < 128; i += 2) expect(packed.at(i) == char(0x55), "Mode 7 keeps tile map bytes");
+        }
         expect(rom::tiles::decode(format, packed.constData()) == pixels, "a layout round-trips");
     }
     for (const char* id : {"nes", "snes4", "md", "8bpp"}) {

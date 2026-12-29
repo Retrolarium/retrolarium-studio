@@ -189,6 +189,7 @@ sdk::Budget DemoModel::budget() const {
 QString DemoModel::startPoint() const { return session_->demoStart() ? session_->selectedStart() : QString(); }
 
 QVector<sdk::EditorAction> DemoModel::actions() const {
+    if (session_->recordingPending() && !session_->isRecording()) return {};
     sdk::EditorAction loop;
     loop.id = QStringLiteral("loop");
     loop.label = tr("Loop demo");

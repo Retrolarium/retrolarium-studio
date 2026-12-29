@@ -6,10 +6,16 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Preserve unlisted files when upgrading Windows installations. Keep the last
+  recording recoverable on replacement failure and protect pending demo imports.
+  Keep tile edits inside their bank and preserve the map in Mode 7.
+
 - Keep rejected edits in place when using the toolbar and show the valid range
   for incomplete numbers. Mark edited SMB tile and palette documents.
+
 - Disable conflicting playback commands during demo recording. Release the
   original Playtest key even when Shift changes its symbol.
+
 - Windows Setup lists files it could not transfer and shows the backup folder
   for recovery after an update.
 

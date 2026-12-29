@@ -79,7 +79,8 @@ private:
     void writePixels(QByteArray* bytes, int tile, const QVector<quint8>& pixels) const;
 
     RomSession* session_;
-    int offset_ = 0;  // the document's first byte
+    int first_ = 0;
+    int offset_ = 0;
     int length_ = 0;
     QString format_;
     int tile_ = 0;

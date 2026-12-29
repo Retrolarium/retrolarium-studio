@@ -536,14 +536,19 @@ local function write_movie()
         and file:write("# retrolarium movie 1\n", movie_header, "frames ", #log, "\noffset 0\n---\n") ~= nil
         and (#log == 0 or file:write(runs_text(#log), "\n") ~= nil)
     if file ~= nil then ok = file:close() and ok end
-    if ok then
-        os.remove(movie_file)
-        ok = os.rename(temporary, movie_file) ~= nil
-    end
     if not ok then
         os.remove(temporary)
-        set_event("movie-not-saved")
+    elseif not os.rename(temporary, movie_file) then
+        -- Windows cannot rename over an existing file. Preserve the old
+        -- recording until the replacement succeeds, even on rollback failure.
+        local backup = movie_file .. ".previous"
+        ok = false
+        if package.config:sub(1, 1) == "\\" and os.rename(movie_file, backup) then
+            ok = os.rename(temporary, movie_file) ~= nil
+            if ok then os.remove(backup) else os.rename(backup, movie_file) end
+        end
     end
+    if not ok then set_event("movie-not-saved") end
     return ok
 end
 

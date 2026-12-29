@@ -207,7 +207,6 @@ QStringList KitSession::planCommand(const EmulatorPlan& plan, const QString& mam
         arguments << QStringLiteral("--mame") << mame;
         if (!plan.recordTo.isEmpty()) {
             const QString recording = project_.resolve(plan.recordTo);
-            QFile::remove(recording);
             arguments << QStringLiteral("--record") << recording;
         }
         return arguments;
@@ -220,6 +219,7 @@ QStringList KitSession::planCommand(const EmulatorPlan& plan, const QString& mam
 void KitSession::launchPlanned(EmulatorPlan plan) {
     // Kit plans in the build process or, for a current ROM, in a separate call.
     Host* h = host();
+    if (!h || h->isBusy() || recordingPending()) return;
     const QString mame = h ? h->emulatorPath(QStringLiteral("mame")) : QString();
     QStringList withBuild;
     if (!mame.isEmpty()) {
@@ -303,6 +303,17 @@ void KitSession::startEmulator(const EmulatorPlan& plan, ProcessSpec game) {
             game.environment.insert(plan.readyVariable, game.readyFile);
         }
         const bool record = !plan.recordTo.isEmpty();
+        // Only retire a previous demo after planning succeeded. A rejected
+        // request must never remove a file awaiting import.
+        if (record && (h->isBusy() || recordingPending())) return;
+        if (record) {
+            const QString path = project_.resolve(plan.recordTo);
+            QFile file(path);
+            if (file.exists() && !file.remove()) {
+                report(Severity::Error, QStringLiteral("demo"), file.errorString());
+                return;
+            }
+        }
         if (record) {
             recording_ = true;
             emit selectedStartChanged();
