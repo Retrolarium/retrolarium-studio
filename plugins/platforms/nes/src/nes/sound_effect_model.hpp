@@ -55,7 +55,7 @@ class SoundEffectModel final : public sdk::SequencerModel {
 
 public:
     SoundEffectModel(sdk::Session* session, SoundEffect effect, QString projectPath, QString projectDirectory,
-                     std::shared_ptr<SoundEffectData> data = {});
+                     std::shared_ptr<SoundEffectData> data = {}, double frameRate = 60.0988);
 
     QString title() const override { return effect_.title; }
     sdk::Inspection inspect() const override;
@@ -110,6 +110,7 @@ private:
     QString projectPath_;
     QString projectDirectory_;
     std::shared_ptr<SoundEffectData> data_;
+    double frameRate_;
     QJsonObject trace_;
     QJsonObject tracedState_;
     bool tracing_ = false;

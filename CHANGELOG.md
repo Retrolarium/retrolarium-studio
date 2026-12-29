@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep route callbacks on the selected document, retain button combinations and
+  reserve Pac-Man packet controls. Refresh notes on undo and show PAL music and
+  effect durations.
+
 - Preserve unrelated Start menu shortcuts and report only failed removals during
   uninstall.
 

@@ -496,6 +496,8 @@ QVector<sdk::DocumentGroup> DoraemonSession::documents(const QString& kind) cons
 }
 
 std::unique_ptr<sdk::EditorModel> DoraemonSession::openEditor(const QString& kind, const QString& document) {
+    waitingRouteKind_.clear();
+    waitingRouteDocument_.clear();
     try {
         if (kind == QLatin1String("levels")) {
             for (const MapEntry& m : hierarchyMaps()) {
@@ -1049,6 +1051,8 @@ bool DoraemonSession::loadWorld2View() {
 }
 
 void DoraemonSession::computeWorld2View(const QString& kind, const QString& document) {
+    waitingRouteKind_ = kind;
+    waitingRouteDocument_ = document;
     sdk::Host* h = host();
     if (!h || h->isBusy()) return;
     QString error;
@@ -1066,20 +1070,21 @@ void DoraemonSession::computeWorld2View(const QString& kind, const QString& docu
         return;
     }
     spec.label = tr("Lay out the World 2 routes");
-    h->runProcess(spec, [this, kind, document](const sdk::ProcessResult& result) {
+    h->runProcess(spec, [this, output](const sdk::ProcessResult& result) {
+        if (output != world2ViewPath() || result.cancelled) return;
+        const QString pendingKind = waitingRouteKind_;
+        const QString pendingDocument = waitingRouteDocument_;
         if (!result.succeeded() || !loadWorld2View()) {
-            if (!result.cancelled) {
-                report(sdk::Severity::Error, kind,
-                       tr("Laying out the World 2 routes failed: %1").arg(failureText(result)));
-            }
-            if (kind == QLatin1String("palettes")) {
-                world2ViewFailed_ = true;
-                emit documentRequested(kind, document);
-            }
-            return;
+            if (pendingKind.isEmpty()) return;
+            report(sdk::Severity::Error, pendingKind,
+                   tr("Laying out the World 2 routes failed: %1").arg(failureText(result)));
+            if (pendingKind != QLatin1String("palettes")) return;
+            world2ViewFailed_ = true;
+        } else {
+            emit documentsChanged(QStringLiteral("levels"));
         }
-        emit documentsChanged(QStringLiteral("levels"));
-        emit documentRequested(kind, document);
+        if (!pendingKind.isEmpty() && pendingKind == waitingRouteKind_ && pendingDocument == waitingRouteDocument_)
+            emit documentRequested(pendingKind, pendingDocument);
     });
 }
 

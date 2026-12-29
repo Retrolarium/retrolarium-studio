@@ -212,8 +212,13 @@ QWidget* TableDelegate::createEditor(QWidget* parent, const QStyleOptionViewItem
 
 void TableDelegate::setEditorData(QWidget* editor, const QModelIndex& index) const {
     if (auto* combo = qobject_cast<QComboBox*>(editor)) {
-        const int current = combo->findData(index.data(Qt::EditRole).toString());
-        combo->setCurrentIndex(std::max(0, current));
+        const QString value = index.data(Qt::EditRole).toString();
+        int current = combo->findData(value);
+        if (current < 0) {
+            current = combo->count();
+            combo->addItem(index.data(Qt::DisplayRole).toString(), value);
+        }
+        combo->setCurrentIndex(current);
         return;
     }
     QStyledItemDelegate::setEditorData(editor, index);

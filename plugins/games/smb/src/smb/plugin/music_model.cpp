@@ -16,8 +16,6 @@ namespace rl::smb {
 
 namespace {
 
-constexpr double kFrameRate = 60.0988;
-
 QString hex(int value, int digits = 2) {
     return QLatin1Char('$') + QStringLiteral("%1").arg(value, digits, 16, QLatin1Char('0')).toUpper();
 }
@@ -373,7 +371,7 @@ sdk::Inspection SmbMusicModel::inspect() const {
         sdk::Field length;
         length.key = QStringLiteral("duration");
         length.label = tr("Length");
-        length.value = tr("%1 ticks · %2 s").arg(t.duration).arg(t.duration / kFrameRate, 0, 'f', 1);
+        length.value = tr("%1 ticks · %2 s").arg(t.duration).arg(t.duration / session_->frameRate(), 0, 'f', 1);
         length.monospace = true;
         sdk::Field chans;
         chans.key = QStringLiteral("channels");

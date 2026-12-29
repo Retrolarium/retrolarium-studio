@@ -1051,11 +1051,11 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/doraemon_session.cpp",
-                "sha256": "776ff0696ae945ab818c7e667ee5d6e053abee9546dadf179c9ffe142f7b93e6"
+                "sha256": "94c81e8eff120bdb3ce3de734cf6bacb0629879d2673b1af1401417959c7f4fe"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/doraemon_session.hpp",
-                "sha256": "54f16100b4d3de5515af4dedbc4e5509b5ef91f6393e5c29757b2ba09e5649bc"
+                "sha256": "3b7aeaec59a3a41b933bfd24171d6953d73451946f59555d73821287cf8e942a"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/map_model.hpp",
@@ -1143,11 +1143,11 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/doraemon_session.cpp",
-                "sha256": "776ff0696ae945ab818c7e667ee5d6e053abee9546dadf179c9ffe142f7b93e6"
+                "sha256": "94c81e8eff120bdb3ce3de734cf6bacb0629879d2673b1af1401417959c7f4fe"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/doraemon_session.hpp",
-                "sha256": "54f16100b4d3de5515af4dedbc4e5509b5ef91f6393e5c29757b2ba09e5649bc"
+                "sha256": "3b7aeaec59a3a41b933bfd24171d6953d73451946f59555d73821287cf8e942a"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/map_model.hpp",
@@ -1235,11 +1235,11 @@
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/doraemon_session.cpp",
-                "sha256": "776ff0696ae945ab818c7e667ee5d6e053abee9546dadf179c9ffe142f7b93e6"
+                "sha256": "94c81e8eff120bdb3ce3de734cf6bacb0629879d2673b1af1401417959c7f4fe"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/doraemon_session.hpp",
-                "sha256": "54f16100b4d3de5515af4dedbc4e5509b5ef91f6393e5c29757b2ba09e5649bc"
+                "sha256": "3b7aeaec59a3a41b933bfd24171d6953d73451946f59555d73821287cf8e942a"
               },
               {
                 "file": "plugins/games/doraemon/src/doraemon/plugin/map_model.hpp",
@@ -1365,7 +1365,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -1389,11 +1389,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -1505,7 +1505,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -1529,11 +1529,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -1645,7 +1645,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -1669,11 +1669,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -1785,7 +1785,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -1809,11 +1809,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -1925,7 +1925,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -1949,11 +1949,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -2065,7 +2065,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -2089,11 +2089,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -2205,7 +2205,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.cpp",
-                "sha256": "4c934cb5748b5cc137a2dbffc20ad72086dba75154baa84ebb4f844ed3733251"
+                "sha256": "d94b45c7298b555b1018f9a4665e6fb5147227b902e0e2a9756f9cdbff206e12"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/music_model.hpp",
@@ -2229,11 +2229,11 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.cpp",
-                "sha256": "f781f1aff0687a7eb3166025dff1f0c64bea7b737643d47d9c97e0c52b96994e"
+                "sha256": "dc824caecd38ce2ab44339abc953289dbb34a0a79cf1e4732a0f96f55370629d"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/smb_session.hpp",
-                "sha256": "9f942471002345f3726ed97f50b76c18cf7b820fccc449eafedbbea613051580"
+                "sha256": "544bdcb2791fca2faacf57c653234f15dd2f0a990d5025b060e1a025c9d35f65"
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/sound_effects.hpp",
@@ -3885,7 +3885,7 @@
               },
               {
                 "file": "plugins/games/nuts_milk/src/nuts_milk/plugin/nuts_milk_music_model.cpp",
-                "sha256": "db28ccf5cfdcbce13b569bed4e0ceafef94f01026066363e7e93d84a1e51193e"
+                "sha256": "af04c546f93a99d02578d2099fd9f8ef9746031a036d5c7a1d6aee81147313a4"
               }
             ]
           }

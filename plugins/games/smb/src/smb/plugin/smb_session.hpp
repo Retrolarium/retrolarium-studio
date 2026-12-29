@@ -63,6 +63,7 @@ public:
     void playDemo(bool record);
 
     const SmbResourceDocument& document() const { return document_; }
+    double frameRate() const { return document_.revision() == QLatin1String("pal") ? 50.007 : 60.0988; }
     const SmbResourceDocument& saved() const { return saved_; }
     // Columns of an area as the game draws them, for samples; empty while
     // the project lacks the level tables.

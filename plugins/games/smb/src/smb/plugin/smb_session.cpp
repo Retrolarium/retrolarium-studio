@@ -395,7 +395,7 @@ QVector<sdk::DocumentGroup> SmbSession::documents(const QString& kind) const {
             for (const QString& name : names) {
                 QString meta;
                 try {
-                    meta = QStringLiteral("%1 s").arg(music.timeline(name).duration / 60.0988, 0, 'f', 1);
+                    meta = QStringLiteral("%1 s").arg(music.timeline(name).duration / frameRate(), 0, 'f', 1);
                 } catch (const SmbError&) {
                 }
                 sdk::DocumentEntry e = entry(name, displayName(name), meta);
@@ -545,7 +545,7 @@ std::unique_ptr<sdk::EditorModel> SmbSession::openEditor(const QString& kind, co
             for (const nes::SoundEffect& effect : soundEffects()) {
                 if (QStringLiteral("sfx:") + effect.key == document) {
                     return std::make_unique<nes::SoundEffectModel>(this, effect, project_.path(), project_.directory(),
-                                                                   soundEffectData(this));
+                                                                   soundEffectData(this), frameRate());
                 }
             }
         }

@@ -25,7 +25,6 @@ namespace {
 const char* const kChannels[4] = {"Pulse 1", "Pulse 2", "Triangle", "Noise"};
 const QColor kColours[4] = {QColor(0xe0, 0xb0, 0x40), QColor(0x60, 0xa8, 0xe0), QColor(0x70, 0xc8, 0x70),
                             QColor(0xb0, 0xb0, 0xb0)};
-constexpr double kFrameRate = 60.0988;
 
 // Bundle resources of a BundleOwner: the whole bundle is the document.
 class BundleData final : public SoundEffectData {
@@ -78,13 +77,14 @@ std::shared_ptr<SoundEffectData> bundleSoundEffectData(BundleOwner* owner, QStri
 }
 
 SoundEffectModel::SoundEffectModel(sdk::Session* session, SoundEffect effect, QString projectPath,
-                                   QString projectDirectory, std::shared_ptr<SoundEffectData> data)
+                                   QString projectDirectory, std::shared_ptr<SoundEffectData> data, double frameRate)
     : SequencerModel(session),
       session_(session),
       effect_(std::move(effect)),
       projectPath_(std::move(projectPath)),
       projectDirectory_(std::move(projectDirectory)),
-      data_(std::move(data)) {
+      data_(std::move(data)),
+      frameRate_(frameRate) {
     // An edit to the effect's data traces it again.
     connect(session_, &sdk::Session::contentChanged, this, [this] {
         if (data_ && data_->state() != tracedState_) requestTrace();
@@ -356,7 +356,7 @@ sdk::Inspection SoundEffectModel::inspect() const {
     length.label = tr("Length");
     const int frames = trace_.value(QStringLiteral("frames")).toInt();
     length.value =
-        trace_.isEmpty() ? tr("tracing…") : tr("%1 frames · %2 s").arg(frames).arg(frames / kFrameRate, 0, 'f', 2);
+        trace_.isEmpty() ? tr("tracing…") : tr("%1 frames · %2 s").arg(frames).arg(frames / frameRate_, 0, 'f', 2);
     inspection.fields = {trigger, length};
     if (!selected_.isEmpty()) {
         const int channel = std::clamp(selected_.section(QLatin1Char(':'), 0, 0).toInt(), 0, 3);

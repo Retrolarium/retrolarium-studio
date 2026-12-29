@@ -30,6 +30,7 @@ NutsMilkMusicModel::NutsMilkMusicModel(NutsMilkSession* session, QString documen
     : SequencerModel(session), session_(session), document_(std::move(document)) {
     connect(session_, &sdk::Session::contentChanged, this, [this] {
         if (previewPending_ || (session_->host() && session_->host()->audioPreviewActive())) stopPreview();
+        emit contentChanged();
     });
 }
 

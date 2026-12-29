@@ -92,6 +92,18 @@ QVector<int> cells(const QJsonObject& collection, const QString& id, const QVect
     return table;
 }
 
+// Zero followed by two address bytes redirects the attract packet.
+bool redirects(const QJsonObject& collection, const Source& source, int value) {
+    if (value != 0 || source.list != QLatin1String("attract_packets")) return false;
+    return source.index + 2 < collection.value(source.list)
+                                  .toArray()
+                                  .at(source.item)
+                                  .toObject()
+                                  .value(QStringLiteral("bytes"))
+                                  .toArray()
+                                  .size();
+}
+
 QJsonObject withByte(QJsonObject collection, const Source& source, int value) {
     if (source.list == QLatin1String("title_logo")) {
         QJsonObject logo = collection.value(source.list).toObject();
@@ -194,6 +206,10 @@ bool PacmanScreenModel::setCell(int cell, int value, const QString& text, QStrin
         if (error) *error = lockReason({});
         return false;
     }
+    if (screens::redirects(session_->resource(ids::kScreens), sources.value(cell), value)) {
+        if (error) *error = QStringLiteral("$01-$FF");
+        return false;
+    }
     const QJsonObject next = screens::withByte(session_->resource(ids::kScreens), sources.value(cell), value);
     return session_->editBundle(text, [next](nes::Bundle& b) { b.setResource(ids::kScreens, next); }, error);
 }
@@ -216,6 +232,7 @@ bool PacmanScreenModel::paintCell(QPoint cell, int value) {
     const QVector<int> now = screens::cells(*stroke_, screen_, session_->attractAttributes(), &sources);
     const int at = cell.y() * 32 + cell.x();
     if (!sources.contains(at) || now.at(at) == value) return false;
+    if (screens::redirects(*stroke_, sources.value(at), value)) return false;
     stroke_ = screens::withByte(*stroke_, sources.value(at), value);
     strokeChanged_ = true;
     emit contentChanged();
@@ -488,7 +505,14 @@ bool PacmanTextModel::setCell(int row, int column, const QString& value, QString
     }
     while (codes.size() < width) codes << e.padding;
     QJsonArray bytes = valueAt(collection, path).toArray();
-    for (int i = 0; i < width; ++i) bytes.replace(start + i, codes.at(i));
+    for (int i = 0; i < width; ++i) {
+        if (!path.isEmpty() && path.first().toString() == QLatin1String("attract_packets") && codes.at(i) == 0 &&
+            start + i + 2 < bytes.size()) {
+            if (error) *error = QStringLiteral("{01}-{FF}");
+            return false;
+        }
+        bytes.replace(start + i, codes.at(i));
+    }
     const QJsonObject next = withValue(collection, path, bytes).toObject();
     return session_->editBundle(
         tr("Edit %1").arg(field.value(QStringLiteral("label")).toString()),
