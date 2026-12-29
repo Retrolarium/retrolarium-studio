@@ -68,7 +68,7 @@ public:
     void edit(const QString& text, const QByteArray& next);
     // One undo step writing `bytes` at `offset`: it keeps those bytes only,
     // not the whole ROM, and bytes typed one after another join one step.
-    void write(int offset, const QByteArray& bytes, const QString& text);
+    void write(int offset, const QByteArray& bytes, const QString& text, bool typed = false);
     // A stroke in progress: the bytes change, the undo step comes at its end.
     void preview(const QByteArray& next);
     void commit(const QString& text, const QByteArray& before);

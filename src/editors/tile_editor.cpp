@@ -122,6 +122,7 @@ void TileAtlas::mousePressEvent(QMouseEvent* event) {
     setFocus();
     const int tile = (event->pos().y() / cellHeight()) * kColumns + event->pos().x() / kCell;
     if (event->pos().x() < kColumns * kCell && tile >= 0 && tile < model_->tileCount()) {
+        emit navigating();
         model_->setCurrentTile(tile);
     }
 }
@@ -131,6 +132,7 @@ void TileAtlas::keyPressEvent(QKeyEvent* event) {
     // graphics that do not start on a tile boundary.
     if ((event->modifiers() & Qt::ControlModifier) && model_->canShiftStart() &&
         (event->key() == Qt::Key_Left || event->key() == Qt::Key_Right)) {
+        emit navigating();
         model_->shiftStart(event->key() == Qt::Key_Left ? -1 : 1);
         return;
     }
@@ -156,6 +158,7 @@ void TileAtlas::keyPressEvent(QKeyEvent* event) {
         return;
     }
     const int tile = std::clamp(model_->currentTile() + step, 0, model_->tileCount() - 1);
+    emit navigating();
     model_->setCurrentTile(tile);
 }
 
@@ -286,7 +289,10 @@ void PixelCanvas::mouseMoveEvent(QMouseEvent* event) {
 }
 
 void PixelCanvas::mouseReleaseEvent(QMouseEvent* event) {
-    if (painting_ && event->button() == Qt::LeftButton) {
+    if (event->button() == Qt::LeftButton) finishGesture();
+}
+void PixelCanvas::finishGesture() {
+    if (painting_) {
         painting_ = false;
         model_->endStroke();
     }
@@ -382,6 +388,7 @@ TileEditor::TileEditor(sdk::TileModel* model, QWidget* parent) : EditorView(mode
     rightLayout->setContentsMargins(0, 0, 0, 0);
     rightLayout->setSpacing(12);
     canvas_ = new PixelCanvas(tiles_, right);
+    connect(atlas_, &TileAtlas::navigating, canvas_, &PixelCanvas::finishGesture);
     pens_ = new PenRow(tiles_, right);
     rightLayout->addWidget(canvas_);
     rightLayout->addWidget(pens_);

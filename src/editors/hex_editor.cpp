@@ -208,6 +208,8 @@ void HexView::mousePressEvent(QMouseEvent* event) {
     if (hit.offset < 0) return;
     const QScopedValueRollback<bool> moving(selfMoving_, true);
     if (event->button() == Qt::RightButton) {
+        pendingDigit_ = -1;
+        viewport()->update();
         model_->setCursor(hit.offset);
         showMenu(event->globalPos(), hit.offset);
         return;
@@ -524,7 +526,7 @@ void HexEditor::fill() {
     QString error;
     if (!hex_->writeBytes(first, QByteArray(count, char(value)),
                           tr("Fill $%1-$%2 with $%3").arg(hex(first, 6), hex(first + count - 1, 6), hex(value, 2)),
-                          &error)) {
+                          &error, false)) {
         emit actionFailed(error);
         return;
     }

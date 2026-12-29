@@ -55,6 +55,7 @@ class CompositionCanvas final : public QWidget {
     Q_OBJECT
 
 public:
+    void finishGesture();
     explicit CompositionCanvas(sdk::CompositionModel* model, QWidget* parent = nullptr);
 
     int zoom() const { return zoom_; }

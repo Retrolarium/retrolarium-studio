@@ -25,7 +25,8 @@ public:
     int size() const override;
     QByteArray bytes(int offset, int length) const override;
     bool isByteDirty(int offset) const override;
-    bool writeBytes(int offset, const QByteArray& data, const QString& text, QString* error) override;
+    bool writeBytes(int offset, const QByteArray& data, const QString& text, QString* error,
+                    bool typed = true) override;
 
 private:
     // "PRG bank 1, $8123" or "CHR ROM $0123" on a NES; empty elsewhere.

@@ -134,6 +134,7 @@ bool SmbTileModel::isTileDirty(int tile) const {
 }
 
 void SmbTileModel::setCurrentTile(int tile) {
+    if (tile != tile_) endStroke();
     tile = std::clamp(tile, 0, 255);
     if (tile != tile_) {
         tile_ = tile;

@@ -294,10 +294,12 @@ void CompositionCanvas::mouseMoveEvent(QMouseEvent* event) {
         return;
     }
     const QPoint delta = event->pos() - pressPos_;
-    model_->dragPiece(dragging_, QPoint(delta.x() / zoom_, delta.y() / zoom_));
+    const QPoint offset(delta.x() / zoom_, delta.y() / zoom_);
+    model_->dragPiece(dragging_, offset.manhattanLength() < model_->pointerDragThreshold() ? QPoint() : offset);
 }
 
-void CompositionCanvas::mouseReleaseEvent(QMouseEvent*) {
+void CompositionCanvas::mouseReleaseEvent(QMouseEvent*) { finishGesture(); }
+void CompositionCanvas::finishGesture() {
     if (!dragging_.isEmpty()) {
         dragging_.clear();
         model_->endDrag();
@@ -316,6 +318,7 @@ void CompositionCanvas::wheelEvent(QWheelEvent* event) {
 }
 
 void CompositionCanvas::keyPressEvent(QKeyEvent* event) {
+    finishGesture();
     // Arrow keys nudge the selected piece by one pixel, as one undo step.
     QPoint step;
     switch (event->key()) {

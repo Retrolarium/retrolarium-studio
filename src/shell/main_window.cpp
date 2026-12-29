@@ -2,6 +2,8 @@
 
 #include "editors/editor_retirement.hpp"
 
+#include "editors/composition_editor.hpp"
+#include "editors/tile_editor.hpp"
 #include "editors/editor_view.hpp"
 #include "editors/emulator_view.hpp"
 #include "editors/mime.hpp"
@@ -1759,11 +1761,16 @@ bool MainWindow::recordingPending() const {
     return kit && kit->recordingPending();
 }
 
+void MainWindow::finishGestures() {
+    if (!editor_) return;
+    if (auto* canvas = editor_->findChild<editors::MapCanvas*>()) canvas->finishGesture();
+    if (auto* canvas = editor_->findChild<editors::PixelCanvas*>()) canvas->finishGesture();
+    if (auto* canvas = editor_->findChild<editors::CompositionCanvas*>()) canvas->finishGesture();
+}
+
 bool MainWindow::commitInput() {
     if (upgrading_) return false;
-    if (editor_) {
-        if (auto* canvas = editor_->findChild<editors::MapCanvas*>()) canvas->finishGesture();
-    }
+    finishGestures();
     // Applying a field can rebuild the inspector or close the table editor.
     QVector<QPointer<QLineEdit>> pending;
     for (auto* edit : findChildren<QLineEdit*>()) {
@@ -1994,9 +2001,7 @@ void MainWindow::selectDocument(const QString& document) {
     if (!session_) {
         return;
     }
-    if (editor_) {
-        if (auto* canvas = editor_->findChild<editors::MapCanvas*>()) canvas->finishGesture();
-    }
+    finishGestures();
     deferredDocument_ = false;
     document_ = document;
     lastDocument_.insert(kind_, document);

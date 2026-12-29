@@ -37,12 +37,12 @@ bool HexModel::isByteDirty(int offset) const {
            session_->rom().at(offset) != session_->original().at(offset);
 }
 
-bool HexModel::writeBytes(int offset, const QByteArray& data, const QString& text, QString* error) {
+bool HexModel::writeBytes(int offset, const QByteArray& data, const QString& text, QString* error, bool typed) {
     if (offset < 0 || offset + data.size() > size() || data.isEmpty()) {
         if (error) *error = tr("Bytes past the end of the ROM cannot be written: it never grows.");
         return false;
     }
-    session_->write(offset, data, text);
+    session_->write(offset, data, text, typed);
     return true;
 }
 
@@ -416,9 +416,19 @@ QVector<QPair<QString, QString>> HeaderModel::rows() const {
         const quint8 flags6 = quint8(rom.at(6)), flags7 = quint8(rom.at(7));
         const bool nes2 = (flags7 & 0x0c) == 0x08;
         rows.append({tr("Header"), nes2 ? QStringLiteral("NES 2.0") : QStringLiteral("iNES")});
-        rows.append({tr("PRG ROM"), tr("%1 KB").arg(quint8(rom.at(4)) * 16)});
-        rows.append({tr("CHR ROM"), quint8(rom.at(5)) ? tr("%1 KB").arg(quint8(rom.at(5)) * 8) : tr("none (CHR RAM)")});
-        rows.append({tr("Mapper"), QString::number((flags6 >> 4) | (flags7 & 0xf0))});
+        const int high = nes2 ? quint8(rom.at(9)) : 0;
+        const auto capacity = [&](int low, int upper, int unit) {
+            if (upper != 15) return tr("%1 KB").arg((low + upper * 256) * unit);
+            const int exponent = low >> 2;
+            const int multiplier = 2 * (low & 3) + 1;
+            if (exponent >= 10) return tr("%1 KB").arg((quint64(1) << (exponent - 10)) * multiplier);
+            return QStringLiteral("%1 B").arg((1 << exponent) * multiplier);
+        };
+        rows.append({tr("PRG ROM"), capacity(quint8(rom.at(4)), high & 15, 16)});
+        rows.append({tr("CHR ROM"),
+                     (rom.at(5) || (high >> 4)) ? capacity(quint8(rom.at(5)), high >> 4, 8) : tr("none (CHR RAM)")});
+        const int mapper = (flags6 >> 4) | (flags7 & 0xf0) | (nes2 ? (quint8(rom.at(8)) & 15) << 8 : 0);
+        rows.append({tr("Mapper"), QString::number(mapper)});
         rows.append({tr("Mirroring"), (flags6 & 0x08)   ? tr("four-screen")
                                       : (flags6 & 0x01) ? tr("vertical")
                                                         : tr("horizontal")});

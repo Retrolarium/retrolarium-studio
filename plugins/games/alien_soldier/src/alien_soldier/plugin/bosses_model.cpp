@@ -18,10 +18,6 @@ constexpr int kMaxFrames = 900;
 constexpr int kFrameMs = 17;  // one 60 Hz frame
 constexpr int kSoundCommand = 0x80;
 constexpr double kPi = 3.14159265358979323846;
-// How far a press may wander before it is a drag, in pixels across plus
-// down.
-constexpr int kClickSlop = 3;
-
 QString hex(int value) { return QStringLiteral("$%1").arg(value, 2, 16, QLatin1Char('0')).toUpper(); }
 
 sdk::Field integerField(const QString& key, const QString& label, int value, int minimum, int maximum) {
@@ -217,6 +213,7 @@ BossesModel::BossesModel(AlienSoldierSession* session, const QString& document)
     connect(session_, &AlienSoldierSession::documentChanged, this, [this](Doc doc) {
         if (doc == Doc::Bosses || doc == Doc::Mappings || doc == Doc::Tiles || doc == Doc::Compressed ||
             doc == Doc::Palettes) {
+            if (doc == Doc::Bosses) cachedRevision_ = ~0ull;
             if (doc != Doc::Bosses && doc != Doc::Mappings) contextReady_ = false;
             previewReady_ = false;
             emit contentChanged();
@@ -528,9 +525,6 @@ bool BossesModel::dragPiece(const QString& id, QPoint offset) {
     const QJsonObject record = boss();
     const QJsonValue joint = record.value(QStringLiteral("joints")).toArray().at(id.toInt());
     if (pose < 0 || joint.isNull()) return false;
-    // A click is a drag that goes nowhere, give or take a hand's shake: it
-    // changes nothing.
-    if (std::abs(offset.x()) + std::abs(offset.y()) < kClickSlop) offset = QPoint();
     // The joint turns by as much as the bone from the parent towards the
     // part turns as it is dragged (the facing turns X round), from where
     // the pose had it when the drag began.

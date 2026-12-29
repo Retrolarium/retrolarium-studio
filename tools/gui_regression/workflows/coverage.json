@@ -90,7 +90,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -106,7 +106,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -166,7 +166,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -182,7 +182,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -242,7 +242,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -258,7 +258,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -360,7 +360,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -376,7 +376,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -436,7 +436,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -452,7 +452,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -512,7 +512,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -528,7 +528,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -648,7 +648,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -664,7 +664,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -736,7 +736,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -752,7 +752,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -869,7 +869,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -885,7 +885,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -957,7 +957,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -973,7 +973,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1091,7 +1091,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1107,7 +1107,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1183,7 +1183,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1199,7 +1199,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1275,7 +1275,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1291,7 +1291,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1409,7 +1409,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1425,7 +1425,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1549,7 +1549,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1565,7 +1565,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1689,7 +1689,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1705,7 +1705,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1829,7 +1829,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1845,7 +1845,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1969,7 +1969,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -1985,7 +1985,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2109,7 +2109,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2125,7 +2125,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2249,7 +2249,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2265,7 +2265,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2377,7 +2377,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2393,7 +2393,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2457,7 +2457,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2473,7 +2473,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2537,7 +2537,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2553,7 +2553,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2659,7 +2659,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2675,7 +2675,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2739,7 +2739,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2755,7 +2755,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2819,7 +2819,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2835,7 +2835,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2941,7 +2941,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -2957,7 +2957,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3021,7 +3021,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3037,7 +3037,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3101,7 +3101,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3117,7 +3117,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3231,7 +3231,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3247,7 +3247,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3323,7 +3323,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/bosses_model.hpp",
-                "sha256": "c6072490a4b44cd965ce7224462e8e3ef2c99f09ce9fcac6e0bcd6873a1d5af6"
+                "sha256": "a79a23774d8397bbd8c07d339d701958759cd6fbdd7794b0dab3a4db190e5014"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/demo_model.hpp",
@@ -3391,7 +3391,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3407,7 +3407,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3435,7 +3435,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/bosses_model.hpp",
-                "sha256": "c6072490a4b44cd965ce7224462e8e3ef2c99f09ce9fcac6e0bcd6873a1d5af6"
+                "sha256": "a79a23774d8397bbd8c07d339d701958759cd6fbdd7794b0dab3a4db190e5014"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/demo_model.hpp",
@@ -3503,7 +3503,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3519,7 +3519,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3592,7 +3592,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/bosses_model.hpp",
-                "sha256": "c6072490a4b44cd965ce7224462e8e3ef2c99f09ce9fcac6e0bcd6873a1d5af6"
+                "sha256": "a79a23774d8397bbd8c07d339d701958759cd6fbdd7794b0dab3a4db190e5014"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/demo_model.hpp",
@@ -3660,7 +3660,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3676,7 +3676,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3704,7 +3704,7 @@
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/bosses_model.hpp",
-                "sha256": "c6072490a4b44cd965ce7224462e8e3ef2c99f09ce9fcac6e0bcd6873a1d5af6"
+                "sha256": "a79a23774d8397bbd8c07d339d701958759cd6fbdd7794b0dab3a4db190e5014"
               },
               {
                 "file": "plugins/games/alien_soldier/src/alien_soldier/plugin/demo_model.hpp",
@@ -3772,7 +3772,7 @@
               },
               {
                 "file": "src/editors/composition_editor.cpp",
-                "sha256": "17453f4600a15303b193bb524ad4c0d603548895e1cb9413b5d10a32233f2704"
+                "sha256": "5564b8a361bf2f6f65f13c7c6cb19252cedfbbdc4d68544c8ffb0dd075c3714e"
               },
               {
                 "file": "src/editors/sequencer_editor.cpp",
@@ -3788,7 +3788,7 @@
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "376b752d7edee7ad1914930f23590fc12a17bdcd41f162b1114762fa9dc9a1da"
+                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",

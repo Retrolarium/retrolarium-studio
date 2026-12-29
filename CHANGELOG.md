@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Finish pixel strokes and sprite drags before switching views or undoing.
+  Separate hex fills from typing and update live boss poses during drags.
+
 - Keep failed movie saves available for retry before closing or loading a state.
   Preserve held keys during updates, refuse an unavailable project lock and
   leave unreadable emulator settings intact.

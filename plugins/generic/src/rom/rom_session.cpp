@@ -277,7 +277,7 @@ public:
     using Apply = std::function<void(int, const QByteArray&, quint64)>;
 
     RangeCommand(Apply apply, int offset, QByteArray before, quint64 beforeRevision, QByteArray after,
-                 quint64 afterRevision, const QString& text)
+                 quint64 afterRevision, const QString& text, bool typed)
         : QUndoCommand(text),
           apply_(std::move(apply)),
           offset_(offset),
@@ -285,7 +285,7 @@ public:
           after_(std::move(after)),
           beforeRevision_(beforeRevision),
           afterRevision_(afterRevision),
-          typed_(after_.size() == 1) {}
+          typed_(typed && after_.size() == 1) {}
 
     int id() const override { return 0x524f4d; }
     void redo() override { apply_(offset_, after_, afterRevision_); }
@@ -341,14 +341,14 @@ void RomSession::changed() {
     emit documentsChanged(QStringLiteral("tiles"));
 }
 
-void RomSession::write(int offset, const QByteArray& bytes, const QString& text) {
+void RomSession::write(int offset, const QByteArray& bytes, const QString& text, bool typed) {
     const QByteArray before = rom_.mid(offset, bytes.size());
     if (before == bytes) return;
     const quint64 beforeRevision = revision_;
     const quint64 afterRevision = ++nextRevision_;
     undoStack()->push(
         new RangeCommand([this](int at, const QByteArray& data, quint64 revision) { applyRange(at, data, revision); },
-                         offset, before, beforeRevision, bytes, afterRevision, text));
+                         offset, before, beforeRevision, bytes, afterRevision, text, typed));
 }
 
 void RomSession::edit(const QString& text, const QByteArray& next) {

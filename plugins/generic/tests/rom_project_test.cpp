@@ -156,6 +156,9 @@ int main(int argc, char** argv) {
         hex.writeBytes(18, QByteArray(1, char(0x3f)), QStringLiteral("Type"), &error);
         expect(session->undoStack()->index() == steps + 1 && session->rom().mid(16, 3) == QByteArray("\x11\x22\x3f"),
                "typing is one undo step");
+        hex.writeBytes(19, QByteArray(1, char(0x77)), QStringLiteral("Fill"), &error, false);
+        expect(session->undoStack()->index() == steps + 2, "one-byte fill starts its own step");
+        session->undoStack()->undo();
         session->undoStack()->undo();
         expect(session->rom().mid(16, 3) == QByteArray(3, '\0'), "undone as one");
         // Saved, the project has nothing to save, though it differs from the original.
@@ -262,6 +265,8 @@ int main(int argc, char** argv) {
         extended[7] = 8;
         extended[9] = 1;
         auto large = project(extendedDir, QStringLiteral("nes"), extended);
+        rom::HeaderModel extendedHeader(large.get());
+        expect(extendedHeader.cell(4, 1) == QStringLiteral("4096 KB"), "header shows high PRG count");
         expect(large->tileRange(bank).offset == 16 + 256 * 16384, "NES 2.0 uses the high PRG count");
         large->write(9, QByteArray(1, char(15)), QStringLiteral("Exponent"));
         expect(large->tileRange(bank).length == 0, "unsupported layout has no guessed bank");

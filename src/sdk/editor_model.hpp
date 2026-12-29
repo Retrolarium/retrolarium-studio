@@ -328,7 +328,8 @@ public:
     virtual QByteArray bytes(int offset, int length) const = 0;
     virtual bool isByteDirty(int offset) const;
     // Writes `data` over the bytes from `offset` on, as one undo step.
-    virtual bool writeBytes(int offset, const QByteArray& data, const QString& text, QString* error) = 0;
+    virtual bool writeBytes(int offset, const QByteArray& data, const QString& text, QString* error,
+                            bool typed = true) = 0;
 
     int cursor() const { return cursor_; }
     void setCursor(int offset);
@@ -387,6 +388,7 @@ public:
     virtual void selectPiece(const QString& id);
     // One drag is one undo step; offsets are in pixels from the drag start.
     virtual void beginDrag(const QString& id);
+    virtual int pointerDragThreshold() const { return 0; }
     virtual bool dragPiece(const QString& id, QPoint offset);
     virtual void endDrag();
 

@@ -54,6 +54,7 @@ public:
     QString selectedPiece() const override { return piece_; }
     void selectPiece(const QString& id) override;
     void beginDrag(const QString& id) override;
+    int pointerDragThreshold() const override { return 3; }
     bool dragPiece(const QString& id, QPoint offset) override;
     void endDrag() override;
 

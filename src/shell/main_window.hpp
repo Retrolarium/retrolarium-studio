@@ -136,6 +136,7 @@ private:
     void scheduleDirtyState();
     void updateStatus(const QString& transient = QString());
     void refreshDiagnostics();
+    void finishGestures();
     bool commitInput();
     bool recordingPending() const;
     bool upgrading_ = false;

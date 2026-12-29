@@ -62,6 +62,8 @@ public:
 
     static constexpr int kColumns = 16;
     static constexpr int kCell = 34;
+signals:
+    void navigating();
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -80,6 +82,7 @@ class PixelCanvas final : public QWidget {
     Q_OBJECT
 
 public:
+    void finishGesture();
     explicit PixelCanvas(sdk::TileModel* model, QWidget* parent = nullptr);
 
     void setTool(const QString& tool) { tool_ = tool; }

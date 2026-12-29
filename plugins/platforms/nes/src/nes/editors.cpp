@@ -70,6 +70,7 @@ bool ChrTileModel::isTileDirty(int tile) const {
 }
 
 void ChrTileModel::setCurrentTile(int tile) {
+    if (tile != tile_) endStroke();
     if (count_ <= 0) return;
     tile = std::clamp(tile, 0, count_ - 1);
     if (tile != tile_) {
