@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Preserve unrelated Start menu shortcuts and report only failed removals during
+  uninstall.
+
 - Finish pixel strokes and sprite drags before switching views or undoing.
   Separate hex fills from typing and update live boss poses during drags.
 

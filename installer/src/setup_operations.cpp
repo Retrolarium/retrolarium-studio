@@ -3,6 +3,8 @@
 #include "user_data_paths.hpp"
 
 #include "sdk/i18n.hpp"
+#include "sdk/languages.hpp"
+#include <QTranslator>
 
 #include <QCoreApplication>
 #include <QDir>
@@ -195,17 +197,47 @@ QString startMenuDirectory() {
     return programs.isEmpty() ? QString() : QDir(programs).filePath(kProduct);
 }
 
-void removeShortcuts() {
+// Setup may run in a different language from the original install.
+QStringList uninstallNames() {
+    QStringList names{QStringLiteral("Uninstall Retrolarium Studio.lnk")};
+    for (const auto& language : interfaceLanguages()) {
+        QTranslator catalog;
+        if (!catalog.load(QStringLiteral(":/i18n/retrolarium_studio_%1").arg(language.code))) continue;
+        const QString name = catalog.translate("setup", "Uninstall Retrolarium Studio.lnk");
+        if (!name.isEmpty() && QFileInfo(name).fileName() == name) names << name;
+    }
+    names.removeDuplicates();
+    return names;
+}
+
+bool linksTo(const QString& path, const QString& program) {
+    const QString target = QFileInfo(path).symLinkTarget();
+    return !target.isEmpty() && QDir::cleanPath(target).compare(QDir::cleanPath(program), Qt::CaseInsensitive) == 0;
+}
+
+QStringList ownedShortcuts(const QString& directory) {
+    QStringList links;
+    const QDir folder(directory);
+    const QString studio = folder.filePath(kStudioName);
+    const QString desktop = desktopShortcutPath();
+    if (!desktop.isEmpty() && linksTo(desktop, studio)) links << desktop;
     const QString menu = startMenuDirectory();
     if (!menu.isEmpty()) {
-        // The folder is the studio's own: every shortcut in it goes, so one
-        // named in another setup language leaves none behind.
-        for (const QString& name : QDir(menu).entryList({QStringLiteral("*.lnk")}, QDir::Files | QDir::Hidden)) {
-            QFile::remove(QDir(menu).filePath(name));
+        const QDir group(menu);
+        const QString app = group.filePath(kProduct + QStringLiteral(".lnk"));
+        if (linksTo(app, studio)) links << app;
+        for (const QString& name : uninstallNames()) {
+            const QString link = group.filePath(name);
+            if (linksTo(link, folder.filePath(kUninstallerName))) links << link;
         }
-        QDir().rmdir(menu);
     }
-    QFile::remove(desktopShortcutPath());
+    return links;
+}
+
+void removeShortcuts(const QString& directory) {
+    for (const QString& path : ownedShortcuts(directory)) QFile::remove(path);
+    const QString menu = startMenuDirectory();
+    if (!menu.isEmpty()) QDir().rmdir(menu);
 }
 
 bool keyExists(const QString& key) {
@@ -526,7 +558,7 @@ bool install(const Request& request, const Progress& progress, QString* error, Q
     auto rollback = [&] {
         removeTree(target);
         if (update) QDir().rename(previous, target);
-        removeShortcuts();
+        removeShortcuts(target);
         for (auto it = savedLinks.cbegin(); it != savedLinks.cend(); ++it) {
             QDir().mkpath(QFileInfo(it.key()).absolutePath());
             QSaveFile file(it.key());
@@ -544,23 +576,23 @@ bool install(const Request& request, const Progress& progress, QString* error, Q
         savedLinks.insert(path, file.readAll());
         return file.error() == QFileDevice::NoError;
     };
-    bool captured = !menu.isEmpty() && saveLink(desktopShortcutPath());
-    if (captured) {
-        const QDir shortcuts(menu);
-        for (const QString& name : shortcuts.entryList({QStringLiteral("*.lnk")}, QDir::Files | QDir::Hidden)) {
-            if (!saveLink(shortcuts.filePath(name))) {
-                captured = false;
-                break;
-            }
-        }
+    const QStringList owned = ownedShortcuts(target);
+    QStringList requested{QDir(menu).filePath(kProduct + QStringLiteral(".lnk")),
+                          QDir(menu).filePath(rlTr("setup", "Uninstall Retrolarium Studio.lnk"))};
+    if (request.desktopShortcut) requested << desktopShortcutPath();
+    bool captured = !menu.isEmpty();
+    for (const QString& path : requested) {
+        if (QFileInfo::exists(path) && !owned.contains(path, Qt::CaseInsensitive)) captured = false;
     }
+    for (const QString& link : owned)
+        if (!saveLink(link)) captured = false;
     if (!captured) {
         removeTree(target);
         if (update) QDir().rename(previous, target);
         if (error) *error = rlTr("setup", "Could not register Retrolarium Studio with Windows.");
         return false;
     }
-    removeShortcuts();
+    removeShortcuts(target);
     if (!createShortcut(QDir(menu).filePath(kProduct + QStringLiteral(".lnk")), studio, {}, kProduct, error) ||
         !createShortcut(QDir(menu).filePath(rlTr("setup", "Uninstall Retrolarium Studio.lnk")),
                         QDir(target).filePath(kUninstallerName), QStringLiteral("--uninstall"),
@@ -620,7 +652,7 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
     if (progress) progress(10, rlTr("setup", "Removing shortcuts"));
     // Shortcuts and the Windows entry belong to the installation Windows
     // knows; an older copy elsewhere leaves them alone.
-    if (!registeredElsewhere(directory)) removeShortcuts();
+    if (!registeredElsewhere(directory)) removeShortcuts(directory);
     unregisterInstallation(directory);
 
     const QString self = QCoreApplication::applicationFilePath();
@@ -628,22 +660,27 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
         QDir(directory).entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
     const auto shipped = payloadPaths(directory, ours);
     // Enumerate the actual tree. Never interpret an inventory entry as a path to delete.
+    QStringList left;
+    const auto removed = [&](bool ok, const QString& relative) {
+        if (!ok) left << relative;
+        return ok;
+    };
     const auto removeOwned = [&](auto&& visit, const QString& relative) -> bool {
         const QString path = QDir(directory).filePath(relative);
         const auto attrs = GetFileAttributesW(nativePath(path).toStdWString().c_str());
         if (attrs == INVALID_FILE_ATTRIBUTES || (attrs & FILE_ATTRIBUTE_REPARSE_POINT)) return false;
-        if (keptMamePaths().contains(relative, Qt::CaseInsensitive)) return request.removeUserData && removeTree(path);
+        if (keptMamePaths().contains(relative, Qt::CaseInsensitive))
+            return request.removeUserData && removed(removeTree(path), relative);
         if (!(attrs & FILE_ATTRIBUTE_DIRECTORY)) {
             if (relative.contains(QLatin1Char('/')) && !shipped.contains(relative.toCaseFolded())) return false;
-            return removeTree(path);
+            return removed(removeTree(path), relative);
         }
         bool empty = true;
         for (const auto& child : topLevelEntries(path)) {
             if (!visit(visit, relative + QLatin1Char('/') + child)) empty = false;
         }
-        return empty && QDir().rmdir(path);
+        return empty && removed(QDir().rmdir(path), relative);
     };
-    QStringList left;
     for (int i = 0; i < entries.size(); ++i) {
         const QFileInfo& entry = entries.at(i);
         if (progress) {
@@ -655,21 +692,10 @@ bool uninstall(const Request& request, const Progress& progress, QString* error,
         // exits. Only its two owned files are deferred; unrelated files survive.
         if (inside(self, directory) && listed(ours, entry.fileName()) &&
             entry.fileName() == QLatin1String("Retrolarium.Setup.CRT") && entry.isDir() && !entry.isSymLink()) {
-            const QStringList runtimeFiles =
-                QDir(entry.absoluteFilePath())
-                    .entryList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot);
-            for (const QString& name : runtimeFiles) {
-                if (name != QLatin1String("msvcr100.dll") && name != QLatin1String("Retrolarium.Setup.CRT.manifest"))
-                    left << entry.fileName() + '/' + name;
-            }
             continue;
         }
 #endif
-        if (!listed(ours, entry.fileName())) {
-            left << entry.fileName();
-            continue;
-        }
-        if (!removeOwned(removeOwned, entry.fileName())) left << entry.fileName();
+        if (listed(ours, entry.fileName())) removeOwned(removeOwned, entry.fileName());
     }
     if (!left.isEmpty() && warning) {
         *warning = rlTr("setup", "Some files stayed in %1: %2. Delete them by hand.")
