@@ -162,11 +162,7 @@ int main(int argc, char* argv[]) {
     } else {
         auto studio = std::make_unique<rl::shell::MainWindow>();
         if (!parser.positionalArguments().isEmpty()) {
-            studio->openProjectFile(parser.positionalArguments().first());
-            const QString document = parser.value(documentOption);
-            if (!document.isEmpty()) {
-                studio->showDocument(document.section(QLatin1Char('/'), 0, 0), document.section(QLatin1Char('/'), 1));
-            }
+            studio->openProjectFile(parser.positionalArguments().first(), false, {}, parser.value(documentOption));
         }
         owner = std::move(studio);
     }

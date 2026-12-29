@@ -445,7 +445,12 @@ void MainWindow::buildMenus() {
     undoAction_ = edit->addAction(tr("Undo"));
     undoAction_->setShortcut(QKeySequence::Undo);
     redoAction_ = edit->addAction(tr("Redo"));
-    redoAction_->setShortcuts({QKeySequence::Redo, QKeySequence(QStringLiteral("Ctrl+Shift+Z"))});
+    auto redoKeys = QKeySequence::keyBindings(QKeySequence::Redo);
+    redoKeys << QKeySequence(QStringLiteral("Ctrl+Y")) << QKeySequence(QStringLiteral("Ctrl+Shift+Z"));
+    QList<QKeySequence> uniqueRedo;
+    for (const auto& key : redoKeys)
+        if (!uniqueRedo.contains(key)) uniqueRedo << key;
+    redoAction_->setShortcuts(uniqueRedo);
     connect(undoAction_, &QAction::triggered, this, [this] {
         if (tasEditorShown()) {
             tasEditor_->undoStack()->undo();
@@ -537,6 +542,11 @@ void MainWindow::buildMenus() {
     playSelectedAction_ = build->addAction(tr("Play from selected"));
     playSelectedAction_->setShortcut(QKeySequence(QStringLiteral("F4")));
     connect(playSelectedAction_, &QAction::triggered, this, [this] {
+        auto* kit = dynamic_cast<sdk::KitSession*>(session_.get());
+        if (kit && kit->isRecording() && !kit->playSelectedLabel().isEmpty()) {
+            kit->stopRecording();
+            return;
+        }
         if (session_ && session_->canPlay() && !session_->selectedStart().isEmpty() && !isBusy() &&
             !recordingPending() && commitInput()) {
             // The session reads its start before the Playtest view replaces
@@ -585,10 +595,8 @@ void MainWindow::buildMenus() {
     }
     speedMenu_->addSeparator();
     slowerAction_ = speedMenu_->addAction(tr("Slower"));
-    slowerAction_->setShortcut(QKeySequence(Qt::Key_Minus));
     connect(slowerAction_, &QAction::triggered, this, [this] { stepEmulationSpeed(-1); });
     fasterAction_ = speedMenu_->addAction(tr("Faster"));
-    fasterAction_->setShortcut(QKeySequence(Qt::Key_Equal));
     connect(fasterAction_, &QAction::triggered, this, [this] { stepEmulationSpeed(1); });
     // Over the picture: the buttons held and the game's RAM cells.
     showInputAction_ = build->addAction(tr("Show input"));
@@ -1061,7 +1069,8 @@ void MainWindow::chooseProject() {
     }
 }
 
-bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared_ptr<runtime::ProjectLock> lock) {
+bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared_ptr<runtime::ProjectLock> lock,
+                                 const QString& selection) {
     QString error;
     const sdk::ProjectFile project = sdk::ProjectFile::load(path, &error);
     if (!project.isValid()) {
@@ -1069,7 +1078,7 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
         return false;
     }
     if (project.string(QStringLiteral("schema")) == QLatin1String("retrolarium.game")) {
-        openGameRepository(project.path());
+        openGameRepository(project.path(), selection);
         return true;
     }
     // A version of a game repository (Recent, the command line) is got ready
@@ -1077,7 +1086,8 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
     // project up to date with it, the game's sources included.
     const QString repository = prepared ? QString() : repositoryDescriptor(project.path());
     if (!repository.isEmpty()) {
-        prepareRevision(repository, QFileInfo(project.path()).absoluteDir().dirName(), QString(), project.path());
+        prepareRevision(repository, QFileInfo(project.path()).absoluteDir().dirName(), QString(), project.path(), {},
+                        {}, selection);
         return true;
     }
     sdk::Plugin* plugin = sdk::PluginRegistry::instance().pluginFor(project);
@@ -1173,7 +1183,18 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
     rail_->setKinds(kinds);
     centerStack_->setCurrentWidget(workspace_);
     refreshDiagnostics();
-    if (!kinds.isEmpty()) {
+    const QString requestedKind = selection.section(QLatin1Char('/'), 0, 0);
+    if (!requestedKind.isEmpty() && std::any_of(kinds.begin(), kinds.end(), [&requestedKind](const sdk::Kind& k) {
+            return k.id == requestedKind;
+        })) {
+        const QString requested = selection.section(QLatin1Char('/'), 1);
+        for (const auto& group : session_->documents(requestedKind)) {
+            for (const auto& entry : group.documents) {
+                if (entry.id == requested) lastDocument_.insert(requestedKind, requested);
+            }
+        }
+        selectKind(requestedKind);
+    } else if (!kinds.isEmpty()) {
         selectKind(kinds.first().id);
     }
     updateDirtyState();
@@ -1192,7 +1213,7 @@ QString processError(const sdk::ProcessResult& result) {
 
 }  // namespace
 
-void MainWindow::openGameRepository(const QString& descriptor) {
+void MainWindow::openGameRepository(const QString& descriptor, const QString& selection) {
     const QString name = QFileInfo(descriptor).fileName();
     if (isBusy()) {
         report(message(sdk::Severity::Warning, QStringLiteral("project"),
@@ -1207,7 +1228,7 @@ void MainWindow::openGameRepository(const QString& descriptor) {
         return;
     }
     spec.label = tr("Read the versions of %1").arg(name);
-    runProcess(spec, [this, descriptor, name](const sdk::ProcessResult& result) {
+    runProcess(spec, [this, descriptor, name, selection](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             if (!result.cancelled) {
                 report(message(sdk::Severity::Error, QStringLiteral("project"),
@@ -1243,7 +1264,7 @@ void MainWindow::openGameRepository(const QString& descriptor) {
                               choices, QSettings().value(key).toString(), note, this);
         if (dialog.exec() != QDialog::Accepted || dialog.revision().isEmpty()) return;
         QSettings().setValue(key, dialog.revision());
-        prepareRevision(descriptor, dialog.revision(), QString());
+        prepareRevision(descriptor, dialog.revision(), {}, {}, {}, {}, selection);
     });
 }
 
@@ -1384,7 +1405,6 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
         }
     };
     const auto offerRom = [this, rom, openAsRom](const QString& reason) {
-        report(message(sdk::Severity::Error, QStringLiteral("kit"), reason, rom));
         if (frame::MessageDialog::confirm(this, tr("Open ROM"), tr("Open the ROM without source files?"),
                                           tr("Retrolarium Kit could not identify this ROM: %1\n\n"
                                              "Open it as a regular ROM project without source files?")
@@ -1392,6 +1412,7 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
                                           tr("Open the ROM"))) {
             openAsRom();
         }
+        report(message(sdk::Severity::Error, QStringLiteral("kit"), reason, rom));
     };
     QString error;
     sdk::ProcessSpec spec =
@@ -1537,7 +1558,7 @@ void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {
 
 void MainWindow::prepareRevision(const QString& descriptor, const QString& revision, const QString& rom,
                                  const QString& project, const QString& digest,
-                                 std::shared_ptr<runtime::ProjectLock> lock) {
+                                 std::shared_ptr<runtime::ProjectLock> lock, const QString& selection) {
     // All entry points lock the revision directory before Kit writes it.
     const QString target =
         QFileInfo(descriptor).absoluteDir().filePath(QStringLiteral(".retrolarium/%1/project.rlj").arg(revision));
@@ -1551,8 +1572,8 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
     sdk::ProcessSpec spec = kitCommand(arguments, QFileInfo(descriptor).absolutePath(), &error);
     // A project opened by its own file still opens when the kit cannot get
     // it ready; the reason is in Messages.
-    const auto openAsItIs = [this, project, lock] {
-        if (!project.isEmpty()) openProjectFile(project, true, lock);
+    const auto openAsItIs = [this, project, lock, selection] {
+        if (!project.isEmpty()) openProjectFile(project, true, lock, selection);
     };
     if (spec.program.isEmpty()) {
         openAsItIs();
@@ -1560,7 +1581,7 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
         return;
     }
     spec.label = tr("Get %1 ready").arg(revision);
-    runProcess(spec, [this, descriptor, revision, name, project, openAsItIs, digest,
+    runProcess(spec, [this, descriptor, revision, name, project, openAsItIs, digest, selection,
                       lock](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             openAsItIs();
@@ -1574,7 +1595,7 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
         const QString status = r.value(QStringLiteral("status")).toString();
         if (status == QLatin1String("ready")) {
             const QString ready = r.value(QStringLiteral("project")).toString();
-            if (openProjectFile(ready, true, lock) && !digest.isEmpty())
+            if (openProjectFile(ready, true, lock, selection) && !digest.isEmpty())
                 QSettings().setValue(QStringLiteral("sourceProjects/") + digest, ready);
             const QJsonObject split = r.value(QStringLiteral("split")).toObject();
             if (split.value(QStringLiteral("status")).toString() == QLatin1String("failed")) {
@@ -1617,7 +1638,7 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
         const QString file =
             QFileDialog::getOpenFileName(this, tr("Choose the ROM"), QDir::homePath(),
                                          tr("ROM images (*.nes *.fds *.bin *.md *.gen *.sfc *.smc);;All files (*)"));
-        if (!file.isEmpty()) prepareRevision(descriptor, revision, file, {}, digest, lock);
+        if (!file.isEmpty()) prepareRevision(descriptor, revision, file, {}, digest, lock, selection);
     });
 }
 
@@ -1966,6 +1987,7 @@ void MainWindow::selectDocument(const QString& document) {
     if (!session_) {
         return;
     }
+    deferredDocument_ = false;
     document_ = document;
     lastDocument_.insert(kind_, document);
 
@@ -1990,7 +2012,9 @@ void MainWindow::selectDocument(const QString& document) {
         inspector_->setModel(model_.get());
         updateToolbarRow();
     } else {
+        const bool alreadyBusy = isBusy();
         model_ = document.isEmpty() ? nullptr : session_->openEditor(kind_, document);
+        deferredDocument_ = alreadyBusy && !model_ && !document.isEmpty();
         if (model_ && model_->type() == sdk::EditorType::Emulator && parkedEditor_) {
             parkedEditor_->disconnect(this);
             parkedModel_->disconnect(this);
@@ -2012,6 +2036,10 @@ void MainWindow::installEditor() {
         services.emulator = emulator_;
         services.processes = processes_;
         editor_ = editors::createEditorView(model_.get(), services, editorStack_);
+        if (auto* view = qobject_cast<editors::EmulatorView*>(editor_.get())) {
+            connect(view, &editors::EmulatorView::playRequested, playSelectedAction_, &QAction::trigger);
+            connect(view, &editors::EmulatorView::speedRequested, this, &MainWindow::stepEmulationSpeed);
+        }
     }
     if (editor_) {
         editorStack_->addWidget(editor_.get());
@@ -2435,13 +2463,21 @@ void MainWindow::updateActions() {
     const bool open = session_ != nullptr;
     const bool busy = isBusy();
     const bool available = !busy && !recordingPending();
+    if (!busy && open && deferredDocument_) {
+        // Retry only a request blocked by a previous task, never an upgrade that failed.
+        QTimer::singleShot(0, session_.get(), [this] {
+            if (deferredDocument_ && !isBusy()) selectDocument(document_);
+        });
+    }
     const bool canBuild = open && session_->canBuild() && !recordingPending();
     const bool canPlay = open && session_->canPlay();
     const QString start = canPlay ? session_->selectedStart() : QString();
     buildAction_->setEnabled(canBuild && !busy);
     playAction_->setEnabled(canPlay && available);
     const QString label = canPlay ? session_->playSelectedLabel() : QString();
-    playSelectedAction_->setEnabled(!start.isEmpty() && available);
+    const auto* kit = dynamic_cast<sdk::KitSession*>(session_.get());
+    const bool stoppingDemo = kit && kit->isRecording() && !label.isEmpty();
+    playSelectedAction_->setEnabled(stoppingDemo || (!start.isEmpty() && available));
     playSelectedAction_->setText(!label.isEmpty()  ? label
                                  : start.isEmpty() ? tr("Play from selected")
                                                    : tr("Play from %1").arg(start));

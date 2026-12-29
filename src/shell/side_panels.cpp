@@ -124,7 +124,7 @@ QStringList shapeOf(const QVector<sdk::DocumentGroup>& groups) {
     for (const sdk::DocumentGroup& group : groups) {
         shape << group.title;
         for (const sdk::DocumentEntry& entry : group.documents) {
-            shape << entry.id;
+            shape << entry.id << entry.label << entry.meta;
         }
     }
     return shape;

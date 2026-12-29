@@ -686,6 +686,8 @@ void SolomonSession::upgradeText() {
     UpgradeStep step;
     step.arguments = QStringList{QStringLiteral("studio"), QStringLiteral("solomon-upgrade"), project_.path()};
     step.label = tr("Add screen text");
+    step.openKind = QStringLiteral("text");
+    step.openDocument = QStringLiteral("all");
     step.source = QStringLiteral("text");
     step.failure = tr("Adding the screen text failed: %1");
     step.adopt = [this] {

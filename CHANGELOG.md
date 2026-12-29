@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Carry document selection through project preparation, refresh document details
+  after edits and share playtest input handling across toolbars.
+
 - Preserve unlisted files when upgrading Windows installations. Keep the last
   recording recoverable on replacement failure and protect pending demo imports.
   Keep tile edits inside their bank and preserve the map in Mode 7.

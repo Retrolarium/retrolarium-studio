@@ -61,7 +61,8 @@ public:
     ~MainWindow() override;
 
     // prepared: the kit has just got a game version's project ready.
-    bool openProjectFile(const QString& path, bool prepared = false, std::shared_ptr<runtime::ProjectLock> lock = {});
+    bool openProjectFile(const QString& path, bool prepared = false, std::shared_ptr<runtime::ProjectLock> lock = {},
+                         const QString& selection = {});
     bool hasProject() const { return session_ != nullptr; }
     // Opens a ROM through the same workflow as the file picker and drag and drop.
     void openRomFile(const QString& rom);
@@ -151,7 +152,7 @@ private:
     // A game repository's .rlj (schema retrolarium.game): pick a revision,
     // let the kit ready it (its ROM, the asset split, hack/) and open the
     // project it generates.
-    void openGameRepository(const QString& descriptor);
+    void openGameRepository(const QString& descriptor, const QString& selection = {});
     // Open ROM: the kit finds the ROM's game, downloads its repository when
     // none is on disk yet, and readies the version the ROM is.
     void openRom();
@@ -166,7 +167,7 @@ private:
     // opens as it is when the kit cannot get it ready.
     void prepareRevision(const QString& descriptor, const QString& revision, const QString& rom,
                          const QString& project = QString(), const QString& digest = {},
-                         std::shared_ptr<runtime::ProjectLock> lock = {});
+                         std::shared_ptr<runtime::ProjectLock> lock = {}, const QString& selection = {});
     // The repository .rlj of a generated revision project, or empty.
     QString currentDescriptor() const;
     // Discards the open version's edits through the kit, then reopens it.
@@ -222,6 +223,7 @@ private:
     QString projectPath_;
     QString kind_;
     QString document_;
+    bool deferredDocument_ = false;
     QHash<QString, QString> lastDocument_;  // kind -> document
     QVector<sdk::Diagnostic> hostMessages_;
 

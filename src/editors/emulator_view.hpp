@@ -42,6 +42,10 @@ public:
     void setSidePanel(QWidget* panel);
     QWidget* sidePanel() const { return side_; }
 
+signals:
+    void playRequested();
+    void speedRequested(int step);
+
 private:
     void updateState();
 

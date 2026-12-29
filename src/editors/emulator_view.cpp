@@ -13,6 +13,7 @@
 #include <QHBoxLayout>
 #include <QPainter>
 #include <QPushButton>
+#include <QShortcut>
 #include <QScrollBar>
 #include <QSettings>
 #include <QSplitter>
@@ -329,6 +330,13 @@ EmulatorView::EmulatorView(sdk::EmulatorModel* model, runtime::EmulatorRunner* r
     split_ = new QSplitter(Qt::Horizontal, this);
     split_->setChildrenCollapsible(false);
     stage_ = new EmulatorStage(model, runner, split_);
+    for (const auto key : {Qt::Key_Minus, Qt::Key_Equal}) {
+        auto* shortcut = new QShortcut(QKeySequence(key), stage_->surface());
+        shortcut->setContext(Qt::WidgetShortcut);
+        connect(shortcut, &QShortcut::activated, this, [this, key] {
+            if (runner_->isRunning() && runner_->hasControls()) emit speedRequested(key == Qt::Key_Minus ? -1 : 1);
+        });
+    }
     split_->addWidget(stage_);
     layout->addWidget(split_, 1);
 
@@ -413,11 +421,11 @@ QWidget* EmulatorView::createToolbar(QWidget* parent) {
         return b;
     };
     // One label in every state, so the buttons after it never move.
-    QPushButton* run = button(tr("Play from selected"), !settling);
-    if (running) {
+    QPushButton* run = button(tr("Play from selected"), !settling && !emulator_->isRecording());
+    if (running && !emulator_->isRecording()) {
         run->setToolTip(tr("Rebuild and restart the game"));
     }
-    connect(run, &QPushButton::clicked, this, [this] { emulator_->play(); });
+    connect(run, &QPushButton::clicked, this, &EmulatorView::playRequested);
     layout->addWidget(run);
     QPushButton* pause = button(runner_->isPaused() ? tr("Resume") : tr("Pause"), running);
     connect(pause, &QPushButton::clicked, this, [this] {

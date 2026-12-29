@@ -418,9 +418,11 @@ void InspectorPanel::rebuild() {
             }
             if (editable) {
                 ui::bindProjectInput(edit, [edit, original = field.value.toString(), apply, field] {
-                    return edit->text() == original ||
-                           apply(field.type == sdk::Field::Type::Integer ? QVariant(edit->text().toInt())
-                                                                         : QVariant(edit->text()));
+                    if (edit->text() == original) return true;
+                    if (field.type != sdk::Field::Type::Integer) return apply(QVariant(edit->text()));
+                    bool ok = false;
+                    const int value = edit->validator()->locale().toInt(edit->text(), &ok);
+                    return ok && edit->hasAcceptableInput() && apply(QVariant(value));
                 });
                 connect(edit, &QLineEdit::editingFinished, this, [edit] { ui::commitProjectInput(edit); });
             }
