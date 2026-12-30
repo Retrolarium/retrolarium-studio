@@ -22,6 +22,7 @@ constexpr int kRoomCells = 8;  // a World 3 room is 8x8 big blocks (256x256)
 
 DoraemonMapModel::DoraemonMapModel(DoraemonSession* session, World world, QString map, QString label)
     : TileMapModel(session), session_(session), world_(world), map_(std::move(map)), label_(std::move(label)) {
+    clearSelectionOnHistoryChange(session_->undoStack());
     session_->painter().mapCells(world_, map_, &width_, &height_);
     connect(session_, &sdk::Session::contentChanged, this, &sdk::EditorModel::contentChanged);
     connect(session_, &sdk::Session::selectedStartChanged, this, &sdk::EditorModel::toolsChanged);

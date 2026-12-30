@@ -31,6 +31,7 @@ QImage errorImage(const QString& message) {
 }  // namespace
 
 LevelsModel::LevelsModel(FlickySession* session, int round) : TileMapModel(session), session_(session), round_(round) {
+    clearSelectionOnHistoryChange(session_->undoStack());
     connect(session_, &FlickySession::levelsChanged, this, [this] {
         // An undo can remove the selected placement.
         const Ref ref = parseId(selected_);

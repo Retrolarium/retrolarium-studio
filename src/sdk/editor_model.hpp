@@ -9,6 +9,8 @@
 #include <QRect>
 #include <QSize>
 
+class QUndoStack;
+
 namespace rl::sdk {
 
 // The data side of one open document. A plugin implements the subclass that
@@ -174,6 +176,10 @@ public:
     virtual bool removeObject(const QString& id, QString* error);
     // A double click on an object (opening the room it stands for, say).
     virtual void activateObject(const QString& id) { Q_UNUSED(id); }
+
+protected:
+    // Index-based selections must not identify a different record after Undo/Redo.
+    void clearSelectionOnHistoryChange(QUndoStack* stack);
 };
 
 // A bank of 8x8 patterns: an atlas to pick from and one tile to paint.

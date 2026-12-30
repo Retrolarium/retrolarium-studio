@@ -1138,6 +1138,7 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
     if (auto* kit = dynamic_cast<sdk::KitSession*>(session_.get())) {
         connect(kit, &sdk::KitSession::upgrading, this, [this](bool active) {
             upgrading_ = active;
+            if (!active && !editor_) showEmptyEditor(true);
             // The toolbar must keep its Cancel button while Kit is running.
             projectBody_->setEnabled(!active);
             projectButton_->setEnabled(!active);
@@ -2083,33 +2084,37 @@ void MainWindow::installEditor() {
         connect(model_.get(), &sdk::EditorModel::selectionChanged, this, [this] { updateStatus(); });
         inspector_->setModel(model_.get());
     } else {
-        QString label = kind_;
-        for (const sdk::Kind& k : session_->kinds()) {
-            if (k.id == kind_) label = rlValue(k.label);
-        }
-        // A plugin that first adds documents or resources to the project
-        // (a kit upgrade) opens nothing yet and asks for the document again
-        // when the kit is done.
-        const bool preparing = !document_.isEmpty() && isBusy();
-        if (document_.isEmpty()) {
-            emptyTitle_->setText(tr("Nothing to edit"));
-            emptyNote_->setText(tr("This kind has no documents."));
-        } else if (preparing) {
-            emptyTitle_->setText(tr("Preparing %1").arg(label));
-            emptyNote_->setText(tr("The kit is adding what %1 needs to the project; it opens "
-                                   "when that is done (see Build output).")
-                                    .arg(label));
-        } else {
-            emptyTitle_->setText(tr("%1 cannot be opened").arg(label));
-            emptyNote_->setText(
-                tr("The project has no data for this document, or the kit could not "
-                   "add it. Messages says why."));
-        }
-        editorStack_->setCurrentWidget(emptyEditor_);
-        inspector_->showMessage(label.toUpper(), document_.isEmpty() ? label : document_,
-                                preparing ? tr("Waiting for the kit.") : QString());
+        showEmptyEditor();
     }
     updateToolbarRow();
+}
+
+void MainWindow::showEmptyEditor(bool finished) {
+    QString label = kind_;
+    for (const sdk::Kind& k : session_->kinds()) {
+        if (k.id == kind_) label = rlValue(k.label);
+    }
+    // A plugin that first adds documents or resources to the project
+    // (a kit upgrade) opens nothing yet and asks for the document again
+    // when the kit is done.
+    const bool preparing = !finished && !document_.isEmpty() && isBusy();
+    if (document_.isEmpty()) {
+        emptyTitle_->setText(tr("Nothing to edit"));
+        emptyNote_->setText(tr("This kind has no documents."));
+    } else if (preparing) {
+        emptyTitle_->setText(tr("Preparing %1").arg(label));
+        emptyNote_->setText(tr("The kit is adding what %1 needs to the project; it opens "
+                               "when that is done (see Build output).")
+                                .arg(label));
+    } else {
+        emptyTitle_->setText(tr("%1 cannot be opened").arg(label));
+        emptyNote_->setText(
+            tr("The project has no data for this document, or the kit could not "
+               "add it. Messages says why."));
+    }
+    editorStack_->setCurrentWidget(emptyEditor_);
+    inspector_->showMessage(label.toUpper(), document_.isEmpty() ? label : document_,
+                            preparing ? tr("Waiting for the kit.") : QString());
 }
 
 void MainWindow::updateToolbarRow() {

@@ -179,6 +179,12 @@ void HexView::showCursor() {
     } else if (row >= top + shown) {
         bar->setValue(row - shown + 1);
     }
+    const int column = model_->cursor() % kColumns;
+    const int left = kMargin + charWidth_ * (10 + column * 3 + (column >= 8 ? 1 : 0)) - charWidth_ / 2;
+    const int right = left + charWidth_ * 3;
+    QScrollBar* horizontal = horizontalScrollBar();
+    if (left < horizontal->value()) horizontal->setValue(left);
+    else if (right > horizontal->value() + viewport()->width()) horizontal->setValue(right - viewport()->width());
     viewport()->update();
 }
 

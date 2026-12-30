@@ -290,6 +290,11 @@ endfunction()
 
 add_subdirectory(plugins)
 
+add_executable(editor_navigation_test tests/editor_navigation_test.cpp)
+target_link_libraries(editor_navigation_test PRIVATE studio_editors)
+studio_enable_warnings(editor_navigation_test)
+studio_add_test(editor_navigation_test)
+
 add_executable(nuts_milk_metatile_test tests/nuts_milk_metatile_test.cpp)
 target_link_libraries(nuts_milk_metatile_test PRIVATE nuts_milk_plugin)
 studio_enable_warnings(nuts_milk_metatile_test)

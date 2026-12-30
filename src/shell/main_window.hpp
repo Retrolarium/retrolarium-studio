@@ -130,6 +130,7 @@ private:
     void selectKind(const QString& kind);
     void selectDocument(const QString& document);
     void installEditor();
+    void showEmptyEditor(bool finished = false);
     void updateToolbarRow();
     void updateProjectChrome();
     void updateBreadcrumb();

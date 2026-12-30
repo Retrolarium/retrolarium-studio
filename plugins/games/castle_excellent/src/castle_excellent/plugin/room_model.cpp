@@ -57,6 +57,7 @@ sdk::Field readOnly(const QString& key, const QString& label, const QVariant& va
 
 CastleExcellentRoomModel::CastleExcellentRoomModel(CastleExcellentSession* session, int room)
     : TileMapModel(session), session_(session), room_(room) {
+    clearSelectionOnHistoryChange(session_->undoStack());
     connect(session_, &sdk::Session::contentChanged, this, [this] {
         if (!selected_.isEmpty() && selected_ != QLatin1String("start") && objectIndex(selected_) < 0) {
             selected_.clear();

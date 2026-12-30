@@ -160,6 +160,7 @@ const QStringList& hidings() {
 
 SolomonRoomModel::SolomonRoomModel(SolomonSession* session, int room)
     : TileMapModel(session), session_(session), room_(room) {
+    clearSelectionOnHistoryChange(session_->undoStack());
     connect(session_, &sdk::Session::contentChanged, this, &sdk::EditorModel::contentChanged);
     connect(session_, &SolomonSession::startChanged, this, &sdk::EditorModel::toolsChanged);
     session_->setStartRoom(room_ + 1);

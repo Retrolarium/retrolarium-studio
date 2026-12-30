@@ -150,6 +150,24 @@ int main(int argc, char** argv) {
                    "a truncated original cannot replace the working ROM");
             expect(safe->rom() == nes, "the current session retains its intact working copy");
         }
+        for (const int mapper : {0, 3, 66}) {
+            QTemporaryDir bankDir;
+            QByteArray banked(16 + 32768 + 8192, 0);
+            banked.replace(0, 4, QByteArray("NES\x1a", 4));
+            banked[4] = 2;
+            banked[5] = 1;
+            banked[6] = char((mapper & 15) << 4);
+            banked[7] = char(mapper & 0xf0);
+            auto bankSession = project(bankDir, QStringLiteral("nes"), banked);
+            rom::HexModel bankHex(bankSession.get());
+            bankHex.setCursor(16 + 0x4000);
+            bool upper = false;
+            for (const auto& field : bankHex.inspect().fields) {
+                if (field.key == QLatin1String("place"))
+                    upper = field.value.toString().endsWith(QStringLiteral("$C000"));
+            }
+            expect(upper, "32K PRG upper half");
+        }
         rom::HexModel hex(session.get());
         expect(hex.size() == nes.size() && hex.bytes(0, 4) == QByteArray("NES\x1a", 4), "the bytes");
         QString error;

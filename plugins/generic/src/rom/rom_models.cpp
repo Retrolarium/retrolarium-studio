@@ -56,14 +56,11 @@ QString HexModel::place(int offset) const {
         return tr("CHR ROM $%1").arg(hex(offset - graphics.first, 5));
     }
     const int prg = offset - header;
-    return tr("PRG bank %1, $%2")
-        .arg(prg / 16384)
-        .arg(hex(0x8000 + (session_->rom().size() >= 16 &&
-                                   (quint8(session_->rom().at(6)) >> 4 | (quint8(session_->rom().at(7)) & 0xF0)) == 0 &&
-                                   quint8(session_->rom().at(4)) == 2
-                               ? prg % 32768
-                               : prg % 16384),
-                 4));
+    const QByteArray& rom = session_->rom();
+    int mapper = (quint8(rom.at(6)) >> 4) | (quint8(rom.at(7)) & 0xf0);
+    if ((quint8(rom.at(7)) & 0x0c) == 0x08) mapper |= (quint8(rom.at(8)) & 0x0f) << 8;
+    const bool window32k = mapper == 66 || ((mapper == 0 || mapper == 3) && quint8(rom.at(4)) == 2);
+    return tr("PRG bank %1, $%2").arg(prg / 16384).arg(hex(0x8000 + prg % (window32k ? 32768 : 16384), 4));
 }
 
 sdk::Inspection HexModel::inspect() const {

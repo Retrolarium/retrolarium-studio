@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Clear index selections after Undo and Redo, reveal the Hex cursor, report 32
+  KB PRG windows correctly, and finish failed document preparations.
+
 - Validate text capacity in decoded tiles and reject terminator tiles in Pac-Man
   fixed screen packets.
 

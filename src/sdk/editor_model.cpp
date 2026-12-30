@@ -2,6 +2,8 @@
 
 #include "sdk/i18n.hpp"
 
+#include <QUndoStack>
+
 #include <algorithm>
 
 namespace rl::sdk {
@@ -41,6 +43,15 @@ bool EditorModel::setField(const QString&, const QVariant&, QString* error) {
 
 void EditorModel::setViewOption(const QString&, const QString&) {}
 void EditorModel::setCurrentLibraryItem(const QString&) {}
+
+void TileMapModel::clearSelectionOnHistoryChange(QUndoStack* stack) {
+    connect(stack, &QUndoStack::indexChanged, this,
+            [this, stack, previous = stack->index(), count = stack->count()](int index) mutable {
+                if (index < previous || (index > previous && index <= count)) selectObject(QString());
+                previous = index;
+                count = stack->count();
+            });
+}
 
 void TileMapModel::setCurrentLayer(const QString&) {}
 void TileMapModel::setCurrentBrush(int) {}
