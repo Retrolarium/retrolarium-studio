@@ -6,6 +6,15 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Verify original ROM copies before Revert and show cartridge addresses and
+  Japanese header titles correctly.
+
+- Finish object gestures before deletion or paste, preserve object rows and
+  playtest positions, and refuse invalid fixed-width text without clearing it.
+
+- Retain selected Playtest speed and movie stop frames, track the running
+  interface language, and reuse registered installer shortcuts.
+
 - Keep only the current frame of controller input during ordinary playtests
   without rewind. Movie recordings retain their full input log.
 

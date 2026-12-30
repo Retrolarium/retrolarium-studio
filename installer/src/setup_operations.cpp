@@ -576,7 +576,12 @@ bool install(const Request& request, const Progress& progress, QString* error, Q
         savedLinks.insert(path, file.readAll());
         return file.error() == QFileDevice::NoError;
     };
-    const QStringList owned = ownedShortcuts(target);
+    QStringList owned = ownedShortcuts(target);
+    const QString registered = installedDirectory();
+    if (!registered.isEmpty()) {
+        for (const QString& link : ownedShortcuts(registered))
+            if (!owned.contains(link, Qt::CaseInsensitive)) owned << link;
+    }
     QStringList requested{QDir(menu).filePath(kProduct + QStringLiteral(".lnk")),
                           QDir(menu).filePath(rlTr("setup", "Uninstall Retrolarium Studio.lnk"))};
     if (request.desktopShortcut) requested << desktopShortcutPath();
