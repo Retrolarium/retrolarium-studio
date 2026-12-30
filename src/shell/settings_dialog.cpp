@@ -9,6 +9,7 @@
 #include "widgets/primary_button.hpp"
 
 #include <QDir>
+#include <QApplication>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QGridLayout>
@@ -72,8 +73,9 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
 
     content->addSpacing(6);
     content->addWidget(new ui::Label(tr("Language"), ui::Label::Role::Caps, body()));
-    const QString current = language();
-    auto* picker = new ui::LanguagePicker(current, body());
+    const QString current = qApp->property("runningInterfaceLanguage").toString();
+    const QString selected = language();
+    auto* picker = new ui::LanguagePicker(selected, body());
     picker->setMinimumWidth(220);
     // The interface is built in its language once: a new one shows after a
     // restart, which the button does at once, reopening the project.
@@ -81,7 +83,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
     languageRow->setSpacing(12);
     languageRow->addWidget(picker);
     auto* restartNow = button(tr("Restart now"), body());
-    restartNow->setVisible(false);
+    restartNow->setVisible(selected != current);
     connect(restartNow, &QPushButton::clicked, this, [this] {
         emit restartRequested();
         accept();
@@ -90,7 +92,7 @@ SettingsDialog::SettingsDialog(QWidget* parent, runtime::ProcessRunner* processe
     languageRow->addStretch(1);
     content->addLayout(languageRow);
     auto* restart = hint(tr("The studio shows the new language the next time it starts."), body());
-    restart->setVisible(false);
+    restart->setVisible(selected != current);
     content->addWidget(restart);
     connect(picker, &ui::LanguagePicker::languageSelected, this, [restart, restartNow, current](const QString& code) {
         QSettings().setValue(QString::fromLatin1(kLanguageKey), code);

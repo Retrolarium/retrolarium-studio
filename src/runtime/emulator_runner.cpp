@@ -1177,8 +1177,9 @@ local function control_tick()
         if movie_mode == "record" then
             log[done] = inputs[done]
             if done % 600 == 0 then write_movie() end
-        elseif movie_mode == "play" or movie_mode == "resume" then
-            if movie_mode == "play" and movie_stop_at > 0 and done >= movie_stop_at then
+        elseif movie_mode == "play" or movie_mode == "resume" or
+               (movie_mode == "" and movie_stop_at > 0) then
+            if movie_stop_at > 0 and movie_mode ~= "resume" and done >= movie_stop_at then
                 write_status()
                 machine:exit()
                 return
@@ -1283,8 +1284,8 @@ on_frame(function()
             local held = real_ms() - start_held_at
             if held >= 250 and (shown or held >= 2000) then
                 hidden, start_hold = false, false
-                video.throttled, video.frameskip = was_throttled, was_frameskip
-                sound.ui_mute = was_muted
+                apply_speed()
+                apply_speed()
                 if not user_paused then emu.unpause() end
             end
         elseif exists(ready_file) then
@@ -1296,13 +1297,13 @@ on_frame(function()
             -- after a minute of game time.
             print("Retrolarium: the game never reported ready; showing it anyway.")
             hidden = false
-            video.throttled, video.frameskip = was_throttled, was_frameskip
+            apply_speed()
             -- Sound made while unthrottled is still queued for the speakers;
             -- let it drain silently for a quarter second.
             unmute_at = frames + 15
         end
     elseif unmute_at ~= nil and frames >= unmute_at then
-        sound.ui_mute = was_muted
+        apply_speed()
         unmute_at = nil
     end
     if not hidden and fast_forward ~= forwarding then

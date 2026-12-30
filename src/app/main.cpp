@@ -101,6 +101,7 @@ int main(int argc, char* argv[]) {
 
     // The interface language: the studio's own text, then Qt's dialogs.
     const QString language = rl::shell::SettingsDialog::language();
+    app.setProperty("runningInterfaceLanguage", language);
     rl::theme::setInterfaceLanguage(language);
     rl::theme::InterfaceTranslations translations;
     translations.use(language);
