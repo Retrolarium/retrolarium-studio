@@ -11940,6 +11940,10 @@ Otevřít jako běžný ROM projekt bez zdrojových souborů?</translation>
         <translation>Film nelze spustit: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Záznam nelze připravit. Zkontrolujte přístup ke složce a ukončete ostatní relace nahrávání.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 nebyl nahrán ve studiu: lze ho přehrát, ale ne pokračovat.</translation>
     </message>

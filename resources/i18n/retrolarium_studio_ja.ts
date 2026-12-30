@@ -11698,6 +11698,10 @@
         <translation>ムービーを開始できません: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>ムービーの記録を準備できませんでした。フォルダーのアクセス権を確認し、他の記録セッションを終了してください。</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 はスタジオで記録されたものではありません。再生はできますが、続きは記録できません。</translation>
     </message>

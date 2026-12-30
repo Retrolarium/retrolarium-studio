@@ -11796,6 +11796,10 @@
         <translation>Ролик не запускается: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Не удалось подготовить запись. Проверьте права доступа к папке и закройте другие сеансы записи.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 записан не в студии: его можно воспроизвести, но не продолжить.</translation>
     </message>

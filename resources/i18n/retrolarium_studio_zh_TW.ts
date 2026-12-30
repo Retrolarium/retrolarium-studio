@@ -11842,6 +11842,10 @@ Open it as a regular ROM project without source files?</source>
         <translation>無法開始播放影片：%1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>無法準備錄製。請檢查資料夾的存取權限，並關閉其他錄製工作階段。</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 並非在 Studio 中錄製：可以播放，但無法繼續錄製。</translation>
     </message>

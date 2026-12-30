@@ -12087,6 +12087,10 @@ Open it as a regular ROM project without source files?</source>
         <translation>لا يمكن بدء الفيلم: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>تعذّر تجهيز التسجيل. تحقّق من أذونات الوصول إلى المجلد وأغلق جلسات التسجيل الأخرى.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>لم يتم تسجيل %1 في الاستوديو: يمكن تشغيله، لكن لا يمكن المتابعة.</translation>
     </message>

@@ -11698,6 +11698,10 @@
         <translation>录像无法开始：%1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>无法准备录制。请检查文件夹访问权限并关闭其他录制会话。</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 不是在工作室中录制的：可以播放，但不能继续录制。</translation>
     </message>

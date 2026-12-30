@@ -11796,6 +11796,10 @@
         <translation>Nie można uruchomić filmu: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Nie można przygotować nagrania. Sprawdź uprawnienia dostępu do folderu i zakończ pozostałe sesje nagrywania.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 nie został nagrany w studiu: można go odtworzyć, ale nie kontynuować.</translation>
     </message>

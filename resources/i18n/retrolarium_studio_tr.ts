@@ -11842,6 +11842,10 @@ Kaynak dosyalar olmadan normal bir ROM projesi olarak açılsın mı?</translati
         <translation>Film başlatılamıyor: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Kayıt hazırlanamadı. Klasöre erişim izinlerini kontrol edin ve diğer kayıt oturumlarını kapatın.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 stüdyoda kaydedilmedi: oynatılabilir, devam ettirilemez.</translation>
     </message>

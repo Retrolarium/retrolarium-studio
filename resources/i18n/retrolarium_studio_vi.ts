@@ -11842,6 +11842,10 @@ Mở như dự án ROM thông thường không có tệp nguồn?</translation>
         <translation>Không thể khởi động phim: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Không thể chuẩn bị bản ghi. Hãy kiểm tra quyền truy cập thư mục và đóng các phiên ghi khác.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 không được ghi trong studio: có thể phát, không thể tiếp tục.</translation>
     </message>

@@ -11891,6 +11891,10 @@ Open it as a regular ROM project without source files?</source>
         <translation>La película no puede iniciar: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>No se pudo preparar la grabación. Verifica los permisos de acceso a la carpeta y cierra las demás sesiones de grabación.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 no se grabó en Studio: se puede reproducir, pero no continuar.</translation>
     </message>

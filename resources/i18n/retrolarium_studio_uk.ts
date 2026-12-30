@@ -11940,6 +11940,10 @@ Open it as a regular ROM project without source files?</source>
         <translation>Запис гри не може розпочатися: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Не вдалося підготувати запис. Перевірте права доступу до папки й закрийте інші сеанси запису.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 не записано в студії: його можна відтворити, але не продовжити.</translation>
     </message>

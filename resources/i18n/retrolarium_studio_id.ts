@@ -11842,6 +11842,10 @@ Buka sebagai proyek ROM biasa tanpa berkas sumber?</translation>
         <translation>Film tidak dapat dimulai: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>Tidak dapat menyiapkan rekaman. Periksa izin akses folder dan tutup sesi perekaman lainnya.</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 tidak direkam di studio: dapat diputar, tidak dapat dilanjutkan.</translation>
     </message>

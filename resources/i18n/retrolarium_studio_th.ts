@@ -11842,6 +11842,10 @@ Open it as a regular ROM project without source files?</source>
         <translation>ภาพยนตร์ไม่สามารถเริ่มได้: %1</translation>
     </message>
     <message>
+        <source>Cannot prepare the recording. Check folder access and close other recording sessions.</source>
+        <translation>เตรียมการบันทึกไม่ได้ โปรดตรวจสอบสิทธิ์การเข้าถึงโฟลเดอร์และปิดเซสชันการบันทึกอื่น ๆ</translation>
+    </message>
+    <message>
         <source>%1 was not recorded in the studio: it can play, not go on.</source>
         <translation>%1 ไม่ได้บันทึกในสตูดิโอ: เล่นได้ แต่ไม่สามารถดำเนินการต่อได้</translation>
     </message>
