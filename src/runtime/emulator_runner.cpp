@@ -1156,6 +1156,12 @@ local function control_tick()
         last_time = now
         done = done + 1
         _G.retrolarium_movie.frame = done
+        -- Without rewind only the current frame feeds the overlay. A
+        -- recording retains its own references to earlier pads in log.
+        if not keep_states then
+            inputs[done - 1] = nil
+            inputs_from = done
+        end
         inputs[done] = {pad_mask(1), pad_mask(2)}
         if rewind_pending ~= nil then
             -- The frame that took the state's buttons in: load next.

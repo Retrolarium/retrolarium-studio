@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep only the current frame of controller input during ordinary playtests
+  without rewind. Movie recordings retain their full input log.
+
 - Reserve the Pac-Man packet terminator in the inspector, brush and text editor
   while keeping all tiles available for the title logo.
 
