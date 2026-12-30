@@ -87,6 +87,7 @@ local movie_input = [==[@MOVIEINPUT@]==]
 local movie_header = [==[@MOVIEHEADER@]==]
 -- A movie that plays may end the run at a frame, or when it ends.
 local movie_stop_at = tonumber([==[@MOVIESTOPAT@]==]) or 0
+local movie_finished = false
 local movie_close = [==[@MOVIECLOSE@]==] == "1"
 local environment = {
 @ENVIRONMENT@}
@@ -986,6 +987,8 @@ local function run_action(verb, argument)
     elseif verb == "stopmovie" then
         local saved = write_movie(true)
         if saved == false then return end
+        movie_finished = false
+        movie_stop_at = 0
         if movie_mode == "play" or movie_mode == "resume" then set_pads(nil) end
         movie_mode = ""
         set_event(saved and "stopped" or "stopped-playback")
@@ -1178,13 +1181,15 @@ local function control_tick()
             log[done] = inputs[done]
             if done % 600 == 0 then write_movie() end
         elseif movie_mode == "play" or movie_mode == "resume" or
-               (movie_mode == "" and movie_stop_at > 0) then
+               (movie_finished and movie_stop_at > 0) then
             if movie_stop_at > 0 and movie_mode ~= "resume" and done >= movie_stop_at then
                 write_status()
                 machine:exit()
                 return
             end
-            if done >= #log then
+            if movie_finished then
+                -- Only the stop timer remains after natural end.
+            elseif done >= #log then
                 set_pads(nil)
                 if movie_mode == "resume" then
                     -- The recording goes on from the end of the movie.
@@ -1200,6 +1205,7 @@ local function control_tick()
                         set_event("movie-end")
                     end
                 else
+                    movie_finished = true
                     movie_mode = ""
                     set_event("ended")
                     if movie_close then

@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Cancel movie input and its timer on explicit Stop while preserving the timer
+  after natural playback completion.
+
 - Verify original ROM copies before Revert and show cartridge addresses and
   Japanese header titles correctly.
 

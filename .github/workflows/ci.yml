@@ -48,6 +48,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
+      - name: Install Lua controller test runtime
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          import subprocess
+          subprocess.run(["sudo", "apt-get", "update"], check=True)
+          subprocess.run(["sudo", "apt-get", "install", "-y", "lua5.4"], check=True)
       - name: Unit tests
         run: |
           import subprocess, sys
