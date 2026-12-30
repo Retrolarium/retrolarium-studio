@@ -99,6 +99,7 @@ SmbRoutesModel::SmbRoutesModel(SmbSession* session) : TableModel(session), sessi
 }
 
 QPair<int, int> SmbRoutesModel::stepAt(int row) const {
+    if (row < 0) return {0, -1};
     const SmbResourceDocument& d = session_->document();
     for (int w = 1; w <= d.worldCount(session_->world()); ++w) {
         const int steps = d.routes(session_->world(), w).size();
@@ -360,6 +361,7 @@ sdk::Inspection SmbRoutesModel::inspect() const {
 }
 
 QString SmbRoutesModel::statusText() const {
+    if (row_ < 0) return {};
     return tr("World %1 · %2").arg(courseLabel(row_), areaLabel(areaAt(row_)));
 }
 

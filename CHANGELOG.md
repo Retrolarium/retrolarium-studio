@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Leave unmatched SMB routes unselected and derive shared terminator space from
+  the next stream independently of the most recent Save.
+
 - Clear index selections after Undo and Redo, reveal the Hex cursor, report 32
   KB PRG windows correctly, and finish failed document preparations.
 

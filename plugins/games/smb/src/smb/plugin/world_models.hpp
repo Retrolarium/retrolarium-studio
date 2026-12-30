@@ -41,7 +41,7 @@ private:
     bool setAlternate(int row, bool alternate, QString* error);
 
     SmbSession* session_;
-    int row_ = 0;
+    int row_ = -1;
 };
 
 // The player physics tables: jump and fall gravity, jump speeds, top

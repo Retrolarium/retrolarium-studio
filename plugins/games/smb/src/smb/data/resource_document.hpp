@@ -86,6 +86,7 @@ public:
     QStringList areaNames(const QString& levels) const;
     SmbArea area(const QString& levels, const QString& name) const;
     void setArea(const QString& levels, const SmbArea& area);
+    QPair<bool, bool> sharedTerminators(const QString& levels, const QString& name) const;
     QString rendering(const QString& levels) const;  // "smb1", "ann", "smb2"
     // Whether the kit packs all areas into shared ranges, and the bytes they
     // take as it packs them, with `replacement` in place of its area.

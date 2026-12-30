@@ -189,6 +189,18 @@ QStringList SmbResourceDocument::areaTypes(const QString& levels) const {
     return types;
 }
 
+QPair<bool, bool> SmbResourceDocument::sharedTerminators(const QString& levels, const QString& name) const {
+    const QStringList names = areaNames(levels);
+    const int index = names.indexOf(name);
+    if (index < 0 || index + 1 >= names.size()) return {false, false};
+    const SmbArea next = area(levels, names.at(index + 1));
+    const int header =
+        ((next.header.value(0) & 3) << 6) | ((next.header.value(1) & 7) << 3) | (next.header.value(2) & 7);
+    const int enemy =
+        next.enemies.isEmpty() ? 0xff : ((next.enemies.first().column & 15) << 4) | (next.enemies.first().row & 15);
+    return {header == 0xfd, enemy == 0xff};
+}
+
 SmbArea SmbResourceDocument::area(const QString& levels, const QString& name) const {
     for (const QJsonValue& value : resource(levels).value(QStringLiteral("areas")).toArray()) {
         const QJsonObject a = value.toObject();

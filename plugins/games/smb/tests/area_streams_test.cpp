@@ -2,8 +2,10 @@
 // Runs on original synthetic areas by default, or a local SMB1 JU corpus.
 
 #include "smb/data/area_streams.hpp"
+#include "smb/data/resource_document.hpp"
 
 #include <QCoreApplication>
+#include <QTemporaryDir>
 #include <QFile>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -64,6 +66,32 @@ int enemyBytes(const QVector<SmbEnemyRecord>& enemies) {
 int main(int argc, char* argv[]) {
     QCoreApplication application(argc, argv);
     try {
+        const auto check = [](bool condition, const char* message) {
+            if (!condition) throw std::runtime_error(message);
+        };
+        QTemporaryDir directory;
+        QFile fixture(directory.filePath(QStringLiteral("resources.json")));
+        const QJsonObject resource{
+            {QStringLiteral("id"), QStringLiteral("levels")},
+            {QStringLiteral("codec"), QStringLiteral("smb.levels.v1")},
+            {QStringLiteral("areas"),
+             QJsonArray{
+                 QJsonObject{{QStringLiteral("name"), QStringLiteral("a")}},
+                 QJsonObject{{QStringLiteral("name"), QStringLiteral("b")},
+                             {QStringLiteral("header"), QJsonObject{{QStringLiteral("timer_setting"), 3},
+                                                                    {QStringLiteral("entrance_control"), 7},
+                                                                    {QStringLiteral("foreground_or_color"), 5}}}}}}};
+        const QJsonObject fixtureRoot{{QStringLiteral("schema"), QStringLiteral("retrolarium.nes-resource-bundle")},
+                                      {QStringLiteral("schema_version"), 1},
+                                      {QStringLiteral("resources"), QJsonArray{resource}}};
+        check(fixture.open(QIODevice::WriteOnly), "write synthetic bundle");
+        fixture.write(QJsonDocument(fixtureRoot).toJson());
+        fixture.close();
+        const auto document = rl::smb::SmbResourceDocument::load(fixture.fileName());
+        check(document.sharedTerminators(QStringLiteral("levels"), QStringLiteral("a")) == qMakePair(true, true),
+              "sharing depends on the next stream, even after flags were cleared by Save");
+        check(document.sharedTerminators(QStringLiteral("levels"), QStringLiteral("b")) == qMakePair(false, false),
+              "the last stream cannot borrow a terminator");
         if (argc != 2) fail(QStringLiteral("usage: smb_area_streams_test <levels.json>"));
         QFile source(QString::fromLocal8Bit(argv[1]));
         if (!source.open(QIODevice::ReadOnly)) fail(QStringLiteral("cannot open the corpus"));

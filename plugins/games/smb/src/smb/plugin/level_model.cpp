@@ -334,22 +334,17 @@ bool SmbLevelModel::roomFor(const SmbArea& edited, QString* error) const {
 bool SmbLevelModel::commitArea(const SmbArea& requested, const QString& text, QString* error) {
     SmbArea edited = requested;
     if (!pool(&edited).pooled) {
-        // A stream that fills its space exactly ends on the next one's first
-        // byte (an implicit terminator). Shorter, it needs its own terminator,
-        // which then fits; grown back to the full space, it shares again as
-        // the saved ROM did.
-        const SmbResourceDocument& saved = session_->saved();
-        const bool known = saved.areaNames(session_->levels()).contains(edited.name);
-        const SmbArea original = known ? saved.area(session_->levels(), edited.name) : SmbArea{};
+        // A full stream may share the next stream's first byte. This is a
+        // property of the physical layout, independent of the last Save.
+        const auto sharing = session_->document().sharedTerminators(session_->levels(), edited.name);
         if (edited.areaImplicitTerminator && edited.areaBytes() <= edited.areaCapacity) {
             edited.areaImplicitTerminator = false;
-        } else if (!edited.areaImplicitTerminator && original.areaImplicitTerminator &&
-                   edited.areaBytes() == edited.areaCapacity + 1) {
+        } else if (!edited.areaImplicitTerminator && sharing.first && edited.areaBytes() == edited.areaCapacity + 1) {
             edited.areaImplicitTerminator = true;
         }
         if (edited.enemyImplicitTerminator && edited.enemyBytes() <= edited.enemyCapacity) {
             edited.enemyImplicitTerminator = false;
-        } else if (!edited.enemyImplicitTerminator && original.enemyImplicitTerminator &&
+        } else if (!edited.enemyImplicitTerminator && sharing.second &&
                    edited.enemyBytes() == edited.enemyCapacity + 1) {
             edited.enemyImplicitTerminator = true;
         }
