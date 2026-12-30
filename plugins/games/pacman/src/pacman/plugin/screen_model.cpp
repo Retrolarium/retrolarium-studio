@@ -101,7 +101,9 @@ struct TileRange {
 };
 
 TileRange tileRange(const QString& list, int index, int size) {
-    if (list == QLatin1String("title_packets")) return {0, 0xfe};
+    if (list == QLatin1String("title_packets") || list == QLatin1String("menu_prompt") ||
+        list == QLatin1String("pause_tiles"))
+        return {0, 0xfe};
     if (list == QLatin1String("attract_packets")) return {index + 2 < size ? 1 : 0, 0xfe};
     return {0, 0xff};
 }
@@ -465,12 +467,10 @@ QString PacmanTextModel::cell(int row, int column) const {
 }
 
 int PacmanTextModel::maxLength(int row, int column) const {
-    if (column != 1) return -1;
-    const QJsonObject collection = session_->resource(ids::kScreens);
-    // A limit in characters would cut a {XX} code apart: setting the text
-    // checks the bytes of such a field instead.
-    if (text(collection, row).contains(QLatin1Char('{'))) return -1;
-    return fields(collection).at(row).toObject().value(QStringLiteral("width")).toInt();
+    Q_UNUSED(row);
+    Q_UNUSED(column);
+    // Capacity is measured in decoded tiles by setCell(), not typed characters.
+    return -1;
 }
 
 bool PacmanTextModel::isRowDirty(int row) const {
@@ -522,9 +522,10 @@ bool PacmanTextModel::setCell(int row, int column, const QString& value, QString
     }
     while (codes.size() < width) codes << e.padding;
     QJsonArray bytes = valueAt(collection, path).toArray();
+    const QString kind = path.isEmpty() ? QString() : path.first().toString();
+    const QString list = kind == QLatin1String("fixed_blocks") && path.size() > 1 ? path.at(1).toString() : kind;
     for (int i = 0; i < width; ++i) {
-        const auto range =
-            screens::tileRange(path.isEmpty() ? QString() : path.first().toString(), start + i, bytes.size());
+        const auto range = screens::tileRange(list, start + i, bytes.size());
         if (!range.contains(codes.at(i))) {
             if (error) *error = range.first ? QStringLiteral("{01}-{FE}") : QStringLiteral("{00}-{FE}");
             return false;

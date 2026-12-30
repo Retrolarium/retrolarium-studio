@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Validate text capacity in decoded tiles and reject terminator tiles in Pac-Man
+  fixed screen packets.
+
 - Cancel movie input and its timer on explicit Stop while preserving the timer
   after natural playback completion.
 

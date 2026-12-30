@@ -270,8 +270,7 @@ int SolomonTextTableModel::maxLength(int row, int column) const {
     if (column == 1 && row >= 0 && row < strings.size()) {
         // A limit in characters would cut a {XX} code apart: fitting the
         // text checks the tiles of such a string instead.
-        if (tilesToText(strings.at(row).tiles).contains(QLatin1Char('{'))) return -1;
-        return strings.at(row).width ? strings.at(row).width : 64;
+        return -1;
     }
     return TableModel::maxLength(row, column);
 }
