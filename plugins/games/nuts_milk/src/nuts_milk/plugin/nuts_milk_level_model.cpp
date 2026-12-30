@@ -646,7 +646,7 @@ bool NutsMilkLevelModel::dragObject(const QString& id, QPoint p) {
     if (id != dragging_ || !isCellEditable(p)) return false;
     if (id == QLatin1String("start")) return placeObject(id, p, nullptr);
     const int cell = p.y() * kWidth + p.x();
-    if (cell == dragCell_) return false;
+    if (cell == dragCell_ || cell == session_->playtestCell(stage_)) return false;
     for (const auto& value : stageRecord().value(QStringLiteral("markers")).toArray()) {
         const auto marker = value.toObject();
         const QString markerId = QStringLiteral("slot:%1").arg(marker.value(QStringLiteral("slot")).toInt());

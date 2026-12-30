@@ -618,6 +618,7 @@ sdk::Inspection CastleExcellentRoomModel::inspect() const {
         type.value = tr("Object %1").arg(hex(object.type));
         const sdk::Library library = objectLibrary();
         for (const sdk::LibraryItem& item : library.items) {
+            if (item.id == QLatin1String("start")) continue;
             type.choices << item.label;
             type.choiceIcons << item.icon;
         }

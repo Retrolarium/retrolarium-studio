@@ -438,7 +438,15 @@ bool SmbLevelModel::dragObject(const QString& id, QPoint topLeftCell) {
     const bool enemy = id.startsWith(QLatin1String("enemy:"));
     int index = -1;
     // An enemy record's row is two below the cell its sprite starts in.
-    const std::optional<SmbArea> next = moved(original, id, topLeftCell.x(), topLeftCell.y() + (enemy ? 2 : 0), &index);
+    int row = topLeftCell.y() + (enemy ? 2 : 0);
+    if (enemy) {
+        const int enemyIndex = id.section(QLatin1Char(':'), -1).toInt();
+        if (enemyIndex >= 0 && enemyIndex < original.enemies.size()) {
+            const int originalRow = original.enemies.at(enemyIndex).row;
+            if (topLeftCell.y() == std::max(0, originalRow - 2)) row = originalRow;
+        }
+    }
+    const std::optional<SmbArea> next = moved(original, id, topLeftCell.x(), row, &index);
     if (!next || !roomFor(*next, nullptr)) {
         return false;
     }

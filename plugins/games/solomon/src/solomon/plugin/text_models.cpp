@@ -51,6 +51,7 @@ QString usageText(const SolomonText& text) {
 // The tiles of a fixed-width run padded with spaces; empty and `error` set
 // when the text is longer.
 QVector<int> fitted(const TextString& s, QVector<int> tiles, QString* error) {
+    if (tiles.isEmpty()) return {};
     if (s.width > 0) {
         if (tiles.size() > s.width) {
             if (error)

@@ -170,6 +170,21 @@ QVector<sdk::DocumentGroup> SolomonSession::listDocuments(const QString& kind) c
     if (kind == QLatin1String("rooms")) {
         const QJsonArray now = state_.rooms.root().value(QStringLiteral("rooms")).toArray();
         const QJsonArray saved = saved_.rooms.root().value(QStringLiteral("rooms")).toArray();
+        auto specialFor = [](const QJsonObject& root, int number) {
+            const QJsonObject special = root.value(QStringLiteral("special_rooms")).toObject();
+            QJsonObject result;
+            for (const QJsonValue& value : special.value(QStringLiteral("solomon_seals")).toArray()) {
+                if (value.toObject().value(QStringLiteral("room")).toInt() == number)
+                    result.insert(QStringLiteral("seal"), value);
+            }
+            const QString key = number == 20   ? QStringLiteral("room_20_bat_symbols")
+                                : number == 30 ? QStringLiteral("room_30_blue_opals")
+                                : number == 49 ? QStringLiteral("princess_room_hidden_cells")
+                                : number == 51 ? QStringLiteral("random_bonus_room")
+                                               : QString();
+            if (!key.isEmpty()) result.insert(key, special.value(key));
+            return result;
+        };
         for (int r = 0; r < state_.rooms.roomCount(); ++r) {
             const QString title = worldOf(r);
             if (groups.isEmpty() || groups.last().title != title) {
@@ -178,9 +193,11 @@ QVector<sdk::DocumentGroup> SolomonSession::listDocuments(const QString& kind) c
                 groups << group;
             }
             const int enemies = state_.rooms.enemies(r).size();
-            groups.last().documents << entry(QString::number(r + 1), roomLabel(state_.rooms.roomNumber(r)),
-                                             enemies ? tr("%n enemies", nullptr, enemies) : QString(),
-                                             now.at(r) != saved.at(r));
+            groups.last().documents << entry(
+                QString::number(r + 1), roomLabel(state_.rooms.roomNumber(r)),
+                enemies ? tr("%n enemies", nullptr, enemies) : QString(),
+                now.at(r) != saved.at(r) || specialFor(state_.rooms.root(), state_.rooms.roomNumber(r)) !=
+                                                specialFor(saved_.rooms.root(), state_.rooms.roomNumber(r)));
         }
         sdk::DocumentGroup group;
         group.title = tr("Mirrors");

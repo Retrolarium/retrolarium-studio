@@ -422,6 +422,7 @@ bool MapCanvas::copyObjectToClipboard() {
 }
 
 bool MapCanvas::pasteObjectFromClipboard(QPoint canvasPosition) {
+    finishGesture();
     auto* copier = dynamic_cast<sdk::MapObjectClipboard*>(model_);
     if (!copier || model_->isReadOnly()) return false;
     const QMimeData* mime = QApplication::clipboard()->mimeData();
@@ -445,6 +446,7 @@ bool MapCanvas::pasteObjectFromClipboard(QPoint canvasPosition) {
 
 void MapCanvas::keyPressEvent(QKeyEvent* event) {
     if (event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace) {
+        finishGesture();
         const QString selected = model_->selectedObject();
         QString error;
         if (!selected.isEmpty() && !model_->isReadOnly() && !model_->removeObject(selected, &error)) {
