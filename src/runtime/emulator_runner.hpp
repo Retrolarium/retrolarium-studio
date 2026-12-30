@@ -16,6 +16,7 @@
 #include <functional>
 #include <memory>
 
+class QLockFile;
 class QProcess;
 class QTemporaryDir;
 class QTimer;
@@ -65,6 +66,8 @@ private:
 struct MovieRequest {
     enum class Mode { None, Record, Play, Resume };
     Mode mode = Mode::None;
+    std::shared_ptr<QLockFile> reservation;
+    std::shared_ptr<QTemporaryDir> resumeInput;
     QString file;             // the .rlmovie written or read
     QString origin;           // Play: the movie chosen, when `file` is a prepared copy
     QString header;           // a recording's header lines, each ending in a newline

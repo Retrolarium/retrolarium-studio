@@ -83,6 +83,7 @@ local actions_file = [==[@ACTIONS@]==]
 local status_file = [==[@STATUS@]==]
 local movie_mode = [==[@MOVIEMODE@]==]
 local movie_file = [==[@MOVIEFILE@]==]
+local movie_input = [==[@MOVIEINPUT@]==]
 local movie_header = [==[@MOVIEHEADER@]==]
 -- A movie that plays may end the run at a frame, or when it ends.
 local movie_stop_at = tonumber([==[@MOVIESTOPAT@]==]) or 0
@@ -506,17 +507,25 @@ local function runs_text(count)
     end
     return table.concat(lines, "\n")
 end
-local function read_runs(path)
+local function read_runs(path, strict)
     local file = io.open(path, "r")
     if file == nil then return nil end
-    local entries, body, frame = {}, false, nil
+    local entries, body, frame, declared = {}, false, nil, nil
     for line in file:lines() do
-        if line == "---" then
+        if strict and not body and line:find("^frames %d+$") then
+            declared = tonumber(line:match("%d+"))
+        elseif line == "---" then
             body = true
         elseif line:find("^frame %d+$") then
             frame = tonumber(line:match("%d+"))
         elseif body or not line:find("^[#%a]") then
-            local count, one, two, command = line:match("^(%d+) (%x+) (%x+) ?(%a*)")
+            local count, one, two, command = line:match("^(%d+)%s+(%x+)%s+(%x+)%s*(%a*)%s*$")
+            if strict and (not body or not declared or not count or tonumber(count) < 1
+                or #entries + tonumber(count) > declared or tonumber(one, 16) > 255 or tonumber(two, 16) > 255
+                or (command ~= "" and command ~= "reset" and command ~= "power")) then
+                file:close()
+                return nil
+            end
             if count ~= nil then
                 -- The command (reset, power) comes before the run's first frame.
                 command = (command == "reset" or command == "power") and command or nil
@@ -527,6 +536,7 @@ local function read_runs(path)
         end
     end
     file:close()
+    if strict and (not body or declared ~= #entries) then return nil end
     return entries, frame
 end
 -- Written beside the movie, then put in its place: a write that fails (a
@@ -575,7 +585,14 @@ local function play_frame(entry)
 end
 
 if movie_mode == "play" or movie_mode == "resume" then
-    log = read_runs(movie_file) or {}
+    -- Resume reads the normalized runs produced by Kit. A failed read
+    -- must never look like the end of a movie ready to be overwritten.
+    log = read_runs(movie_input, true)
+    if not log then
+        movie_mode = ""
+        machine:exit()
+        error("Cannot read all frames of the prepared movie")
+    end
     if _G.retrolarium_power_frame ~= nil then
         done, _G.retrolarium_power_frame = _G.retrolarium_power_frame, nil
         _G.retrolarium_movie.frame = done
@@ -1982,12 +1999,14 @@ bool EmulatorRunner::writeControl(const sdk::ProcessSpec& spec, const QStringLis
                               : movie_.mode == Mode::Resume ? QStringLiteral("resume")
                                                             : QString();
     const QString movieFile = movieMode.isEmpty() ? QString() : luaPath(movie_.file);
+    const QString movieInput =
+        movie_.resumeInput ? luaPath(movie_.resumeInput->filePath(QStringLiteral("resume.rlmovie"))) : movieFile;
     QStringList cells;
     for (const WatchCell& cell : watch_) {
         values << cell.name;
         cells << QStringLiteral("{[==[%1]==], %2, %3}").arg(cell.name).arg(cell.address).arg(cell.length);
     }
-    values << actions << status << movieFile << movie_.header << picture;
+    values << actions << status << movieFile << movieInput << movie_.header << picture;
     for (const QString& value : values) {
         // Inside [==[...]==]: a value must not close the string itself, nor
         // end in "]==", which the closing "]==]" would complete early.
@@ -2024,6 +2043,7 @@ bool EmulatorRunner::writeControl(const sdk::ProcessSpec& spec, const QStringLis
         {QStringLiteral("STATUS"), status},
         {QStringLiteral("MOVIEMODE"), movieMode},
         {QStringLiteral("MOVIEFILE"), movieFile},
+        {QStringLiteral("MOVIEINPUT"), movieInput},
         {QStringLiteral("MOVIESTOPAT"), QString::number(movie_.stopAt)},
         {QStringLiteral("MOVIECLOSE"), movie_.closeAtEnd ? QStringLiteral("1") : QString()},
         {QStringLiteral("ENVIRONMENT"), environment},
@@ -2099,6 +2119,7 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
     if (!surface_) {
         sdk::ProcessResult result;
         result.error = tr("The Playtest view is not open.");
+        movie_ = {};
         if (finished) {
             finished(result);
         }
@@ -2117,6 +2138,7 @@ void EmulatorRunner::start(const sdk::ProcessSpec& requested, const QString& tit
     if (!frameBridge_->error().isEmpty()) {
         sdk::ProcessResult result;
         result.error = frameBridge_->error();
+        movie_ = {};
         auto callback = std::move(finished_);
         if (callback) callback(result);
         return;
@@ -2579,6 +2601,8 @@ void EmulatorRunner::cancelPending() {
 }
 
 void EmulatorRunner::notifyStopped() {
+    movie_.reservation.reset();
+    movie_.resumeInput.reset();
 #ifdef Q_OS_MACOS
     frameBridge_.reset();
 #endif

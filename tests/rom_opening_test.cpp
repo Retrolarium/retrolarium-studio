@@ -301,11 +301,14 @@ public:
                "a new open asks again and keeps the edits on cancel");
 
         const QString title = QStringLiteral("Take");
-        const QString active = MainWindow::movieFileName(home.path(), title, {});
-        const QString next = MainWindow::movieFileName(home.path(), title, active);
-        expect(active != next && !QFile::exists(active), "a recording reserves its name before the first save");
+        std::shared_ptr<QLockFile> firstLock, secondLock;
+        const QString active = MainWindow::movieFileName(home.path(), title, {}, &firstLock);
+        const QString next = MainWindow::movieFileName(home.path(), title, {}, &secondLock);
+        expect(firstLock && secondLock && active != next && !QFile::exists(active),
+               "a recording reserves its name before the first save");
+        secondLock.reset();
         expect(write(active, "# retrolarium movie 1\nplatform nes\nsource mame\nframes 1\noffset 0\n---\n1 00 00\n") &&
-                   MainWindow::movieFileName(home.path(), title, {}) == next,
+                   MainWindow::movieFileName(home.path(), title, {}, &secondLock) == next,
                "the saved first take keeps its name");
         const QString sha1(40, QLatin1Char('a'));
         const QJsonObject plan{
@@ -313,7 +316,7 @@ public:
             {QStringLiteral("rom"), QJsonObject{{QStringLiteral("sha1"), sha1}}},
             {QStringLiteral("plan"), QJsonObject{{QStringLiteral("machine"), QStringLiteral("nespal")}}}};
         QString header = QStringLiteral("platform nes\nsource mame\n");
-        const QString take = MainWindow::resumeMovieFile(active, plan, next, &header, &error);
+        const QString take = MainWindow::resumeMovieFile(active, plan, next, &header, &error, &firstLock);
         QFile original(active);
         QFile resumed(take);
         expect(!take.isEmpty() && take != active && take != next && original.open(QIODevice::ReadOnly) &&
@@ -322,7 +325,7 @@ public:
         expect(header.contains(QStringLiteral("rom ") + sha1) && header.contains(QStringLiteral("machine nespal")),
                "the next save records the selected revision and machine");
         const QString bound = header;
-        expect(MainWindow::resumeMovieFile(take, plan, {}, &header, &error) == take && header == bound,
+        expect(MainWindow::resumeMovieFile(take, plan, {}, &header, &error, &firstLock) == take && header == bound,
                "a bound take continues in place without duplicate fields");
         original.close();
         resumed.close();

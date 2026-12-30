@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Reserve recording names across Studio sessions. Resume from the prepared
+  frames and stop if the recording cannot be read in full.
+
 - Read legacy iNES mapper numbers consistently with Core and honor
   RETROLARIUM_MAME_HOME on Linux and macOS.
 

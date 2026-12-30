@@ -13,6 +13,8 @@ class QAction;
 class QActionGroup;
 class QJsonObject;
 class QLabel;
+class QLockFile;
+class QTemporaryDir;
 class QMenu;
 class QProgressBar;
 class QPushButton;
@@ -183,12 +185,14 @@ private:
     void notifyEmulation(const QString& text);
     // Run > Movie: asks the kit how this version runs from power-on and what
     // movies it has, then records, resumes or plays one.
-    static QString movieFileName(const QString& folder, const QString& title, const QString& active);
+    static QString movieFileName(const QString& folder, const QString& title, const QString& active,
+                                 std::shared_ptr<QLockFile>* reservation);
     static QString resumeMovieFile(const QString& path, const QJsonObject& answer, const QString& active,
-                                   QString* header, QString* error);
+                                   QString* header, QString* error, std::shared_ptr<QLockFile>* reservation);
     void startMovie(int mode);
     void launchMovie(const QJsonObject& answer, int mode, QString file, QString header, int stopAt, bool closeAtEnd,
-                     const QString& origin = QString());
+                     const QString& origin, std::shared_ptr<QLockFile> reservation,
+                     std::shared_ptr<QTemporaryDir> resumeInput = {});
     // Run > Movie > TAS editor: on the movie that plays, or on one chosen
     // to play first.
     void openTasEditor();
