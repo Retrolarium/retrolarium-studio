@@ -92,16 +92,30 @@ QVector<int> cells(const QJsonObject& collection, const QString& id, const QVect
     return table;
 }
 
-// Zero followed by two address bytes redirects the attract packet.
-bool redirects(const QJsonObject& collection, const Source& source, int value) {
-    if (value != 0 || source.list != QLatin1String("attract_packets")) return false;
-    return source.index + 2 < collection.value(source.list)
-                                  .toArray()
-                                  .at(source.item)
-                                  .toObject()
-                                  .value(QStringLiteral("bytes"))
-                                  .toArray()
-                                  .size();
+// Packet data stops at FF. Zero with two following bytes redirects
+// an attract packet. The fixed-size logo uses the full tile range.
+struct TileRange {
+    int first;
+    int last;
+    bool contains(int value) const { return first <= value && value <= last; }
+};
+
+TileRange tileRange(const QString& list, int index, int size) {
+    if (list == QLatin1String("title_packets")) return {0, 0xfe};
+    if (list == QLatin1String("attract_packets")) return {index + 2 < size ? 1 : 0, 0xfe};
+    return {0, 0xff};
+}
+
+TileRange tileRange(const QJsonObject& collection, const Source& source) {
+    const int size = source.list == QLatin1String("attract_packets") ? collection.value(source.list)
+                                                                           .toArray()
+                                                                           .at(source.item)
+                                                                           .toObject()
+                                                                           .value(QStringLiteral("bytes"))
+                                                                           .toArray()
+                                                                           .size()
+                                                                     : 0;
+    return tileRange(source.list, source.index, size);
 }
 
 QJsonObject withByte(QJsonObject collection, const Source& source, int value) {
@@ -206,8 +220,9 @@ bool PacmanScreenModel::setCell(int cell, int value, const QString& text, QStrin
         if (error) *error = lockReason({});
         return false;
     }
-    if (screens::redirects(session_->resource(ids::kScreens), sources.value(cell), value)) {
-        if (error) *error = QStringLiteral("$01-$FF");
+    const auto range = screens::tileRange(session_->resource(ids::kScreens), sources.value(cell));
+    if (!range.contains(value)) {
+        if (error) *error = range.first ? QStringLiteral("$01-$FE") : QStringLiteral("$00-$FE");
         return false;
     }
     const QJsonObject next = screens::withByte(session_->resource(ids::kScreens), sources.value(cell), value);
@@ -232,7 +247,7 @@ bool PacmanScreenModel::paintCell(QPoint cell, int value) {
     const QVector<int> now = screens::cells(*stroke_, screen_, session_->attractAttributes(), &sources);
     const int at = cell.y() * 32 + cell.x();
     if (!sources.contains(at) || now.at(at) == value) return false;
-    if (screens::redirects(*stroke_, sources.value(at), value)) return false;
+    if (!screens::tileRange(*stroke_, sources.value(at)).contains(value)) return false;
     stroke_ = screens::withByte(*stroke_, sources.value(at), value);
     strokeChanged_ = true;
     emit contentChanged();
@@ -325,7 +340,8 @@ sdk::Inspection PacmanScreenModel::inspect() const {
                                    "painted; the scores are drawn by the code. Edit the words in Text.");
         return inspection;
     }
-    const QVector<int> table = screens::cells(collection(), screen_, session_->attractAttributes());
+    QHash<int, screens::Source> sources;
+    const QVector<int> table = screens::cells(collection(), screen_, session_->attractAttributes(), &sources);
     inspection.kicker = tr("Cell");
     inspection.title = tr("Column %1, row %2").arg(cell_ % 32).arg(cell_ / 32);
     sdk::Field tile;
@@ -334,10 +350,11 @@ sdk::Inspection PacmanScreenModel::inspect() const {
     tile.value = table.at(cell_);
     tile.hint = nes::hex(table.at(cell_));
     tile.monospace = true;
-    if (isCellEditable(QPoint(cell_ % 32, cell_ / 32))) {
+    if (sources.contains(cell_)) {
+        const auto range = screens::tileRange(collection(), sources.value(cell_));
         tile.type = sdk::Field::Type::Integer;
-        tile.minimum = 0;
-        tile.maximum = 255;
+        tile.minimum = range.first;
+        tile.maximum = range.last;
         inspection.note = tr("A tile one of the screen's packets writes.");
     } else {
         inspection.note = lockReason({});
@@ -506,9 +523,10 @@ bool PacmanTextModel::setCell(int row, int column, const QString& value, QString
     while (codes.size() < width) codes << e.padding;
     QJsonArray bytes = valueAt(collection, path).toArray();
     for (int i = 0; i < width; ++i) {
-        if (!path.isEmpty() && path.first().toString() == QLatin1String("attract_packets") && codes.at(i) == 0 &&
-            start + i + 2 < bytes.size()) {
-            if (error) *error = QStringLiteral("{01}-{FF}");
+        const auto range =
+            screens::tileRange(path.isEmpty() ? QString() : path.first().toString(), start + i, bytes.size());
+        if (!range.contains(codes.at(i))) {
+            if (error) *error = range.first ? QStringLiteral("{01}-{FE}") : QStringLiteral("{00}-{FE}");
             return false;
         }
         bytes.replace(start + i, codes.at(i));

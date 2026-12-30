@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Reserve the Pac-Man packet terminator in the inspector, brush and text editor
+  while keeping all tiles available for the title logo.
+
 - Keep recording when a project switch or close is cancelled.
 
 - Reserve recording names across Studio sessions. Resume from the prepared
