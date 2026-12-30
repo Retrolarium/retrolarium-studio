@@ -206,8 +206,12 @@ matrix alone does not establish them.
 Static Qt does not scan disk for platform plugins. Use the linked native
 platform backend; these SDKs need not contain an `offscreen` plugin. Linux
 headless positive checks can use Xvfb with xcb. The separate `tools/autotest`
-runner remains available. A missing game fixture exits with code 77 and counts
-as skipped, not passed.
+runner remains available. Prepared-game tests are opt-in: pass
+`--suite native --game-sources PATH`, or configure
+`-DRETROLARIUM_GAME_TESTS=ON -DRETROLARIUM_GAME_SOURCES=PATH` for CTest. Missing
+explicitly requested game inputs fail. Regular builds do not register these
+cases. See the [test groups](../tests/integrations.json) and
+[portable runner](../README.md#explicit-external-integrations).
 
 The Win32 compatibility path resolves optional modern APIs at runtime. XP
 canonical paths come from opened NT handles and DOS device mappings; unknown

@@ -6,6 +6,10 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Refresh reviewed workflow source evidence and separate Lua, packaged-tool and
+  prepared-game checks from self-contained tests. Register native game
+  integrations only with an explicit project root.
+
 - Leave unmatched SMB routes unselected and derive shared terminator space from
   the next stream independently of the most recent Save.
 

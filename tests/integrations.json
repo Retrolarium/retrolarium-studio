@@ -1,0 +1,14 @@
+{
+  "schema": "retrolarium.test-integrations",
+  "schema_version": 1,
+  "groups": {
+    "lua": {
+      "description": "Lua 5.4 interpreter; CI installs it explicitly.",
+      "tests": ["test_movie_control.*"]
+    },
+    "windows-package": {
+      "description": "Run with the packaged Windows Python and bundled assembler/tools.",
+      "tests": ["test_windows_unicode_tools.*"]
+    }
+  }
+}

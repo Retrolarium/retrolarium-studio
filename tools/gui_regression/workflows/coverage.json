@@ -102,11 +102,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -178,11 +178,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -254,11 +254,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -372,11 +372,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -448,11 +448,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -524,11 +524,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -660,11 +660,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -748,11 +748,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -881,11 +881,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -969,11 +969,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1103,11 +1103,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1195,11 +1195,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1287,11 +1287,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1405,7 +1405,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -1421,11 +1421,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1545,7 +1545,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -1561,11 +1561,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1685,7 +1685,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -1701,11 +1701,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1825,7 +1825,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -1841,11 +1841,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -1965,7 +1965,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -1981,11 +1981,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2105,7 +2105,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -2121,11 +2121,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2245,7 +2245,7 @@
               },
               {
                 "file": "plugins/games/smb/src/smb/plugin/world_models.hpp",
-                "sha256": "a33d94d3add5e103e106532b22def3464899d32eaf0e336c10e2d4bffdd63c95"
+                "sha256": "d7c0fbcabe9abf7a63f6fca22fe98e7c1ceffea7db56eb4b8d53e12c373b409a"
               },
               {
                 "file": "src/editors/composition_editor.cpp",
@@ -2261,11 +2261,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2389,11 +2389,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2469,11 +2469,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2549,11 +2549,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2671,11 +2671,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2751,11 +2751,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2831,11 +2831,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -2953,11 +2953,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3033,11 +3033,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3113,11 +3113,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3243,11 +3243,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3403,11 +3403,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3515,11 +3515,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3672,11 +3672,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",
@@ -3784,11 +3784,11 @@
               },
               {
                 "file": "src/sdk/editor_model.cpp",
-                "sha256": "90271af57017ad6ffdfd7d9ff3fc5f731cd671f7b889bae11afd8e6940103ee8"
+                "sha256": "30b28e16ab2293d5392e4986236ba7f1df1dd81eee5b1ef9cf8ee907b783aa9c"
               },
               {
                 "file": "src/sdk/editor_model.hpp",
-                "sha256": "da5ca86ab764289b7860c9642f424d686347b3f70aea2f80a6a4dca5def9432d"
+                "sha256": "e948cb6a29f2dc385f0d7333a5e1174be66ff6f70068e1c82cd119ec46817859"
               },
               {
                 "file": "src/sdk/map_object_clipboard.hpp",

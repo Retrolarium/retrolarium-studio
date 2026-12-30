@@ -87,6 +87,11 @@ The catalog's commit/content hash is the source identity used by Open ROM.
   Security/ACL/race suites and broad suites containing them run on GitHub only
   under the current project policy; inspect scope before running copied test
   commands.
+- Ordinary Python tests use tracked or synthetic inputs. Declare external game,
+  package or tool prerequisites in `tests/integrations.json` and run their named
+  groups explicitly. Native prepared-game checks require `--game-sources`.
+  Preserve these integrations when changing default selection; missing requested
+  inputs are failures, not successful acceptance.
 - Coordinate final source/catalog/dependency pins across changed repositories.
   Match project author identity and commit style. Every Codex-created commit,
   including amendments, contains exactly once:

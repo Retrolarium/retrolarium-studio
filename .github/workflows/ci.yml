@@ -58,6 +58,11 @@ jobs:
         run: |
           import subprocess, sys
           subprocess.run([sys.executable, "tools/test.py", "--suite", "python"], check=True)
+      - name: Lua controller integration
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          import subprocess, sys
+          subprocess.run([sys.executable, "tools/test.py", "--suite", "integration", "--group", "lua"], check=True)
   native:
     name: Native Qt LLVM tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
