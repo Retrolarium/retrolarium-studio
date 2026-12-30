@@ -112,6 +112,7 @@ private:
 
     void closeProject();
     bool confirmDiscard(bool remembered = false);
+    bool finishMovieBeforeClose();
     // Asks about the TAS editor's edits not saved; false: cancelled.
     bool confirmMovieEdits();
     // Asks whether a downloaded repository's scripts may run; true: allowed.

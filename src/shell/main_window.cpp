@@ -432,7 +432,7 @@ void MainWindow::buildMenus() {
         if (isBusy() && !frame::MessageDialog::confirm(this, tr("Close project"), tr("A task is still running"),
                                                        tr("Exiting now stops it before it finishes."), tr("Stop")))
             return;
-        if (confirmDiscard(false)) {
+        if (confirmDiscard(false) && finishMovieBeforeClose()) {
             closeProject();
         }
     });
@@ -1126,6 +1126,10 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
         return false;
     }
 
+    if (!finishMovieBeforeClose()) {
+        sdk::GameNames::install(previousNames);
+        return false;
+    }
     if (sameLock) lock = std::move(projectLock_);
     closeProject();
     projectLock_ = std::move(lock);
@@ -1666,7 +1670,7 @@ void MainWindow::resetRevision() {
         report(message(sdk::Severity::Error, QStringLiteral("project"), error, QFileInfo(descriptor).fileName()));
         return;
     }
-    if (!emulator_->finishMovieNow()) return;
+    if (!finishMovieBeforeClose()) return;
     const QString project = projectPath_;
     // The session's unsaved edits go with the saved ones.
     auto lock = projectLock_;
@@ -1800,16 +1804,20 @@ bool MainWindow::commitInput() {
     return true;
 }
 
+// File pickers, preparation and opening a replacement can all be cancelled.
+// Only stop recording at the point where the current session will close.
+bool MainWindow::finishMovieBeforeClose() {
+    if (emulator_->finishMovieNow()) return true;
+    refuseAction(tr("The movie could not be written: the file keeps its last save"));
+    return false;
+}
+
 bool MainWindow::confirmDiscard(bool remembered) {
     if (!commitInput()) return false;
     if (recordingPending()) {
         // Stop asynchronously. Only a subsequent close can decide whether
         // to save the edit produced by the emulator and the Kit callback.
         static_cast<sdk::KitSession*>(session_.get())->stopRecording();
-        return false;
-    }
-    if (!emulator_->finishMovieNow()) {
-        refuseAction(tr("The movie could not be written: the file keeps its last save"));
         return false;
     }
     if (!session_ || !session_->isModified()) {
@@ -1898,6 +1906,10 @@ void MainWindow::closeEvent(QCloseEvent* event) {
     // version): stopping it halfway is the user's call.
     if (isBusy() && !frame::MessageDialog::confirm(this, tr("Exit"), tr("A task is still running"),
                                                    tr("Exiting now stops it before it finishes."), tr("Exit"))) {
+        event->ignore();
+        return;
+    }
+    if (!finishMovieBeforeClose()) {
         event->ignore();
         return;
     }

@@ -6,6 +6,8 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep recording when a project switch or close is cancelled.
+
 - Reserve recording names across Studio sessions. Resume from the prepared
   frames and stop if the recording cannot be read in full.
 
