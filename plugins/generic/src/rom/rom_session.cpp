@@ -62,7 +62,13 @@ std::unique_ptr<RomSession> RomSession::open(const sdk::ProjectFile& project, QS
     }
     const QString original = project.string(QStringLiteral("source.original"));
     session->original_ = original.isEmpty() ? session->rom_ : readAll(project.resolve(original), &problem);
-    if (session->original_.isEmpty()) session->original_ = session->rom_;
+    const QString expected = project.string(QStringLiteral("source.sha256")).toLower();
+    const QString actual =
+        QString::fromLatin1(QCryptographicHash::hash(session->original_, QCryptographicHash::Sha256).toHex());
+    if (!original.isEmpty() && (expected.isEmpty() || actual != expected)) {
+        if (error) *error = QStringLiteral("Original ROM does not match the project identity.");
+        return nullptr;
+    }
     session->saved_ = session->rom_;
     session->cachedHeader_ = session->rom_.left(16);
     return session;

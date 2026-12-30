@@ -4,6 +4,7 @@
 
 #include <QCryptographicHash>
 #include <QtEndian>
+#include <QTextCodec>
 
 #include <algorithm>
 
@@ -55,7 +56,14 @@ QString HexModel::place(int offset) const {
         return tr("CHR ROM $%1").arg(hex(offset - graphics.first, 5));
     }
     const int prg = offset - header;
-    return tr("PRG bank %1, $%2").arg(prg / 16384).arg(hex(0x8000 + prg % 16384, 4));
+    return tr("PRG bank %1, $%2")
+        .arg(prg / 16384)
+        .arg(hex(0x8000 + (session_->rom().size() >= 16 &&
+                                   (quint8(session_->rom().at(6)) >> 4 | (quint8(session_->rom().at(7)) & 0xF0)) == 0 &&
+                                   quint8(session_->rom().at(4)) == 2
+                               ? prg % 32768
+                               : prg % 16384),
+                 4));
 }
 
 sdk::Inspection HexModel::inspect() const {
@@ -446,8 +454,10 @@ QVector<QPair<QString, QString>> HeaderModel::rows() const {
     } else if (session_->platform() == QLatin1String("megadrive") && rom.size() >= 0x200) {
         rows.append({tr("System"), text(rom, 0x100, 16)});
         rows.append({tr("Copyright"), text(rom, 0x110, 16)});
-        rows.append({tr("Domestic title"), text(rom, 0x120, 48)});
-        rows.append({tr("Overseas title"), text(rom, 0x150, 48)});
+        rows.append(
+            {tr("Domestic title"), QTextCodec::codecForName("Shift-JIS")->toUnicode(rom.mid(0x120, 48)).trimmed()});
+        rows.append(
+            {tr("Overseas title"), QTextCodec::codecForName("Shift-JIS")->toUnicode(rom.mid(0x150, 48)).trimmed()});
         rows.append({tr("Serial"), text(rom, 0x180, 14)});
         const quint16 stored = quint16((quint8(rom.at(0x18e)) << 8) | quint8(rom.at(0x18f)));
         const quint16 sum = megaDriveChecksum();

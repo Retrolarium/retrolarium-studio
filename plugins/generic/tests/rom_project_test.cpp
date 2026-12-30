@@ -14,6 +14,7 @@
 #include "sdk/project_file.hpp"
 
 #include <QCoreApplication>
+#include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
 #include <QTemporaryDir>
@@ -40,11 +41,12 @@ std::unique_ptr<rom::RomSession> project(const QTemporaryDir& directory, const Q
     QDir(directory.path()).mkpath(QStringLiteral("original"));
     writeFile(directory.filePath(QStringLiteral("game.bin")), image);
     writeFile(directory.filePath(QStringLiteral("original/game.bin")), image);
-    const QString text = QStringLiteral(
-                             "schema = \"retrolarium.project\"\nschema_version = 1\n\n[project]\nid = \"game\"\n"
-                             "name = \"Game\"\nplatform = \"%1\"\nprofile = \"rom.v1\"\nsource_mode = \"rom\"\n\n"
-                             "[source]\nrom = \"game.bin\"\noriginal = \"original/game.bin\"\nsha256 = \"x\"\n")
-                             .arg(platform);
+    const QString text =
+        QStringLiteral(
+            "schema = \"retrolarium.project\"\nschema_version = 1\n\n[project]\nid = \"game\"\n"
+            "name = \"Game\"\nplatform = \"%1\"\nprofile = \"rom.v1\"\nsource_mode = \"rom\"\n\n"
+            "[source]\nrom = \"game.bin\"\noriginal = \"original/game.bin\"\nsha256 = \"%2\"\n")
+            .arg(platform, QString::fromLatin1(QCryptographicHash::hash(image, QCryptographicHash::Sha256).toHex()));
     const QString path = directory.filePath(QStringLiteral("game.rlj"));
     writeFile(path, text.toUtf8());
     QString error;
@@ -138,6 +140,16 @@ int main(int argc, char** argv) {
         expect(kindIds(*session) == QStringList({"hex", "tiles", "header", "playtest"}), "a NES ROM's views");
         expect(session->graphicsArea() == qMakePair(chr, 8192), "the CHR ROM holds the tiles");
 
+        {
+            QTemporaryDir damaged;
+            auto safe = project(damaged, QStringLiteral("nes"), nes);
+            writeFile(damaged.filePath(QStringLiteral("original/game.bin")), nes.left(32));
+            QString reason;
+            const auto descriptor = sdk::ProjectFile::load(damaged.filePath(QStringLiteral("game.rlj")), &reason);
+            expect(rom::RomSession::open(descriptor, &reason) == nullptr,
+                   "a truncated original cannot replace the working ROM");
+            expect(safe->rom() == nes, "the current session retains its intact working copy");
+        }
         rom::HexModel hex(session.get());
         expect(hex.size() == nes.size() && hex.bytes(0, 4) == QByteArray("NES\x1a", 4), "the bytes");
         QString error;
