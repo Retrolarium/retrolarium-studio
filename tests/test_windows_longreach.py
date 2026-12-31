@@ -17,7 +17,10 @@ class LongreachTests(unittest.TestCase):
         ):
             import longreach
             import win_longreach
+            import longreach_extensions
             import longreach_link
+
+            self.ext = longreach_extensions
 
             self.link = longreach_link
 
@@ -31,6 +34,29 @@ class LongreachTests(unittest.TestCase):
         )
         self.assertEqual(self.host.stages(["python-link"]), ["prerequisites", "python-objects", "python-link"])
         self.assertEqual(self.host.stages(["native"]), ["native"])
+
+    def test_extension_dependencies(self):
+        self.assertEqual(
+            self.host.stages(["python-extensions", "dependencies", "python-link"]),
+            ["dependencies", "prerequisites", "python-objects", "python-link", "python-extensions"],
+        )
+        modules = set(self.ext.STANDARD_EXTENSIONS) | {"_lzma", "_ctypes", "_sqlite3", "_ssl", "_hashlib"}
+        self.assertEqual(len(modules), 20)
+        self.assertNotIn("_tkinter", modules)
+
+    def test_extension_contract(self):
+        imports = {"python314.dll": [], "sqlite3.dll": [], "retrolarium_yy.dll": ["Foo"]}
+        exports = {"PyInit__sqlite3"}
+        self.ext.validate("_sqlite3", imports, exports, {"Foo"})
+        with self.assertRaisesRegex(ValueError, "YY import"):
+            self.ext.validate("_sqlite3", imports, exports, set())
+        with self.assertRaisesRegex(ValueError, "entry point"):
+            self.ext.validate("_sqlite3", imports, {"PyInit_wrong"}, {"Foo"})
+        del imports["sqlite3.dll"]
+        with self.assertRaisesRegex(ValueError, "SQLite import"):
+            self.ext.validate("_sqlite3", imports, exports, {"Foo"})
+        with self.assertRaisesRegex(ValueError, "SQLite entry"):
+            self.ext.validate("sqlite3", {}, set(), set())
 
     def test_import_contract_matches_both_yy_profiles(self):
         x86 = self.link.yy_contract("x86")[1]

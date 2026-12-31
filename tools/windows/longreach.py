@@ -209,7 +209,16 @@ def main():
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
     parser.add_argument("--jobs", type=int, default=3, choices=range(1, 33))
     parser.add_argument(
-        "stage", choices=("dependencies", "native", "assemblers", "prerequisites", "python-objects", "python-link")
+        "stage",
+        choices=(
+            "dependencies",
+            "native",
+            "assemblers",
+            "prerequisites",
+            "python-objects",
+            "python-link",
+            "python-extensions",
+        ),
     )
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
@@ -229,6 +238,12 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "python-extensions":
+        import longreach_extensions
+
+        result = longreach_extensions.build(
+            args.arch, args.jobs, output / "python-link", ROOT, verified_input, check_executable
+        )
     elif args.stage == "python-link":
         import longreach_python
         from longreach_link import yy_contract

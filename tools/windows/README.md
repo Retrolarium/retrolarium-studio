@@ -60,6 +60,14 @@ Choose one or more stages.
   `python3.dll`, `python.exe` and `pythonw.exe`. The two Python DLL name sets
   must match the pinned CPython 3.14.6 Release ABI. The stable DLL forwards the
   upstream debug-only symbols even in Release.
+- `python-extensions` includes `python-link` and `dependencies`. Supply the
+  additional `bzip2`, `xz`, `mpdecimal` and `zstd` archives from the input lock
+  and `mingw13` from the Longreach lock. Only the socket module needs its
+  Hyper-V declarations. The worker links the same 20 extension modules as the
+  packaged interpreter plus SQLite. It checks their entry points, Python and
+  SQLite imports and references to YY-Thunks. On i686 the Windows SEH backend
+  also compiles a small libffi call wrapper to preserve Windows exception
+  handling in `_ctypes`. No modules run during this stage.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.

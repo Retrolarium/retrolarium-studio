@@ -45,6 +45,9 @@ class CoreCompiler:
         self.arch = arch
         self.jobs = jobs
 
+    def flags(self, label, name):
+        return []
+
     def compile(self, label, tasks):
         folder = B / "objects" / label
         folder.mkdir(parents=True, exist_ok=True)
@@ -53,7 +56,9 @@ class CoreCompiler:
         def compile_one(task):
             source, includes, defines, options = task
             name = source.name
-            obj = folder / (source.relative_to(P).as_posix().replace("/", "_") + ".obj")
+            obj = folder / (
+                (source.relative_to(B).as_posix().replace("/", "_") if source.is_relative_to(B) else name) + ".obj"
+            )
             command = [
                 "target-cc",
                 "-O2",
@@ -74,7 +79,9 @@ class CoreCompiler:
                 command += ["-include", "process.h"]
             if name.startswith("Hacl"):
                 command += ["-include", "malloc.h"]
-            if name == "mmapmodule.c":
+            command += self.flags(label, name)
+            needs_seh = name in {"mmapmodule.c", "rl_ffi_call.c"}
+            if needs_seh:
                 command += [
                     "-include",
                     seh,
@@ -88,7 +95,7 @@ class CoreCompiler:
             command += ["-I" + str(i) for i in includes]
             command += ["-D" + d for d in defines]
             command += [SIMD[opt] for opt in options]
-            if self.arch == "x86" and name == "mmapmodule.c":
+            if self.arch == "x86" and needs_seh:
                 # Clang 21's GNU i686 backend leaves the SEH table labels
                 # undefined. Preserve GNU headers and frontend ABI in IR.
                 # Only the LLVM COFF code generator needs the MS SEH target.
@@ -96,8 +103,8 @@ class CoreCompiler:
                 subprocess.run([*command, "-emit-llvm", "-c", source, "-o", ir], check=True)
                 subprocess.run(["clang", "--target=i686-pc-windows-msvc", "-O2", "-c", ir, "-o", obj], check=True)
                 refs = subprocess.check_output(["llvm-nm", "-u", obj], text=True)
-                if "__except_handler3" not in refs:
-                    raise ValueError("Missing x86 mmap SEH handler")
+                if "__except_handler3" not in refs or "__chkstk" in refs:
+                    raise ValueError(f"Unexpected x86 SEH references in {name}")
             else:
                 subprocess.run([*command, "-c", source, "-o", obj], check=True)
             return obj
@@ -106,15 +113,21 @@ class CoreCompiler:
             return list(pool.map(compile_one, tasks))
 
 
-def build(arch, jobs):
-    prepare_core()
-    patch = Path(__file__).resolve().parent / "patches/python-longreach.patch"
-    marker = P / ".longreach-core"
+def apply_patch(component):
+    suffix = "" if component == "core" else "-" + component
+    patch = Path(__file__).resolve().parent / f"patches/python-longreach{suffix}.patch"
+    marker = P / (".longreach-" + component)
     if not marker.exists():
         subprocess.run(["patch", "--batch", "--fuzz=0", "-p1", "-i", patch], cwd=P, check=True)
         marker.write_text(sha256(patch))
     if marker.read_text() != sha256(patch):
         raise ValueError("Start a clean build after changing the CPython patch")
+    return patch
+
+
+def build(arch, jobs):
+    prepare_core()
+    patch = apply_patch("core")
     builder = PythonBuilder(CoreCompiler(arch, jobs))
     objects, _ = builder.compile_project("pythoncore", ["Py_BUILD_CORE", "Py_BUILD_CORE_BUILTIN", "Py_ENABLE_SHARED"])
     expected = 234 if arch == "x86" else 236

@@ -241,6 +241,25 @@ class PythonBuilder:
         )
 
 
+STANDARD_EXTENSIONS = (
+    "_asyncio",
+    "_bz2",
+    "_decimal",
+    "_elementtree",
+    "_multiprocessing",
+    "_overlapped",
+    "_queue",
+    "_socket",
+    "_uuid",
+    "_zoneinfo",
+    "_zstd",
+    "pyexpat",
+    "select",
+    "unicodedata",
+    "winsound",
+)
+
+
 def main(argv=None):
     args = argparse.ArgumentParser()
     args.add_argument("--arch", default="x86")
@@ -258,23 +277,7 @@ def main(argv=None):
     p.project("python")
     p.project("pythonw")
     p.project("python3dll", extra_defines=['PYTHON_DLL_NAME="python314"'])
-    for name in [
-        "_asyncio",
-        "_bz2",
-        "_decimal",
-        "_elementtree",
-        "_multiprocessing",
-        "_overlapped",
-        "_queue",
-        "_socket",
-        "_uuid",
-        "_zoneinfo",
-        "_zstd",
-        "pyexpat",
-        "select",
-        "unicodedata",
-        "winsound",
-    ]:
+    for name in STANDARD_EXTENSIONS:
         p.project(name)
     p.project("liblzma", static=True)
     p.project("_lzma")

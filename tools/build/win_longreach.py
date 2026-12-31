@@ -24,13 +24,23 @@ def snapshots():
 
 def stages(requested):
     selected = set(requested)
+    if "python-extensions" in selected:
+        selected.update(("python-link", "dependencies"))
     if "python-link" in selected:
         selected.add("python-objects")
     if "python-objects" in selected:
         selected.add("prerequisites")
     return [
         s
-        for s in ("native", "assemblers", "dependencies", "prerequisites", "python-objects", "python-link")
+        for s in (
+            "native",
+            "assemblers",
+            "dependencies",
+            "prerequisites",
+            "python-objects",
+            "python-link",
+            "python-extensions",
+        )
         if s in selected
     ]
 
@@ -47,6 +57,9 @@ def build(args, commits):
     if "python-link" in args.stage:
         extra = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/longreach-inputs.json"))
         items.append(extra["mingw5"])
+        if "python-extensions" in args.stage:
+            items.append(extra["mingw13"])
+            items.extend(lock["downloads"][name] for name in ("bzip2", "xz", "mpdecimal", "zstd"))
     if "assemblers" in args.stage:
         archives = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/assembler-archives.json"))
         for record in archives.values():
@@ -142,7 +155,15 @@ def main():
     parser.add_argument(
         "stage",
         nargs="+",
-        choices=("native", "dependencies", "assemblers", "prerequisites", "python-objects", "python-link"),
+        choices=(
+            "native",
+            "dependencies",
+            "assemblers",
+            "prerequisites",
+            "python-objects",
+            "python-link",
+            "python-extensions",
+        ),
     )
     args = parser.parse_args()
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image) or not re.fullmatch("[0-9a-f]{40}", args.crt_revision):

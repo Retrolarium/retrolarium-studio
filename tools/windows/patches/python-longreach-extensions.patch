@@ -1,0 +1,82 @@
+--- a/Modules/socketmodule.c
++++ b/Modules/socketmodule.c
+@@ -288,6 +288,18 @@
+ /* Helpers needed for AF_HYPERV */
+ # include <rpc.h>
+ 
++#ifdef __MINGW32__
++#include <wincrypt.h>
++#define SIO_TCP_SET_ACK_FREQUENCY _WSAIOW(IOC_VENDOR, 23)
++#define WSA_FLAG_NO_HANDLE_INHERIT 0x80
++#define IPPROTO_ST 5
++#define IPPROTO_CBT 7
++#define IPPROTO_IGP 9
++#define IPPROTO_RDP 27
++#define IPPROTO_PGM 113
++#define IPPROTO_L2TP 115
++#define IPPROTO_SCTP 132
++#else
+ /* Macros based on the IPPROTO enum, see: https://bugs.python.org/issue29515 */
+ #define IPPROTO_ICMP IPPROTO_ICMP
+ #define IPPROTO_IGMP IPPROTO_IGMP
+@@ -320,6 +332,7 @@
+ #define IPPROTO_L2TP IPPROTO_L2TP  // WinSock2 only
+ #define IPPROTO_SCTP IPPROTO_SCTP  // WinSock2 only
+ 
++#endif
+ /* Provides the IsWindows7SP1OrGreater() function */
+ #include <versionhelpers.h>
+ // For if_nametoindex() and if_indextoname()
+--- a/Modules/_ctypes/ctypes.h
++++ b/Modules/_ctypes/ctypes.h
+@@ -56,7 +56,7 @@
+ #endif
+ 
+ #ifdef MS_WIN32
+-#include <Unknwn.h> // for IUnknown interface
++#include <unknwn.h> // for IUnknown interface
+ #endif
+ 
+ typedef struct {
+--- a/Modules/_ctypes/callproc.c
++++ b/Modules/_ctypes/callproc.c
+@@ -92,7 +92,11 @@
+ #include <sanitizer/msan_interface.h>
+ #endif
+ 
+-#if defined(_DEBUG) || defined(__MINGW32__)
++void rl_ffi_call(ffi_cif *, void (*)(void), void *, void **,
++                 DWORD (*)(EXCEPTION_POINTERS *, DWORD *, EXCEPTION_RECORD *),
++                 DWORD *, EXCEPTION_RECORD *);
++
++#if defined(_DEBUG)
+ /* Don't use structured exception handling on Windows if this is defined.
+    MingW, AFAIK, doesn't support it.
+ */
+@@ -946,19 +950,14 @@
+         space[1] = GetLastError();
+         SetLastError(temp);
+     }
+-#ifndef DONT_USE_SEH
+-    __try {
+-#endif
+-#endif
+-                ffi_call(&cif, (void *)pProc, resmem, avalues);
++#endif
++#if defined(MS_WIN32) && !defined(DONT_USE_SEH)
++    rl_ffi_call(&cif, (void (*)(void))pProc, resmem, avalues,
++                HandleException, &dwExceptionCode, &record);
++#else
++    ffi_call(&cif, (void *)pProc, resmem, avalues);
++#endif
+ #ifdef MS_WIN32
+-#ifndef DONT_USE_SEH
+-    }
+-    __except (HandleException(GetExceptionInformation(),
+-                              &dwExceptionCode, &record)) {
+-        ;
+-    }
+-#endif
+     if (flags & FUNCFLAG_USE_LASTERROR) {
+         int temp = space[1];
+         space[1] = GetLastError();
