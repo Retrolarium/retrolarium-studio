@@ -2,6 +2,9 @@
 // before creating a project, reuses remembered projects, and respects cancel.
 // All ROM bytes, settings and project files belong to this test's temp folder.
 #include "editors/table_editor.hpp"
+#include "editors/sequencer_editor.hpp"
+#include "editors/editor_view.hpp"
+#include <QScrollArea>
 #include "frame/studio_dialog.hpp"
 #include "widgets/primary_button.hpp"
 #include "rom/rom_plugin.hpp"
@@ -154,6 +157,39 @@ public:
             return;
         }
         const auto session = [&] { return static_cast<rom::RomSession*>(window.session_.get()); };
+        {
+            class Notes final : public sdk::SequencerModel {
+            public:
+                QString title() const override { return {}; }
+                sdk::Inspection inspect() const override { return {}; }
+                QString chipLabel() const override { return {}; }
+                QVector<sdk::SequencerChannel> channels() const override { return {}; }
+                int currentChannel() const override { return 0; }
+                void setCurrentChannel(int) override {}
+                QVector<sdk::SequencerNote> notes(int) const override { return {{QStringLiteral("note"), 0, 4, 95}}; }
+                bool editNote(const QString&, int pitch, int) override {
+                    draft = pitch;
+                    return true;
+                }
+                void endEdit() override {
+                    ++commits;
+                    saved = draft;
+                }
+                int draft = 95, saved = 95, commits = 0;
+            } notes;
+            QScrollArea scroll;
+            editors::PianoRoll roll(&notes, &scroll, window.editor_.get());
+            QMouseEvent press(QEvent::MouseButtonPress, QPointF(44, 5), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            QMouseEvent move(QEvent::MouseMove, QPointF(44, 15), Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+            QMouseEvent release(QEvent::MouseButtonRelease, QPointF(44, 15), Qt::LeftButton, Qt::NoButton,
+                                Qt::NoModifier);
+            QApplication::sendEvent(&roll, &press);
+            QApplication::sendEvent(&roll, &move);
+            expect(notes.draft == 94 && window.commitInput() && notes.saved == 94,
+                   "commit the pending note before Play");
+            QApplication::sendEvent(&roll, &release);
+            expect(notes.commits == 1, "mouse release does not commit the note twice");
+        }
         // A toolbar action or Ctrl+S may leave the editor focused. Exercise
         // a real focus-out callback with no other modification in the session.
         window.show();

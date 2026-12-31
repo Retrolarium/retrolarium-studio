@@ -45,6 +45,7 @@ public:
     void setPixelsPerTick(int pixels);
     void refresh();
     void scrollToSelection();
+    void finishGesture();
     QSize sizeHint() const override;
 
     static constexpr int kRowHeight = 10;

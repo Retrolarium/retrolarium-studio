@@ -7,6 +7,7 @@
 #include "editors/editor_view.hpp"
 #include "editors/emulator_view.hpp"
 #include "editors/mime.hpp"
+#include "editors/sequencer_editor.hpp"
 #include "editors/tilemap_editor.hpp"
 #include "frame/studio_dialog.hpp"
 #include "frame/title_bar.hpp"
@@ -1773,6 +1774,7 @@ void MainWindow::finishGestures() {
     if (auto* canvas = editor_->findChild<editors::MapCanvas*>()) canvas->finishGesture();
     if (auto* canvas = editor_->findChild<editors::PixelCanvas*>()) canvas->finishGesture();
     if (auto* canvas = editor_->findChild<editors::CompositionCanvas*>()) canvas->finishGesture();
+    if (auto* roll = editor_->findChild<editors::PianoRoll*>()) roll->finishGesture();
 }
 
 bool MainWindow::commitInput() {

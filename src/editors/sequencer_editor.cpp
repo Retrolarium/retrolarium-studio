@@ -272,7 +272,9 @@ void PianoRoll::mouseMoveEvent(QMouseEvent* event) {
     model_->editNote(editing_, pitch, length);
 }
 
-void PianoRoll::mouseReleaseEvent(QMouseEvent*) {
+void PianoRoll::mouseReleaseEvent(QMouseEvent*) { finishGesture(); }
+
+void PianoRoll::finishGesture() {
     if (!editing_.isEmpty()) {
         editing_.clear();
         model_->endEdit();
