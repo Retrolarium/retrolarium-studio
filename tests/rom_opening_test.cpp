@@ -18,6 +18,8 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QCloseEvent>
+#include <QCryptographicHash>
+#include <QJsonDocument>
 #include <QDir>
 #include <QElapsedTimer>
 #include <QFile>
@@ -137,6 +139,81 @@ namespace rl::shell {
 
 class ProjectActionsTest {
 public:
+    static void rememberedRoms() {
+        QTemporaryDir home;
+        if (!home.isValid()) {
+            expect(false, "temporary home");
+            return;
+        }
+        qputenv("RETROLARIUM_STUDIO_HOME", home.path().toUtf8());
+        qputenv("RETROLARIUM_KIT", QCoreApplication::applicationFilePath().toUtf8());
+        qputenv("RETROLARIUM_ROM_TEST_MODE", "unknown");
+        QSettings settings;
+        settings.clear();
+        const auto write = [&](const QString& name, const QByteArray& data) {
+            QFile output(home.filePath(name));
+            expect(output.open(QIODevice::WriteOnly) && output.write(data) == data.size(), "write ROM fixture");
+            return output.fileName();
+        };
+        const auto digest = [](const QByteArray& data) {
+            return QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex();
+        };
+        const QByteArray a(64, 'A'), b(64, 'B'), c(64, 'C');
+        const QString original = write(QStringLiteral("original.bin"), a);
+        const QString edited = write(QStringLiteral("edited.bin"), b);
+        const QString latest = write(QStringLiteral("latest.bin"), c);
+        write(QStringLiteral("working.bin"), a);
+        const QString project =
+            write(QStringLiteral("game.rlj"),
+                  QByteArray("[project]\nprofile = \"rom.v1\"\nname = \"Example\"\n[source]\nrom = \"working.bin\"\n"
+                             "original = \"original.bin\"\nsha256 = \"") +
+                      digest(a) + "\"\n");
+        const QString key = QStringLiteral("romProjects/");
+        settings.setValue(key + QString::fromLatin1(digest(a)), project);
+        {
+            MainWindow window;
+            if (!window.openProjectFile(project)) {
+                expect(false, "open remembered project");
+                return;
+            }
+            auto* session = static_cast<rom::RomSession*>(window.session_.get());
+            QString error;
+            session->write(0, b, QStringLiteral("B"));
+            expect(session->save(&error), "save B");
+            session->write(0, c, QStringLiteral("C"));
+            expect(session->save(&error), "save C");
+            expect(!settings.contains(key + QString::fromLatin1(digest(b))), "forget the previous edit");
+        }
+        // Simulate an association left by an older Studio.
+        settings.setValue(key + QString::fromLatin1(digest(b)), project);
+        const auto open = [&](const QString& input, const QByteArray& expected, bool reuse) {
+            MainWindow window;
+            window.openRomFile(input);
+            QElapsedTimer elapsed;
+            elapsed.start();
+            while (window.isBusy() && elapsed.elapsed() < 8000) {
+                QCoreApplication::processEvents(QEventLoop::AllEvents, 20);
+                QThread::msleep(1);
+            }
+            expect(window.hasProject() && (window.projectPath_ == project) == reuse &&
+                       static_cast<rom::RomSession*>(window.session_.get())->rom() == expected,
+                   "open the intended ROM version");
+        };
+        open(original, c, true);
+        open(latest, c, true);
+        open(edited, b, false);
+
+        const QString revision = QStringLiteral("game/.retrolarium/jp/");
+        expect(QDir().mkpath(home.filePath(revision)), "create revision folder");
+        write(QStringLiteral("game/game.rlj"), "schema = \"retrolarium.game\"\n");
+        write(revision + QStringLiteral("working.bin"), c);
+        const QString restored =
+            write(revision + QStringLiteral("project.rlj"),
+                  "[project]\nprofile = \"rom.v1\"\nname = \"Restored\"\n[source]\nrom = \"working.bin\"\n");
+        settings.setValue(QStringLiteral("sourceProjects/") + QString::fromLatin1(digest(a)), restored);
+        open(original, c, false);
+        expect(QFile::exists(home.filePath(QStringLiteral("restored"))), "retry a missing image with the selected ROM");
+    }
     static void run() {
         QTemporaryDir home;
         if (!home.isValid()) {
@@ -388,6 +465,24 @@ public:
 }  // namespace rl::shell
 
 int main(int argc, char** argv) {
+    if (argc >= 3 && QByteArray(argv[1]) == "studio" && QByteArray(argv[2]) == "prepare") {
+        QCoreApplication app(argc, argv);
+        const auto args = app.arguments();
+        const QDir home(qEnvironmentVariable("RETROLARIUM_STUDIO_HOME"));
+        if (!args.contains(QStringLiteral("--rom"))) {
+            std::cout << "{\"status\":\"needs-rom\"}";
+            return 0;
+        }
+        if (args.last() != home.filePath(QStringLiteral("original.bin"))) return 1;
+        QFile marker(home.filePath(QStringLiteral("restored")));
+        if (!marker.open(QIODevice::WriteOnly)) return 1;
+        std::cout << QJsonDocument(QJsonObject{{QStringLiteral("status"), QStringLiteral("ready")},
+                                               {QStringLiteral("project"),
+                                                home.filePath(QStringLiteral("game/.retrolarium/jp/project.rlj"))}})
+                         .toJson()
+                         .constData();
+        return 0;
+    }
     if (argc >= 3 && QByteArray(argv[1]) == "studio" && QByteArray(argv[2]) == "identify") {
         const QByteArray mode = qgetenv("RETROLARIUM_ROM_TEST_MODE");
         if (mode == "wait") {
@@ -422,6 +517,7 @@ int main(int argc, char** argv) {
     runCase(QStringLiteral("failure"), true);
     runCase(QStringLiteral("malformed"), true);
     runCase(QStringLiteral("malformed"), false, true);
+    rl::shell::ProjectActionsTest::rememberedRoms();
     runCase(QStringLiteral("unknown"), true);
     runCase(QStringLiteral("wait"), false);
     return failures == 0 ? 0 : 1;

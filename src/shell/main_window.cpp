@@ -1396,7 +1396,14 @@ void MainWindow::openRomFile(const QString& rom) {
 void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
     const QString source = QSettings().value(QStringLiteral("sourceProjects/") + digest).toString();
     if (!source.isEmpty() && QFileInfo::exists(source)) {
-        openProjectFile(source);
+        const QString descriptor = repositoryDescriptor(source);
+        if (descriptor.isEmpty()) {
+            openProjectFile(source);
+        } else {
+            // Let Kit use its existing image first. A restored project may
+            // need the file selected in Open ROM to replace a missing image.
+            prepareRevision(descriptor, QFileInfo(source).absoluteDir().dirName(), {}, source, digest, {}, {}, rom);
+        }
         return;
     }
     // A ROM opened as it is before, or saved from such a project, opens that
@@ -1404,10 +1411,25 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
     const QString remembered = QSettings().value(QStringLiteral("romProjects/") + digest).toString();
     const auto openAsRom = [this, rom, digest, remembered] {
         if (!remembered.isEmpty() && QFileInfo::exists(remembered)) {
-            openProjectFile(remembered);
-        } else {
-            openRomAsProject(rom, digest);
+            QString error;
+            const auto project = sdk::ProjectFile::load(remembered, &error);
+            if (project.isValid() && project.string(QStringLiteral("project.profile")) == QLatin1String("rom.v1")) {
+                if (project.string(QStringLiteral("source.sha256")).toLower() == digest) {
+                    openProjectFile(remembered);
+                    return;
+                }
+                // Edited digests are hints, not project identities. A newer
+                // save or an external edit can leave a stale association.
+                const QString working = project.resolve(project.string(QStringLiteral("source.rom")));
+                romHasher_->start(working, kMaxRomSize,
+                                  [this, remembered, rom, digest](const runtime::RomHasher::Result& result) {
+                                      if (result.digest == digest) openProjectFile(remembered);
+                                      else openRomAsProject(rom, digest);
+                                  });
+                return;
+            }
         }
+        openRomAsProject(rom, digest);
     };
     const auto offerRom = [this, rom, openAsRom](const QString& reason) {
         if (frame::MessageDialog::confirm(this, tr("Open ROM"), tr("Open the ROM without source files?"),
@@ -1563,7 +1585,8 @@ void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {
 
 void MainWindow::prepareRevision(const QString& descriptor, const QString& revision, const QString& rom,
                                  const QString& project, const QString& digest,
-                                 std::shared_ptr<runtime::ProjectLock> lock, const QString& selection) {
+                                 std::shared_ptr<runtime::ProjectLock> lock, const QString& selection,
+                                 const QString& recoveryRom) {
     // All entry points lock the revision directory before Kit writes it.
     const QString target =
         QFileInfo(descriptor).absoluteDir().filePath(QStringLiteral(".retrolarium/%1/project.rlj").arg(revision));
@@ -1586,7 +1609,7 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
         return;
     }
     spec.label = tr("Get %1 ready").arg(revision);
-    runProcess(spec, [this, descriptor, revision, name, project, openAsItIs, digest, selection,
+    runProcess(spec, [this, descriptor, revision, name, project, openAsItIs, digest, selection, recoveryRom,
                       lock](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             if (!result.cancelled) {
@@ -1620,6 +1643,10 @@ void MainWindow::prepareRevision(const QString& descriptor, const QString& revis
                            tr("Building this version from the game's sources failed: %1")
                                .arg(r.value(QStringLiteral("message")).toString().section(QLatin1Char('\n'), -3)),
                            name));
+            return;
+        }
+        if (status == QLatin1String("needs-rom") && !recoveryRom.isEmpty()) {
+            prepareRevision(descriptor, revision, recoveryRom, project, digest, lock, selection);
             return;
         }
         if (!project.isEmpty()) {

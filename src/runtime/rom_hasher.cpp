@@ -35,20 +35,21 @@ RomHasher::Result RomHasher::calculate(const QString& path, qint64 maxBytes, con
     return {QString::fromLatin1(hash.result().toHex()), {}, false};
 }
 
-bool RomHasher::start(const QString& path, qint64 maxBytes) {
+bool RomHasher::start(const QString& path, qint64 maxBytes, std::function<void(const Result&)> completed) {
     if (isBusy()) return false;
     auto* watcher = new QFutureWatcher<Result>(this);
     pending_ = watcher;
     cancelled_ = std::make_shared<std::atomic_bool>(false);
     const Cancelled cancelled = cancelled_;
-    connect(watcher, &QFutureWatcher<Result>::finished, this, [this, watcher, path] {
+    connect(watcher, &QFutureWatcher<Result>::finished, this, [this, watcher, path, completed = std::move(completed)] {
         watcher->deleteLater();
         if (pending_ != watcher) return;
         pending_ = nullptr;
         cancelled_.reset();
         const Result result = watcher->result();
         emit stateChanged();
-        emit finished(path, result.digest, result.error, result.tooLarge);
+        if (completed) completed(result);
+        else emit finished(path, result.digest, result.error, result.tooLarge);
     });
     const Hash hash = hash_;
     watcher->setFuture(

@@ -169,8 +169,20 @@ bool RomSession::save(QString* error) {
     if (!project_.validateWritePath(romPath_, error)) return false;
     if (!project_.writeFile(romPath_, rom_, error)) return false;
     // The edited ROM, dropped on the studio later, opens this project again.
-    const QString digest = QString::fromLatin1(QCryptographicHash::hash(rom_, QCryptographicHash::Sha256).toHex());
-    QSettings().setValue(QStringLiteral("romProjects/") + digest, project_.path());
+    const auto key = [](const QByteArray& data) {
+        return QStringLiteral("romProjects/") +
+               QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
+    };
+    QSettings settings;
+    if (saved_ != original_ && saved_ != rom_) {
+        const QString previous = key(saved_);
+        if (settings.value(previous).toString() == project_.path()) settings.remove(previous);
+    }
+    const QString current = key(rom_);
+    const QString other = settings.value(current).toString();
+    if (other.isEmpty() || other == project_.path() || !QFileInfo::exists(other) || rom_ == original_) {
+        settings.setValue(current, project_.path());
+    }
     saved_ = rom_;
     undoStack()->setClean();
     emit documentsChanged(QStringLiteral("hex"));

@@ -27,7 +27,7 @@ public:
 
     explicit RomHasher(QObject* parent = nullptr, Hash hash = {});
     ~RomHasher() override;
-    bool start(const QString& path, qint64 maxBytes);
+    bool start(const QString& path, qint64 maxBytes, std::function<void(const Result&)> completed = {});
     void cancel();
     bool isBusy() const { return pending_ != nullptr; }
 

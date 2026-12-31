@@ -172,7 +172,8 @@ private:
     // opens as it is when the kit cannot get it ready.
     void prepareRevision(const QString& descriptor, const QString& revision, const QString& rom,
                          const QString& project = QString(), const QString& digest = {},
-                         std::shared_ptr<runtime::ProjectLock> lock = {}, const QString& selection = {});
+                         std::shared_ptr<runtime::ProjectLock> lock = {}, const QString& selection = {},
+                         const QString& recoveryRom = {});
     // The repository .rlj of a generated revision project, or empty.
     QString currentDescriptor() const;
     // Discards the open version's edits through the kit, then reopens it.
