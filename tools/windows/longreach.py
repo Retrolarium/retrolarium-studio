@@ -44,6 +44,19 @@ def check_map(path):
     return symbols
 
 
+def check_xp_imports(imports):
+    # Missing from the XP SP3 system libraries, even though MinGW provides
+    # import declarations for newer releases under the same DLL names.
+    absent = {
+        "msvcrt.dll": {"wcscat_s", "wcscpy_s", "wcsncpy_s", "wcstok_s", "_wputenv_s"},
+        "shell32.dll": {"SHSetFolderPathW"},
+    }
+    for dll, names in absent.items():
+        missing = names.intersection(imports.get(dll, []))
+        if missing:
+            raise ValueError(f"Unavailable XP imports from {dll}: {sorted(missing)}")
+
+
 def check_executable(path, arch, *, bootstrap=False):
     entry = inspect(path)
     if entry["machine"] != ("0x14c" if arch == "x86" else "0x8664"):
@@ -55,6 +68,8 @@ def check_executable(path, arch, *, bootstrap=False):
     imports = {s.lower() for s in re.findall(r"(?m)^  Name: (\S+)$", details)}
     entry["additional_imports"] = sorted(imports.difference(entry["imports"]))
     imports.update(entry["imports"])
+    if arch == "x86":
+        check_xp_imports(entry["imports"])
     if bootstrap:
         allowed = {
             "advapi32.dll",

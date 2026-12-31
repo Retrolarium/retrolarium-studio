@@ -97,6 +97,14 @@ class LongreachTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "hash mismatch"):
                 self.host.export_package("container", root / "other", artifacts)
 
+    def test_xp_system_imports(self):
+        self.worker.check_xp_imports({"shell32.dll": ["#232"], "msvcrt.dll": ["_wputenv"]})
+        for name in ("_wputenv_s", "wcscat_s", "wcscpy_s", "wcsncpy_s", "wcstok_s"):
+            with self.assertRaisesRegex(ValueError, name):
+                self.worker.check_xp_imports({"msvcrt.dll": [name]})
+        with self.assertRaisesRegex(ValueError, "SHSetFolderPathW"):
+            self.worker.check_xp_imports({"shell32.dll": ["SHSetFolderPathW"]})
+
     def test_console_runtime_imports(self):
         self.assertEqual(self.host.stages(["mame", "yy"]), ["prerequisites", "yy", "mame"])
         for entry in (

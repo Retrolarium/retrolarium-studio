@@ -215,7 +215,14 @@ def libraries(linker, folder):
             "llvm-dlltool", "-m", linker.machine, "-d", source, "-D", name + ".dll", "-l", dest, *(["-k"] if xp else [])
         )
         libs.append(dest)
-    if not xp:
+    if xp:
+        # The XP shell exports SHSetFolderPathW only by ordinal. Keep the
+        # same ordinal as the pre-Longreach client import library.
+        definition = folder / "folders.def"
+        definition.write_text("LIBRARY SHELL32.dll\nEXPORTS\nSHSetFolderPathW@16 @232 NONAME\n")
+        linker.import_library(definition, folder / "folders.a", "shell32.dll")
+        libs.append(folder / "folders.a")
+    else:
         definition = folder / "dpi.def"
         definition.write_text(
             "LIBRARY USER32.dll\nEXPORTS\nPhysicalToLogicalPoint\nLogicalToPhysicalPoint\nSetProcessDPIAware\nIsProcessDPIAware\n"
@@ -273,6 +280,8 @@ def build(arch, output, verified_input, check_executable):
     abi = read_exports(dll)
     if set(abi.names) != expected or abi.forwarders or abi.ordinal_only or abi.arch != arch:
         raise ValueError("Unexpected YY exports")
+    if xp and "#232" not in info["imports"].get("shell32.dll", []):
+        raise ValueError("XP requires the ordinal-only SHSetFolderPathW import")
     if xp and (len(jets) != 8 or set(info["imports"].get("esent.dll", [])) != jets):
         raise ValueError("XP requires the original unsuffixed ESENT imports")
     return {

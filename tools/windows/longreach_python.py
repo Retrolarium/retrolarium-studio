@@ -164,9 +164,14 @@ def link(arch, mingw, output):
     output.mkdir(exist_ok=True, parents=True)
     library = output / "python314.lib"
     core = output / "python314.dll"
+    objects = ["-Wl,--whole-archive", B / "python-core.a", "-Wl,--no-whole-archive"]
+    if arch == "x86":
+        compat = output / "python-xp-wide.o"
+        run("target-cc", "-O2", "-c", Path(__file__).parent / "compat/python_xp_wide.c", "-o", compat)
+        objects.append(compat)
     linker.link(
         core,
-        ["-Wl,--whole-archive", B / "python-core.a", "-Wl,--no-whole-archive"],
+        objects,
         [B / "zlib-build/libz.a", "-loleaut32", "-lshlwapi"],
         import_library=library,
     )
