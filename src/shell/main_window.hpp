@@ -194,7 +194,7 @@ private:
     void startMovie(int mode);
     void launchMovie(const QJsonObject& answer, int mode, QString file, QString header, int stopAt, bool closeAtEnd,
                      const QString& origin, std::shared_ptr<QLockFile> reservation,
-                     std::shared_ptr<QTemporaryDir> resumeInput = {});
+                     std::shared_ptr<QTemporaryDir> inputDirectory = {});
     // Run > Movie > TAS editor: on the movie that plays, or on one chosen
     // to play first.
     void openTasEditor();

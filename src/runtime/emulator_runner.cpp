@@ -1823,7 +1823,10 @@ void EmulatorRunner::readStatus() {
     while (!actions_.isEmpty() && actions_.first().section(QLatin1Char(' '), 0, 0).toInt() <= ack) {
         actions_.removeFirst();
     }
-    const QString mode = status.value(QStringLiteral("mode"), QStringLiteral("none"));
+    const QString mode = status.value(QStringLiteral("mode"), movieMode_);
+    // The script keeps recording after a failed save. Only its explicit
+    // idle status releases the file while the game continues to run.
+    if (mode == QLatin1String("none")) movie_.reservation.reset();
     const int frame = status.value(QStringLiteral("frame")).toInt();
     const int length = status.value(QStringLiteral("length")).toInt();
     if (mode != movieMode_ || frame != movieFrame_ || length != movieLength_) {
@@ -2012,8 +2015,9 @@ bool EmulatorRunner::writeControl(const sdk::ProcessSpec& spec, const QStringLis
                               : movie_.mode == Mode::Resume ? QStringLiteral("resume")
                                                             : QString();
     const QString movieFile = movieMode.isEmpty() ? QString() : luaPath(movie_.file);
-    const QString movieInput =
-        movie_.resumeInput ? luaPath(movie_.resumeInput->filePath(QStringLiteral("resume.rlmovie"))) : movieFile;
+    const QString movieInput = movie_.mode == Mode::Resume && movie_.inputDirectory
+                                   ? luaPath(movie_.inputDirectory->filePath(QStringLiteral("resume.rlmovie")))
+                                   : movieFile;
     QStringList cells;
     for (const WatchCell& cell : watch_) {
         values << cell.name;
@@ -2615,7 +2619,7 @@ void EmulatorRunner::cancelPending() {
 
 void EmulatorRunner::notifyStopped() {
     movie_.reservation.reset();
-    movie_.resumeInput.reset();
+    movie_.inputDirectory.reset();
 #ifdef Q_OS_MACOS
     frameBridge_.reset();
 #endif

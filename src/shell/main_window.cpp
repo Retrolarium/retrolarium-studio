@@ -2887,18 +2887,19 @@ void MainWindow::startMovie(int mode) {
         }
         const QString path = dialog.path();
         std::shared_ptr<QLockFile> reservation;
-        std::shared_ptr<QTemporaryDir> resumeInput;
+        auto inputDirectory = std::make_shared<QTemporaryDir>();
         QString header;
         if (mode == int(Mode::Resume)) {
             reservation = std::make_shared<QLockFile>(path + QStringLiteral(".lock"));
             reservation->setStaleLockTime(0);
-            resumeInput = std::make_shared<QTemporaryDir>();
-            if (!reservation->tryLock() || !resumeInput->isValid()) {
-                report(message(
-                    sdk::Severity::Error, QStringLiteral("playtest"),
-                    tr("Cannot prepare the recording. Check folder access and close other recording sessions."), path));
-                return;
-            }
+        }
+        if (!inputDirectory->isValid() || (reservation && !reservation->tryLock())) {
+            report(message(sdk::Severity::Error, QStringLiteral("playtest"),
+                           tr("Cannot prepare the recording. Check folder access and close other recording sessions."),
+                           path));
+            return;
+        }
+        if (mode == int(Mode::Resume)) {
             header = studioMovieHeader(path);
             if (header.isEmpty()) {
                 report(message(
@@ -2913,13 +2914,9 @@ void MainWindow::startMovie(int mode) {
         // a ROM digest continue in a copy once the user confirms the switch.
         // The current movie must stay usable if the user declines to
         // replace it after preparation, including its TAS working copy.
-        const QDir movies(QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation));
-        QString prepared = resumeInput ? resumeInput->filePath(QStringLiteral("resume.rlmovie"))
-                                       : movies.filePath(QStringLiteral("movies/playing.rlmovie"));
-        if (prepared == emulator_->movie().file) {
-            prepared = movies.filePath(QStringLiteral("movies/playing-next.rlmovie"));
-        }
-        QDir().mkpath(QFileInfo(prepared).absolutePath());
+        // A power cycle reopens this input, even after another Studio starts a movie.
+        const QString prepared = inputDirectory->filePath(
+            mode == int(Mode::Resume) ? QStringLiteral("resume.rlmovie") : QStringLiteral("playing.rlmovie"));
         QString error;
         // Browse can select a file outside the filtered list. Kit checks
         // the actual recording against the image before we reuse its path.
@@ -2931,7 +2928,7 @@ void MainWindow::startMovie(int mode) {
         const int stopAt = dialog.stopAt();
         const bool closeAtEnd = dialog.closeAtEnd();
         runProcess(again, [this, mode, prepared, path, header, stopAt, closeAtEnd, reservation,
-                           resumeInput](const sdk::ProcessResult& played) {
+                           inputDirectory](const sdk::ProcessResult& played) {
             if (!played.succeeded()) {
                 if (!played.cancelled) {
                     report(message(sdk::Severity::Error, QStringLiteral("playtest"),
@@ -2942,9 +2939,9 @@ void MainWindow::startMovie(int mode) {
             }
             const QJsonObject planned = QJsonDocument::fromJson(played.standardOutput).object();
             if (mode == int(Mode::Resume)) {
-                launchMovie(planned, mode, path, header, 0, false, {}, reservation, resumeInput);
+                launchMovie(planned, mode, path, header, 0, false, {}, reservation, inputDirectory);
             } else {
-                launchMovie(planned, mode, prepared, QString(), stopAt, closeAtEnd, path, {});
+                launchMovie(planned, mode, prepared, QString(), stopAt, closeAtEnd, path, {}, inputDirectory);
             }
         });
     });
@@ -2952,7 +2949,7 @@ void MainWindow::startMovie(int mode) {
 
 void MainWindow::launchMovie(const QJsonObject& answer, int mode, QString file, QString header, int stopAt,
                              bool closeAtEnd, const QString& origin, std::shared_ptr<QLockFile> reservation,
-                             std::shared_ptr<QTemporaryDir> resumeInput) {
+                             std::shared_ptr<QTemporaryDir> inputDirectory) {
     using Mode = runtime::MovieRequest::Mode;
     if (emulatorKind().isEmpty() || !confirmMovieEdits()) return;
     if (mode == int(Mode::Resume)) {
@@ -2968,7 +2965,7 @@ void MainWindow::launchMovie(const QJsonObject& answer, int mode, QString file, 
     runtime::MovieRequest movie;
     movie.mode = Mode(mode);
     movie.reservation = std::move(reservation);
-    movie.resumeInput = std::move(resumeInput);
+    movie.inputDirectory = std::move(inputDirectory);
     movie.file = file;
     movie.origin = origin;
     movie.header = header;

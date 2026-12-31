@@ -6,6 +6,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QKeyEvent>
+#include <QLockFile>
 #include <QProcess>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -114,6 +115,25 @@ int main(int argc, char** argv) {
     movie.mode = MovieRequest::Mode::Record;
     movie.file = temporary.filePath(QStringLiteral("record.rlmovie"));
 
+    const QString lockPath = movie.file + QStringLiteral(".lock");
+    movie.reservation = std::make_shared<QLockFile>(lockPath);
+    expect(movie.reservation->tryLock(), "reserve the recording");
+    runner.start(
+        spec(QStringLiteral("record"), temporary.filePath(QStringLiteral("continue.ready"))),
+        QStringLiteral("continue"), [](const ProcessResult&) {}, movie);
+    movie.reservation.reset();
+    expect(waitFor([&] { return runner.movieMode() == QLatin1String("record"); }), "record before continuing");
+    QLockFile nextTake(lockPath);
+    expect(!nextTake.tryLock(), "active recording stays reserved");
+    runner.stopMovie();
+    expect(waitFor([&] { return runner.movieMode() == QLatin1String("none"); }) && runner.isRunning() &&
+               nextTake.tryLock(),
+           "stop movie releases the file before game exit");
+    nextTake.unlock();
+    runner.stop();
+    expect(waitFor([&] { return !runner.isRunning(); }), "stop game after recording");
+    stopped = 0;
+
     const QString first = temporary.filePath(QStringLiteral("first.ready"));
     int oldCalls = 0;
     bool oldCancelled = false;
@@ -155,12 +175,15 @@ int main(int argc, char** argv) {
 
     const QString retry = temporary.filePath(QStringLiteral("retry.ready"));
     bool saved = false;
+    movie.reservation = std::make_shared<QLockFile>(lockPath);
+    expect(movie.reservation->tryLock(), "reserve the recording again");
     runner.start(
         spec(QStringLiteral("retry"), retry), QStringLiteral("retry"),
         [&](const ProcessResult&) { saved = runner.movieSaved(); }, movie);
     expect(waitFor([&] { return runner.movieMode() == QLatin1String("record"); }), "resume reaches recording");
+    movie.reservation.reset();
     runner.stop();
-    expect(waitFor([&] { return runner.phase() == EmulatorRunner::Phase::Running; }) && !saved,
+    expect(waitFor([&] { return runner.phase() == EmulatorRunner::Phase::Running; }) && !saved && !nextTake.tryLock(),
            "failed save leaves the movie open");
     runner.stop();
     expect(waitFor([&] { return saved && !runner.isRunning(); }), "retry confirms a final save in this session");
