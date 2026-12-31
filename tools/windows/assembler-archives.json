@@ -1,0 +1,26 @@
+{
+  "cc65": {
+    "commit": "0fca83500b1a32fa1758bf2484562a00381f5642",
+    "sha256": "67229667eb042549cee1ac9d136f5bde43be2414df9e475374cb8a2e113043b8"
+  },
+  "p2bin": {
+    "commit": "e26d8aa8c43e285bac5e3b7df3be1adae515994f",
+    "sha256": "17693a212c7240716a952802734896a7946bd3a0b472ce9ead6dff9345a86f6a"
+  },
+  "p2bin/accurate-kosinski": {
+    "commit": "45abe26a5882ef27a18f3f0052b6ef063bbbc3a8",
+    "sha256": "1fe328eb5f82c899417046bd7d38dc5c115638f6181e4dd6e698bb1fddc4f17c"
+  },
+  "p2bin/accurate-kosinski/lib/clowncommon/clowncommon": {
+    "commit": "8e5b225477f743df98c1a630a2a0482ef37f0f1d",
+    "sha256": "f6ca96454ac83eddd3f5e18372805006fb1b1210a53be1231e88199e51d97b35"
+  },
+  "p2bin/clownlzss": {
+    "commit": "283db3c2fbfca63330fc9634b2f64df7c9476c43",
+    "sha256": "9ddf15ce84cb2482e5c7e4b1b3b53331bb6a21816cd542d368b4c4a82620b71b"
+  },
+  "p2bin/clownlzss/clowncommon": {
+    "commit": "8edd476301737a61870fadf43a2dd634ce40cf09",
+    "sha256": "8d929c393aa0ecfd5d8c0067801fd93f3b510876a99db6393bd953fe71cc687f"
+  }
+}

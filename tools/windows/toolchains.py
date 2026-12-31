@@ -26,14 +26,36 @@ def checkout(name, root):
     return destination, status
 
 
-def build(arch, jobs):
+def archived_checkout(name, root):
+    """Use only the six source snapshots specified by the offline lock."""
+    archives = json.loads(Path(__file__).with_name("assembler-archives.json").read_text())
+    if archives[name]["commit"] != REVISIONS[name]:
+        raise ValueError(f"{name} archive revision does not match the Windows recipe")
+    submodules = []
+    for key, record in sorted(archives.items()):
+        if key != name and not key.startswith(name + "/"):
+            continue
+        commit = record["commit"]
+        archive = Path("/inputs") / (commit + ".tar")
+        if sha256(archive) != record["sha256"]:
+            raise ValueError(f"Incorrect source archive for {key}")
+        destination = root / key
+        destination.mkdir(parents=True, exist_ok=True)
+        run("tar", "-xf", archive, "-C", destination)
+        if key != name:
+            submodules.append(" " + commit + " " + key.removeprefix(name + "/") + "\n")
+    return root / name, "".join(submodules)
+
+
+def build(arch, jobs, *, longreach_crt=False):
     root = Path("/build/assemblers")
     root.mkdir(exist_ok=True)
     out = Path("/out/toolchains")
     out.mkdir(exist_ok=True)
     triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
     tools = Path("/opt/llvm-runtime-xp/bin")
-    source, cc_sub = checkout("cc65", root)
+    sources = archived_checkout if longreach_crt else checkout
+    source, cc_sub = sources("cc65", root)
     run(
         "make",
         "-C",
@@ -47,13 +69,18 @@ def build(arch, jobs):
         "USER_CFLAGS=-DENABLE_VIRTUAL_TERMINAL_PROCESSING=0x0004",
         "LDFLAGS=-static -s -Wl,--no-insert-timestamp",
         "BUILD_ID=Git 0fca835",
+        # The compact sysroot supplies math via the CRT driver, without libm.
+        *(["LDLIBS="] if longreach_crt else []),
     )
-    p2bin, p2_sub = checkout("p2bin", root)
+    p2bin, p2_sub = sources("p2bin", root)
     profile = Path("/longreach/cmake/qt5") / ("toolchain-win-" + ("i386" if arch == "x86" else "amd64") + "-llvm.cmake")
+    if longreach_crt:
+        profile = Path("/opt/llvm-runtime-xp/toolchain.cmake")
     flags = [
         "-G",
         "Ninja",
         "-DCMAKE_BUILD_TYPE=Release",
+        *(["-DRL_TOOL_WIN32_ARGV=ON"] if longreach_crt else []),
         "-DCMAKE_TOOLCHAIN_FILE=" + str(profile),
         "-DCMAKE_EXE_LINKER_FLAGS=-static -s -Wl,--no-insert-timestamp",
     ]

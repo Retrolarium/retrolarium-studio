@@ -1,0 +1,139 @@
+"""Cross-build Windows components locally without touching the release SDK or its caches."""
+
+import argparse
+import json
+from pathlib import Path
+import re
+import subprocess
+
+from win import ROOT, git, sha
+
+
+def run(*args, **kwargs):
+    return subprocess.run(["docker", *map(str, args)], check=True, **kwargs)
+
+
+def snapshots():
+    commits = {"studio": git(ROOT, "rev-parse", "HEAD").decode().strip()}
+    for name in ("core", "kit"):
+        commits[name] = git(ROOT, "show", commits["studio"] + ":.github/" + name + "-ref").decode().strip()
+        if not re.fullmatch("[0-9a-f]{40}", commits[name]):
+            raise ValueError(f"Unpinned {name} dependency")
+    return commits
+
+
+def build(args, commits):
+    lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
+    items = []
+    if "dependencies" in args.stage:
+        for name in ("ffi", "sqlite", "openssl"):
+            items.append(lock["downloads"][name])
+    if "assemblers" in args.stage:
+        archives = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/assembler-archives.json"))
+        for record in archives.values():
+            items.append({"file": record["commit"] + ".tar", "sha256": record["sha256"]})
+        manifest = json.loads(
+            git(
+                ROOT.parent / "retrolarium-kit",
+                "show",
+                commits["kit"] + ":src/retrolarium_kit/core/toolchains/manifest.json",
+            )
+        )
+        source = manifest["components"]["asl"]["corresponding_sources"]["windows-x86_64"]
+        items.append({"file": Path(source["package_path"]).name, "sha256": source["sha256"]})
+    downloads = {}
+    for item in items:
+        file = args.inputs / item["file"]
+        if sha(file) != item["sha256"]:
+            raise ValueError(f"Unexpected input for {file.name}")
+        downloads[file] = item["sha256"]
+    epoch = git(ROOT, "show", "-s", "--format=%ct", commits["studio"]).decode().strip()
+    container = (
+        run(
+            "run",
+            "--pull=never",
+            "--network=none",
+            "--detach",
+            "--rm",
+            "--env",
+            "SOURCE_DATE_EPOCH=" + epoch,
+            "--entrypoint",
+            "sleep",
+            args.image,
+            "infinity",
+            stdout=subprocess.PIPE,
+        )
+        .stdout.decode()
+        .strip()
+    )
+    try:
+        run("exec", container, "mkdir", "-p", "/source", "/inputs", "/build", "/out")
+        for name, commit in commits.items():
+            repo = "retrolarium-" + name
+            source = ROOT if name == "studio" else ROOT.parent / repo
+            snapshot = git(source, "archive", "--format=tar", "--prefix=" + repo + "/", commit)
+            run("exec", "-i", container, "tar", "-xf", "-", "-C", "/source", input=snapshot)
+        for file in downloads:
+            run("cp", file, container + ":/inputs/" + file.name)
+        receipt = {
+            "commits": commits,
+            "image": args.image,
+            "version": args.version,
+            "inputs": {f.name: digest for f, digest in downloads.items()},
+            "stages": {},
+        }
+        for stage in args.stage:
+            run(
+                "exec",
+                "-w",
+                "/source/retrolarium-studio/tools/windows",
+                container,
+                "python3",
+                "-B",
+                "longreach.py",
+                "--arch",
+                args.arch,
+                "--jobs",
+                args.jobs,
+                "--version",
+                args.version,
+                "--crt-revision",
+                args.crt_revision,
+                stage,
+            )
+            result = run("exec", container, "cat", "/out/" + stage + ".json", stdout=subprocess.PIPE)
+            receipt["stages"][stage] = json.loads(result.stdout)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        with args.out.open("x", encoding="utf-8") as output:
+            json.dump(receipt, output, indent=2)
+            output.write("\n")
+    finally:
+        run("stop", "--timeout=2", container, stdout=subprocess.DEVNULL)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--arch", choices=("x86", "x64"), required=True)
+    parser.add_argument("--image", required=True, help="Local Docker image ID, including sha256:")
+    parser.add_argument("--crt-revision", required=True, help="Exact Longreach CRT commit")
+    parser.add_argument("--inputs", type=Path, help="Existing local source archive directory")
+    parser.add_argument("--out", type=Path, required=True, help="New local JSON receipt")
+    parser.add_argument("--jobs", type=int, default=3)
+    parser.add_argument("--version", default="0.3.0-local")
+    parser.add_argument("stage", nargs="+", choices=("native", "dependencies", "assemblers"))
+    args = parser.parse_args()
+    if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image) or not re.fullmatch("[0-9a-f]{40}", args.crt_revision):
+        parser.error("Use a full image ID and CRT commit")
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[A-Za-z0-9.-]+)?", args.version):
+        parser.error("Invalid build version")
+    if args.jobs not in range(1, 33) or len(set(args.stage)) != len(args.stage):
+        parser.error("Choose 1..32 jobs and list each stage once")
+    if set(args.stage) - {"native"} and not args.inputs:
+        parser.error("dependencies and assemblers require --inputs")
+    if args.out.exists():
+        parser.error("Choose a new receipt path")
+    build(args, snapshots())
+
+
+if __name__ == "__main__":
+    main()

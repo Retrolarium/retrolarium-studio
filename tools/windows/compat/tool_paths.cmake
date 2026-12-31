@@ -8,7 +8,11 @@ function(rl_tool_paths target)
     set_source_files_properties(${ARGN} PROPERTIES
         COMPILE_OPTIONS "-include;${CMAKE_CURRENT_FUNCTION_LIST_DIR}/tool_paths.h")
     target_sources(${target} PRIVATE "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/tool_paths.c")
-    target_link_options(${target} PRIVATE -municode)
+    if(RL_TOOL_WIN32_ARGV)
+        target_compile_definitions(${target} PRIVATE RL_TOOL_WIN32_ARGV)
+    else()
+        target_link_options(${target} PRIVATE -municode)
+    endif()
 endfunction()
 
 if(PROJECT_NAME STREQUAL "p2bin")

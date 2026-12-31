@@ -15,6 +15,47 @@ Microsoft's C ABI and SDK headers/static CRT libraries as build inputs; it is
 LLVM, not the MSVC compiler. libffi assembly uses Clang's integrated assembler.
 Tkinter, pip, Python test modules and test suites are excluded.
 
+## Local Longreach CRT component builds
+
+For a clean, offline trial use the compact Qt 5 Windows SDK for each
+architecture. Set `IMAGE_ID` to the complete local Docker image ID
+(`sha256:...`) and `CRT_COMMIT` to the full Longreach CRT revision expected in
+that SDK. From the Studio checkout run
+
+```sh
+python tools/build/win_longreach.py --arch x86 --image "$IMAGE_ID" \
+  --crt-revision "$CRT_COMMIT" --inputs "$INPUTS" \
+  --out build/local-x86.json native assemblers dependencies
+```
+
+Repeat with `--arch x64`, its own image ID and a new receipt path. The command
+reads committed Studio HEAD and the Core and Kit commits it pins from local Git
+objects. Uncommitted changes are excluded. Each invocation uses a fresh Linux
+container without network access, host SDK mounts or shared build caches. No
+Windows executable runs. Only the JSON receipt leaves the container. Keep it
+outside Git.
+
+Choose one or more stages.
+
+- `native` builds Studio, the GUI driver, the Qt setup worker and helpers. It
+  does not need `--inputs`.
+- `assemblers` builds ca65, ld65, p2bin and ASL. Supply the ASL source archive
+  named in the pinned Kit toolchain manifest under `windows-x86_64`. For each
+  checkout in [the assembler lock](assembler-archives.json), including nested
+  submodules, run
+  `git archive --format=tar --output="$INPUTS/$COMMIT.tar" "$COMMIT"` using the
+  listed commit in the corresponding repository.
+- `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
+  [the input lock](inputs.lock.json). It links a small ABI probe against all
+  three static libraries.
+
+The worker checks the SDK profile and library manifest, input hashes, PE
+architecture, subsystem ceiling and runtime imports. Link maps also identify
+Longreach CRT functions in Studio, the setup worker and the dependency probe.
+These checks do not qualify a release. The complete interpreter, YY-Thunks,
+MAME, installer payload and on-device acceptance remain separate work.
+`make build-win` continues to use the existing release recipe.
+
 ## Assembler paths
 
 ASL and p2bin receive UTF-8 arguments through their wide startup entry point.

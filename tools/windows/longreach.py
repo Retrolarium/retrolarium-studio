@@ -1,0 +1,186 @@
+"""Linux LLVM build stages for the compact Longreach CRT Windows SDKs."""
+
+import argparse
+import json
+import os
+import re
+from pathlib import Path
+import subprocess
+
+from common import INPUTS, sha256
+from pe import inspect
+from runtime import unzip
+
+
+ROOT = Path("/build/longreach")
+SDK = Path("/opt/h5")
+RECIPE = Path(__file__).resolve().parent
+
+
+def sdk_identity(arch):
+    receipt = json.loads((SDK / "source.json").read_text())
+    profile = "xp-" + arch
+    if receipt["profile"] != profile or (SDK.parent / "h5-profile").read_text().strip() != profile:
+        raise ValueError(f"Expected {profile} SDK")
+    manifest = SDK / "libraries.json"
+    if receipt["manifest_sha256"] != sha256(manifest):
+        raise ValueError("Longreach library manifest differs from SDK receipt")
+    descriptor = json.loads(manifest.read_text())
+    cpu = "i686" if arch == "x86" else "x86_64"
+    if descriptor["variant"] != "compact" or descriptor["target"] != cpu + "-w64-windows-gnu":
+        raise ValueError("Unexpected CRT variant or target")
+    return receipt
+
+
+def check_map(path):
+    # LLD maps show selected object members and symbols, not just driver arguments.
+    contents = path.read_text(errors="replace")
+    if re.search(r"(?i)\b(?:libcmt[d]?|libucrt[d]?|libvcruntime[d]?|msvcr100)\.lib\b", contents):
+        raise ValueError(f"Microsoft runtime in {path}")
+    symbols = sorted(set(re.findall(r"(?m)\s_?(lr_[a-z0-9_]+)$", contents)))
+    if not symbols:
+        raise ValueError(f"No Longreach CRT symbols selected in {path}")
+    return symbols
+
+
+def check_executable(path, arch):
+    entry = inspect(path)
+    if entry["machine"] != ("0x14c" if arch == "x86" else "0x8664"):
+        raise ValueError(f"Wrong machine for {path}")
+    if entry["subsystem_version"] > ([5, 1] if arch == "x86" else [6, 1]):
+        raise ValueError(f"Subsystem too new for {path}")
+    # llvm-readobj also lists delay imports that the regular PE parser omits.
+    details = subprocess.check_output(["llvm-readobj", "--coff-imports", path], text=True)
+    imports = {s.lower() for s in re.findall(r"(?m)^  Name: (\S+)$", details)}
+    entry["additional_imports"] = sorted(imports.difference(entry["imports"]))
+    imports.update(entry["imports"])
+    if "msvcrt.dll" not in imports or any(
+        name.startswith(("msvcr", "msvcp", "ucrtbase", "vcruntime", "api-ms-win-crt-")) and name != "msvcrt.dll"
+        for name in imports
+    ):
+        raise ValueError(f"Unexpected runtime for {path}: {sorted(imports)}")
+    return entry
+
+
+def execute(*command, cwd=ROOT, env=None):
+    print("+", *command, flush=True)
+    subprocess.run(list(map(str, command)), cwd=cwd, env=env, check=True)
+
+
+def dependencies(arch, jobs):
+    """Build the C libraries used by the private interpreter with the SDK driver."""
+    lock = json.loads((RECIPE / "inputs.lock.json").read_text())["downloads"]
+    ROOT.mkdir(parents=True, exist_ok=True)
+    for name in ("sqlite", "ffi", "openssl"):
+        item = lock[name]
+        if sha256(INPUTS / item["file"]) != item["sha256"]:
+            raise ValueError("Source archive differs from lock: " + name)
+        unzip(item["file"], ROOT / name)
+    triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
+    cc = triple + "-clang"
+    environment = dict(
+        os.environ,
+        CC=cc,
+        CXX=cc + "++",
+        AR="llvm-ar",
+        RANLIB="llvm-ranlib",
+        NM="llvm-nm",
+        STRIP="llvm-strip",
+        CFLAGS="-O2 -g0",
+        PKG_CONFIG_LIBDIR="/dev/null",
+    )
+    parallel = "-j" + str(jobs)
+    if not (ROOT / "libsqlite3.a").exists():
+        execute(cc, "-O2", "-c", "sqlite/sqlite3.c", "-o", "sqlite3.o")
+        execute("llvm-ar", "rcsD", "libsqlite3.a", "sqlite3.o")
+    ffi = ROOT / "ffi"
+    if not (ffi / triple / "Makefile").exists():
+        execute(
+            "bash",
+            "configure",
+            "--build=x86_64-pc-linux-gnu",
+            "--host=" + triple,
+            "--enable-static",
+            "--disable-shared",
+            "--disable-docs",
+            cwd=ffi,
+            env=environment,
+        )
+    execute("make", parallel, cwd=ffi, env=environment)
+    ssl = ROOT / "openssl"
+    if not (ssl / "Makefile").exists():
+        if arch == "x86":
+            source = ssl / "crypto/thread/arch/thread_win.c"
+            text = source.read_text()
+            if "#include <emmintrin.h>" not in text:
+                source.write_text("#include <emmintrin.h>\n" + text)
+        execute(
+            "perl",
+            "Configure",
+            "mingw" if arch == "x86" else "mingw64",
+            "no-shared",
+            "no-module",
+            "no-async",
+            "no-asm",
+            "no-uplink",
+            "no-tests",
+            "no-apps",
+            "no-docs",
+            cwd=ssl,
+            env=environment,
+        )
+    execute("make", parallel, "build_libs", cwd=ssl, env=environment)
+    archives = [ffi / triple / ".libs/libffi.a", ROOT / "libsqlite3.a", ssl / "libssl.a", ssl / "libcrypto.a"]
+    execute(
+        cc,
+        "-DFFI_STATIC_BUILD",
+        "-I",
+        ffi / triple / "include",
+        "-Isqlite",
+        "-Iopenssl/include",
+        RECIPE / "compat/longreach_deps.c",
+        *archives,
+        "-lcrypt32",
+        "-Wl,-Map=dependencies.map",
+        "-o",
+        "dependencies.exe",
+    )
+    entry = check_executable(ROOT / "dependencies.exe", arch)
+    entry["crt_symbols"] = check_map(ROOT / "dependencies.map")
+    return {"archives": {p.name: sha256(p) for p in archives}, "probe": entry}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--arch", choices=("x86", "x64"), required=True)
+    parser.add_argument("--jobs", type=int, default=3, choices=range(1, 33))
+    parser.add_argument("stage", choices=("dependencies", "native", "assemblers"))
+    parser.add_argument("--version", default="0.3.0-local")
+    parser.add_argument("--crt-revision", required=True)
+    args = parser.parse_args()
+    receipt = sdk_identity(args.arch)
+    if receipt["revision"] != args.crt_revision:
+        raise ValueError("Unexpected CRT revision in SDK")
+    output = Path("/out")
+    output.mkdir(exist_ok=True)
+    if args.stage == "dependencies":
+        result = dependencies(args.arch, args.jobs)
+    elif args.stage == "assemblers":
+        import toolchains
+
+        files = toolchains.build(args.arch, args.jobs, longreach_crt=True)["files"]
+        result = {
+            name: check_executable(output / "toolchains" / name, args.arch) for name in files if name.endswith(".exe")
+        }
+    else:
+        import native
+
+        artifacts = native.build(args.arch, args.jobs, version=args.version, longreach_crt=True)
+        result = {name: check_executable(output / record["path"], args.arch) for name, record in artifacts.items()}
+        for name in ("retrolarium-studio", "retrolarium-setup"):
+            result[name]["crt_symbols"] = check_map(output / "native" / (name + ".map"))
+    (output / (args.stage + ".json")).write_text(json.dumps({"sdk": receipt, "artifacts": result}, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,77 @@
+"""Local build orchestration checks with synthetic SDK receipts and import lists."""
+
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+
+class LongreachTests(unittest.TestCase):
+    def setUp(self):
+        tools = Path(__file__).resolve().parents[1] / "tools"
+        with (
+            patch.object(sys, "path", [str(tools / "windows"), str(tools / "build"), *sys.path]),
+            patch.dict(sys.modules),
+        ):
+            import longreach
+            import win_longreach
+
+            self.worker = longreach
+            self.host = win_longreach
+
+    def test_pins_are_read_from_selected_studio_commit(self):
+        commits = ["a" * 40, "b" * 40, "c" * 40]
+        with patch.object(self.host, "git", side_effect=[s.encode() for s in commits]) as git:
+            self.assertEqual(self.host.snapshots(), dict(zip(("studio", "core", "kit"), commits)))
+            self.assertEqual(git.call_args_list[1].args[-1], commits[0] + ":.github/core-ref")
+            self.assertEqual(git.call_args_list[2].args[-1], commits[0] + ":.github/kit-ref")
+
+    def test_compact_sdk_checks_profile_and_library_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            sdk = Path(tmp) / "h5"
+            sdk.mkdir()
+            descriptor = sdk / "libraries.json"
+            descriptor.write_text(json.dumps({"variant": "compact", "target": "i686-w64-windows-gnu"}))
+            receipt = {"profile": "xp-x86", "manifest_sha256": self.worker.sha256(descriptor)}
+            (sdk / "source.json").write_text(json.dumps(receipt))
+            (sdk.parent / "h5-profile").write_text("xp-x86")
+            with patch.object(self.worker, "SDK", sdk):
+                self.assertEqual(self.worker.sdk_identity("x86"), receipt)
+                with self.assertRaisesRegex(ValueError, "xp-x64"):
+                    self.worker.sdk_identity("x64")
+                descriptor.write_text("{}")
+                with self.assertRaisesRegex(ValueError, "manifest"):
+                    self.worker.sdk_identity("x86")
+
+    def test_pe_and_delay_imports(self):
+        entry = {"machine": "0x14c", "subsystem_version": [5, 1], "imports": {"msvcrt.dll": []}}
+        with (
+            patch.object(self.worker, "inspect", return_value=entry),
+            patch.object(
+                self.worker.subprocess, "check_output", return_value="Import {\n  Name: msvcrt.dll\n}\n"
+            ) as readobj,
+        ):
+            self.assertEqual(self.worker.check_executable("app.exe", "x86")["additional_imports"], [])
+            with self.assertRaisesRegex(ValueError, "machine"):
+                self.worker.check_executable("app.exe", "x64")
+            readobj.return_value += "DelayImport {\n  Name: MSVCR100.dll\n}\n"
+            with self.assertRaisesRegex(ValueError, "runtime"):
+                self.worker.check_executable("app.exe", "x86")
+            entry["subsystem_version"] = [6, 1]
+            with self.assertRaisesRegex(ValueError, "Subsystem"):
+                self.worker.check_executable("app.exe", "x86")
+
+    def test_link_map_requires_longreach_members(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "studio.map"
+            path.write_text("0001 0 0   _lr_stream_view\n0002 0 0   lr_stream_view\n")
+            self.assertEqual(self.worker.check_map(path), ["lr_stream_view"])
+            path.write_text("0001 0 0   _main\n")
+            with self.assertRaisesRegex(ValueError, "No Longreach"):
+                self.worker.check_map(path)
+
+
+if __name__ == "__main__":
+    unittest.main()

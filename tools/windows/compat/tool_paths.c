@@ -1,6 +1,9 @@
 // The MinGW narrow startup and fopen use the system ANSI code page. Keep
 // assembler arguments in UTF-8 and use the wide CRT for filesystem calls.
 #include <windows.h>
+#ifdef RL_TOOL_WIN32_ARGV
+#include <shellapi.h>
+#endif
 
 #include <direct.h>
 #include <errno.h>
@@ -110,7 +113,16 @@ int rl_remove(const char* path) {
 
 int rl_tool_main(int argc, char** argv);
 
+#ifdef RL_TOOL_WIN32_ARGV
+// The compact SDK provides only a narrow startup object. Read the original
+// wide arguments before doing the same UTF-8 conversion as wmain.
+int main(void) {
+    int argc;
+    wchar_t** args = CommandLineToArgvW(GetCommandLineW(), &argc);
+    if (!args) return EXIT_FAILURE;
+#else
 int wmain(int argc, wchar_t** args) {
+#endif
     // Both tools modify argv in place. Keep each argument alive until exit.
     char** argv = calloc(argc + 1, sizeof(char*));
     if (!argv) return EXIT_FAILURE;
@@ -119,5 +131,8 @@ int wmain(int argc, wchar_t** args) {
         argv[i] = utf8(args[i], NULL, 0);
         if (!argv[i]) return EXIT_FAILURE;
     }
+#ifdef RL_TOOL_WIN32_ARGV
+    LocalFree(args);
+#endif
     return rl_tool_main(argc, argv);
 }
