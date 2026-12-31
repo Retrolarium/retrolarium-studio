@@ -1,0 +1,23 @@
+--- a/3rdparty/bx/src/file.cpp
++++ b/3rdparty/bx/src/file.cpp
+@@ -738,6 +738,8 @@
+ 		return impl->read(_data, _size, _err);
+ 	}
+-
++
++#pragma push_macro("stat")
++#undef stat
+ 	bool stat(FileInfo& _outFileInfo, const FilePath& _filePath)
+ 	{
+ #if BX_CRT_NONE
+@@ -765,8 +767,10 @@
+ 			_outFileInfo.type = FileType::Dir;
+ 		}
+ #	else
++#pragma pop_macro("stat")
+ 		struct ::stat st;
+ 		int32_t result = ::stat(_filePath.getCPtr(), &st);
++#undef stat
+ 		if (0 != result)
+ 		{
+ 			return false;

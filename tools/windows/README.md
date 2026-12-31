@@ -83,6 +83,10 @@ Choose one or more stages.
   bundle as well. This stages the interpreter, standard library without Tkinter,
   extension modules, SQLite and YY together. The receipt contains hashes of the
   staged binaries and the YY symbols used by the interpreter.
+- `mame` includes `prerequisites` and `yy`. Supply the pinned `mame` archive as
+  well. This builds the same Lua-enabled NES, VS, SNES and Mega Drive executable
+  as the standard recipe. The worker checks its link map and YY imports. On XP
+  the program must load without `bcrypt.dll`.
 - `nsis` uses the pinned `nsis`, `scons`, `zlib` and `7zip` inputs. Clang builds
   the Linux packaging tools and the freestanding Windows stubs. The worker
   checks the architecture and ordinary and delay imports of all six Unicode
@@ -107,7 +111,7 @@ The CPython object stage exposes newer Windows declarations for selected
 modules. Verify real DLL loading, locale conversions, the file offset and time
 ABI, and mmap handling on the minimum operating systems.
 
-These checks do not qualify a release. MAME, the installer payload and on-device
+These checks do not qualify a release. The installer payload and on-device
 acceptance remain separate work. `make build-win` continues to use the existing
 release recipe.
 

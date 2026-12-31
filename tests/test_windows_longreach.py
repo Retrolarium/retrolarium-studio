@@ -56,6 +56,16 @@ class LongreachTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "build receipt"):
                 self.package.stage_toolchains("x86", "image", out, out, tools, longreach_crt=True)
 
+    def test_console_runtime_imports(self):
+        self.assertEqual(self.host.stages(["mame", "yy"]), ["prerequisites", "yy", "mame"])
+        for entry in (
+            {"imports": {"bcrypt.dll": []}, "additional_imports": []},
+            {"imports": {}, "additional_imports": ["bcrypt.dll"]},
+        ):
+            with patch.object(self.worker, "check_executable", return_value=entry):
+                with self.assertRaisesRegex(ValueError, "XP MAME"):
+                    self.worker.verify_mame("x86", Path("out"))
+
     def test_link_orders_prerequisites_and_core_once(self):
         self.assertEqual(
             self.host.stages(["python-link", "prerequisites", "python-objects"]),

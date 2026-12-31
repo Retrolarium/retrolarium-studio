@@ -274,6 +274,19 @@ def stage_runtime(arch, output):
     }
 
 
+def verify_mame(arch, output):
+    binary = output / "mame/consoles.exe"
+    result = check_executable(binary, arch)
+    if arch == "x86" and "bcrypt.dll" in set(result["imports"]).union(result["additional_imports"]):
+        raise ValueError("XP MAME must resolve bcrypt through YY")
+    from check_yy_abi import read_exports
+
+    exports = set(read_exports(output / "yy/retrolarium_yy.dll").names)
+    result["yy_imports"] = check_runtime_links({"consoles.exe": result}, {"retrolarium_yy.dll": exports})
+    result["crt_symbols"] = check_map(output / "mame.map")
+    return result
+
+
 def build_nsis(arch, jobs):
     import installer
 
@@ -311,6 +324,7 @@ def main():
             "python-runtime",
             "nsis",
             "kit",
+            "mame",
         ),
     )
     parser.add_argument("--builder-image")
@@ -332,6 +346,14 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "mame":
+        import mame
+        from common import prepare_sources
+
+        verified_input("mame")
+        prepare_sources(json.loads((RECIPE / "inputs.lock.json").read_text()), ("mame",), longreach_crt=True)
+        mame.build_consoles(args.arch, args.jobs, longreach_crt=True)
+        result = verify_mame(args.arch, output)
     elif args.stage == "kit":
         import package
 

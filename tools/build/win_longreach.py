@@ -24,6 +24,8 @@ def snapshots():
 
 def stages(requested):
     selected = set(requested)
+    if "mame" in selected:
+        selected.update(("prerequisites", "yy"))
     if "kit" in selected:
         selected.add("assemblers")
     if "python-runtime" in selected:
@@ -48,6 +50,7 @@ def stages(requested):
             "python-runtime",
             "nsis",
             "kit",
+            "mame",
         )
         if s in selected
     ]
@@ -56,6 +59,8 @@ def stages(requested):
 def build(args, commits):
     lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
     items = []
+    if "mame" in args.stage:
+        items.append(lock["downloads"]["mame"])
     if "nsis" in args.stage:
         items.extend(lock["downloads"][key] for key in ("nsis", "scons", "zlib", "7zip"))
     if "python-runtime" in args.stage:
@@ -184,6 +189,7 @@ def main():
             "python-runtime",
             "nsis",
             "kit",
+            "mame",
         ),
     )
     args = parser.parse_args()

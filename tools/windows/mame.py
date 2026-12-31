@@ -80,10 +80,68 @@ set(CMAKE_CXX_FLAGS_INIT "-I/build/compat")
     run("cmake", "--install", root / "sdl-build")
 
 
-def build_consoles(arch, jobs):
+def longreach_drivers(arch):
+    """Provide MAME's import libraries without modifying the compact SDK."""
+    from common import B, R, prepare_mame_imports
+    from longreach_link import Linker, RUNTIME, SYSROOT, yy_contract
+
+    link = Linker(arch, B / "longreach-yy/startup")
+    bridge = prepare_mame_imports(arch, yy_contract(arch)[1])
+    # XP has no bcrypt.dll. Use the same YY import library as the interpreter.
+    shutil.copyfile(link.yy if arch == "x86" else link.root / "bcrypt.a", bridge / "libbcrypt.a")
+    for name in ("hid", "dinput8", "dxgi", "winhttp", "powrprof", "dbghelp", "d3d11"):
+        archive = "lib" + name + ".a"
+        if (SYSROOT / "lib" / archive).exists():
+            continue
+        definition = link.root / ("lib32" if arch == "x86" else "lib64") / (name + ".def")
+        run(
+            "llvm-dlltool",
+            "-m",
+            link.machine,
+            "-d",
+            definition,
+            "-D",
+            name + ".dll",
+            "-l",
+            bridge / archive,
+            *(["-k"] if arch == "x86" else []),
+        )
+    # Build just the missing MinGW objects with the same ABI as the SDK.
+    sources = [
+        "misc/isblank.c",
+        "stdio/atoll.c",
+        "misc/fegetround.c",
+        "misc/fesetround.c",
+        "libsrc/dinput_joy.c",
+        "libsrc/dinput_kbd.c",
+        "libsrc/dinput_mouse.c",
+        "libsrc/dinput_mouse2.c",
+        R / "compat/mame_math.c",
+    ]
+    objects = []
+    for source in sources:
+        obj = bridge / (Path(source).name + ".o")
+        run("target-cc", "-O2", "-Iinclude", "-c", source, "-o", obj, cwd=link.root)
+        objects.append(obj)
+    run("llvm-ar", "rcsD", bridge / "libmamecompat.a", *objects)
+    for language in ("clang", "clang++"):
+        compiler = RUNTIME / "bin" / (link.cpu + "-w64-mingw32-" + language)
+        driver = B / ("target-" + language)
+        driver.write_text(f'#!/bin/sh\nexec {compiler} -L{bridge} "$@"\n')
+        driver.chmod(0o755)
+
+
+def build_consoles(arch, jobs, *, longreach_crt=False):
     root = Path("/build")
     triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
-    run(root / "target-clang", "-O2", "-c", root / "compat/utime-msvcr100.c", "-o", root / "compat/utime-msvcr100.o")
+    compat = "-lmamecompat "
+    if longreach_crt:
+        longreach_drivers(arch)
+    else:
+        compat = "/build/compat/utime-msvcr100.o "
+        run(
+            root / "target-clang", "-O2", "-c", root / "compat/utime-msvcr100.c", "-o", root / "compat/utime-msvcr100.o"
+        )
     run(
         "make",
         "-j" + str(jobs),
@@ -118,7 +176,9 @@ def build_consoles(arch, jobs):
         "WINDRES=/opt/llvm-runtime-xp/bin/" + triple + "-windres",
         "MAKEPARAMS=CC=/build/target-clang CXX=/build/target-clang++ LD=/build/target-clang++ AR=/opt/llvm-21/bin/llvm-ar",
         "ARCHOPTS_CXX=-DBGFX_CONFIG_RENDERER_DIRECT3D9=1 -DRETROLARIUM_MAME_XP=1 -I/build/compat -I/build/sdl-install/include",
-        "LDOPTS=-Wl,-Map,/out/mame.map /build/compat/utime-msvcr100.o -L/build/yybridge -lyybridge -L/build/sdl-install/lib -lsetupapi -lhid -Wl,--gc-sections,--exclude-all-symbols,--error-limit=0",
+        "LDOPTS=-Wl,-Map,/out/mame.map "
+        + compat
+        + "-L/build/yybridge -lyybridge -L/build/sdl-install/lib -lsetupapi -lhid -Wl,--gc-sections,--exclude-all-symbols,--error-limit=0",
         "SYMBOLS=0",
         "OPTIMIZE=2",
         "NOWERROR=1",

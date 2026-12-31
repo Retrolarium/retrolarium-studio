@@ -59,7 +59,7 @@ def prepare(arch, lock):
     prepare_sources(lock, ("yy", "mame", "sdl", "python"))
 
 
-def prepare_sources(lock, names, base=B):
+def prepare_sources(lock, names, base=B, *, longreach_crt=False):
     destinations = set()
     for name in names:
         destination = base / ({"yy": "yy-source", "sdl": "sdl-source"}.get(name, name))
@@ -75,6 +75,8 @@ def prepare_sources(lock, names, base=B):
         if name not in destinations:
             continue
         source = base / name
+        if name == "mame" and longreach_crt:
+            patches.append("mame-bx-stat.patch")
         for patch in patches:
             file = R / "patches" / patch
             marker = source / (".retrolarium-" + patch + ".sha256")
@@ -283,8 +285,14 @@ def yy(c, out):
         "-D",
         "retrolarium_yy.dll",
     )
+    prepare_mame_imports(c.arch, symbols)
+    shutil.copyfile(definitions, out / "yy.def")
+    return out / "retrolarium_yy.dll"
+
+
+def prepare_mame_imports(arch, symbols):
     imports = (R / "compat/bridge-import.def").read_text().replace("retrolarium_yy_xp", "retrolarium_yy")
-    if c.arch == "x64":
+    if arch == "x64":
         imports = re.sub(r"@\d+", "", imports)
     imports = (
         "\n".join(
@@ -300,7 +308,7 @@ def yy(c, out):
     run(
         LLVM / "llvm-dlltool",
         "-m",
-        "i386" if c.arch == "x86" else "i386:x86-64",
+        "i386" if arch == "x86" else "i386:x86-64",
         "-d",
         bridge / "mame.def",
         "-l",
@@ -309,5 +317,4 @@ def yy(c, out):
         "retrolarium_yy.dll",
     )
     shutil.copyfile(bridge / "libyybridge.a", bridge / "libshcore.a")
-    shutil.copyfile(definitions, out / "yy.def")
-    return out / "retrolarium_yy.dll"
+    return bridge
