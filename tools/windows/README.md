@@ -76,6 +76,10 @@ Choose one or more stages.
   manifest and startup still come from the XP SDK and the pinned 5.0.3 CRT
   sources. The i686 SEH backend uses LLVM's stack-allocating helper. Its calling
   convention differs from the GNU probe-only helper.
+- `python-runtime` includes `python-extensions` and `yy`. Supply the pinned `ca`
+  bundle as well. This stages the interpreter, standard library without Tkinter,
+  extension modules, SQLite and YY together. The receipt contains hashes of the
+  staged binaries and the YY symbols used by the interpreter.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.
@@ -86,21 +90,19 @@ Longreach CRT functions in Studio, the setup worker and the dependency probe.
 The [x86](compat/yy-x86.def) and [x64](compat/yy-x64.def) import definitions
 contain the public names of the pinned YY-Thunks build shipped for Python and
 MAME in RC.15. Preserve the x86 stdcall suffixes. The linker generates import
-libraries with llvm-dlltool. It needs no previous binary. The Python stages
-leave `yy_implementation_verified` false because they only link against a
-definition. The `yy` stage independently verifies the DLL. Check the combined
-runtime on the target OS before accepting a package.
+libraries with llvm-dlltool. It needs no previous binary. The standalone Python
+link and extension stages leave `yy_implementation_verified` false because they
+only link against a definition. The `yy` stage independently verifies the DLL.
+The `python-runtime` stage checks imports against the actual staged DLLs. Its
+receipt explicitly records that no Windows code ran.
 
 The CPython object stage exposes newer Windows declarations for selected
-modules. Before packaging, link with the full YY-Thunks library and verify the
-actual imports on the minimum operating systems. The compact MinGW headers omit
-Hyper-V sockets. A complete socket extension still needs those declarations for
-systems that support them. Verify locale conversions, the file offset and time
-ABI, and mmap handling on the target systems.
+modules. Verify real DLL loading, locale conversions, the file offset and time
+ABI, and mmap handling on the minimum operating systems.
 
-These checks do not qualify a release. The complete interpreter, YY-Thunks,
-MAME, installer payload and on-device acceptance remain separate work.
-`make build-win` continues to use the existing release recipe.
+These checks do not qualify a release. MAME, the installer payload and on-device
+acceptance remain separate work. `make build-win` continues to use the existing
+release recipe.
 
 ## Assembler paths
 

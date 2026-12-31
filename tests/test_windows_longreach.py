@@ -38,6 +38,28 @@ class LongreachTests(unittest.TestCase):
         self.assertEqual(self.host.stages(["python-link"]), ["prerequisites", "python-objects", "python-link"])
         self.assertEqual(self.host.stages(["native"]), ["native"])
 
+    def test_runtime_requires_extensions_and_actual_yy(self):
+        self.assertEqual(
+            self.host.stages(["python-runtime", "yy", "python-extensions"]),
+            [
+                "dependencies",
+                "prerequisites",
+                "python-objects",
+                "python-link",
+                "python-extensions",
+                "yy",
+                "python-runtime",
+            ],
+        )
+        files = {"_socket.pyd": {"imports": {"retrolarium_yy.dll": ["Foo@4"], "python314.dll": ["Py_BuildValue"]}}}
+        exports = {"retrolarium_yy.dll": {"Foo@4"}, "python314.dll": {"Py_BuildValue"}}
+        self.assertEqual(self.worker.check_runtime_links(files, exports), ["Foo@4"])
+        exports["retrolarium_yy.dll"] = {"Foo"}
+        with self.assertRaisesRegex(ValueError, "Foo@4"):
+            self.worker.check_runtime_links(files, exports)
+        with self.assertRaisesRegex(ValueError, "No YY imports"):
+            self.worker.check_runtime_links({}, exports)
+
     def test_extension_dependencies(self):
         self.assertEqual(
             self.host.stages(["python-extensions", "dependencies", "python-link"]),

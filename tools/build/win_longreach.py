@@ -24,6 +24,8 @@ def snapshots():
 
 def stages(requested):
     selected = set(requested)
+    if "python-runtime" in selected:
+        selected.update(("python-extensions", "yy"))
     if "python-extensions" in selected:
         selected.update(("python-link", "dependencies"))
     if "python-link" in selected:
@@ -41,6 +43,7 @@ def stages(requested):
             "python-link",
             "python-extensions",
             "yy",
+            "python-runtime",
         )
         if s in selected
     ]
@@ -49,6 +52,8 @@ def stages(requested):
 def build(args, commits):
     lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
     items = []
+    if "python-runtime" in args.stage:
+        items.append(lock["downloads"]["ca"])
     if "dependencies" in args.stage:
         for name in ("ffi", "sqlite", "openssl"):
             items.append(lock["downloads"][name])
@@ -168,6 +173,7 @@ def main():
             "python-link",
             "python-extensions",
             "yy",
+            "python-runtime",
         ),
     )
     args = parser.parse_args()

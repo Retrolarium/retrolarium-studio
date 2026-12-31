@@ -299,12 +299,13 @@ def main(argv=None):
     print("PYTHON SSL/CTYPES LLVM BUILT", flush=True)
 
 
-def stage(destination, yy_dll):
+def stage(destination, yy_dll, *, binaries=None):
     destination = Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
     modules = destination / "DLLs"
     modules.mkdir(exist_ok=True)
-    for path in (B / "python-out").iterdir():
+    binaries = B / "python-out" if binaries is None else Path(binaries)
+    for path in binaries.iterdir():
         if path.suffix not in [".dll", ".pyd", ".exe"]:
             continue
         target = destination if path.name.startswith("python") else modules

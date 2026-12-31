@@ -204,6 +204,63 @@ def dependencies(arch, jobs):
     return {"archives": {p.name: sha256(p) for p in archives}, "probe": entry}
 
 
+def check_runtime_links(files, exports):
+    """Match the actual DLL exports, including stdcall decorations, to staged consumers."""
+    used = set()
+    for path, entry in files.items():
+        for library, names in entry["imports"].items():
+            if library in exports:
+                missing = set(names) - exports[library]
+                if missing:
+                    raise ValueError(f"{path}: {library} does not export {sorted(missing)}")
+            if library == "retrolarium_yy.dll":
+                used.update(names)
+    if not used:
+        raise ValueError("No YY imports in Windows runtime")
+    return sorted(used)
+
+
+def stage_runtime(arch, output):
+    import runtime
+    from check_yy_abi import read_exports
+
+    source = output / "python-link"
+    yy = output / "yy/retrolarium_yy.dll"
+    ca = verified_input("ca")
+    destination = output / "python"
+    destination.mkdir()
+    runtime.stage(destination, yy, binaries=source)
+    if (destination / "Lib/tkinter").exists() or sha256(destination / "cacert.pem") != sha256(ca):
+        raise ValueError("Unexpected Windows standard library or CA bundle")
+    expected = {"python314.dll", "python3.dll", "python.exe", "pythonw.exe", yy.name, "DLLs/sqlite3.dll"}
+    for module in (*runtime.STANDARD_EXTENSIONS, "_lzma", "_ctypes", "_sqlite3", "_ssl", "_hashlib"):
+        expected.add(f"DLLs/{module}.pyd")
+    files = {}
+    exports = {}
+    for path in destination.rglob("*"):
+        if path.suffix.lower() not in {".exe", ".dll", ".pyd"}:
+            continue
+        name = path.relative_to(destination).as_posix()
+        if name not in expected:
+            raise ValueError(f"Unexpected Windows runtime file {name}")
+        entry = check_executable(path, arch)
+        if entry["sha256"] != sha256(yy if path.name == yy.name else source / path.name):
+            raise ValueError("Runtime file changed during staging: " + name)
+        files[name] = entry
+        if path.suffix == ".dll":
+            exports[path.name] = set(read_exports(path).names)
+    if files.keys() != expected:
+        raise ValueError(f"Missing files in Windows runtime: {sorted(expected - files.keys())}")
+    yy_imports = check_runtime_links(files, exports)
+    return {
+        "files": {name: details["sha256"] for name, details in sorted(files.items())},
+        "yy_imports": yy_imports,
+        "ca_sha256": sha256(ca),
+        "yy_implementation_verified": True,
+        "target_executed": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
@@ -219,6 +276,7 @@ def main():
             "python-link",
             "python-extensions",
             "yy",
+            "python-runtime",
         ),
     )
     parser.add_argument("--version", default="0.3.0-local")
@@ -239,6 +297,8 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "python-runtime":
+        result = stage_runtime(args.arch, output)
     elif args.stage == "yy":
         import longreach_yy
 
