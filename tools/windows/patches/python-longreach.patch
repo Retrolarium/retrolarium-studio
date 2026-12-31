@@ -1,0 +1,121 @@
+--- a/PC/pyconfig.h
++++ b/PC/pyconfig.h
+@@ -269,5 +269,5 @@
+ #endif
+ 
+-#define COMPILER "[gcc]"
++#define COMPILER "[Clang " __clang_version__ " / Longreach CRT]"
+ #define PY_LONG_LONG long long
+ #define PY_LLONG_MIN LLONG_MIN
+@@ -352,5 +352,5 @@
+ #       define SIZEOF_VOID_P 8
+ #       define SIZEOF_TIME_T 8
+-#       define SIZEOF_OFF_T 4
++#       define SIZEOF_OFF_T 8
+ #       define SIZEOF_FPOS_T 8
+ #       define SIZEOF_HKEY 8
+@@ -368,5 +368,5 @@
+ #       define HAVE_LARGEFILE_SUPPORT
+ #       define SIZEOF_VOID_P 4
+-#       define SIZEOF_OFF_T 4
++#       define SIZEOF_OFF_T 8
+ #       define SIZEOF_FPOS_T 8
+ #       define SIZEOF_HKEY 4
+--- a/Include/internal/pycore_pythread.h
++++ b/Include/internal/pycore_pythread.h
+@@ -36,5 +36,5 @@
+ 
+ 
+-#if defined(_POSIX_THREADS) || defined(HAVE_PTHREAD_STUBS)
++#if !defined(MS_WINDOWS) && (defined(_POSIX_THREADS) || defined(HAVE_PTHREAD_STUBS))
+ #  define _USE_PTHREADS
+ #endif
+--- a/Include/internal/pycore_condvar.h
++++ b/Include/internal/pycore_condvar.h
+@@ -9,5 +9,5 @@
+ 
+ 
+-#ifdef _POSIX_THREADS
++#if defined(_POSIX_THREADS) && !defined(MS_WINDOWS)
+ /*
+  * POSIX support
+--- a/Include/internal/pycore_debug_offsets.h
++++ b/Include/internal/pycore_debug_offsets.h
+@@ -29,5 +29,5 @@
+ #define _GENERATE_DEBUG_SECTION_WINDOWS(name)                       \
+    _Pragma(Py_STRINGIFY(section(Py_STRINGIFY(name), read, write))) \
+-   __declspec(allocate(Py_STRINGIFY(name)))
++   __attribute__((section(Py_STRINGIFY(name)), used))
+ #else
+ #define _GENERATE_DEBUG_SECTION_WINDOWS(name)
+--- a/Modules/posixmodule.c
++++ b/Modules/posixmodule.c
+@@ -4948,5 +4948,5 @@
+             err = GetLastError();
+         } else {
+-            FILE_FS_PERSISTENT_VOLUME_INFORMATION volumeState = {0};
++            struct { DWORD VolumeFlags, FlagMask, Version, Reserved; } volumeState = {0};
+             volumeState.Version = 1;
+             volumeState.FlagMask = PERSISTENT_VOLUME_STATE_DEV_VOLUME;
+@@ -9204,5 +9204,5 @@
+ {
+ #if !defined(MS_WINDOWS) || defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM)
+-    return PyLong_FromPid(getpid());
++    return PyLong_FromPid(_getpid());
+ #else
+     return PyLong_FromUnsignedLong(GetCurrentProcessId());
+--- a/Modules/socketmodule.h
++++ b/Modules/socketmodule.h
+@@ -89,8 +89,12 @@
+  * so for now it's just manually defined.
+  */
++# if __has_include(<hvsocket.h>)
+ # ifndef AF_HYPERV
+ #  define AF_HYPERV 34
+ # endif
+ # include <hvsocket.h>
++# else
++#  undef AF_HYPERV
++# endif
+ #endif /* MS_WINDOWS */
+ 
+--- a/Modules/_localemodule.c
++++ b/Modules/_localemodule.c
+@@ -244,6 +244,6 @@
+ #define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
+ #else  /* MS_WINDOWS */
+-/* Use _W_* fields of Windows struct lconv */
+-#define GET_LOCALE_STRING(ATTR) PyUnicode_FromWideChar(lc->_W_ ## ATTR, -1)
++/* Compact Longreach CRT exposes the narrow fields of lconv. */
++#define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
+ #endif /* MS_WINDOWS */
+ 
+@@ -320,6 +320,6 @@
+ 
+ #ifdef MS_WINDOWS
+-/* Use _W_* fields of Windows struct lconv */
+-#define GET_LOCALE_STRING(ATTR) PyUnicode_FromWideChar(lc->_W_ ## ATTR, -1)
++/* Compact Longreach CRT exposes the narrow fields of lconv. */
++#define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
+ #else
+ #define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
+--- a/Python/fileutils.c
++++ b/Python/fileutils.c
+@@ -2932,6 +2932,6 @@
+ #define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
+ #else /* MS_WINDOWS */
+-/* Use _W_* fields of Windows strcut lconv */
+-#define GET_LOCALE_STRING(ATTR) PyUnicode_FromWideChar(lc->_W_ ## ATTR, -1)
++/* Compact Longreach CRT exposes the narrow fields of lconv. */
++#define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
+ #endif /* MS_WINDOWS */
+ 
+--- a/Python/dynload_win.c
++++ b/Python/dynload_win.c
+@@ -154,5 +154,5 @@
+ */
+ extern HMODULE PyWin_DLLhModule;
+-static int
++int
+ _Py_CheckPython3(void)
+ {

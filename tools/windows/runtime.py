@@ -33,9 +33,13 @@ def prepare():
     unzip("zlib-ng-2.2.4.zip", B / "zlib")
     for name in ["bzip2-1.0.8", "xz-5.2.5", "mpdecimal-4.0.0", "sqlite-3.50.4.0", "zstd-1.5.7"]:
         unzip(name + ".zip", B / name)
+    prepare_core()
+
+
+def prepare_core():
     marker = P / ".retrolarium-patched"
     if not marker.exists():
-        patch = Path("/recipe/patches/python-runtime.patch").read_text()
+        patch = (Path(__file__).resolve().parent / "patches/python-runtime.patch").read_text()
         file = B / "python-compat.patch"
         file.write_text(patch)
         run("patch", "--batch", "--fuzz=0", "-p1", "-i", file, cwd=P)
@@ -177,7 +181,7 @@ class PythonBuilder:
                 result += [self.expand(p.strip()) for p in value.split(";") if p.strip()]
         return result
 
-    def project(self, name, extra_defines=(), extra_includes=(), extra_libs=(), static=False):
+    def compile_project(self, name, extra_defines=(), extra_includes=()):
         root = ET.parse(P / "PCbuild" / (name + ".vcxproj")).getroot()
         includes = list(self.includes) + list(extra_includes)
         defines = list(self.common) + list(extra_defines)
@@ -211,7 +215,10 @@ class PythonBuilder:
                 defs = defines + self.values_for(item, "PreprocessorDefinitions")
                 options = self.values_for(item, "AdditionalOptions")
                 tasks.append((source, inc, defs, options))
-        objs = self.c.compile("python-" + name, tasks)
+        return self.c.compile("python-" + name, tasks), libs
+
+    def project(self, name, extra_defines=(), extra_includes=(), extra_libs=(), static=False):
+        objs, libs = self.compile_project(name, extra_defines, extra_includes)
         if static:
             return self.c.archive(self.out / (name + ".lib"), objs)
         dll = name not in ["python", "pythonw"]

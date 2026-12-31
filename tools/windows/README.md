@@ -48,6 +48,12 @@ Choose one or more stages.
 - `prerequisites` builds the Linux CPython freezer without Tkinter, then builds
   static zlib-ng and SDL for the selected Windows architecture. Supply the
   `python`, `zlib` and `sdl` archives from the input lock.
+- `python-objects` uses the same inputs as `prerequisites` and builds the
+  CPython core archive. It reads the pinned PCbuild file list with the
+  cross-compiler. It does not link or run a Windows interpreter. On i686 the
+  mmap module uses the LLVM Windows SEH backend for the final object only. Its
+  LLVM IR is generated with the same GNU headers and ABI as the rest of the
+  core. No MSVC compiler or SDK is needed.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.
@@ -55,6 +61,13 @@ Choose one or more stages.
 The worker checks the SDK profile and library manifest, input hashes, PE
 architecture, subsystem ceiling and runtime imports. Link maps also identify
 Longreach CRT functions in Studio, the setup worker and the dependency probe.
+The CPython object stage exposes newer Windows declarations for selected
+modules. Before packaging, link with the full YY-Thunks library and verify the
+actual imports on the minimum operating systems. The compact MinGW headers omit
+Hyper-V sockets. A complete socket extension still needs those declarations for
+systems that support them. Verify locale conversions, the file offset and time
+ABI, and mmap handling on the target systems.
+
 These checks do not qualify a release. The complete interpreter, YY-Thunks,
 MAME, installer payload and on-device acceptance remain separate work.
 `make build-win` continues to use the existing release recipe.

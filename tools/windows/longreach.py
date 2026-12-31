@@ -206,7 +206,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
     parser.add_argument("--jobs", type=int, default=3, choices=range(1, 33))
-    parser.add_argument("stage", choices=("dependencies", "native", "assemblers", "prerequisites"))
+    parser.add_argument("stage", choices=("dependencies", "native", "assemblers", "prerequisites", "python-objects"))
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
     args = parser.parse_args()
@@ -219,6 +219,12 @@ def main():
         result = dependencies(args.arch, args.jobs)
     elif args.stage == "prerequisites":
         result = prerequisites(args.arch, args.jobs)
+    elif args.stage == "python-objects":
+        import longreach_python
+
+        if not (output / "prerequisites.json").is_file():
+            prerequisites(args.arch, args.jobs)
+        result = longreach_python.build(args.arch, args.jobs)
     elif args.stage == "assemblers":
         import toolchains
 

@@ -7,7 +7,8 @@ packaging a release.
 ## 0.3.0 — Unreleased
 
 - Add an offline Longreach CRT build for Windows Studio components, Kit
-  assemblers and interpreter dependencies alongside the existing package build.
+  assemblers, CPython core objects and interpreter dependencies alongside the
+  existing package build.
 
 - Refresh reviewed workflow source evidence and separate Lua, packaged-tool and
   prepared-game checks from self-contained tests. Register native game

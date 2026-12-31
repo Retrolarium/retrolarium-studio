@@ -28,7 +28,7 @@ def build(args, commits):
     if "dependencies" in args.stage:
         for name in ("ffi", "sqlite", "openssl"):
             items.append(lock["downloads"][name])
-    if "prerequisites" in args.stage:
+    if "prerequisites" in args.stage or "python-objects" in args.stage:
         for name in ("sdl", "python", "zlib"):
             items.append(lock["downloads"][name])
     if "assemblers" in args.stage:
@@ -123,7 +123,9 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="New local JSON receipt")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--version", default="0.3.0-local")
-    parser.add_argument("stage", nargs="+", choices=("native", "dependencies", "assemblers", "prerequisites"))
+    parser.add_argument(
+        "stage", nargs="+", choices=("native", "dependencies", "assemblers", "prerequisites", "python-objects")
+    )
     args = parser.parse_args()
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image) or not re.fullmatch("[0-9a-f]{40}", args.crt_revision):
         parser.error("Use a full image ID and CRT commit")
