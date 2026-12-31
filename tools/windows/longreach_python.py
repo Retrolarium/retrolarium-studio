@@ -64,6 +64,10 @@ class CoreCompiler:
                 "-O2",
                 "-DNDEBUG",
                 "-DWIN32",
+                # pycore_condvar.h otherwise selects different GIL layouts
+                # in units that need newer API declarations for YY-Thunks.
+                # Use CPython's XP semaphore implementation throughout.
+                "-D_PY_EMULATED_WIN_CV=1",
                 "-std=c11",
                 "-DENABLE_VIRTUAL_TERMINAL_PROCESSING=4",
                 "-DERROR_CONTROL_C_EXIT=572L",

@@ -108,13 +108,16 @@ The `python-runtime` stage checks imports against the actual staged DLLs. Its
 receipt explicitly records that no Windows code ran.
 
 The CPython object stage exposes newer Windows declarations for selected
-modules. XP exports `SHSetFolderPathW` by ordinal 232. The x86 build also
-resolves the five wide-string and environment operations absent from XP's
-`msvcrt.dll` inside the interpreter. These adapters are specific to CPython's
-call sites and are not exported. For minimum-OS acceptance, compare the import
-names and ordinals of each PE with the target system libraries. Verify real DLL
-loading, locale conversions, the file offset and time ABI, and mmap handling on
-the minimum operating systems.
+modules. Every core and extension unit uses CPython's semaphore-based condition
+variables so the GIL layout stays identical across Windows header versions. Both
+the SSL module and its generated wrappers select the Windows store API by
+platform under Clang. XP exports `SHSetFolderPathW` by ordinal 232. The x86
+build also resolves the five wide-string and environment operations absent from
+XP's `msvcrt.dll` inside the interpreter. These adapters are specific to
+CPython's call sites and are not exported. For minimum-OS acceptance, compare
+the import names and ordinals of each PE with the target system libraries.
+Verify real DLL loading, locale conversions, the file offset and time ABI, and
+mmap handling on the minimum operating systems.
 
 For a local installer, provide all of the above inputs plus `certifi-license`.
 Use `package` to select every required stage in dependency order. For example,
@@ -144,8 +147,10 @@ Keep this directory in UTF-8 too. The narrow `stat` call in `MyGetFileTime`
 belongs to the native message compiler `rescomp`, which runs on the build host.
 
 Run `tests/test_windows_unicode_tools.py` with the installed Python on x86 and
-x64. It checks both absolute tool paths and the relative wrapper, nested
-includes and binary input used by the Kit assembler recipe.
+x64. It checks interpreter startup, imports the Windows SSL bindings, runs
+Python code on another thread and checks both absolute tool paths and the
+relative wrapper, nested includes and binary input used by the Kit assembler
+recipe.
 
 ## SDK and downloads
 

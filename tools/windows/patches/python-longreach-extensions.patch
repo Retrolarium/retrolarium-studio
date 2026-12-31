@@ -80,3 +80,25 @@
      if (flags & FUNCFLAG_USE_LASTERROR) {
          int temp = space[1];
          space[1] = GetLastError();
+--- a/Modules/_ssl.c
++++ b/Modules/_ssl.c
+@@ -5975 +5975 @@
+-#ifdef _MSC_VER
++#ifdef MS_WINDOWS
+@@ -6294 +6294 @@
+-#endif /* _MSC_VER */
++#endif /* MS_WINDOWS */
+--- a/Modules/clinic/_ssl.c.h
++++ b/Modules/clinic/_ssl.c.h
+@@ -2739 +2739 @@
+-#if defined(_MSC_VER)
++#if defined(MS_WINDOWS)
+@@ -2819 +2819 @@
+-#endif /* defined(_MSC_VER) */
++#endif /* defined(MS_WINDOWS) */
+@@ -2821 +2821 @@
+-#if defined(_MSC_VER)
++#if defined(MS_WINDOWS)
+@@ -2900 +2900 @@
+-#endif /* defined(_MSC_VER) */
++#endif /* defined(MS_WINDOWS) */

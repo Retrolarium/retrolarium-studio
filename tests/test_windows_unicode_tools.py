@@ -11,6 +11,28 @@ import unittest
 
 class WindowsUnicodeToolsTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows package")
+    def test_interpreter_startup_and_thread(self):
+        app = Path(sys.executable).resolve().parents[1]
+        if not (app / "kit/rltool.py").is_file():
+            self.skipTest("Run with the packaged interpreter")
+        # A PE import check cannot detect mismatched CPython interpreter
+        # layouts or Python methods missing from an otherwise valid _ssl.pyd.
+        program = """
+import ssl
+from concurrent.futures import ThreadPoolExecutor
+
+def worker():
+    return (all(value for value in (1, 2)), callable(ssl.enum_certificates), callable(ssl.enum_crls))
+
+with ThreadPoolExecutor(max_workers=1) as pool:
+    print(pool.submit(worker).result())
+"""
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-c", program], check=True, stdout=subprocess.PIPE, timeout=30
+        )
+        self.assertEqual(result.stdout.strip(), b"(True, True, True)")
+
+    @unittest.skipUnless(os.name == "nt", "Windows package")
     def test_locale_survives_message_lookup_by_name(self):
         app = Path(sys.executable).resolve().parents[1]
         if not (app / "kit/rltool.py").is_file():
