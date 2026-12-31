@@ -68,6 +68,14 @@ Choose one or more stages.
   SQLite imports and references to YY-Thunks. On i686 the Windows SEH backend
   also compiles a small libffi call wrapper to preserve Windows exception
   handling in `_ctypes`. No modules run during this stage.
+- `yy` builds the complete YY-Thunks DLL from the pinned `yy`, `mingw5` and
+  `mingw13` archives. It checks the 92 production headers, entry point,
+  initializer tables and exact exports (677 for x86 and 227 for x64). The XP DLL
+  uses the eight unsuffixed ESENT names it needs. MinGW-w64 13 provides Win32
+  API declarations for this translation unit. The compiler, CRT headers, library
+  manifest and startup still come from the XP SDK and the pinned 5.0.3 CRT
+  sources. The i686 SEH backend uses LLVM's stack-allocating helper. Its calling
+  convention differs from the GNU probe-only helper.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.
@@ -78,9 +86,10 @@ Longreach CRT functions in Studio, the setup worker and the dependency probe.
 The [x86](compat/yy-x86.def) and [x64](compat/yy-x64.def) import definitions
 contain the public names of the pinned YY-Thunks build shipped for Python and
 MAME in RC.15. Preserve the x86 stdcall suffixes. The linker generates import
-libraries with llvm-dlltool. It needs no previous binary. A link receipt leaves
-`yy_implementation_verified` false until a new full implementation has been
-checked against the contract.
+libraries with llvm-dlltool. It needs no previous binary. The Python stages
+leave `yy_implementation_verified` false because they only link against a
+definition. The `yy` stage independently verifies the DLL. Check the combined
+runtime on the target OS before accepting a package.
 
 The CPython object stage exposes newer Windows declarations for selected
 modules. Before packaging, link with the full YY-Thunks library and verify the

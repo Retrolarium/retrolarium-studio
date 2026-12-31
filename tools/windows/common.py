@@ -10,7 +10,7 @@ from msvc import LLVM, run
 
 B = Path("/build")
 INPUTS = Path("/inputs")
-R = Path("/recipe")
+R = Path(__file__).resolve().parent
 
 
 def sha256(path):
@@ -56,8 +56,14 @@ def prepare(arch, lock):
             "--output",
             B / "xwin-sdk",
         )
-    for name in ["yy", "mame", "sdl", "python"]:
-        destination = B / ({"yy": "yy-source", "sdl": "sdl-source"}.get(name, name))
+    prepare_sources(lock, ("yy", "mame", "sdl", "python"))
+
+
+def prepare_sources(lock, names, base=B):
+    destinations = set()
+    for name in names:
+        destination = base / ({"yy": "yy-source", "sdl": "sdl-source"}.get(name, name))
+        destinations.add(destination.name)
         unpack(INPUTS / lock["downloads"][name]["file"], destination)
     for name, patches in [
         ("yy-source", ["yy-clang.patch", "yy-sdk-types.patch", "yy-section-order.patch"]),
@@ -66,7 +72,9 @@ def prepare(arch, lock):
             ["mame-xp-audio.patch", "mame-xp-task-dialog.patch", "mame-xp-runtime.patch", "mame-lua-utf8.patch"],
         ),
     ]:
-        source = B / name
+        if name not in destinations:
+            continue
+        source = base / name
         for patch in patches:
             file = R / "patches" / patch
             marker = source / (".retrolarium-" + patch + ".sha256")
@@ -98,7 +106,9 @@ def prepare(arch, lock):
                 stderr=subprocess.DEVNULL,
             )
             marker.write_text(expected)
-    source = B / "yy-source"
+    if "yy" not in names:
+        return
+    source = base / "yy-source"
     project = source / "src/YY-Thunks.UnitTest/YY-Thunks.UnitTest.vcxproj"
     headers = [
         n.attrib["Include"]

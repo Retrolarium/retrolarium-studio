@@ -40,6 +40,7 @@ def stages(requested):
             "python-objects",
             "python-link",
             "python-extensions",
+            "yy",
         )
         if s in selected
     ]
@@ -54,11 +55,14 @@ def build(args, commits):
     if "prerequisites" in args.stage or "python-objects" in args.stage:
         for name in ("sdl", "python", "zlib"):
             items.append(lock["downloads"][name])
-    if "python-link" in args.stage:
+    if {"python-link", "yy"}.intersection(args.stage):
         extra = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/longreach-inputs.json"))
         items.append(extra["mingw5"])
-        if "python-extensions" in args.stage:
+        if "yy" in args.stage:
+            items.append(lock["downloads"]["yy"])
+        if {"python-extensions", "yy"}.intersection(args.stage):
             items.append(extra["mingw13"])
+        if "python-extensions" in args.stage:
             items.extend(lock["downloads"][name] for name in ("bzip2", "xz", "mpdecimal", "zstd"))
     if "assemblers" in args.stage:
         archives = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/assembler-archives.json"))
@@ -163,6 +167,7 @@ def main():
             "python-objects",
             "python-link",
             "python-extensions",
+            "yy",
         ),
     )
     args = parser.parse_args()

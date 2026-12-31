@@ -1,0 +1,399 @@
+--- a/Shared/km.h
++++ b/Shared/km.h
+@@ -126,5 +126,5 @@
+ #endif
+ 
+-#if _MSC_VER <= 1500
++#if !defined(__MINGW32__) && _MSC_VER <= 1500
+ 
+ typedef enum _FIRMWARE_TYPE {
+--- a/Thunks/Iphlpapi.hpp
++++ b/Thunks/Iphlpapi.hpp
+@@ -1197,5 +1197,5 @@
+             &_pContext->hWaitObject,
+             _pContext->Overlapped.hEvent,
+-            [](_In_ PVOID _pParameter, _In_ BOOLEAN _bTimerOrWaitFired)
++            [](_In_ PVOID _pParameter, _In_ BOOLEAN _bTimerOrWaitFired) __attribute__((stdcall))
+             {
+                 UNREFERENCED_PARAMETER(_bTimerOrWaitFired);
+@@ -1374,5 +1374,5 @@
+             &_pContext->hWaitObject,
+             _pContext->Overlapped.hEvent,
+-            [](_In_ PVOID _pParameter, _In_ BOOLEAN _bTimerOrWaitFired)
++            [](_In_ PVOID _pParameter, _In_ BOOLEAN _bTimerOrWaitFired) __attribute__((stdcall))
+             {
+                 UNREFERENCED_PARAMETER(_bTimerOrWaitFired);
+--- a/Thunks/ThreadRunner.h
++++ b/Thunks/ThreadRunner.h
+@@ -181,5 +181,5 @@
+ 								nullptr,
+ 								0,
+-								[](LPVOID lpParameter) -> DWORD
++								[](LPVOID lpParameter) __attribute__((stdcall)) -> DWORD
+ 								{
+ 									auto& _Info = *(ThreadInfo*)lpParameter;
+--- a/Thunks/WS2_32.hpp
++++ b/Thunks/WS2_32.hpp
+@@ -206,6 +206,6 @@
+                 {
+                     _pTmp->ai_canonname = (wchar_t*)_pBuffer;
+-                    const auto _cchCanonNameUTF16 = MultiByteToWideChar(CP_ACP, 0, _pItem->ai_canonname, _cchCanonName, _pTmp->ai_canonname, _cchCanonName);
+-                    _pTmp->ai_canonname[_cchCanonNameUTF16] = '\0';
++                    const auto _cchCanonNameUTF16 = MultiByteToWideChar(CP_ACP, 0, _pItem->ai_canonname, _cchCanonName, const_cast<PWSTR>(_pTmp->ai_canonname), _cchCanonName);
++                    const_cast<PWSTR>(_pTmp->ai_canonname)[_cchCanonNameUTF16] = '\0';
+                     _pBuffer += (_cchCanonNameUTF16 + 1) * sizeof(wchar_t);
+                 }
+@@ -263,6 +263,6 @@
+                 {
+                     _pTmp->ai_canonname = (wchar_t*)_pBuffer;
+-                    const auto _cchCanonNameUTF16 = MultiByteToWideChar(CP_ACP, 0, _pItem->ai_canonname, _cchCanonName, _pTmp->ai_canonname, _cchCanonName);
+-                    _pTmp->ai_canonname[_cchCanonNameUTF16] = '\0';
++                    const auto _cchCanonNameUTF16 = MultiByteToWideChar(CP_ACP, 0, _pItem->ai_canonname, _cchCanonName, const_cast<PWSTR>(_pTmp->ai_canonname), _cchCanonName);
++                    const_cast<PWSTR>(_pTmp->ai_canonname)[_cchCanonNameUTF16] = '\0';
+                     _pBuffer += (_cchCanonNameUTF16 + 1) * sizeof(wchar_t);
+                 }
+@@ -1762,5 +1762,5 @@
+         const auto _bResult = ::TrySubmitThreadpoolCallback([](
+             _Inout_ PTP_CALLBACK_INSTANCE Instance,
+-            _Inout_ PVOID                 Context)
++            _Inout_ PVOID                 Context) __attribute__((stdcall))
+             {
+                 auto _pParameter = static_cast<GetAddrInfoExWParameter*>(Context);
+@@ -1924,5 +1924,5 @@
+         const auto _bResult = ::TrySubmitThreadpoolCallback([](
+             _Inout_ PTP_CALLBACK_INSTANCE Instance,
+-            _Inout_ PVOID                 Context)
++            _Inout_ PVOID                 Context) __attribute__((stdcall))
+             {
+                 auto _pParameter = static_cast<GetAddrInfoExAParameter*>(Context);
+--- a/Thunks/WinHttp.hpp
++++ b/Thunks/WinHttp.hpp
+@@ -528,5 +528,5 @@
+         auto _bRet = ::TrySubmitThreadpoolCallback(
+             [](_Inout_ PTP_CALLBACK_INSTANCE Instance,
+-                _Inout_ PVOID Context)
++                _Inout_ PVOID Context) __attribute__((stdcall))
+             {
+                 auto _pRequest = reinterpret_cast<Fallback::WinHttpProxyResolver::Request*>(Context);
+--- a/Thunks/WinRT/Windows.UI.ViewManagement.UIViewSettings.h
++++ b/Thunks/WinRT/Windows.UI.ViewManagement.UIViewSettings.h
+@@ -14,5 +14,5 @@
+ class CUIViewSettings : public ABI::Windows::UI::ViewManagement::IUIViewSettings
+ {
+-    static constexpr const GUID s_Iids[] = { __uuidof(IUnknown), __uuidof(IAgileObject), __uuidof(IInspectable), __uuidof(IUIViewSettings) };
++    inline static const GUID s_Iids[] = { __uuidof(IUnknown), __uuidof(IAgileObject), __uuidof(IInspectable), __uuidof(IUIViewSettings) };
+ 
+ public:
+@@ -101,5 +101,5 @@
+ class CUIViewSettingsInterop : public IUIViewSettingsInterop
+ {
+-    static constexpr const GUID s_Iids[] = { __uuidof(IUnknown), __uuidof(IAgileObject), __uuidof(IInspectable), __uuidof(IUIViewSettingsInterop) };
++    inline static const GUID s_Iids[] = { __uuidof(IUnknown), __uuidof(IAgileObject), __uuidof(IInspectable), __uuidof(IUIViewSettingsInterop) };
+ 
+ public:
+--- a/Thunks/YY_Thunks.cpp
++++ b/Thunks/YY_Thunks.cpp
+@@ -200,4 +200,5 @@
+ namespace YY::Thunks::Fallback {}
+ 
++#include <ascii_compat.h>
+ #include "YY_Thunks.h"
+ 
+@@ -258,4 +259,5 @@
+ 
+ #include <HookThunk.h>
++#include <yy_platform.hpp>
+ 
+ //展开函数的所有的 声明 以及 try_get_ 函数
+--- a/Thunks/YY_Thunks.h
++++ b/Thunks/YY_Thunks.h
+@@ -256,7 +256,7 @@
+ 
+ static PVOID __fastcall YY_ImageDirectoryEntryToData(
+-    __in PVOID pBaseAddress,
+-    __in ULONG dwDirectory,
+-    __out PULONG pSize
++    _In_ PVOID pBaseAddress,
++    _In_ ULONG dwDirectory,
++    _Out_ PULONG pSize
+     )
+ {
+@@ -294,5 +294,5 @@
+ static __forceinline unsigned __int64 __fastcall __crt_rotate_pointer_value(unsigned __int64 const value, int const shift) noexcept
+ {
+-    return RotateRight64(value, shift);
++    return __builtin_rotateright64(value, shift);
+ }
+ 
+@@ -703,12 +703,5 @@
+     {
+         // 首次进入，正在初始化
+-        if (__security_cookie == 0 || __security_cookie == DEFAULT_SECURITY_COOKIE)
+-        {
+-            __security_cookie_yy_thunks = GetSecurityNewCookie();
+-        }
+-        else
+-        {
+-            __security_cookie_yy_thunks = __security_cookie;
+-        }
++        __security_cookie_yy_thunks = GetSecurityNewCookie();
+ 
+         void* const encoded_nullptr = __crt_fast_encode_pointer((void*)nullptr);
+--- a/Thunks/api-ms-win-core-com.hpp
++++ b/Thunks/api-ms-win-core-com.hpp
+@@ -145,5 +145,5 @@
+             &_hTimer,
+             nullptr,
+-            [](PVOID _pUserData, BOOLEAN)
++            [](PVOID _pUserData, BOOLEAN) __attribute__((stdcall))
+             {
+                 auto _pSharedData = GetYY_ThunksSharedData();
+--- a/Thunks/api-ms-win-core-threadpool.hpp
++++ b/Thunks/api-ms-win-core-threadpool.hpp
+@@ -196,12 +196,12 @@
+             void AddRef()
+             {
+-                InterlockedIncrement(&nRef);
++                InterlockedIncrement(&this->nRef);
+             }
+ 
+             void Release()
+             {
+-                if (InterlockedDecrement(&nRef) == 0)
++                if (InterlockedDecrement(&this->nRef) == 0)
+                 {
+-                    VFuncs->pfnTppWorkpFree(this);
++                    this->VFuncs->pfnTppWorkpFree(this);
+                 }
+             }
+@@ -209,7 +209,7 @@
+             void AddPendingCount()
+             {
+-                if (InterlockedAdd((volatile LONG*)&uFlags, 2) < 4)
++                if (InterlockedAdd((volatile LONG*)&this->uFlags, 2) < 4)
+                 {
+-                    ResetEvent(hEvent);
++                    ResetEvent(this->hEvent);
+                 }
+             }
+@@ -218,5 +218,5 @@
+             {
+                 ULARGE_INTEGER _uLast;
+-                for (_uLast.QuadPart = uFlags64;;)
++                for (_uLast.QuadPart = this->uFlags64;;)
+                 {
+                     ULARGE_INTEGER _uNew = _uLast;
+@@ -226,5 +226,5 @@
+                     _uNew.LowPart -= 2;
+ 
+-                    auto _uResult = InterlockedCompareExchange64((volatile LONG64*)&uFlags64, _uNew.QuadPart, _uLast.QuadPart);
++                    auto _uResult = InterlockedCompareExchange64((volatile LONG64*)&this->uFlags64, _uNew.QuadPart, _uLast.QuadPart);
+                     if (_uResult == _uLast.QuadPart)
+                     {
+@@ -232,5 +232,5 @@
+                         if (_uNew.QuadPart < 2ull)
+                         {
+-                            SetEvent(hEvent);
++                            SetEvent(this->hEvent);
+                         }
+                         return true;
+@@ -244,5 +244,5 @@
+             {
+                 ULARGE_INTEGER _uLast;
+-                for (_uLast.QuadPart = uFlags64;;)
++                for (_uLast.QuadPart = this->uFlags64;;)
+                 {
+                     ULARGE_INTEGER _uNew = _uLast;
+@@ -258,5 +258,5 @@
+                     _uNew.HighPart += 1;
+ 
+-                    auto _uResult = InterlockedCompareExchange64((volatile LONG64*)&uFlags64, _uNew.QuadPart, _uLast.QuadPart);
++                    auto _uResult = InterlockedCompareExchange64((volatile LONG64*)&this->uFlags64, _uNew.QuadPart, _uLast.QuadPart);
+                     if (_uResult == _uLast.QuadPart)
+                     {
+@@ -271,10 +271,10 @@
+             {
+                 ULARGE_INTEGER _uLast;
+-                for (_uLast.QuadPart = uFlags64;;)
++                for (_uLast.QuadPart = this->uFlags64;;)
+                 {
+                     ULARGE_INTEGER _uNew = _uLast;
+                     _uNew.HighPart -= 1;
+ 
+-                    auto _uResult = InterlockedCompareExchange64((volatile LONG64*)&uFlags64, _uNew.QuadPart, _uLast.QuadPart);
++                    auto _uResult = InterlockedCompareExchange64((volatile LONG64*)&this->uFlags64, _uNew.QuadPart, _uLast.QuadPart);
+                     if (_uResult == _uLast.QuadPart)
+                     {
+@@ -282,5 +282,5 @@
+                         if (_uNew.QuadPart < 2ull)
+                         {
+-                            SetEvent(hEvent);
++                            SetEvent(this->hEvent);
+                         }
+                         return;
+@@ -408,5 +408,5 @@
+                 auto _pSharedData = GetYY_ThunksSharedData();
+                 InterlockedIncrement(&_pSharedData->uThreadPoolWorkerCount);
+-                auto _bRet = QueueUserWorkItem([](LPVOID lpThreadParameter) -> DWORD
++                auto _bRet = QueueUserWorkItem([](LPVOID lpThreadParameter) __attribute__((stdcall)) -> DWORD
+                     {
+                         auto _pPool = (TP_Pool*)lpThreadParameter;
+@@ -614,5 +614,5 @@
+         static const TaskVFuncs* __fastcall GetTppWorkpTaskVFuncs()
+         {
+-            static TaskVFuncs TppWorkpTaskVFuncs = { &TppWorkpExecuteCallback };
++            static TaskVFuncs TppWorkpTaskVFuncs = { reinterpret_cast<void*>(&TppWorkpExecuteCallback) };
+             return &TppWorkpTaskVFuncs;
+         }
+@@ -793,5 +793,5 @@
+                     break;
+ 
+-                pWork->Callback = pfnwk;
++                pWork->Callback = reinterpret_cast<void*>(pfnwk);
+ 
+                 if (pcbe)
+@@ -839,5 +839,5 @@
+         static const TaskVFuncs* __fastcall GetTppWaitpTaskVFuncs()
+         {
+-            static TaskVFuncs TppWorkpTaskVFuncs = { &TppWaitpExecuteCallback };
++            static TaskVFuncs TppWorkpTaskVFuncs = { reinterpret_cast<void*>(&TppWaitpExecuteCallback) };
+             return &TppWorkpTaskVFuncs;
+         }
+@@ -861,5 +861,5 @@
+         static const TaskVFuncs* __fastcall GetTppSimplepTaskVFuncs()
+         {
+-            static TaskVFuncs TppWorkpTaskVFuncs = { &TppSimplepExecuteCallback };
++            static TaskVFuncs TppWorkpTaskVFuncs = { reinterpret_cast<void*>(&TppSimplepExecuteCallback) };
+             return &TppWorkpTaskVFuncs;
+         }
+@@ -882,5 +882,5 @@
+         static const TaskVFuncs* __fastcall GetTppIopExecuteCallback()
+         {
+-            static TaskVFuncs TppWorkpTaskVFuncs = { &TppIopExecuteCallback };
++            static TaskVFuncs TppWorkpTaskVFuncs = { reinterpret_cast<void*>(&TppIopExecuteCallback) };
+             return &TppWorkpTaskVFuncs;
+         }
+@@ -947,5 +947,5 @@
+                     break;
+ 
+-                pWork->Callback = Callback;
++                pWork->Callback = reinterpret_cast<void*>(Callback);
+ 
+                 if (CallbackEnviron)
+@@ -1029,5 +1029,5 @@
+         static const TaskVFuncs* __fastcall GetTppTimerpTaskVFuncs()
+         {
+-            static TaskVFuncs TppTimerpTaskVFuncs = { &TppTimerpExecuteCallback };
++            static TaskVFuncs TppTimerpTaskVFuncs = { reinterpret_cast<void*>(&TppTimerpExecuteCallback) };
+ 
+             return &TppTimerpTaskVFuncs;
+@@ -1062,5 +1062,5 @@
+             if (Status >= 0)
+             {
+-                pTimer->Callback = Callback;
++                pTimer->Callback = reinterpret_cast<void*>(Callback);
+ 
+                 if (CallbackEnviron)
+@@ -1352,5 +1352,5 @@
+         }
+         ResetEvent(_pTimer->hEvent);
+-        auto bRet = CreateTimerQueueTimer(&pti->hQueueTimer, nullptr, [](PVOID Parameter, BOOLEAN)
++        auto bRet = CreateTimerQueueTimer(&pti->hQueueTimer, nullptr, [](PVOID Parameter, BOOLEAN) __attribute__((stdcall))
+             {
+                 auto _pTimer = (PTP_TIMER)Parameter;
+@@ -1732,5 +1732,5 @@
+                 break;
+ 
+-            pWait->Callback = Callback;
++            pWait->Callback = reinterpret_cast<void*>(Callback);
+ 
+             if (CallbackEnviron)
+@@ -1894,5 +1894,5 @@
+                 PVOID lpParameter,
+                 BOOLEAN TimerOrWaitFired
+-                )
++                ) __attribute__((stdcall))
+             {
+                 auto Wait = (PTP_WAIT)lpParameter;
+@@ -2018,5 +2018,5 @@
+         {
+             _pIo->pTaskVFuncs = Fallback::GetTppIopExecuteCallback();
+-            _pIo->Callback = _pfnIoCallback;
++            _pIo->Callback = reinterpret_cast<void*>(_pfnIoCallback);
+             _pIo->hFile = _hFile;
+ 
+--- a/Thunks/api-ms-win-power-base.hpp
++++ b/Thunks/api-ms-win-power-base.hpp
+@@ -49,5 +49,5 @@
+                     UINT   _uMsg,
+                     WPARAM _wParam,
+-                    LPARAM _lParam) -> BOOL
++                    LPARAM _lParam) __attribute__((stdcall)) -> BOOL
+                 {
+                     auto _pWork2 = (DeviceNotifyTaskItem*)_pWork;
+--- a/Thunks/dnsapi.hpp
++++ b/Thunks/dnsapi.hpp
+@@ -204,5 +204,5 @@
+             }
+ 
+-            _pQueryResults->QueryStatus = DnsQuery_W(_pQueryRequest->QueryName, _pQueryRequest->QueryType, _pQueryRequest->QueryOptions, _pExtra, &_pQueryResults->pQueryRecords, nullptr);
++            _pQueryResults->QueryStatus = DnsQuery_W(_pQueryRequest->QueryName, _pQueryRequest->QueryType, _pQueryRequest->QueryOptions, static_cast<PIP4_ARRAY>(_pExtra), &_pQueryResults->pQueryRecords, nullptr);
+ 
+             if (_pExtra != _DnsServerListStaticBuffer)
+@@ -282,5 +282,5 @@
+ #if (YY_Thunks_Target < __WindowsNT6)
+         auto _bRet = QueueUserWorkItem(
+-            [](LPVOID Context) -> DWORD
++            [](LPVOID Context) __attribute__((stdcall)) -> DWORD
+ #else
+         auto _bRet = TrySubmitThreadpoolCallback(
+@@ -302,5 +302,5 @@
+                     }
+ 
+-                    auto _QueryStatus = DnsQuery_W(_pSharedData->szQueryName, _pSharedData->QueryType, _pSharedData->QueryOptions, _pSharedData->pExtra, &_pQueryResults->pQueryRecords, nullptr);
++                    auto _QueryStatus = DnsQuery_W(_pSharedData->szQueryName, _pSharedData->QueryType, _pSharedData->QueryOptions, static_cast<PIP4_ARRAY>(_pSharedData->pExtra), &_pQueryResults->pQueryRecords, nullptr);
+                     if (_pSharedData->pCancelHandle)
+                     {
+--- a/Thunks/dwrite.hpp
++++ b/Thunks/dwrite.hpp
+@@ -1017,5 +1017,5 @@
+             }
+ 
+-            STDMETHOD(CreateFontFaceReference)(
++            STDMETHOD(CreateFontFaceReference_)(
+                 _In_ IDWriteFontFile* fontFile,
+                 UINT32 faceIndex,
+@@ -1026,5 +1026,5 @@
+                 if (uLevel >= 3)
+                 {
+-                    return pDWriteFactory3->CreateFontFaceReference(fontFile, faceIndex, fontSimulations, fontFaceReference);
++                    return pDWriteFactory3->CreateFontFaceReference_(fontFile, faceIndex, fontSimulations, fontFaceReference);
+                 }
+ 
+--- a/Thunks/ntdll.hpp
++++ b/Thunks/ntdll.hpp
+@@ -48,5 +48,5 @@
+ 
+             QueueUserAPC(
+-                [](ULONG_PTR _hHandle)
++                [](ULONG_PTR _hHandle) __attribute__((stdcall))
+                 {
+     #ifndef __USING_NTDLL_LIB
+--- a/Thunks/shell32.hpp
++++ b/Thunks/shell32.hpp
+@@ -312,5 +312,5 @@
+         }
+ 
+-        EXTERN_C __declspec(selectany) const CLSID CLSID_ShellItem = __uuidof(ShellItem);
++
+ 
+         static HRESULT __fastcall CShellItem_CreateInstance(PCWSTR pszCLSID, const IID& riid, void** ppv)
+--- a/Thunks/user32.hpp
++++ b/Thunks/user32.hpp
+@@ -611,5 +611,5 @@
+             EnumData _oData = { _uPrcessId };
+             EnumWindows(
+-                [](HWND _hWnd, LPARAM _lParam) -> BOOL
++                [](HWND _hWnd, LPARAM _lParam) __attribute__((stdcall)) -> BOOL
+                 {
+                     auto _pData = (EnumData*)_lParam;

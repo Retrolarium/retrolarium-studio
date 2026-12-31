@@ -218,6 +218,7 @@ def main():
             "python-objects",
             "python-link",
             "python-extensions",
+            "yy",
         ),
     )
     parser.add_argument("--version", default="0.3.0-local")
@@ -238,6 +239,11 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "yy":
+        import longreach_yy
+
+        result = longreach_yy.build(args.arch, output / "yy", verified_input, check_executable)
+        result["crt_symbols"] = check_map(output / "yy/retrolarium_yy.map")
     elif args.stage == "python-extensions":
         import longreach_extensions
 

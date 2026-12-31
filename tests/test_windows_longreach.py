@@ -18,6 +18,9 @@ class LongreachTests(unittest.TestCase):
             import longreach
             import win_longreach
             import longreach_extensions
+            import longreach_yy
+
+            self.yy = longreach_yy
             import longreach_link
 
             self.ext = longreach_extensions
@@ -57,6 +60,17 @@ class LongreachTests(unittest.TestCase):
             self.ext.validate("_sqlite3", imports, exports, {"Foo"})
         with self.assertRaisesRegex(ValueError, "SQLite entry"):
             self.ext.validate("sqlite3", {}, set(), set())
+
+    def test_yy_only_build_and_startup(self):
+        self.assertEqual(self.host.stages(["yy"]), ["yy"])
+        tables = ["AAA0", "AAA1", "AAB0", "AAC0"]
+        mapping = "00100 0000 0 MyEntry@12\n" + "".join(f"yy.o:(.YYThr${name})\n" for name in tables)
+        headers = "AddressOfEntryPoint: 0x100"
+        self.assertEqual(self.yy.validate_startup("MyEntry@12", mapping, headers), tables)
+        with self.assertRaisesRegex(ValueError, "entry point"):
+            self.yy.validate_startup("MyEntry@12", mapping, headers + "0")
+        with self.assertRaisesRegex(ValueError, "initializer order"):
+            self.yy.validate_startup("MyEntry@12", mapping.replace("AAA1", "AAC1"), headers)
 
     def test_import_contract_matches_both_yy_profiles(self):
         x86 = self.link.yy_contract("x86")[1]
