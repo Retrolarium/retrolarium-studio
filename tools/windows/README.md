@@ -32,8 +32,8 @@ Repeat with `--arch x64`, its own image ID and a new receipt path. The command
 reads committed Studio HEAD and the Core and Kit commits it pins from local Git
 objects. Uncommitted changes are excluded. Each invocation uses a fresh Linux
 container without network access, host SDK mounts or shared build caches. No
-Windows executable runs. Only the JSON receipt leaves the container. Keep it
-outside Git.
+Windows executable runs. By default only the JSON receipt leaves the container.
+Keep all build outputs outside Git.
 
 Choose one or more stages.
 
@@ -111,9 +111,23 @@ The CPython object stage exposes newer Windows declarations for selected
 modules. Verify real DLL loading, locale conversions, the file offset and time
 ABI, and mmap handling on the minimum operating systems.
 
-These checks do not qualify a release. The installer payload and on-device
-acceptance remain separate work. `make build-win` continues to use the existing
-release recipe.
+For a local installer, provide all of the above inputs plus `certifi-license`.
+Use `package` to select every required stage in dependency order. For example,
+
+```sh
+python tools/build/win_longreach.py --arch x86 --image "$IMAGE_ID" \
+  --crt-revision "$CRT_COMMIT" --version 0.3.0-local --inputs "$INPUTS" \
+  --out build/x86.json --delivery build/x86-local package
+```
+
+Choose a new output directory per architecture. The worker compares the
+installer payload and the portable ZIP with the staged files, checks the
+bootstrap contents and checks imports of all shipped PE files. The host checks
+the exported hashes. `delivery/` holds the installer, ZIP and checksums.
+`testing/` holds the matching GUI driver, which is excluded from both packages.
+
+These packages still need on-device acceptance and release qualification.
+`make build-win` continues to use the existing release recipe.
 
 ## Assembler paths
 

@@ -24,6 +24,8 @@ def snapshots():
 
 def stages(requested):
     selected = set(requested)
+    if "package" in selected:
+        selected.update(("native", "kit", "mame", "python-runtime", "nsis"))
     if "mame" in selected:
         selected.update(("prerequisites", "yy"))
     if "kit" in selected:
@@ -51,14 +53,36 @@ def stages(requested):
             "nsis",
             "kit",
             "mame",
+            "package",
         )
         if s in selected
     ]
 
 
+def export_package(container, destination, artifacts):
+    delivery = destination / "delivery"
+    driver = destination / "testing"
+    destination.mkdir(parents=True)
+    delivery.mkdir()
+    driver.mkdir()
+    for name, digest in artifacts["files"].items():
+        if Path(name).name != name:
+            raise ValueError("Invalid delivery name")
+        run("cp", container + ":/out/delivery/" + name, delivery / name)
+        if sha(delivery / name) != digest:
+            raise ValueError("Delivery hash mismatch: " + name)
+    gui = artifacts["gui_driver"]
+    target = driver / "retrolarium-gui-regression.exe"
+    run("cp", container + ":/out/" + gui["path"], target)
+    if sha(target) != gui["sha256"]:
+        raise ValueError("GUI driver hash mismatch")
+
+
 def build(args, commits):
     lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
     items = []
+    if "package" in args.stage:
+        items.append(lock["downloads"]["certifi-license"])
     if "mame" in args.stage:
         items.append(lock["downloads"]["mame"])
     if "nsis" in args.stage:
@@ -149,6 +173,8 @@ def build(args, commits):
                 args.jobs,
                 "--version",
                 args.version,
+                "--commits",
+                json.dumps(commits),
                 "--builder-image",
                 args.image,
                 "--crt-revision",
@@ -157,6 +183,8 @@ def build(args, commits):
             )
             result = run("exec", container, "cat", "/out/" + stage + ".json", stdout=subprocess.PIPE)
             receipt["stages"][stage] = json.loads(result.stdout)
+        if args.delivery:
+            export_package(container, args.delivery, receipt["stages"]["package"]["artifacts"])
         args.out.parent.mkdir(parents=True, exist_ok=True)
         with args.out.open("x", encoding="utf-8") as output:
             json.dump(receipt, output, indent=2)
@@ -171,6 +199,7 @@ def main():
     parser.add_argument("--image", required=True, help="Local Docker image ID, including sha256:")
     parser.add_argument("--crt-revision", required=True, help="Exact Longreach CRT commit")
     parser.add_argument("--inputs", type=Path, help="Existing local source archive directory")
+    parser.add_argument("--delivery", type=Path, help="New directory for local package and separate GUI driver")
     parser.add_argument("--out", type=Path, required=True, help="New local JSON receipt")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--version", default="0.3.0-local")
@@ -190,6 +219,7 @@ def main():
             "nsis",
             "kit",
             "mame",
+            "package",
         ),
     )
     args = parser.parse_args()
@@ -201,6 +231,10 @@ def main():
         parser.error("Choose 1..32 jobs and list each stage once")
     if set(args.stage) - {"native"} and not args.inputs:
         parser.error("Only native can run without --inputs")
+    if args.delivery and (
+        "package" not in args.stage or args.delivery.exists() or args.delivery.resolve() == args.out.resolve()
+    ):
+        parser.error("--delivery requires package and a new directory distinct from --out")
     if args.out.exists():
         parser.error("Choose a new receipt path")
     args.stage = stages(args.stage)

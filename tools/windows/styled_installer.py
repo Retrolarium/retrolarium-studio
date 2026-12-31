@@ -70,6 +70,7 @@ def build(
     *,
     out: Path = Path("/out"),
     source: Path = Path("/source/retrolarium-studio"),
+    private_crt: bool = True,
 ) -> list[Path]:
     from common import sha256
     from msvc import run
@@ -106,6 +107,14 @@ def build(
     def quoted(path):
         return '"' + nsis_escape(str(path)) + '"'
 
+    runtime_commands = []
+    runtime_files = []
+    if private_crt:
+        runtime_files = [app / ASSEMBLY / "msvcr100.dll", app / ASSEMBLY / (ASSEMBLY + ".manifest")]
+        runtime_commands = [
+            'SetOutPath "$PLUGINSDIR\\' + ASSEMBLY + '"',
+            *["File " + quoted(path) for path in runtime_files],
+        ]
     script = staging / "bootstrap.nsi"
     script.write_text(
         "\n".join(
@@ -152,9 +161,7 @@ def build(
                 "InitPluginsDir",
                 'SetOutPath "$PLUGINSDIR"',
                 "File " + quoted(worker),
-                'SetOutPath "$PLUGINSDIR\\' + ASSEMBLY + '"',
-                "File " + quoted(app / ASSEMBLY / "msvcr100.dll"),
-                "File " + quoted(app / ASSEMBLY / (ASSEMBLY + ".manifest")),
+                *runtime_commands,
                 "${GetParameters} $Arguments",
                 "ExecWait '\"$PLUGINSDIR\\setup.exe\" $Arguments' $0",
                 "SetErrorLevel $0",
@@ -172,12 +179,11 @@ def build(
     if any(n.lower().startswith(("msvcr", "vcruntime", "ucrtbase", "api-ms-", "ext-ms-")) for n in entry["imports"]):
         raise ValueError("The bootstrap must not require a separate CRT")
     extracted = staging / "bootstrap-extracted"
-    run("/build/7zip/7zz", "x", executable, "-o" + str(extracted), "-y", "-bso0")
-    expected = {
-        "$PLUGINSDIR/setup.exe": sha256(worker),
-        "$PLUGINSDIR/" + ASSEMBLY + "/msvcr100.dll": sha256(app / ASSEMBLY / "msvcr100.dll"),
-        "$PLUGINSDIR/" + ASSEMBLY + "/" + ASSEMBLY + ".manifest": sha256(app / ASSEMBLY / (ASSEMBLY + ".manifest")),
-    }
+    # The LLVM stub also contains the NSIS signature as data, which can
+    # confuse automatic format detection. Require the NSIS reader.
+    run("/build/7zip/7zz", "x", "-tnsis", executable, "-o" + str(extracted), "-y", "-bso0")
+    expected = {"$PLUGINSDIR/setup.exe": sha256(worker)}
+    expected.update({"$PLUGINSDIR/" + ASSEMBLY + "/" + path.name: sha256(path) for path in runtime_files})
     actual = {p.relative_to(extracted).as_posix(): sha256(p) for p in extracted.rglob("*") if p.is_file()}
     if actual != expected:
         raise ValueError("The bootstrap has an unexpected or changed payload")

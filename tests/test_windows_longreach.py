@@ -56,6 +56,47 @@ class LongreachTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "build receipt"):
                 self.package.stage_toolchains("x86", "image", out, out, tools, longreach_crt=True)
 
+    def test_package_is_local_and_stages_each_component_once(self):
+        expected = [
+            "native",
+            "assemblers",
+            "dependencies",
+            "prerequisites",
+            "python-objects",
+            "python-link",
+            "python-extensions",
+            "yy",
+            "python-runtime",
+            "nsis",
+            "kit",
+            "mame",
+            "package",
+        ]
+        self.assertEqual(self.host.stages(["package", "nsis", "python-runtime", "mame"]), expected)
+        with self.assertRaisesRegex(ValueError, "local acceptance"):
+            self.package.stage("x86", {"release_qualified": True}, longreach_crt=True)
+
+    def test_package_exports_driver_separately_and_checks_hashes(self):
+        def fake_copy(command, source, target):
+            self.assertEqual(command, "cp")
+            target.write_bytes(b"test")
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.host, "run", side_effect=fake_copy):
+            root = Path(tmp)
+            data = root / "sample"
+            data.write_bytes(b"test")
+            digest = self.host.sha(data)
+            artifacts = {
+                "files": {"portable.zip": digest},
+                "gui_driver": {"path": "native/driver.exe", "sha256": digest},
+            }
+            self.host.export_package("container", root / "output", artifacts)
+            self.assertEqual([p.name for p in (root / "output/delivery").iterdir()], ["portable.zip"])
+            self.assertTrue((root / "output/testing/retrolarium-gui-regression.exe").is_file())
+            artifacts["files"]["portable.zip"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "hash mismatch"):
+                self.host.export_package("container", root / "other", artifacts)
+
     def test_console_runtime_imports(self):
         self.assertEqual(self.host.stages(["mame", "yy"]), ["prerequisites", "yy", "mame"])
         for entry in (

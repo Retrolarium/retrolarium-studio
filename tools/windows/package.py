@@ -127,7 +127,10 @@ def stage(
     recipe=Path("/recipe"),
     inputs=Path("/inputs"),
     styled=False,
+    longreach_crt=False,
 ):
+    if longreach_crt and provenance.get("release_qualified"):
+        raise ValueError("Longreach CRT packages are for local acceptance only")
     out = Path(out)
     root = out / "package"
     app = root / "RetrolariumStudio"
@@ -149,7 +152,8 @@ def stage(
         copy(source, app / (name + ".exe" if name == "retrolarium-studio" else "tools/" + name + ".exe"))
     shutil.copytree(out / "python", app / "python")
     shutil.copytree(out / "mame", app / "mame")
-    copy(out / "runtime/retrolarium_yy.dll", app / "mame/retrolarium_yy.dll")
+    runtime = "yy" if longreach_crt else "runtime"
+    copy(out / runtime / "retrolarium_yy.dll", app / "mame/retrolarium_yy.dll")
     kit = sources / "retrolarium-kit"
     core = sources / "retrolarium-core"
     studio = sources / "retrolarium-studio"
@@ -178,12 +182,23 @@ def stage(
             windows_target(arch), provenance["images"][arch], provenance["sources"], provenance["longreach"]
         )
     tools = app / "kit/retrolarium_kit/core/toolchains"
-    rebuilt = stage_toolchains(arch, provenance["images"][arch], out, kit, tools)
+    if longreach_crt:
+        rebuilt = json.loads((out / "kit.json").read_text())["artifacts"]
+        if sha256(tools / "manifest.json") != rebuilt["manifest_sha256"]:
+            raise ValueError("Staged Kit manifest changed")
+        for key, digest in rebuilt["files"].items():
+            if sha256(tools / "payloads" / HOSTS[arch] / key) != digest:
+                raise ValueError("Staged Kit tool changed: " + key)
+    else:
+        rebuilt = stage_toolchains(arch, provenance["images"][arch], out, kit, tools)
     copy(studio / "LICENSE", app / "LICENSE.txt")
     copy(studio / "THIRD-PARTY.md", app / "THIRD-PARTY.txt")
     shutil.copytree(studio / "resources/licenses", app / "licenses")
     copy(recipe / "YY-Thunks-LICENSE.txt", app / "licenses/YY-Thunks-LICENSE.txt")
-    copy(out / "crt/EULA.rtf", app / "licenses/Microsoft-VC2010-EULA.rtf")
+    if longreach_crt:
+        copy(Path("/opt/h5/LICENSE"), app / "licenses/Longreach-CRT-LICENSE.txt")
+    else:
+        copy(out / "crt/EULA.rtf", app / "licenses/Microsoft-VC2010-EULA.rtf")
     copy(inputs / "certifi-LICENSE.txt", app / "licenses/certifi-LICENSE.txt")
     source_licenses = {
         "python": ["LICENSE"],
@@ -197,13 +212,15 @@ def stage(
         "mpdecimal-4.0.0": ["COPYRIGHT.txt"],
     }
     for source, files in source_licenses.items():
-        found = [build_root / source / name for name in files if (build_root / source / name).is_file()]
+        parent = build_root / "longreach" if longreach_crt and source in ("openssl", "ffi") else build_root
+        found = [parent / source / name for name in files if (parent / source / name).is_file()]
         if not found:
             raise ValueError("Missing source notice: " + source)
         for path in found:
             copy(path, app / "licenses/runtime" / source / path.name)
+    sqlite_header = "longreach/sqlite/sqlite3.h" if longreach_crt else "sqlite-3.50.4.0/sqlite3.h"
     sqlite_notice = (
-        (build_root / "sqlite-3.50.4.0/sqlite3.h")
+        (build_root / sqlite_header)
         .read_text()
         .split("*************************************************************************", 1)[0]
     )
@@ -246,7 +263,10 @@ def stage(
         entry = inspect(p)
         if entry["bits"] != (32 if arch == "x86" else 64):
             raise ValueError("Foreign PE architecture: " + str(p))
-        if "msvcr100.dll" in entry["imports"] and not (p.parent / "msvcr100.dll").exists():
+        if longreach_crt:
+            if p.name.lower() in ("msvcr100.dll", "msvcrt.dll"):
+                raise ValueError("Unexpected CRT payload: " + str(p))
+        elif "msvcr100.dll" in entry["imports"] and not (p.parent / "msvcr100.dll").exists():
             copy(out / "crt/msvcr100.dll", p.parent / "msvcr100.dll")
     for p in app.rglob("*"):
         if p.suffix.lower() in {".exe", ".dll", ".pyd"}:
@@ -258,7 +278,7 @@ def stage(
                 raise ValueError("Unresolved modern runtime imports: " + str(p) + ": " + str(bad))
             records[p.relative_to(app).as_posix()] = entry
     (out / "pe-inventory.json").write_text(json.dumps(records, indent=2) + "\n")
-    if styled:
+    if styled and not longreach_crt:
         from styled_installer import stage_runtime
 
         stage_runtime(app, out / "crt/msvcr100.dll", arch)

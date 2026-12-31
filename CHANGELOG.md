@@ -10,7 +10,8 @@ packaging a release.
   assemblers, NSIS, MAME, YY-Thunks, CPython and its 20 extension modules
   alongside the existing package build. Check the assembled interpreter against
   the DLLs it ships. Validate the rebuilt Kit toolchains without a private VC100
-  DLL.
+  DLL. Compare each file in the local installer and portable ZIP with the staged
+  package.
 
 - Refresh reviewed workflow source evidence and separate Lua, packaged-tool and
   prepared-game checks from self-contained tests. Register native game

@@ -1,6 +1,7 @@
 """Linux LLVM build stages for the compact Longreach CRT Windows SDKs."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -306,6 +307,65 @@ def build_nsis(arch, jobs):
     return {"stubs": stubs, "makensis_sha256": sha256(prefix / "bin/makensis"), "7zz_sha256": sha256(seven / "7zz")}
 
 
+def package_windows(arch, image, commits, version, sdk, output):
+    import package
+    import styled_installer
+    import zipfile
+
+    if set(commits) != {"studio", "core", "kit"} or any(not re.fullmatch("[a-f0-9]{40}", v) for v in commits.values()):
+        raise ValueError("Expected three pinned build revisions")
+    if not re.fullmatch("sha256:[a-f0-9]{64}", image or ""):
+        raise ValueError("Missing package image ID")
+    verified_input("certifi-license")
+    sources = {name: {"commit": revision, "status": "clean"} for name, revision in commits.items()}
+    core = Path("/source/retrolarium-core")
+    sources["core"]["tracked_files"] = sorted(
+        p.relative_to(core).as_posix() for p in (core / "python/retrolarium_core").rglob("*") if p.is_file()
+    )
+    provenance = {
+        "images": {arch: image},
+        "sources": sources,
+        "version": version,
+        "longreach_crt": sdk,
+        "release_qualified": False,
+    }
+    app, inventory = package.stage(
+        arch, provenance, out=output, kit_stage=output / "kit-stage", recipe=RECIPE, styled=True, longreach_crt=True
+    )
+    records = json.loads((output / "pe-inventory.json").read_text())
+    for name in records:
+        check_executable(app / name, arch)
+    python = json.loads((output / "python-runtime.json").read_text())["artifacts"]["files"]
+    mame = json.loads((output / "mame.json").read_text())["artifacts"]
+    expected = {"python/" + name: digest for name, digest in python.items()}
+    expected.update({"mame/retrolarium_yy.dll": python["retrolarium_yy.dll"], "mame/consoles.exe": mame["sha256"]})
+    for name, digest in expected.items():
+        if inventory.get(name) != digest:
+            raise ValueError("Runtime payload changed: " + name)
+    native = json.loads((output / "native/artifacts.json").read_text())
+    check_executable(output / native["retrolarium-setup"]["path"], arch)
+    archive, setup = styled_installer.build(arch, app, inventory, version, native, out=output, private_crt=False)
+    check_executable(setup, arch, bootstrap=True)
+    with zipfile.ZipFile(archive) as z:
+        if sorted(z.namelist()) != sorted(app.name + "/" + name for name in inventory):
+            raise ValueError("Portable archive inventory differs from setup")
+        for name, digest in inventory.items():
+            with z.open(app.name + "/" + name) as member:
+                if hashlib.file_digest(member, "sha256").hexdigest() != digest:
+                    raise ValueError("Portable archive payload changed: " + name)
+    gui = native["retrolarium-gui-regression"]
+    if check_executable(output / gui["path"], arch)["sha256"] != gui["sha256"]:
+        raise ValueError("GUI driver changed")
+    files = [archive, setup, output / "delivery/SHA256SUMS.txt"]
+    return {
+        "files": {path.name: sha256(path) for path in files},
+        "gui_driver": gui,
+        "payload_files": len(inventory),
+        "pe_count": len(records),
+        "release_qualified": False,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
@@ -325,8 +385,10 @@ def main():
             "nsis",
             "kit",
             "mame",
+            "package",
         ),
     )
+    parser.add_argument("--commits", type=json.loads)
     parser.add_argument("--builder-image")
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
@@ -346,6 +408,8 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "package":
+        result = package_windows(args.arch, args.builder_image, args.commits or {}, args.version, receipt, output)
     elif args.stage == "mame":
         import mame
         from common import prepare_sources
