@@ -278,6 +278,12 @@ void SmbLevelModel::setCurrentLibraryItem(const QString& id) {
 // ---------------------------------------------------------------- editing
 
 bool SmbLevelModel::roomFor(const SmbArea& edited, QString* error) const {
+    for (const auto& object : edited.objects) {
+        if (object.isTerminator()) {
+            if (error) *error = sdk::TileMapModel::tr("Objects cannot be placed here.");
+            return false;
+        }
+    }
     const SmbLevelPool pool = this->pool(&edited);
     if (pool.pooled) {
         if (pool.objectUsed > pool.objectSize) {

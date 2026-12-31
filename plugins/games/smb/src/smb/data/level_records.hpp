@@ -20,6 +20,9 @@ struct SmbAreaObject final {
     bool pageAdvance = false;
     int control = 0;
 
+    // The byte $FD terminates the object stream, regardless of the control byte.
+    [[nodiscard]] bool isTerminator() const noexcept { return column == 15 && row == 13; }
+
     [[nodiscard]] bool operator==(const SmbAreaObject& other) const noexcept {
         return column == other.column && row == other.row && pageAdvance == other.pageAdvance &&
                control == other.control;

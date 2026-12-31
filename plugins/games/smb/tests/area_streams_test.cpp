@@ -66,6 +66,9 @@ int enemyBytes(const QVector<SmbEnemyRecord>& enemies) {
 int main(int argc, char* argv[]) {
     QCoreApplication application(argc, argv);
     try {
+        if (!SmbAreaObject{15, 13, false, 0x42}.isTerminator() || !SmbAreaObject{15, 13, true, 0x40}.isTerminator() ||
+            SmbAreaObject{14, 13, false, 0x42}.isTerminator() || SmbAreaObject{15, 12, false, 0x42}.isTerminator())
+            fail(QStringLiteral("only column 15 in row 13 encodes the terminator"));
         const auto check = [](bool condition, const char* message) {
             if (!condition) throw std::runtime_error(message);
         };
