@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 import subprocess
 
-from common import INPUTS, sha256
+from common import INPUTS, sha256, unpack
 from pe import inspect
 from runtime import unzip
 
@@ -67,15 +67,67 @@ def execute(*command, cwd=ROOT, env=None):
     subprocess.run(list(map(str, command)), cwd=cwd, env=env, check=True)
 
 
+def verified_input(name):
+    item = json.loads((RECIPE / "inputs.lock.json").read_text())["downloads"][name]
+    archive = INPUTS / item["file"]
+    if sha256(archive) != item["sha256"]:
+        raise ValueError("Source archive differs from lock: " + name)
+    return archive
+
+
+def prerequisites(arch, jobs):
+    """Prepare native frozen modules and cross-compile zlib and SDL."""
+    import host_python
+    import mame
+
+    build = ROOT.parent
+    source = verified_input("python")
+    unpack(source, build / "python")
+    host_python.build(jobs)
+    python = build / "python-host/python"
+    version = subprocess.check_output(
+        [python, "-I", "-S", "-c", "import sys; print(sys.version.split()[0])"], text=True
+    ).strip()
+    if source.name != f"Python-{version}.tgz":
+        raise ValueError("Host interpreter does not match the pinned CPython version")
+
+    unzip(verified_input("zlib").name, build / "zlib")
+    execute(
+        "cmake",
+        "-S",
+        build / "zlib",
+        "-B",
+        build / "zlib-build",
+        "-G",
+        "Ninja",
+        "-DCMAKE_BUILD_TYPE=Release",
+        "-DCMAKE_TOOLCHAIN_FILE=/opt/llvm-runtime-xp/toolchain.cmake",
+        "-DZLIB_COMPAT=ON",
+        "-DWITH_GTEST=OFF",
+        "-DZLIB_ENABLE_TESTS=OFF",
+        "-DZLIBNG_ENABLE_TESTS=OFF",
+        "-DWITH_NATIVE_INSTRUCTIONS=OFF",
+        "-DBUILD_SHARED_LIBS=OFF",
+        cwd=build,
+    )
+    execute("cmake", "--build", build / "zlib-build", "--parallel", jobs, cwd=build)
+
+    unpack(verified_input("sdl"), build / "sdl-source")
+    triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
+    mame.build_sdl(arch, jobs, f"/opt/llvm-runtime-xp/bin/{triple}-", RECIPE)
+    outputs = [
+        build / "zlib-build/libz.a",
+        build / "sdl-install/lib/libSDL2.a",
+        build / "sdl-install/lib/libSDL2main.a",
+    ]
+    return {"host_python": version, "archives": {f.name: sha256(f) for f in outputs}}
+
+
 def dependencies(arch, jobs):
     """Build the C libraries used by the private interpreter with the SDK driver."""
-    lock = json.loads((RECIPE / "inputs.lock.json").read_text())["downloads"]
     ROOT.mkdir(parents=True, exist_ok=True)
     for name in ("sqlite", "ffi", "openssl"):
-        item = lock[name]
-        if sha256(INPUTS / item["file"]) != item["sha256"]:
-            raise ValueError("Source archive differs from lock: " + name)
-        unzip(item["file"], ROOT / name)
+        unzip(verified_input(name).name, ROOT / name)
     triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
     cc = triple + "-clang"
     environment = dict(
@@ -154,7 +206,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
     parser.add_argument("--jobs", type=int, default=3, choices=range(1, 33))
-    parser.add_argument("stage", choices=("dependencies", "native", "assemblers"))
+    parser.add_argument("stage", choices=("dependencies", "native", "assemblers", "prerequisites"))
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
     args = parser.parse_args()
@@ -165,6 +217,8 @@ def main():
     output.mkdir(exist_ok=True)
     if args.stage == "dependencies":
         result = dependencies(args.arch, args.jobs)
+    elif args.stage == "prerequisites":
+        result = prerequisites(args.arch, args.jobs)
     elif args.stage == "assemblers":
         import toolchains
 

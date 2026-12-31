@@ -28,6 +28,9 @@ def build(args, commits):
     if "dependencies" in args.stage:
         for name in ("ffi", "sqlite", "openssl"):
             items.append(lock["downloads"][name])
+    if "prerequisites" in args.stage:
+        for name in ("sdl", "python", "zlib"):
+            items.append(lock["downloads"][name])
     if "assemblers" in args.stage:
         archives = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/assembler-archives.json"))
         for record in archives.values():
@@ -120,7 +123,7 @@ def main():
     parser.add_argument("--out", type=Path, required=True, help="New local JSON receipt")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--version", default="0.3.0-local")
-    parser.add_argument("stage", nargs="+", choices=("native", "dependencies", "assemblers"))
+    parser.add_argument("stage", nargs="+", choices=("native", "dependencies", "assemblers", "prerequisites"))
     args = parser.parse_args()
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image) or not re.fullmatch("[0-9a-f]{40}", args.crt_revision):
         parser.error("Use a full image ID and CRT commit")
@@ -129,7 +132,7 @@ def main():
     if args.jobs not in range(1, 33) or len(set(args.stage)) != len(args.stage):
         parser.error("Choose 1..32 jobs and list each stage once")
     if set(args.stage) - {"native"} and not args.inputs:
-        parser.error("dependencies and assemblers require --inputs")
+        parser.error("Only native can run without --inputs")
     if args.out.exists():
         parser.error("Choose a new receipt path")
     build(args, snapshots())

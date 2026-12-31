@@ -17,6 +17,13 @@ def build(arch, jobs):
         dest = root / ("target-" + language)
         dest.write_text(wrapper)
         dest.chmod(0o755)
+    build_sdl(arch, jobs, "/build/target-", recipe)
+    build_consoles(arch, jobs)
+
+
+def build_sdl(arch, jobs, compiler_prefix, recipe):
+    root = Path("/build")
+    triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
     shutil.copytree(recipe / "compat", root / "compat", dirs_exist_ok=True)
     (root / "sdl-toolchain.cmake").write_text(
         """set(CMAKE_SYSTEM_NAME Windows)
@@ -26,8 +33,12 @@ set(CMAKE_SYSTEM_VERSION """
 set(CMAKE_SYSTEM_PROCESSOR """
         + ("i686" if arch == "x86" else "AMD64")
         + """)
-set(CMAKE_C_COMPILER /build/target-clang)
-set(CMAKE_CXX_COMPILER /build/target-clang++)
+set(CMAKE_C_COMPILER """
+        + compiler_prefix
+        + """clang)
+set(CMAKE_CXX_COMPILER """
+        + compiler_prefix
+        + """clang++)
 set(CMAKE_RC_COMPILER /opt/llvm-runtime-xp/bin/"""
         + triple
         + """-windres)
@@ -67,6 +78,11 @@ set(CMAKE_CXX_FLAGS_INIT "-I/build/compat")
     )
     run("cmake", "--build", root / "sdl-build", "--parallel", jobs)
     run("cmake", "--install", root / "sdl-build")
+
+
+def build_consoles(arch, jobs):
+    root = Path("/build")
+    triple = "i686-w64-mingw32" if arch == "x86" else "x86_64-w64-mingw32"
     run(root / "target-clang", "-O2", "-c", root / "compat/utime-msvcr100.c", "-o", root / "compat/utime-msvcr100.o")
     run(
         "make",

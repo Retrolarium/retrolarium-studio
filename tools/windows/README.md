@@ -45,6 +45,9 @@ Choose one or more stages.
   submodules, run
   `git archive --format=tar --output="$INPUTS/$COMMIT.tar" "$COMMIT"` using the
   listed commit in the corresponding repository.
+- `prerequisites` builds the Linux CPython freezer without Tkinter, then builds
+  static zlib-ng and SDL for the selected Windows architecture. Supply the
+  `python`, `zlib` and `sdl` archives from the input lock.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.
