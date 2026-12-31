@@ -44,6 +44,7 @@ def stages(requested):
             "python-extensions",
             "yy",
             "python-runtime",
+            "nsis",
         )
         if s in selected
     ]
@@ -52,6 +53,8 @@ def stages(requested):
 def build(args, commits):
     lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
     items = []
+    if "nsis" in args.stage:
+        items.extend(lock["downloads"][key] for key in ("nsis", "scons", "zlib", "7zip"))
     if "python-runtime" in args.stage:
         items.append(lock["downloads"]["ca"])
     if "dependencies" in args.stage:
@@ -174,6 +177,7 @@ def main():
             "python-extensions",
             "yy",
             "python-runtime",
+            "nsis",
         ),
     )
     args = parser.parse_args()

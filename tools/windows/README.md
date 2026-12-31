@@ -80,6 +80,10 @@ Choose one or more stages.
   bundle as well. This stages the interpreter, standard library without Tkinter,
   extension modules, SQLite and YY together. The receipt contains hashes of the
   staged binaries and the YY symbols used by the interpreter.
+- `nsis` uses the pinned `nsis`, `scons`, `zlib` and `7zip` inputs. Clang builds
+  the Linux packaging tools and the freestanding Windows stubs. The worker
+  checks the architecture and ordinary and delay imports of all six Unicode
+  stubs. The stubs must have no CRT imports.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.

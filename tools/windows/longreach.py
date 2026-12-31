@@ -43,7 +43,7 @@ def check_map(path):
     return symbols
 
 
-def check_executable(path, arch):
+def check_executable(path, arch, *, bootstrap=False):
     entry = inspect(path)
     if entry["machine"] != ("0x14c" if arch == "x86" else "0x8664"):
         raise ValueError(f"Wrong machine for {path}")
@@ -54,6 +54,19 @@ def check_executable(path, arch):
     imports = {s.lower() for s in re.findall(r"(?m)^  Name: (\S+)$", details)}
     entry["additional_imports"] = sorted(imports.difference(entry["imports"]))
     imports.update(entry["imports"])
+    if bootstrap:
+        allowed = {
+            "advapi32.dll",
+            "shell32.dll",
+            "ole32.dll",
+            "comctl32.dll",
+            "user32.dll",
+            "gdi32.dll",
+            "kernel32.dll",
+        }
+        if "kernel32.dll" not in imports or not imports <= allowed:
+            raise ValueError(f"Unexpected bootstrap imports for {path}: {sorted(imports)}")
+        return entry
     if "msvcrt.dll" not in imports or any(
         name.startswith(("msvcr", "msvcp", "ucrtbase", "vcruntime", "api-ms-win-crt-")) and name != "msvcrt.dll"
         for name in imports
@@ -261,6 +274,25 @@ def stage_runtime(arch, output):
     }
 
 
+def build_nsis(arch, jobs):
+    import installer
+
+    for key in ("nsis", "scons", "zlib"):
+        verified_input(key)
+    seven = installer.B / "7zip"
+    seven.mkdir(exist_ok=True)
+    execute("tar", "-xJf", verified_input("7zip"), "7zz", cwd=seven)
+    installer.build(arch, jobs, longreach_crt=True)
+    prefix = installer.B / "nsis-install"
+    platform = "x86" if arch == "x86" else "amd64"
+    stubs = {}
+    for algorithm in ("zlib", "bzip2", "lzma"):
+        for suffix in ("", "_solid"):
+            name = f"{algorithm}{suffix}-{platform}-unicode"
+            stubs[name] = check_executable(prefix / "share/nsis/Stubs" / name, arch, bootstrap=True)
+    return {"stubs": stubs, "makensis_sha256": sha256(prefix / "bin/makensis"), "7zz_sha256": sha256(seven / "7zz")}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
@@ -277,6 +309,7 @@ def main():
             "python-extensions",
             "yy",
             "python-runtime",
+            "nsis",
         ),
     )
     parser.add_argument("--version", default="0.3.0-local")
@@ -297,6 +330,8 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "nsis":
+        result = build_nsis(args.arch, args.jobs)
     elif args.stage == "python-runtime":
         result = stage_runtime(args.arch, output)
     elif args.stage == "yy":

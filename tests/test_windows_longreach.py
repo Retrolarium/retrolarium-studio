@@ -18,6 +18,9 @@ class LongreachTests(unittest.TestCase):
             import longreach
             import win_longreach
             import longreach_extensions
+            import installer
+
+            self.installer = installer
             import longreach_yy
 
             self.yy = longreach_yy
@@ -145,6 +148,25 @@ class LongreachTests(unittest.TestCase):
                 descriptor.write_text("{}")
                 with self.assertRaisesRegex(ValueError, "manifest"):
                     self.worker.sdk_identity("x86")
+
+    def test_freestanding_installer_build(self):
+        self.assertEqual(self.host.stages(["nsis"]), ["nsis"])
+        for arch, cpu in (("x86", "i686"), ("x64", "x86_64")):
+            driver = self.installer.stub_driver(arch, False, "/build/load_config.o", "_load_config_used")
+            self.assertIn(f"--target={cpu}-w64-windows-gnu", driver)
+            self.assertIn("-nostdlib", driver)
+            self.assertNotIn("-lmsvcr", driver)
+        entry = {"machine": "0x14c", "subsystem_version": [4, 0], "imports": {"kernel32.dll": []}}
+        with (
+            patch.object(self.worker, "inspect", return_value=entry),
+            patch.object(self.worker.subprocess, "check_output", return_value="") as readobj,
+        ):
+            self.worker.check_executable("stub.exe", "x86", bootstrap=True)
+            with self.assertRaisesRegex(ValueError, "runtime"):
+                self.worker.check_executable("app.exe", "x86")
+            readobj.return_value = "DelayImport {\n  Name: msvcrt.dll\n}\n"
+            with self.assertRaisesRegex(ValueError, "bootstrap imports"):
+                self.worker.check_executable("stub.exe", "x86", bootstrap=True)
 
     def test_pe_and_delay_imports(self):
         entry = {"machine": "0x14c", "subsystem_version": [5, 1], "imports": {"msvcrt.dll": []}}

@@ -22,7 +22,32 @@ def prepare():
     return source, scons
 
 
-def build(arch, jobs):
+def stub_driver(arch, cpp, load_config, symbol):
+    # The SDK drivers add CRT startup and import libraries at link time.
+    # The bootstrap is freestanding and has its own entry point.
+    cpu, level, major, minor = ("i686", "0x0501", 5, 1) if arch == "x86" else ("x86_64", "0x0601", 6, 1)
+    compiler = "clang++" if cpp else "clang"
+    return f"""#!/bin/sh
+set -eu
+link=yes
+for arg in "$@"; do
+    case "$arg" in
+      -c|-E|-S|-M|-MM|-fsyntax-only|--version|-dump*|-print-*) link=no ;;
+    esac
+done
+if [ "$link" = yes ]; then
+    set -- "$@" {load_config} -Wl,--undefined={symbol} -nostdlib -static -fuse-ld=lld \\
+        -Wl,--no-insert-timestamp,--major-os-version,{major},--minor-os-version,{minor},--major-subsystem-version,{major},--minor-subsystem-version,{minor} \\
+        -L/opt/sysroot-xp/lib
+fi
+exec /opt/llvm-21/bin/{compiler} --no-default-config --target={cpu}-w64-windows-gnu \\
+    --sysroot=/opt/sysroot-xp -resource-dir=/opt/llvm-runtime-xp/resource \\
+    -isystem /opt/sysroot-xp/include -D_WIN32_WINNT={level} -DWINVER={level} \\
+    -ffreestanding -fno-builtin -Qunused-arguments "$@"
+"""
+
+
+def build(arch, jobs, *, longreach_crt=False):
     source, scons = prepare()
     config = source / "SCons/Config/gnu"
     text = config.read_text()
@@ -78,6 +103,8 @@ def build(arch, jobs):
         sdk_tool = Path("/opt/llvm-runtime-xp/bin") / target
         if name == "windres":
             path.write_text("#!/bin/sh\nexec " + str(sdk_tool) + ' "$@"\n')
+        elif longreach_crt:
+            path.write_text(stub_driver(arch, name == "g++", load_config, symbol))
         else:
             # NSIS provides its own no-CRT entry point; no CRT TLS startup
             # objects or forced dynamic CRT imports belong in its stub.
