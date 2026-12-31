@@ -168,6 +168,25 @@ int main(int argc, char** argv) {
             }
             expect(upper, "32K PRG upper half");
         }
+        {
+            QTemporaryDir taggedDir;
+            QByteArray tagged(16 + 32768 + 8192 + 1, 0);
+            tagged.replace(0, 4, QByteArray("NES\x1a", 4));
+            tagged[4] = 2;
+            tagged[5] = 1;
+            tagged.replace(7, 9, "DiskDude!");
+            auto dump = project(taggedDir, QStringLiteral("nes"), tagged);
+            rom::HexModel model(dump.get());
+            const auto location = [&](int offset) {
+                model.setCursor(offset);
+                for (const auto& field : model.inspect().fields)
+                    if (field.key == QLatin1String("place")) return field.value.toString();
+                return QString();
+            };
+            expect(location(16 + 0x4000).endsWith(QStringLiteral("$C000")), "old iNES upper bank");
+            expect(location(tagged.size() - 2).endsWith(QStringLiteral("$01FFF")), "last CHR byte");
+            expect(location(tagged.size() - 1).isEmpty(), "trailing data is neither CHR nor PRG");
+        }
         rom::HexModel hex(session.get());
         expect(hex.size() == nes.size() && hex.bytes(0, 4) == QByteArray("NES\x1a", 4), "the bytes");
         QString error;

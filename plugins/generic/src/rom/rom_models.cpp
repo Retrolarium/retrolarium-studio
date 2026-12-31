@@ -16,6 +16,14 @@ QString hex(qint64 value, int digits) {
     return QStringLiteral("%1").arg(value, digits, 16, QLatin1Char('0')).toUpper();
 }
 
+int nesMapper(const QByteArray& rom) {
+    const quint8 flags7 = quint8(rom.at(7));
+    const bool nes2 = (flags7 & 0x0c) == 0x08;
+    // Old dumper signatures such as DiskDude! occupy byte 7 too.
+    const bool archaic = !nes2 && (rom.at(12) || rom.at(13) || rom.at(14) || rom.at(15));
+    return (quint8(rom.at(6)) >> 4) | (archaic ? 0 : flags7 & 0xf0) | (nes2 ? (quint8(rom.at(8)) & 15) << 8 : 0);
+}
+
 QString text(const QByteArray& bytes, int offset, int length) {
     return QString::fromLatin1(bytes.mid(offset, length)).trimmed();
 }
@@ -50,15 +58,15 @@ bool HexModel::writeBytes(int offset, const QByteArray& data, const QString& tex
 
 QString HexModel::place(int offset) const {
     const int header = session_->headerSize();
-    if (session_->platform() != QLatin1String("nes") || offset < header) return {};
+    if (session_->platform() != QLatin1String("nes") || !header || offset < header || offset >= size()) return {};
     const QPair<int, int> graphics = session_->graphicsArea();
     if (graphics.first > header && offset >= graphics.first) {
+        if (offset - graphics.first >= graphics.second) return {};
         return tr("CHR ROM $%1").arg(hex(offset - graphics.first, 5));
     }
     const int prg = offset - header;
     const QByteArray& rom = session_->rom();
-    int mapper = (quint8(rom.at(6)) >> 4) | (quint8(rom.at(7)) & 0xf0);
-    if ((quint8(rom.at(7)) & 0x0c) == 0x08) mapper |= (quint8(rom.at(8)) & 0x0f) << 8;
+    const int mapper = nesMapper(rom);
     const bool window32k = mapper == 66 || ((mapper == 0 || mapper == 3) && quint8(rom.at(4)) == 2);
     return tr("PRG bank %1, $%2").arg(prg / 16384).arg(hex(0x8000 + prg % (window32k ? 32768 : 16384), 4));
 }
@@ -439,10 +447,7 @@ QVector<QPair<QString, QString>> HeaderModel::rows() const {
         rows.append({tr("PRG ROM"), capacity(quint8(rom.at(4)), high & 15, 16)});
         rows.append({tr("CHR ROM"),
                      (rom.at(5) || (high >> 4)) ? capacity(quint8(rom.at(5)), high >> 4, 8) : tr("none (CHR RAM)")});
-        // Old dumper signatures such as DiskDude! occupy byte 7 too.
-        const bool archaic = !nes2 && (rom.at(12) || rom.at(13) || rom.at(14) || rom.at(15));
-        const int mapper = (flags6 >> 4) | (archaic ? 0 : flags7 & 0xf0) | (nes2 ? (quint8(rom.at(8)) & 15) << 8 : 0);
-        rows.append({tr("Mapper"), QString::number(mapper)});
+        rows.append({tr("Mapper"), QString::number(nesMapper(rom))});
         rows.append({tr("Mirroring"), (flags6 & 0x08)   ? tr("four-screen")
                                       : (flags6 & 0x01) ? tr("vertical")
                                                         : tr("horizontal")});
