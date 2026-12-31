@@ -46,6 +46,10 @@ class CoreCompiler:
         self.jobs = jobs
 
     def flags(self, label, name):
+        # The system msvcrt on XP prints "zd" literally and truncates
+        # long long. Use MinGW's C99 formatters for the C API conversions.
+        if name in {"unicodeobject.c", "bytesobject.c", "mysnprintf.c"}:
+            return ["-D__USE_MINGW_ANSI_STDIO=1"]
         return []
 
     def compile(self, label, tasks):

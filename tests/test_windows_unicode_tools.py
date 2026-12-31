@@ -11,6 +11,35 @@ import unittest
 
 class WindowsUnicodeToolsTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows package")
+    def test_interpreter_integer_formats(self):
+        app = Path(sys.executable).resolve().parents[1]
+        if not (app / "kit/rltool.py").is_file():
+            self.skipTest("Run with the packaged interpreter")
+        import ctypes as c
+
+        signed = c.c_ssize_t(2 - sys.maxsize)
+        unsigned = c.c_size_t(2 * sys.maxsize - 1)
+        large = c.c_longlong((1 << 60) + 123)
+        expected = f"{signed.value} {unsigned.value}"
+        unicode_format = c.pythonapi["PyUnicode_FromFormat"]
+        byte_format = c.pythonapi["PyBytes_FromFormat"]
+        for formatter in (unicode_format, byte_format):
+            formatter.argtypes = [c.c_char_p]
+            formatter.restype = c.py_object
+        self.assertEqual(byte_format(b"%zd %zu", signed, unsigned), expected.encode("ascii"))
+        self.assertEqual(
+            unicode_format(b"%zd %zu %td %jd %lld", signed, unsigned, signed, large, large),
+            f"{expected} {signed.value} {large.value} {large.value}",
+        )
+        error = UnicodeEncodeError("ascii", "abcde", 1, 4, "test")
+        self.assertIn("position 1-3", str(error))
+        snprintf = c.pythonapi["PyOS_snprintf"]
+        snprintf.argtypes = [c.c_char_p, c.c_size_t, c.c_char_p]
+        buffer = c.create_string_buffer(64)
+        self.assertEqual(snprintf(buffer, len(buffer), b"%zd %zu", signed, unsigned), len(expected))
+        self.assertEqual(buffer.value, expected.encode("ascii"))
+
+    @unittest.skipUnless(os.name == "nt", "Windows package")
     def test_project_file_sync_and_pipe(self):
         app = Path(sys.executable).resolve().parents[1]
         if not (app / "kit/rltool.py").is_file():
