@@ -1,0 +1,7 @@
+{
+  "mingw5": {
+    "file": "mingw-5.0.3.tar.gz",
+    "url": "https://github.com/mingw-w64/mingw-w64/archive/refs/tags/v5.0.3.tar.gz",
+    "sha256": "6102b5f9a1a3dbd622bca4aaa4d0c7e13c7921a76a86280b8c76129681b8e171"
+  }
+}

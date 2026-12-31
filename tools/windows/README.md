@@ -54,6 +54,12 @@ Choose one or more stages.
   mmap module uses the LLVM Windows SEH backend for the final object only. Its
   LLVM IR is generated with the same GNU headers and ABI as the rest of the
   core. No MSVC compiler or SDK is needed.
+- `python-link` includes the prerequisite and object stages. Also supply the
+  [pinned MinGW-w64 5.0.3 archive](longreach-inputs.json). The recipe builds DLL
+  and Unicode startup objects with Clang and links `python314.dll`,
+  `python3.dll`, `python.exe` and `pythonw.exe`. The two Python DLL name sets
+  must match the pinned CPython 3.14.6 Release ABI. The stable DLL forwards the
+  upstream debug-only symbols even in Release.
 - `dependencies` requires the SQLite, libffi source and OpenSSL ZIPs named in
   [the input lock](inputs.lock.json). It links a small ABI probe against all
   three static libraries.
@@ -61,6 +67,13 @@ Choose one or more stages.
 The worker checks the SDK profile and library manifest, input hashes, PE
 architecture, subsystem ceiling and runtime imports. Link maps also identify
 Longreach CRT functions in Studio, the setup worker and the dependency probe.
+The [x86](compat/yy-x86.def) and [x64](compat/yy-x64.def) import definitions
+contain the public names of the pinned YY-Thunks build shipped for Python and
+MAME in RC.15. Preserve the x86 stdcall suffixes. The linker generates import
+libraries with llvm-dlltool. It needs no previous binary. A link receipt leaves
+`yy_implementation_verified` false until a new full implementation has been
+checked against the contract.
+
 The CPython object stage exposes newer Windows declarations for selected
 modules. Before packaging, link with the full YY-Thunks library and verify the
 actual imports on the minimum operating systems. The compact MinGW headers omit

@@ -17,9 +17,48 @@ class LongreachTests(unittest.TestCase):
         ):
             import longreach
             import win_longreach
+            import longreach_link
+
+            self.link = longreach_link
 
             self.worker = longreach
             self.host = win_longreach
+
+    def test_link_orders_prerequisites_and_core_once(self):
+        self.assertEqual(
+            self.host.stages(["python-link", "prerequisites", "python-objects"]),
+            ["prerequisites", "python-objects", "python-link"],
+        )
+        self.assertEqual(self.host.stages(["python-link"]), ["prerequisites", "python-objects", "python-link"])
+        self.assertEqual(self.host.stages(["native"]), ["native"])
+
+    def test_import_contract_matches_both_yy_profiles(self):
+        x86 = self.link.yy_contract("x86")[1]
+        x64 = self.link.yy_contract("x64")[1]
+        self.assertEqual((len(x86), len(x64)), (677, 227))
+        self.assertIn("SetFileInformationByHandle@16", x86)
+        self.assertNotIn("SetFileInformationByHandle", x64)
+        self.assertIn("CopyFile2@12", x86)
+        self.assertIn("CopyFile2", x64)
+
+    def test_dll_and_exe_select_one_startup_and_keep_runtime_order(self):
+        linker = self.link.Linker("x86", Path("obj"))
+        with (
+            patch.object(self.link, "run") as run,
+            patch.object(Path, "read_text", return_value="lib/longreach-consumer.lib\n"),
+        ):
+            linker.link(Path("core.dll"), ["core.o"])
+            args = [str(a).replace(chr(92), "/") for a in run.call_args.args]
+            self.assertIn("obj/crtdll.o", args)
+            self.assertNotIn("obj/ucrtexe.o", args)
+            self.assertLess(args.index("obj/yy.a"), args.index("-lkernel32"))
+            self.assertLess(args.index("/opt/h5/lib/longreach-consumer.lib"), args.index("-lmingwex"))
+            linker.link(Path("pythonw.exe"), ["pythonw.o"], wide=True, gui=True, use_yy=False)
+            args = [str(a).replace(chr(92), "/") for a in run.call_args.args]
+            self.assertIn("obj/ucrtexe.o", args)
+            self.assertIn("obj/crt0_w.o", args)
+            self.assertNotIn("obj/crtdll.o", args)
+            self.assertNotIn("obj/yy.a", args)
 
     def test_pins_are_read_from_selected_studio_commit(self):
         commits = ["a" * 40, "b" * 40, "c" * 40]

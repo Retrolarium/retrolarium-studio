@@ -22,6 +22,19 @@ def snapshots():
     return commits
 
 
+def stages(requested):
+    selected = set(requested)
+    if "python-link" in selected:
+        selected.add("python-objects")
+    if "python-objects" in selected:
+        selected.add("prerequisites")
+    return [
+        s
+        for s in ("native", "assemblers", "dependencies", "prerequisites", "python-objects", "python-link")
+        if s in selected
+    ]
+
+
 def build(args, commits):
     lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
     items = []
@@ -31,6 +44,9 @@ def build(args, commits):
     if "prerequisites" in args.stage or "python-objects" in args.stage:
         for name in ("sdl", "python", "zlib"):
             items.append(lock["downloads"][name])
+    if "python-link" in args.stage:
+        extra = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/longreach-inputs.json"))
+        items.append(extra["mingw5"])
     if "assemblers" in args.stage:
         archives = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/assembler-archives.json"))
         for record in archives.values():
@@ -124,7 +140,9 @@ def main():
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument(
-        "stage", nargs="+", choices=("native", "dependencies", "assemblers", "prerequisites", "python-objects")
+        "stage",
+        nargs="+",
+        choices=("native", "dependencies", "assemblers", "prerequisites", "python-objects", "python-link"),
     )
     args = parser.parse_args()
     if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image) or not re.fullmatch("[0-9a-f]{40}", args.crt_revision):
@@ -137,6 +155,7 @@ def main():
         parser.error("Only native can run without --inputs")
     if args.out.exists():
         parser.error("Choose a new receipt path")
+    args.stage = stages(args.stage)
     build(args, snapshots())
 
 

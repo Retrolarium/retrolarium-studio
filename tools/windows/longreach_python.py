@@ -58,6 +58,7 @@ class CoreCompiler:
                 "target-cc",
                 "-O2",
                 "-DNDEBUG",
+                "-DWIN32",
                 "-std=c11",
                 "-DENABLE_VIRTUAL_TERMINAL_PROCESSING=4",
                 "-DERROR_CONTROL_C_EXIT=572L",
@@ -122,3 +123,80 @@ def build(arch, jobs):
     archive = B / "python-core.a"
     subprocess.run(["llvm-ar", "rcsD", archive, *objects], check=True)
     return {"core_objects": len(objects), "archive_sha256": sha256(archive), "patch_sha256": sha256(patch)}
+
+
+# Names, including data, in the two Release DLLs for CPython 3.14.6.
+EXPORT_HASHES = {
+    "python314.dll": "47a5e285b4a72e9eda8f918c73e6f857cd9dfcbcaa903eca7ec26cf75f54bf6a",
+    "python3.dll": "b4447db3295c1f349ac44487b84fcc6f81bac67a84f67ac7a3568da47a68cfd8",
+}
+
+
+def export_names(dll):
+    from check_yy_abi import read_exports
+    import hashlib
+
+    names = set(read_exports(dll).names)
+    digest = hashlib.sha256("".join(name + "\n" for name in sorted(names)).encode()).hexdigest()
+    if digest != EXPORT_HASHES[dll.name]:
+        raise ValueError(f"{dll.name}: Python ABI differs from the pinned release")
+    return names
+
+
+def link(arch, mingw, output):
+    from longreach_link import Linker, run
+
+    linker = Linker(arch, B / "dll-startup")
+    support = linker.prepare(mingw)
+    output.mkdir(exist_ok=True, parents=True)
+    library = output / "python314.lib"
+    core = output / "python314.dll"
+    linker.link(
+        core,
+        ["-Wl,--whole-archive", B / "python-core.a", "-Wl,--no-whole-archive"],
+        [B / "zlib-build/libz.a", "-loleaut32", "-lshlwapi"],
+        import_library=library,
+    )
+    names = export_names(core)
+    # PCbuild uses MS linker pragmas to forward the stable ABI. Translate
+    # the pinned list into a module definition, preserving the DATA flags.
+    stable = output / "python3.dll"
+    definition = output / "python3.def"
+    source = (P / "PC/python3dll.c").read_text()
+    entries = re.findall(r"^EXPORT_(FUNC|DATA)\((\w+)\)", source, re.M)
+    definition.write_text(
+        "LIBRARY python3\nEXPORTS\n"
+        + "".join(" " + n + "=python314." + n + (" DATA" if kind == "DATA" else "") + "\n" for kind, n in entries)
+    )
+    linker.link(stable, [definition], use_yy=False)
+    stable_names = export_names(stable)
+    details = subprocess.check_output(["llvm-readobj", "--coff-exports", stable], text=True)
+    forwarders = dict(re.findall(r"  Name: (\w+)\s+ForwardedTo: python314\.(\w+)\s*}", details))
+    if forwarders != {name: name for name in stable_names}:
+        raise ValueError("Invalid stable ABI forwarders")
+    # The upstream stable ABI includes two debug-only names in Release.
+    if stable_names - names != {"_Py_RefTotal", "_Py_NegativeRefcount"}:
+        raise ValueError("Unexpected missing stable ABI exports")
+    for gui in (False, True):
+        exe = output / ("pythonw.exe" if gui else "python.exe")
+        source = P / ("PC/WinMain.c" if gui else "Programs/python.c")
+        obj = exe.with_suffix(".o")
+        defines = [] if gui else ["-DPy_BUILD_CORE", "-D_CONSOLE"]
+        run(
+            "target-cc",
+            "-O2",
+            "-DNDEBUG",
+            "-DWIN32",
+            *defines,
+            "-I",
+            P / "Include",
+            "-I",
+            P / "PC",
+            "-c",
+            source,
+            "-o",
+            obj,
+        )
+        linker.link(exe, [obj], [library], wide=True, gui=gui, use_yy=False)
+    support["exports"] = {core.name: len(names), stable.name: len(stable_names)}
+    return support

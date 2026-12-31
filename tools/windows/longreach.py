@@ -68,7 +68,9 @@ def execute(*command, cwd=ROOT, env=None):
 
 
 def verified_input(name):
-    item = json.loads((RECIPE / "inputs.lock.json").read_text())["downloads"][name]
+    entries = json.loads((RECIPE / "inputs.lock.json").read_text())["downloads"]
+    entries.update(json.loads((RECIPE / "longreach-inputs.json").read_text()))
+    item = entries[name]
     archive = INPUTS / item["file"]
     if sha256(archive) != item["sha256"]:
         raise ValueError("Source archive differs from lock: " + name)
@@ -206,7 +208,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--arch", choices=("x86", "x64"), required=True)
     parser.add_argument("--jobs", type=int, default=3, choices=range(1, 33))
-    parser.add_argument("stage", choices=("dependencies", "native", "assemblers", "prerequisites", "python-objects"))
+    parser.add_argument(
+        "stage", choices=("dependencies", "native", "assemblers", "prerequisites", "python-objects", "python-link")
+    )
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
     args = parser.parse_args()
@@ -225,6 +229,27 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "python-link":
+        import longreach_python
+        from longreach_link import yy_contract
+
+        directory = output / "python-link"
+        result = longreach_python.link(args.arch, verified_input("mingw5"), directory)
+        files = {
+            name: check_executable(directory / name, args.arch)
+            for name in ("python314.dll", "python3.dll", "python.exe", "pythonw.exe")
+        }
+        core = files["python314.dll"]
+        core["crt_symbols"] = check_map(directory / "python314.map")
+        imports = set(core["imports"].get("retrolarium_yy.dll", []))
+        _, exports = yy_contract(args.arch)
+        if not imports or not imports <= exports:
+            raise ValueError("Python does not match the YY-Thunks import contract")
+        for exe in ("python.exe", "pythonw.exe"):
+            if "Py_Main" not in files[exe]["imports"].get("python314.dll", []):
+                raise ValueError(f"{exe} did not link the wide Python entry point")
+        result["files"] = files
+        result["yy_implementation_verified"] = False
     elif args.stage == "assemblers":
         import toolchains
 

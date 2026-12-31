@@ -64,6 +64,25 @@
 +    return PyLong_FromPid(_getpid());
  #else
      return PyLong_FromUnsignedLong(GetCurrentProcessId());
+@@ -12945,5 +12945,5 @@
+         _Py_BEGIN_SUPPRESS_IPH
+ #ifdef MS_WINDOWS
+-        result = _chsize_s(fd, length);
++        result = _Py_win_truncate(fd, length);
+ #else
+         result = ftruncate(fd, length);
+@@ -12996,8 +12996,9 @@
+         result = -1;
+     else {
+-        result = _chsize_s(fd, length);
++        result = _Py_win_truncate(fd, length);
++        int saved_errno = errno;
+         close(fd);
+         if (result < 0)
+-            errno = result;
++            errno = saved_errno;
+     }
+ #else
 --- a/Modules/socketmodule.h
 +++ b/Modules/socketmodule.h
 @@ -89,8 +89,12 @@
@@ -101,7 +120,35 @@
  #define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
 --- a/Python/fileutils.c
 +++ b/Python/fileutils.c
-@@ -2932,6 +2932,6 @@
+@@ -2853,4 +2853,27 @@
+ }
+ 
++// Update EOF without moving a shared file pointer or narrowing the size.
++// The XP build resolves SetFileInformationByHandle through YY-Thunks.
++int
++_Py_win_truncate(int fd, long long size)
++{
++    FILE_END_OF_FILE_INFO info;
++    if (size < 0) {
++        errno = EINVAL;
++        return -1;
++    }
++    HANDLE file = _Py_get_osfhandle_noraise(fd);
++    if (file == INVALID_HANDLE_VALUE || file == (HANDLE)(intptr_t)-2) {
++        errno = EBADF;
++        return -1;
++    }
++    info.EndOfFile.QuadPart = size;
++    if (!SetFileInformationByHandle(file, FileEndOfFileInfo, &info, sizeof(info))) {
++        errno = winerror_to_errno(GetLastError());
++        return -1;
++    }
++    return 0;
++}
++
+ void*
+ _Py_get_osfhandle(int fd)
+@@ -2932,6 +2955,6 @@
  #define GET_LOCALE_STRING(ATTR) PyUnicode_DecodeLocale(lc->ATTR, NULL)
  #else /* MS_WINDOWS */
 -/* Use _W_* fields of Windows strcut lconv */
@@ -119,3 +166,20 @@
 +int
  _Py_CheckPython3(void)
  {
+--- a/Modules/_io/fileio.c
++++ b/Modules/_io/fileio.c
+@@ -1122,5 +1122,5 @@
+     errno = 0;
+ #ifdef MS_WINDOWS
+-    ret = _chsize_s(fd, pos);
++    ret = _Py_win_truncate(fd, pos);
+ #else
+     ret = ftruncate(fd, pos);
+--- a/Include/internal/pycore_fileutils.h
++++ b/Include/internal/pycore_fileutils.h
+@@ -176,4 +176,5 @@
+ #ifdef MS_WINDOWS
+ extern void* _Py_get_osfhandle_noraise(int fd);
++extern int _Py_win_truncate(int fd, long long size);
+ 
+ // Export for '_testconsole' shared extension
