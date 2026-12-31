@@ -11,6 +11,26 @@ import unittest
 
 class WindowsUnicodeToolsTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows package")
+    def test_project_file_sync_and_pipe(self):
+        app = Path(sys.executable).resolve().parents[1]
+        if not (app / "kit/rltool.py").is_file():
+            self.skipTest("Run with the packaged interpreter")
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "Проект.bin"
+            with path.open("wb") as stream:
+                stream.write(b"project")
+                stream.flush()
+                os.fsync(stream.fileno())
+            self.assertEqual(path.read_bytes(), b"project")
+        reader, writer = os.pipe()
+        try:
+            self.assertEqual(os.write(writer, b"ok"), 2)
+            self.assertEqual(os.read(reader, 2), b"ok")
+        finally:
+            os.close(writer)
+            os.close(reader)
+
+    @unittest.skipUnless(os.name == "nt", "Windows package")
     def test_interpreter_startup_and_thread(self):
         app = Path(sys.executable).resolve().parents[1]
         if not (app / "kit/rltool.py").is_file():

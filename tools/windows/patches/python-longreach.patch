@@ -50,28 +50,37 @@
  #define _GENERATE_DEBUG_SECTION_WINDOWS(name)
 --- a/Modules/posixmodule.c
 +++ b/Modules/posixmodule.c
-@@ -4948,5 +4948,5 @@
+@@ -278,4 +278,8 @@
+ #  define HAVE_SYSTEM     1
+ #  include <process.h>
++#elif defined(__MINGW32__)
++#  define HAVE_PIPE       1
++#  define HAVE_FSYNC      1
++#  define fsync _commit
+ #elif defined( _MSC_VER)
+   /* Microsoft compiler */
+@@ -4948,5 +4952,5 @@
              err = GetLastError();
          } else {
 -            FILE_FS_PERSISTENT_VOLUME_INFORMATION volumeState = {0};
 +            struct { DWORD VolumeFlags, FlagMask, Version, Reserved; } volumeState = {0};
              volumeState.Version = 1;
              volumeState.FlagMask = PERSISTENT_VOLUME_STATE_DEV_VOLUME;
-@@ -9204,5 +9204,5 @@
+@@ -9204,5 +9208,5 @@
  {
  #if !defined(MS_WINDOWS) || defined(MS_WINDOWS_DESKTOP) || defined(MS_WINDOWS_SYSTEM)
 -    return PyLong_FromPid(getpid());
 +    return PyLong_FromPid(_getpid());
  #else
      return PyLong_FromUnsignedLong(GetCurrentProcessId());
-@@ -12945,5 +12945,5 @@
+@@ -12945,5 +12949,5 @@
          _Py_BEGIN_SUPPRESS_IPH
  #ifdef MS_WINDOWS
 -        result = _chsize_s(fd, length);
 +        result = _Py_win_truncate(fd, length);
  #else
          result = ftruncate(fd, length);
-@@ -12996,8 +12996,9 @@
+@@ -12996,8 +13000,9 @@
          result = -1;
      else {
 -        result = _chsize_s(fd, length);
