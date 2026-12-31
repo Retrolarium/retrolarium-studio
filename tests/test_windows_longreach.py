@@ -18,6 +18,9 @@ class LongreachTests(unittest.TestCase):
             import longreach
             import win_longreach
             import longreach_extensions
+            import package
+
+            self.package = package
             import installer
 
             self.installer = installer
@@ -32,6 +35,26 @@ class LongreachTests(unittest.TestCase):
 
             self.worker = longreach
             self.host = win_longreach
+
+    def test_kit_uses_only_rebuilt_host(self):
+        self.assertEqual(self.host.stages(["kit", "assemblers"]), ["assemblers", "kit"])
+        host = "windows-x86"
+        exe = {"package_path": "payloads/windows-x86/asl/asl.exe"}
+        hosts = {host: {"files": [exe, {"package_path": "payloads/windows-x86/asl/MSVCR100.dll"}]}, "linux": {}}
+        component = {"hosts": hosts}
+        manifest = {"distribution": {host: {}, "linux": {}}, "components": {"asl": component}}
+        self.package.select_host(manifest, host)
+        self.assertEqual(manifest["distribution"], {host: {}})
+        self.assertEqual(component["hosts"], {host: {"files": [exe]}})
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            tools = out / "toolchains"
+            (tools / "asl").mkdir(parents=True)
+            (tools / "manifest.json").write_text(json.dumps(manifest))
+            (tools / "build.json").write_text(json.dumps({"files": {"asl/asl.exe": "outdated"}}))
+            (tools / "asl/asl.exe").write_bytes(b"rebuilt")
+            with self.assertRaisesRegex(ValueError, "build receipt"):
+                self.package.stage_toolchains("x86", "image", out, out, tools, longreach_crt=True)
 
     def test_link_orders_prerequisites_and_core_once(self):
         self.assertEqual(

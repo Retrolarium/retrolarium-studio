@@ -9,7 +9,7 @@ packaging a release.
 - Add an offline Longreach CRT build for Windows Studio components, Kit
   assemblers, NSIS, YY-Thunks, CPython and its 20 extension modules alongside
   the existing package build. Check the assembled interpreter against the DLLs
-  it ships.
+  it ships. Validate the rebuilt Kit toolchains without a private VC100 DLL.
 
 - Refresh reviewed workflow source evidence and separate Lua, packaged-tool and
   prepared-game checks from self-contained tests. Register native game

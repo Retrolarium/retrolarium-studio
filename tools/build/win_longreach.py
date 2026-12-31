@@ -24,6 +24,8 @@ def snapshots():
 
 def stages(requested):
     selected = set(requested)
+    if "kit" in selected:
+        selected.add("assemblers")
     if "python-runtime" in selected:
         selected.update(("python-extensions", "yy"))
     if "python-extensions" in selected:
@@ -45,6 +47,7 @@ def stages(requested):
             "yy",
             "python-runtime",
             "nsis",
+            "kit",
         )
         if s in selected
     ]
@@ -141,6 +144,8 @@ def build(args, commits):
                 args.jobs,
                 "--version",
                 args.version,
+                "--builder-image",
+                args.image,
                 "--crt-revision",
                 args.crt_revision,
                 stage,
@@ -178,6 +183,7 @@ def main():
             "yy",
             "python-runtime",
             "nsis",
+            "kit",
         ),
     )
     args = parser.parse_args()

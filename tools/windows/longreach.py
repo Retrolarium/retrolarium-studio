@@ -310,8 +310,10 @@ def main():
             "yy",
             "python-runtime",
             "nsis",
+            "kit",
         ),
     )
+    parser.add_argument("--builder-image")
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
     args = parser.parse_args()
@@ -330,6 +332,13 @@ def main():
         if not (output / "prerequisites.json").is_file():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
+    elif args.stage == "kit":
+        import package
+
+        if not re.fullmatch("sha256:[0-9a-f]{64}", args.builder_image or ""):
+            raise ValueError("Kit packaging requires the builder image ID")
+        result = package.stage_longreach_kit(args.arch, args.builder_image)
+        result["manifest_sha256"] = sha256(output / "kit-stage/src/retrolarium_kit/core/toolchains/manifest.json")
     elif args.stage == "nsis":
         result = build_nsis(args.arch, args.jobs)
     elif args.stage == "python-runtime":

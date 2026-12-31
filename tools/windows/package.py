@@ -28,6 +28,94 @@ def build_info_text(info):
     return "\n".join(lines) + "\n"
 
 
+def select_host(manifest, host_name):
+    """Prepare a source-only manifest for the selected Longreach host."""
+    manifest["distribution"] = {host_name: manifest["distribution"][host_name]}
+    for component in manifest["components"].values():
+        host = component["hosts"][host_name]
+        component["hosts"] = {host_name: host}
+        host["files"] = [f for f in host["files"] if Path(f["package_path"]).name.lower() != "msvcr100.dll"]
+
+
+def stage_longreach_kit(arch, image, out=Path("/out"), sources=Path("/source")):
+    # The input is a Git archive of the exact Kit revision.
+    # No prebuilt payloads or source archives from other hosts enter the kit.
+    kit = sources / "retrolarium-kit"
+    source = kit / "src/retrolarium_kit"
+    destination = out / "kit-stage/src/retrolarium_kit"
+
+    def skip(path, names):
+        return {"sources", "payloads"} if Path(path) == source / "core/toolchains" else set()
+
+    shutil.copytree(source, destination, ignore=skip)
+    tools = destination / "core/toolchains"
+    return stage_toolchains(arch, image, out, kit, tools, longreach_crt=True)
+
+
+def stage_toolchains(arch, image, out, kit, tools, *, longreach_crt=False):
+    manifest = json.loads((tools / "manifest.json").read_text())
+    rebuilt = json.loads((out / "toolchains/build.json").read_text())
+    if longreach_crt:
+        select_host(manifest, HOSTS[arch])
+    staged = set()
+    for component in manifest["components"].values():
+        host = component["hosts"][HOSTS[arch]]
+        if not longreach_crt:
+            crt_rel = (
+                "payloads/" + HOSTS[arch] + "/" + next(iter(host["commands"].values())).split("/")[0] + "/msvcr100.dll"
+            )
+            if not any(record["package_path"] == crt_rel for record in host["files"]):
+                host["files"].append(
+                    {
+                        "package_path": crt_rel,
+                        "install_path": Path(crt_rel).relative_to(Path("payloads") / HOSTS[arch]).as_posix(),
+                        "executable": False,
+                    }
+                )
+        for record in host["files"]:
+            rel = Path(record["package_path"])
+            parts = rel.parts
+            if parts[:2] != ("payloads", HOSTS[arch]):
+                continue
+            source = out / "toolchains" / Path(*parts[2:])
+            if longreach_crt:
+                key = Path(*parts[2:]).as_posix()
+                if not source.is_file() or rebuilt["files"].get(key) != sha256(source):
+                    raise ValueError(f"Assembler does not match the build receipt: {key}")
+                staged.add(key)
+            elif rel.name.lower() == "msvcr100.dll":
+                source = out / "crt/msvcr100.dll"
+            if not source.is_file():
+                raise ValueError("Missing rebuilt assembler payload: " + str(rel))
+            copy(source, tools / rel)
+            record.update(size=source.stat().st_size, sha256=sha256(source))
+        if "corresponding_sources" in component:
+            source = rebuilt["asl_source"]
+            component["corresponding_sources"] = {HOSTS[arch]: source}
+            # Ship exactly the corresponding archive for the rebuilt ASL variant.
+            sources = tools / "sources"
+            if sources.exists():
+                shutil.rmtree(sources)
+            copy(out / "toolchains/asl-source.tar.gz", tools / source["package_path"])
+    if longreach_crt and staged != rebuilt["files"].keys():
+        raise ValueError("Rebuilt toolchain inventory differs from Kit manifest")
+    manifest["host_build_environments"] = {
+        HOSTS[arch]: {
+            "compiler": "LLVM 21.1.8",
+            "builder_image": image,
+            "recipe": "tools/build/win_longreach.py" if longreach_crt else "tools/build/win.py",
+            "source_commits": rebuilt["source_commits"],
+        }
+    }
+    # Every assembler and adjacent CRT is described by the rebuilt manifest.
+    (tools / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    sys.path.insert(0, str(kit / "tools"))
+    from package_kit import validate_staged_host
+
+    validate_staged_host(tools, HOSTS[arch])
+    return rebuilt
+
+
 def stage(
     arch,
     provenance,
@@ -90,55 +178,7 @@ def stage(
             windows_target(arch), provenance["images"][arch], provenance["sources"], provenance["longreach"]
         )
     tools = app / "kit/retrolarium_kit/core/toolchains"
-    manifest = json.loads((tools / "manifest.json").read_text())
-    rebuilt = json.loads((out / "toolchains/build.json").read_text())
-    for component in manifest["components"].values():
-        host = component["hosts"][HOSTS[arch]]
-        crt_rel = (
-            "payloads/" + HOSTS[arch] + "/" + next(iter(host["commands"].values())).split("/")[0] + "/msvcr100.dll"
-        )
-        if not any(record["package_path"] == crt_rel for record in host["files"]):
-            host["files"].append(
-                {
-                    "package_path": crt_rel,
-                    "install_path": Path(crt_rel).relative_to(Path("payloads") / HOSTS[arch]).as_posix(),
-                    "executable": False,
-                }
-            )
-        for record in host["files"]:
-            rel = Path(record["package_path"])
-            parts = rel.parts
-            if parts[:2] != ("payloads", HOSTS[arch]):
-                continue
-            source = out / "toolchains" / Path(*parts[2:])
-            if rel.name.lower() == "msvcr100.dll":
-                source = out / "crt/msvcr100.dll"
-            if not source.is_file():
-                raise ValueError("Missing rebuilt assembler payload: " + str(rel))
-            copy(source, tools / rel)
-            record.update(size=source.stat().st_size, sha256=sha256(source))
-        if "corresponding_sources" in component:
-            source = rebuilt["asl_source"]
-            component["corresponding_sources"] = {HOSTS[arch]: source}
-            # Ship exactly the corresponding archive for the rebuilt ASL variant.
-            sources = tools / "sources"
-            if sources.exists():
-                shutil.rmtree(sources)
-            copy(out / "toolchains/asl-source.tar.gz", tools / source["package_path"])
-    manifest["host_build_environments"] = {
-        HOSTS[arch]: {
-            "compiler": "LLVM 21.1.8",
-            "builder_image": provenance["images"][arch],
-            "recipe": "tools/build/win.py",
-            "source_commits": rebuilt["source_commits"],
-        }
-    }
-    # Every assembler and adjacent CRT is described by the rebuilt manifest.
-    (tools / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    sys.path.insert(0, str(kit / "tools"))
-    from package_kit import validate_staged_host
-
-    validate_staged_host(tools, HOSTS[arch])
+    rebuilt = stage_toolchains(arch, provenance["images"][arch], out, kit, tools)
     copy(studio / "LICENSE", app / "LICENSE.txt")
     copy(studio / "THIRD-PARTY.md", app / "THIRD-PARTY.txt")
     shutil.copytree(studio / "resources/licenses", app / "licenses")

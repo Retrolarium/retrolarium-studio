@@ -45,6 +45,9 @@ Choose one or more stages.
   submodules, run
   `git archive --format=tar --output="$INPUTS/$COMMIT.tar" "$COMMIT"` using the
   listed commit in the corresponding repository.
+- `kit` includes `assemblers`. It stages the pinned Kit sources with only the
+  selected host's rebuilt tools and ASL source archive. It verifies the hashes
+  against the assembler receipt and validates the resulting Kit manifest.
 - `prerequisites` builds the Linux CPython freezer without Tkinter, then builds
   static zlib-ng and SDL for the selected Windows architecture. Supply the
   `python`, `zlib` and `sdl` archives from the input lock.
