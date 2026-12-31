@@ -6,6 +6,21 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Finish pending Piano Roll gestures before building or playing. Reject SMB
+  object positions that would end the level data.
+
+- Reuse the selected ROM to restore a missing source image. Check a remembered
+  working copy before reopening it for an edited ROM.
+
+- Give each movie its own playback files and allow Resume after Stop movie
+  without restarting the game.
+
+- Show the correct PRG address for old iNES headers and leave bytes after CHR
+  ROM unlabelled in Hex.
+
+- Check delay-loaded Windows imports by name and ordinal alongside regular
+  imports in the Longreach build.
+
 - Add an offline Longreach CRT build for Windows Studio components, Kit
   assemblers, NSIS, MAME, YY-Thunks, CPython and its 20 extension modules
   alongside the existing package build. Check the assembled interpreter against

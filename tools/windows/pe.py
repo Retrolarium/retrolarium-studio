@@ -30,21 +30,38 @@ def inspect(path):
 
     directories = opt + (96 if bits == 32 else 112)
     imports = {}
-    rva = struct.unpack_from("<I", data, directories + 8)[0]
-    if rva:
+    directory_count = struct.unpack_from("<I", data, directories - 4)[0]
+    fmt = "<I" if bits == 32 else "<Q"
+    image_base = struct.unpack_from(fmt, data, opt + (28 if bits == 32 else 24))[0]
+
+    def read_thunks(name, table, base=0):
+        if not name or not table:
+            raise ValueError(f"Incomplete import descriptor: {path}")
+        dll = string(offset(name - base)).lower()
+        thunk = offset(table - base)
+        names = imports.setdefault(dll, [])
+        while value := struct.unpack_from(fmt, data, thunk)[0]:
+            names.append("#" + str(value & 65535) if value & (1 << (bits - 1)) else string(offset(value - base) + 2))
+            thunk += bits // 8
+
+    for index, width in ((1, 20), (13, 32)):
+        if index >= directory_count:
+            continue
+        rva = struct.unpack_from("<I", data, directories + index * 8)[0]
+        if not rva:
+            continue
         at = offset(rva)
-        stride = bits // 8
-        fmt = "<I" if bits == 32 else "<Q"
-        while any(data[at : at + 20]):
-            original, _, _, name, first = struct.unpack_from("<IIIII", data, at)
-            dll = string(offset(name)).lower()
-            thunk = offset(original or first)
-            names = []
-            while value := struct.unpack_from(fmt, data, thunk)[0]:
-                names.append("#" + str(value & 65535) if value & (1 << (bits - 1)) else string(offset(value) + 2))
-                thunk += stride
-            imports[dll] = names
-            at += 20
+        while any(data[at : at + width]):
+            if index == 1:
+                original, _, _, name, first = struct.unpack_from("<5I", data, at)
+                read_thunks(name, original or first)
+            else:
+                # The delay IAT holds helper addresses. Names live in the INT.
+                # Old PE32 delay descriptors use VAs instead of RVAs.
+                attrs, name, _, _, table, _, _, _ = struct.unpack_from("<8I", data, at)
+                read_thunks(name, table, 0 if attrs & 1 else image_base)
+            at += width
+    imports = {dll: list(dict.fromkeys(names)) for dll, names in imports.items()}
     return {
         "path": path.name,
         "machine": hex(machine),

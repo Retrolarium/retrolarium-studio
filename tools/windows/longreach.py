@@ -63,11 +63,14 @@ def check_executable(path, arch, *, bootstrap=False):
         raise ValueError(f"Wrong machine for {path}")
     if entry["subsystem_version"] > ([5, 1] if arch == "x86" else [6, 1]):
         raise ValueError(f"Subsystem too new for {path}")
-    # llvm-readobj also lists delay imports that the regular PE parser omits.
+    # Cross-check the DLL list independently of the combined normal/delay thunks.
     details = subprocess.check_output(["llvm-readobj", "--coff-imports", path], text=True)
     imports = {s.lower() for s in re.findall(r"(?m)^  Name: (\S+)$", details)}
     entry["additional_imports"] = sorted(imports.difference(entry["imports"]))
     imports.update(entry["imports"])
+    if entry["additional_imports"]:
+        role = "bootstrap imports" if bootstrap else "runtime imports"
+        raise ValueError(f"Unresolved {role} for {path}: {entry['additional_imports']}")
     if arch == "x86":
         check_xp_imports(entry["imports"])
     if bootstrap:
@@ -249,6 +252,11 @@ def check_runtime_links(files, exports):
     return sorted(used)
 
 
+def exported_symbols(abi):
+    ordinals = set(abi.names.values()).union(abi.ordinal_only)
+    return set(abi.names).union(f"#{number}" for number in ordinals)
+
+
 def stage_runtime(arch, output):
     import runtime
     from check_yy_abi import read_exports
@@ -277,7 +285,7 @@ def stage_runtime(arch, output):
             raise ValueError("Runtime file changed during staging: " + name)
         files[name] = entry
         if path.suffix == ".dll":
-            exports[path.name] = set(read_exports(path).names)
+            exports[path.name.lower()] = exported_symbols(read_exports(path))
     if files.keys() != expected:
         raise ValueError(f"Missing files in Windows runtime: {sorted(expected - files.keys())}")
     yy_imports = check_runtime_links(files, exports)
@@ -297,7 +305,7 @@ def verify_mame(arch, output):
         raise ValueError("XP MAME must resolve bcrypt through YY")
     from check_yy_abi import read_exports
 
-    exports = set(read_exports(output / "yy/retrolarium_yy.dll").names)
+    exports = exported_symbols(read_exports(output / "yy/retrolarium_yy.dll"))
     result["yy_imports"] = check_runtime_links({"consoles.exe": result}, {"retrolarium_yy.dll": exports})
     result["crt_symbols"] = check_map(output / "mame.map")
     return result

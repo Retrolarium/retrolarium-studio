@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -267,6 +268,63 @@ class LongreachTests(unittest.TestCase):
             entry["subsystem_version"] = [6, 1]
             with self.assertRaisesRegex(ValueError, "Subsystem"):
                 self.worker.check_executable("app.exe", "x86")
+
+    def test_delay_thunks_share_the_regular_dll_and_preserve_ordinals(self):
+        from types import SimpleNamespace
+
+        def image(bits, legacy):
+            data = bytearray(2048)
+            data[:2] = b"MZ"
+            struct.pack_into("<I", data, 60, 128)
+            data[128:132] = b"PE\0\0"
+            opt = 152
+            pe32 = bits == 32
+            struct.pack_into("<HHIIIHH", data, 132, 0x14C if pe32 else 0x8664, 0, 0, 0, 0, 224 if pe32 else 240, 0)
+            struct.pack_into("<H", data, opt, 0x10B if pe32 else 0x20B)
+            fmt = "<I" if pe32 else "<Q"
+            struct.pack_into(fmt, data, opt + (28 if pe32 else 24), 0x400000)
+            directories = opt + (96 if pe32 else 112)
+            struct.pack_into("<I", data, directories - 4, 16)
+            struct.pack_into("<II", data, directories + 8, 512, 40)
+            struct.pack_into("<II", data, directories + 13 * 8, 576, 64)
+            struct.pack_into("<5I", data, 512, 768, 0, 0, 704, 0)
+            struct.pack_into(fmt, data, 768, 864)
+            base = 0x400000 if legacy else 0
+            struct.pack_into("<8I", data, 576, int(not legacy), base + 704, 0, base + 960, base + 800, 0, 0, 0)
+            struct.pack_into(fmt, data, 800, base + 896)
+            struct.pack_into(fmt, data, 800 + bits // 8, (1 << (bits - 1)) | 17)
+            struct.pack_into("16s", data, 704, b"MSVCRT.dll")
+            struct.pack_into("16s", data, 866, b"memcpy")
+            struct.pack_into("16s", data, 898, b"wcscpy_s")
+            return data
+
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            patch.object(self.worker.subprocess, "check_output", return_value=""),
+        ):
+            path = Path(folder) / "probe.exe"
+            for bits, legacy in ((32, False), (32, True), (64, False)):
+                path.write_bytes(image(bits, legacy))
+                entry = self.worker.inspect(path)
+                self.assertEqual(entry["imports"]["msvcrt.dll"], ["memcpy", "wcscpy_s", "#17"])
+                if bits == 32:
+                    with self.assertRaisesRegex(ValueError, "wcscpy_s"):
+                        self.worker.check_executable(path, "x86")
+                else:
+                    self.worker.check_executable(path, "x64")
+                files = {"module": {"imports": {"retrolarium_yy.dll": entry["imports"]["msvcrt.dll"]}}}
+                abi = SimpleNamespace(names={"memcpy": 1, "wcscpy_s": 2}, ordinal_only=[])
+
+                def check():
+                    self.worker.check_runtime_links(files, {"retrolarium_yy.dll": self.worker.exported_symbols(abi)})
+
+                with self.assertRaisesRegex(ValueError, "#17"):
+                    check()
+                abi.ordinal_only.append(17)
+                check()
+                del abi.names["wcscpy_s"]
+                with self.assertRaisesRegex(ValueError, "wcscpy_s"):
+                    check()
 
     def test_link_map_requires_longreach_members(self):
         with tempfile.TemporaryDirectory() as tmp:
