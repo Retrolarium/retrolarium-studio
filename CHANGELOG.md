@@ -6,6 +6,8 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Use the Kit revision with complete license metadata in its CRT test fixtures.
+
 - Use an isolated snapshot of current ROM edits for both Playtest and Movie,
   keeping it alive through playback without saving the project.
 
