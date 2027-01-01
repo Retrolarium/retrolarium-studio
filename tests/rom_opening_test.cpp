@@ -11,10 +11,14 @@
 #include "rom/rom_session.hpp"
 #include "shell/tas_editor.hpp"
 #include "runtime/tool_locator.hpp"
+#include "runtime/emulator_runner.hpp"
 #include "sdk/plugin.hpp"
 #include "sdk/project_file.hpp"
 #include "shell/main_window.hpp"
 #include "shell/side_panels.hpp"
+#include "shell/inspector_panel.hpp"
+#include "editors/tilemap_editor.hpp"
+#include "sdk/editor_model.hpp"
 #include "widgets/project_input.hpp"
 
 #include <QAbstractButton>
@@ -188,7 +192,8 @@ public:
         }
         // Simulate an association left by an older Studio.
         settings.setValue(key + QString::fromLatin1(digest(b)), project);
-        const auto open = [&](const QString& input, const QByteArray& expected, bool reuse) {
+        const auto open = [&](const QString& input, const QByteArray& expected, bool reuse,
+                              const QString& broken = {}) {
             MainWindow window;
             window.openRomFile(input);
             QElapsedTimer elapsed;
@@ -200,6 +205,12 @@ public:
             expect(window.hasProject() && (window.projectPath_ == project) == reuse &&
                        static_cast<rom::RomSession*>(window.session_.get())->rom() == expected,
                    "open the intended ROM version");
+            if (!broken.isEmpty()) {
+                expect(window.projectPath_ != broken && !window.hostMessages_.isEmpty() &&
+                           window.hostMessages_.last().severity == sdk::Severity::Warning &&
+                           window.hostMessages_.last().message.contains(QFileInfo(broken).fileName()),
+                       "a damaged association is reported after opening the selected image");
+            }
         };
         open(original, c, true);
         open(latest, c, true);
@@ -213,6 +224,20 @@ public:
         expect(invalid("rom = \"./original.bin\"\noriginal = \"original.bin\"\n"),
                "a working image must not replace its original");
         expect(invalid("rom = \"\"\n"), "a remembered project must identify its working image");
+
+        for (const bool matching : {true, false}) {
+            const QByteArray bytes(64, matching ? 'D' : 'E');
+            const QString stem = matching ? QStringLiteral("same") : QStringLiteral("different");
+            const QString input = write(stem + QStringLiteral(".bin"), bytes);
+            const QString folder = QStringLiteral("Documents/Retrolarium/ROMs/") + stem;
+            expect(QDir().mkpath(home.filePath(folder)), "create damaged association folder");
+            const QString broken =
+                write(folder + QLatin1Char('/') + stem + QStringLiteral(".rlj"),
+                      QByteArray("[project]\nprofile = \"rom.v1\"\n[source]\nrom = \"\"\nsha256 = \"") +
+                          digest(matching ? bytes : a) + "\"\n");
+            settings.setValue(key + QString::fromLatin1(digest(bytes)), broken);
+            open(input, bytes, false, broken);
+        }
 
         const QString revision = QStringLiteral("game/.retrolarium/jp/");
         expect(QDir().mkpath(home.filePath(revision)), "create revision folder");
@@ -236,7 +261,9 @@ public:
             QFile output(name);
             return output.open(QIODevice::WriteOnly) && output.write(data) == data.size();
         };
-        expect(write(path, "[project]\nprofile = \"rom.v1\"\nname = \"Example\"\n[source]\nrom = \"game.bin\"\n") &&
+        expect(write(path,
+                     "[project]\nprofile = \"rom.v1\"\nname = \"Example\"\nplatform = \"nes\"\n[source]\nrom = "
+                     "\"game.bin\"\n") &&
                    write(home.filePath(QStringLiteral("game.bin")), QByteArray(64, '\0')),
                "synthetic project");
         MainWindow window;
@@ -307,6 +334,15 @@ public:
         expect(window.kind_ == initialKind && window.document_ == initialDocument && input.hasFocus() &&
                    input.isModified() && input.text() == "1",
                "section navigation keeps an incomplete number");
+        expect(!window.emulatorKind().isEmpty(), "synthetic project has Playtest");
+        using Mode = runtime::MovieRequest::Mode;
+        for (Mode mode : {Mode::Record, Mode::Play, Mode::Resume}) {
+            input.clearFocus();
+            window.launchMovie({}, int(mode), {}, {}, 0, false, {}, {});
+            expect(window.kind_ == initialKind && window.document_ == initialDocument && input.hasFocus() &&
+                       input.isModified() && input.text() == "1",
+                   "movie plan cannot replace an incomplete inspector value");
+        }
         input.setValidator(nullptr);
         input.clear();
         input.insert(QStringLiteral("P"));
@@ -339,6 +375,27 @@ public:
         expect(session()->rom().at(4) == 'Q', "redo restores the input");
         session()->undoStack()->undo();
         input.hide();
+
+        {
+            class Map final : public sdk::TileMapModel {
+            public:
+                QString title() const override { return {}; }
+                sdk::Inspection inspect() const override { return {}; }
+                QSize gridSize() const override { return {2, 1}; }
+                QSize cellSize() const override { return {8, 8}; }
+                QVector<sdk::Tool> tools() const override { return {}; }
+                QImage render() const override { return {}; }
+            } map;
+            editors::MapCanvas canvas(&map);
+            QLineEdit draft(window.inspector_);
+            draft.setValidator(&range);
+            draft.setProperty("projectInput", true);
+            draft.show();
+            draft.insert(QStringLiteral("1"));
+            QMouseEvent press(QEvent::MouseButtonPress, QPointF(12, 4), Qt::LeftButton, Qt::LeftButton, Qt::NoModifier);
+            expect(window.eventFilter(&canvas, &press) && draft.hasFocus() && draft.isModified(),
+                   "map selection leaves incomplete inspector input on the old cell");
+        }
 
         {
             class RejectingTable final : public sdk::TableModel {

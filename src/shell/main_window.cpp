@@ -1420,7 +1420,16 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
         if (!remembered.isEmpty() && QFileInfo::exists(remembered)) {
             QString error;
             const auto project = sdk::ProjectFile::load(remembered, &error);
-            if (project.isValid() && project.string(QStringLiteral("project.profile")) == QLatin1String("rom.v1")) {
+            const auto recover = [&](const QString& reason) {
+                openRomAsProject(rom, digest);
+                report(message(sdk::Severity::Warning, QStringLiteral("project"), reason,
+                               QFileInfo(remembered).fileName()));
+            };
+            if (!project.isValid()) {
+                recover(error);
+                return;
+            }
+            if (project.string(QStringLiteral("project.profile")) == QLatin1String("rom.v1")) {
                 if (project.string(QStringLiteral("source.sha256")).toLower() == digest) {
                     openProjectFile(remembered);
                     return;
@@ -1430,9 +1439,8 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
                 QString working;
                 try {
                     working = project.resolve(project.string(QStringLiteral("source.rom")));
-                } catch (const std::exception&) {
-                    // A stale association must not block opening the selected file.
-                    openRomAsProject(rom, digest);
+                } catch (const std::exception& e) {
+                    recover(QString::fromUtf8(e.what()));
                     return;
                 }
                 romHasher_->start(working, kMaxRomSize,
@@ -1503,7 +1511,9 @@ void MainWindow::openRomAsProject(const QString& rom, const QString& digest) {
     for (int n = 2; QFileInfo::exists(folder); ++n) {
         const QString project = QDir(folder).filePath(stem + QStringLiteral(".rlj"));
         QString error;
-        if (sdk::ProjectFile::load(project, &error).string(QStringLiteral("source.sha256")) == digest) {
+        const auto candidate = sdk::ProjectFile::load(project, &error);
+        if (candidate.isValid() && candidate.string(QStringLiteral("project.profile")) == QLatin1String("rom.v1") &&
+            candidate.string(QStringLiteral("source.sha256")) == digest) {
             QSettings().setValue(QStringLiteral("romProjects/") + digest, project);
             openProjectFile(project);
             return;
@@ -2103,12 +2113,34 @@ void MainWindow::selectDocument(const QString& document) {
     updateStatus();
 }
 
+bool MainWindow::eventFilter(QObject* watched, QEvent* event) {
+    // Changing the selected cell replaces the inspector. Commit against the
+    // old selection before the canvas receives its first mouse event.
+    if ((event->type() == QEvent::MouseButtonPress || event->type() == QEvent::MouseButtonDblClick ||
+         event->type() == QEvent::Drop) &&
+        qobject_cast<editors::MapCanvas*>(watched)) {
+        for (auto* edit : inspector_->findChildren<QLineEdit*>()) {
+            if (edit->isVisible() && edit->isModified() && edit->property("projectInput").toBool()) {
+                if (!commitInput()) {
+                    event->ignore();
+                    return true;
+                }
+                break;
+            }
+        }
+    }
+    return frame::StudioWindow::eventFilter(watched, event);
+}
+
 void MainWindow::installEditor() {
     if (model_) {
         editors::EditorServices services;
         services.emulator = emulator_;
         services.processes = processes_;
         editor_ = editors::createEditorView(model_.get(), services, editorStack_);
+        if (editor_) {
+            for (auto* canvas : editor_->findChildren<editors::MapCanvas*>()) canvas->installEventFilter(this);
+        }
         if (auto* view = qobject_cast<editors::EmulatorView*>(editor_.get())) {
             view->setPlayAction(playSelectedAction_);
             connect(view, &editors::EmulatorView::playRequested, playSelectedAction_, &QAction::trigger);
@@ -2519,6 +2551,12 @@ void MainWindow::launchEmulator(const sdk::ProcessSpec& spec, const QString& tit
         }
         return;
     }
+    if (kind_ != kind && !commitInput()) {
+        sdk::ProcessResult cancelled;
+        cancelled.cancelled = true;
+        if (finished) finished(cancelled);
+        return;
+    }
     // The Playtest view owns the surface the emulator draws into.
     showPlaytest();
     log(QStringLiteral("▸ %1").arg(title));
@@ -2838,7 +2876,7 @@ QString MainWindow::resumeMovieFile(const QString& path, const QJsonObject& answ
 
 void MainWindow::startMovie(int mode) {
     using Mode = runtime::MovieRequest::Mode;
-    if (!session_ || emulatorKind().isEmpty() || isBusy() || recordingPending()) return;
+    if (!session_ || emulatorKind().isEmpty() || isBusy() || recordingPending() || !commitInput()) return;
     const QString mame = runtime::ToolLocator::emulatorPath(QStringLiteral("mame"));
     if (mame.isEmpty()) {
         report(message(sdk::Severity::Error, QStringLiteral("playtest"),
@@ -2992,7 +3030,8 @@ void MainWindow::launchMovie(const QJsonObject& answer, int mode, QString file, 
                              bool closeAtEnd, const QString& origin, std::shared_ptr<QLockFile> reservation,
                              std::shared_ptr<QTemporaryDir> inputDirectory) {
     using Mode = runtime::MovieRequest::Mode;
-    if (emulatorKind().isEmpty() || !confirmMovieEdits()) return;
+    // A user can start another edit while the movie plan is being prepared.
+    if (emulatorKind().isEmpty() || !commitInput() || !confirmMovieEdits()) return;
     if (mode == int(Mode::Resume)) {
         QString error;
         const QString copy = resumeMovieFile(file, answer, emulator_->movie().file, &header, &error, &reservation);

@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Report damaged ROM associations after recovery and keep unfinished inspector
+  edits when entering Playtest or selecting another map cell.
+
 - Build both Windows release targets with pinned C++23 Longreach CRT SDKs,
   preserving separate local and reviewed package modes.
 
