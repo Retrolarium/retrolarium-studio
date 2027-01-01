@@ -511,6 +511,26 @@ public:
         expect(answers.isEmpty() && session()->isModified() && session()->rom().startsWith("ABC"),
                "a new open asks again and keeps the edits on cancel");
 
+        {
+            QTemporaryDir first, second;
+            QString snapshotError;
+            const auto before = session()->rom();
+            const QString image = session()->prepareMovieRom(first.path(), &snapshotError);
+            QFile snapshot(image), working(home.filePath(QStringLiteral("game.bin")));
+            expect(snapshotError.isEmpty() && snapshot.open(QIODevice::ReadOnly) && snapshot.readAll() == before,
+                   "Movie snapshots contain current unsaved edits");
+            expect(working.open(QIODevice::ReadOnly) && working.readAll() != before && session()->isModified(),
+                   "taking a Movie snapshot keeps disk and dirty state unchanged");
+            session()->write(3, "D", QStringLiteral("Later edit"));
+            const QString other = session()->prepareMovieRom(second.path(), &snapshotError);
+            snapshot.seek(0);
+            QFile later(other);
+            expect(image != other && snapshot.readAll() == before && later.open(QIODevice::ReadOnly) &&
+                       later.readAll() == session()->rom(),
+                   "another playback cannot overwrite the running Movie image");
+            session()->undoStack()->undo();
+        }
+
         const QString title = QStringLiteral("Take");
         std::shared_ptr<QLockFile> firstLock, secondLock;
         const QString active = MainWindow::movieFileName(home.path(), title, {}, &firstLock);

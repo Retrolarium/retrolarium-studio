@@ -31,6 +31,7 @@ public:
         return platform_ == QLatin1String("nes") || platform_ == QLatin1String("megadrive");
     }
     void play() override;
+    QString prepareMovieRom(const QString& directory, QString* error) const override;
 
     // "nes", "megadrive" or empty (the hex and the header only).
     QString platform() const { return platform_; }

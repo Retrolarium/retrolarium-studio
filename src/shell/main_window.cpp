@@ -2911,6 +2911,11 @@ void MainWindow::startMovie(int mode) {
     // the movies the studio keeps for that image.
     QStringList arguments{QStringLiteral("movie"), QStringLiteral("plan"), QStringLiteral("--mame"), mame};
     const QString descriptor = currentDescriptor();
+    auto romDirectory = std::make_shared<QTemporaryDir>();
+    if (!romDirectory->isValid()) {
+        report(message(sdk::Severity::Error, QStringLiteral("playtest"), romDirectory->errorString(), QString()));
+        return;
+    }
     QString directory;
     if (!descriptor.isEmpty()) {
         arguments << QStringLiteral("--descriptor") << descriptor << QStringLiteral("--revision")
@@ -2919,8 +2924,14 @@ void MainWindow::startMovie(int mode) {
     } else {
         QString error;
         const sdk::ProjectFile project = sdk::ProjectFile::load(projectPath_, &error);
+        QString image = session_->prepareMovieRom(romDirectory->path(), &error);
+        if (!error.isEmpty()) {
+            report(message(sdk::Severity::Error, QStringLiteral("playtest"), error, QString()));
+            return;
+        }
         if (!project.string(QStringLiteral("source.rom")).isEmpty()) {
-            arguments << QStringLiteral("--rom") << project.resolve(project.string(QStringLiteral("source.rom")));
+            if (image.isEmpty()) image = project.resolve(project.string(QStringLiteral("source.rom")));
+            arguments << QStringLiteral("--rom") << image;
             const QString original = project.string(QStringLiteral("source.sha256"));
             if (!original.isEmpty()) arguments << QStringLiteral("--original-sha256") << original;
         } else {
@@ -2939,7 +2950,7 @@ void MainWindow::startMovie(int mode) {
     }
     spec.label = tr("Find the movies");
     const QString game = session_->profile().name;
-    runProcess(spec, [this, mode, arguments, directory, game](const sdk::ProcessResult& result) {
+    runProcess(spec, [this, mode, arguments, directory, game, romDirectory](const sdk::ProcessResult& result) {
         if (!result.succeeded()) {
             if (!result.cancelled) {
                 report(message(sdk::Severity::Error, QStringLiteral("playtest"),
@@ -2977,7 +2988,7 @@ void MainWindow::startMovie(int mode) {
                                tr("The movie could not be written: the file keeps its last save"), folder));
                 return;
             }
-            launchMovie(answer, mode, file, header, 0, false, {}, reservation);
+            launchMovie(answer, mode, file, header, 0, false, {}, reservation, romDirectory);
             return;
         }
         const auto purpose =
@@ -2989,7 +3000,7 @@ void MainWindow::startMovie(int mode) {
         }
         const QString path = dialog.path();
         std::shared_ptr<QLockFile> reservation;
-        auto inputDirectory = std::make_shared<QTemporaryDir>();
+        auto inputDirectory = romDirectory;
         QString header;
         if (mode == int(Mode::Resume)) {
             reservation = std::make_shared<QLockFile>(path + QStringLiteral(".lock"));

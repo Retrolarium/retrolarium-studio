@@ -59,6 +59,9 @@ public:
     // the session keeps while other documents are open.
     virtual bool canPlay() const { return false; }
     virtual void play() {}
+    // ROM-backed sessions can provide an immutable image of current edits.
+    // The host owns directory until the corresponding movie stops.
+    virtual QString prepareMovieRom(const QString&, QString*) const { return {}; }
     // The selected start point ("Round 07"); empty when there is none.
     virtual QString selectedStart() const { return {}; }
     // The game's player as a small sprite, shown on the start point chip;

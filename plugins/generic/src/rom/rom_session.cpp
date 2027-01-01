@@ -15,6 +15,8 @@
 #include <QJsonObject>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QSaveFile>
 #include <QUndoStack>
 
 #include <algorithm>
@@ -392,6 +394,17 @@ void RomSession::commitFrom(const QString& text, const QByteArray& before, const
         afterRevision, text));
 }
 
+QString RomSession::prepareMovieRom(const QString& directory, QString* error) const {
+    const QString path = QDir(directory).filePath(QStringLiteral("playtest.") + QFileInfo(romPath_).suffix());
+    QSaveFile file(path);
+    file.setDirectWriteFallback(false);
+    if (!file.open(QIODevice::WriteOnly) || file.write(rom_) != rom_.size() || !file.commit()) {
+        if (error) *error = tr("Cannot write the ROM to run: %1").arg(file.errorString());
+        return {};
+    }
+    return path;
+}
+
 void RomSession::play() {
     sdk::Host* h = host();
     if (!h || !canPlay()) return;
@@ -402,12 +415,12 @@ void RomSession::play() {
         return;
     }
     // The bytes as they are now, saved or not.
-    const QDir build(QDir(project_.directory()).filePath(QStringLiteral("build")));
-    const QString copy = build.filePath(QStringLiteral("playtest.") + QFileInfo(romPath_).suffix());
+    auto image = std::make_shared<QTemporaryDir>();
     QString writeError;
-    if (!project_.writeFile(copy, rom_, &writeError)) {
-        h->report({sdk::Severity::Error, QStringLiteral("playtest"),
-                   tr("Cannot write the ROM to run: %1").arg(writeError), QString()});
+    const QString copy = image->isValid() ? prepareMovieRom(image->path(), &writeError) : QString();
+    if (copy.isEmpty()) {
+        if (writeError.isEmpty()) writeError = tr("Cannot write the ROM to run: %1").arg(image->errorString());
+        h->report({sdk::Severity::Error, QStringLiteral("playtest"), writeError, QString()});
         return;
     }
     const QString movies =
@@ -425,7 +438,7 @@ void RomSession::play() {
     }
     spec.label = tr("Plan the playtest");
     const QString name = profile().name;
-    h->runProcess(spec, [this, name](const sdk::ProcessResult& result) {
+    h->runProcess(spec, [this, name, image](const sdk::ProcessResult& result) {
         sdk::Host* h = host();
         if (!h) return;
         if (!result.succeeded()) {
@@ -442,7 +455,7 @@ void RomSession::play() {
                        QString()});
             return;
         }
-        h->launchEmulator(game, name, [](const sdk::ProcessResult&) {});
+        h->launchEmulator(game, name, [image](const sdk::ProcessResult&) {});
     });
 }
 

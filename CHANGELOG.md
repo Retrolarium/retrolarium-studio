@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Use an isolated snapshot of current ROM edits for both Playtest and Movie,
+  keeping it alive through playback without saving the project.
+
 - Open a selected ROM in a new project when a remembered project has missing
   working bytes or a damaged original, preserving the old files.
 
