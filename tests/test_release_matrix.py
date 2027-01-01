@@ -119,9 +119,12 @@ class MatrixFixture(unittest.TestCase):
         toolchain = {
             "components": {
                 "synthetic": {
+                    "license_file": "licenses/synthetic.txt",
+                    "license_size": len(b"synthetic tool license\n"),
+                    "license_sha256": matrix.sha(b"synthetic tool license\n"),
                     "hosts": {
                         host: {"files": [{"package_path": payload, "sha256": matrix.sha(b"synthetic assembler")}]}
-                    }
+                    },
                 }
             }
         }
@@ -131,6 +134,7 @@ class MatrixFixture(unittest.TestCase):
             ).encode(),
             base + "kit/retrolarium_kit/core/toolchains/manifest.json": json.dumps(toolchain).encode(),
             base + "kit/retrolarium_kit/core/toolchains/" + payload: b"synthetic assembler",
+            base + "kit/retrolarium_kit/core/toolchains/licenses/synthetic.txt": b"synthetic tool license\n",
             base + "licenses/synthetic.txt": b"synthetic notice",
             base + "LICENSE.txt": b"synthetic license",
             base + "THIRD-PARTY.txt": b"synthetic attribution",

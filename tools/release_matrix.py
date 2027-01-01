@@ -181,6 +181,7 @@ def inspect_package(path: Path, target: str) -> dict:
     deployment = Deployment(BUILD_TARGETS[target]["minimum_os"].split()[1]) if target == "macos-amd64" else None
     before = release.digest(path)
     files, metadata, directories, links, folded = {}, {}, set(), {}, set()
+    sizes = {}
     total = 0
     for index, (raw_name, mode, data) in enumerate(members(path, target)):
         if index >= MAX_ENTRIES:
@@ -197,6 +198,7 @@ def inspect_package(path: Path, target: str) -> dict:
             directories.add(name)
             continue
         total += len(data)
+        sizes[name] = len(data)
         if name in files or total > MAX_TOTAL:
             raise ValueError("duplicate member or excessive package size")
         if stat.S_ISLNK(mode):
@@ -263,6 +265,13 @@ def inspect_package(path: Path, target: str) -> dict:
     toolbase = toolchains.removesuffix("manifest.json")
     declared = set()
     for component in manifest["components"].values():
+        license_name = member_name(component.get("license_file"))
+        if (
+            not license_name.startswith("licenses/")
+            or files.get(toolbase + license_name) != component.get("license_sha256")
+            or sizes.get(toolbase + license_name) != component.get("license_size")
+        ):
+            raise ValueError("packaged Kit license differs from its manifest")
         if set(component["hosts"]) != {host}:
             raise ValueError("package carries another host's Kit declarations")
         for item in component["hosts"][host]["files"]:
