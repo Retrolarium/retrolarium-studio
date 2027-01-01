@@ -25,7 +25,7 @@ import zlib
 import release
 from macho_requirements import Deployment
 
-from build_targets import TARGETS as BUILD_TARGETS
+from build_targets import TARGETS as BUILD_TARGETS, longreach_notices
 
 TARGETS = {name: (profile["host"], profile["suffix"]) for name, profile in BUILD_TARGETS.items()}
 MAX_FILE = 512 * 1024**2
@@ -322,31 +322,45 @@ def prepare(out: Path, version: str) -> dict:
     return result
 
 
-def verify_windows_installer(path: Path, package: dict, version: str, sevenzip: str) -> None:
-    from check_setup_binary import check
-
-    check(path)
-    expected_names = {
-        "$PLUGINSDIR/setup.exe",
-        "$PLUGINSDIR/Retrolarium.Setup.CRT/msvcr100.dll",
-        "$PLUGINSDIR/Retrolarium.Setup.CRT/Retrolarium.Setup.CRT.manifest",
-    }
-    listing = subprocess.run([sevenzip, "l", "-slt", "-ba", str(path)], capture_output=True, text=True, check=True)
+def read_setup_worker(path: Path, package: dict, sevenzip: str) -> bytes:
+    expected_names = {"$PLUGINSDIR/setup.exe"}
+    if "longreach_crt" not in package["info"]:
+        expected_names.update(
+            {
+                "$PLUGINSDIR/Retrolarium.Setup.CRT/msvcr100.dll",
+                "$PLUGINSDIR/Retrolarium.Setup.CRT/Retrolarium.Setup.CRT.manifest",
+            }
+        )
+    else:
+        verify_crt_payload(package)
+    listing = subprocess.run(
+        [sevenzip, "l", "-tnsis", "-slt", "-ba", str(path)], capture_output=True, text=True, check=True
+    )
     raw_names = [line[7:] for line in listing.stdout.splitlines() if line.startswith("Path = ")]
     normalized = {name.replace("\\", "/"): name for name in raw_names}
     names = set(normalized)
     if names != expected_names or len(raw_names) != len(expected_names):
         raise ValueError("styled bootstrap contains unexpected files")
+    worker = None
+    for name in sorted(names):
+        data = subprocess.run(
+            [sevenzip, "x", "-tnsis", "-so", str(path), normalized[name]], capture_output=True, check=True
+        ).stdout
+        if name.endswith("/setup.exe"):
+            worker = data
+        elif package["files"].get(package["base"] + name.removeprefix("$PLUGINSDIR/")) != sha(data):
+            raise ValueError("bootstrap CRT differs from the application package")
+    assert worker is not None
+    return worker
+
+
+def verify_windows_installer(path: Path, package: dict, version: str, sevenzip: str) -> None:
+    from check_setup_binary import check
+
+    check(path)
     with tempfile.TemporaryDirectory(prefix="retrolarium-release-") as temporary:
         worker = Path(temporary) / "setup.exe"
-        for name in sorted(names):
-            data = subprocess.run(
-                [sevenzip, "x", "-so", str(path), normalized[name]], capture_output=True, check=True
-            ).stdout
-            if name.endswith("/setup.exe"):
-                worker.write_bytes(data)
-            elif package["files"].get(package["base"] + name.removeprefix("$PLUGINSDIR/")) != sha(data):
-                raise ValueError("bootstrap CRT differs from the application package")
+        worker.write_bytes(read_setup_worker(path, package, sevenzip))
         check(worker)
         actual_version, payload = release.read_setup_payload(worker)
         expected = {name.removeprefix(package["base"]): value for name, value in package["files"].items()}
@@ -465,6 +479,28 @@ def public_build_qualification(
     verify_build_identity(target, check_sdk_review(target, image), longreach, build_host)
 
 
+def verify_crt_payload(package: dict) -> None:
+    target, info, base, files = (package[key] for key in ("target", "info", "base", "files"))
+    arch = BUILD_TARGETS[target].get("worker_arch")
+    crt = info.get("longreach_crt")
+    if (
+        not arch
+        or info.get("architecture") != arch
+        or info.get("target") != target
+        or not isinstance(crt, dict)
+        or crt.get("profile") != "xp-" + arch
+        or not re.fullmatch("[0-9a-f]{40}", str(crt.get("revision")))
+        or not re.fullmatch("[0-9a-f]{64}", str(crt.get("manifest_sha256")))
+    ):
+        raise ValueError("Invalid Longreach CRT package identity")
+    if base + "licenses/Longreach-CRT-LICENSE.txt" not in files or any(
+        PurePosixPath(name).name.casefold()
+        in {"msvcr100.dll", "msvcrt.dll", "microsoft-vc2010-eula.rtf", "retrolarium.setup.crt.manifest"}
+        for name in files
+    ):
+        raise ValueError("Unexpected Longreach CRT runtime or license inventory")
+
+
 def verify_notice_files(package: dict) -> None:
     for path in (release.STUDIO / "resources/licenses").rglob("*"):
         if path.is_file() and package["files"].get(
@@ -473,7 +509,10 @@ def verify_notice_files(package: dict) -> None:
             raise ValueError(f"package has a missing or changed runtime notice: {path.name}")
     for name in ("LICENSE", "THIRD-PARTY.md"):
         installed = "LICENSE.txt" if name == "LICENSE" else "THIRD-PARTY.txt"
-        if package["files"].get(package["base"] + installed) != release.digest(release.STUDIO / name):
+        expected = release.digest(release.STUDIO / name)
+        if name == "THIRD-PARTY.md" and "longreach_crt" in package["info"]:
+            expected = sha(longreach_notices(release.STUDIO / name))
+        if package["files"].get(package["base"] + installed) != expected:
             raise ValueError(f"package has a missing or changed {installed}")
 
 

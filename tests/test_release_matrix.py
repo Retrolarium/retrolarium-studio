@@ -150,6 +150,39 @@ class MatrixFixture(unittest.TestCase):
 
 
 class PositiveMatrixTests(MatrixFixture):
+    def test_windows_setup_uses_profile_specific_files_and_notices(self):
+        notices = matrix.longreach_notices(release.STUDIO / "THIRD-PARTY.md")
+        self.assertIn(b"licenses/Longreach-CRT-LICENSE.txt", notices)
+        self.assertNotIn(b"Microsoft-VC2010", notices)
+        self.assertNotIn(b"GCC stack-probe", notices)
+        for target in ("win-i386", "win-amd64"):
+            arch = matrix.BUILD_TARGETS[target]["worker_arch"]
+            for compact in (True, False):
+                info = {}
+                files = {}
+                members = {"$PLUGINSDIR/setup.exe": b"setup"}
+                if compact:
+                    info = {
+                        "target": target,
+                        "architecture": arch,
+                        "longreach_crt": {"profile": "xp-" + arch, "revision": "a" * 40, "manifest_sha256": "b" * 64},
+                    }
+                    files["app/licenses/Longreach-CRT-LICENSE.txt"] = matrix.sha(b"MIT")
+                else:
+                    for name in ("msvcr100.dll", "Retrolarium.Setup.CRT.manifest"):
+                        path = "Retrolarium.Setup.CRT/" + name
+                        members["$PLUGINSDIR/" + path] = name.encode()
+                        files["app/" + path] = matrix.sha(name.encode())
+                package = {"info": info, "target": target, "files": files, "base": "app/"}
+
+                def run(cmd, **kwargs):
+                    self.assertIn("-tnsis", cmd)
+                    listing = "".join("Path = " + n + "\n" for n in members)
+                    return mock.Mock(stdout=listing if cmd[1] == "l" else members[cmd[-1]])
+
+                with mock.patch.object(matrix.subprocess, "run", side_effect=run):
+                    self.assertEqual(matrix.read_setup_worker(Path("setup.exe"), package, "7z"), b"setup")
+
     def test_reads_all_four_package_formats_without_execution(self):
         for target in matrix.TARGETS:
             with self.subTest(target=target):

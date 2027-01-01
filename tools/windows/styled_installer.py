@@ -82,7 +82,9 @@ def build(
 
     delivery = out / "delivery"
     delivery.mkdir(exist_ok=True)
-    name = f"RetrolariumStudio-{version}-windows-{arch}"
+    from build_targets import windows_target
+
+    name = f"RetrolariumStudio-{version}-{windows_target(arch)}"
     staging = Path(tempfile.mkdtemp(prefix="styled-installer-", dir=out))
     stub = out / native["retrolarium-setup"]["path"]
     if sha256(stub) != native["retrolarium-setup"]["sha256"]:

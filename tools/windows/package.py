@@ -192,7 +192,12 @@ def stage(
     else:
         rebuilt = stage_toolchains(arch, provenance["images"][arch], out, kit, tools)
     copy(studio / "LICENSE", app / "LICENSE.txt")
-    copy(studio / "THIRD-PARTY.md", app / "THIRD-PARTY.txt")
+    if longreach_crt:
+        from build_targets import longreach_notices
+
+        (app / "THIRD-PARTY.txt").write_bytes(longreach_notices(studio / "THIRD-PARTY.md"))
+    else:
+        copy(studio / "THIRD-PARTY.md", app / "THIRD-PARTY.txt")
     shutil.copytree(studio / "resources/licenses", app / "licenses")
     copy(recipe / "YY-Thunks-LICENSE.txt", app / "licenses/YY-Thunks-LICENSE.txt")
     if longreach_crt:

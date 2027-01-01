@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Match Windows notices and setup contents to the selected runtime and use
+  release target names for both ZIPs and installers.
+
 - Apply the next movie frame reset or power command when loading a matching
   state in Play or Resume.
 
