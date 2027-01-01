@@ -239,6 +239,27 @@ public:
             open(input, bytes, false, broken);
         }
 
+        for (const bool missing : {true, false}) {
+            const QByteArray bytes(64, missing ? 'F' : 'G');
+            const QString stem = missing ? QStringLiteral("missing-working") : QStringLiteral("bad-original");
+            const QString input = write(stem + QStringLiteral(".bin"), bytes);
+            const QString folder = QStringLiteral("Documents/Retrolarium/ROMs/") + stem;
+            expect(QDir().mkpath(home.filePath(folder)), "create unusable project folder");
+            const QString broken = write(folder + QLatin1Char('/') + stem + QStringLiteral(".rlj"),
+                                         QByteArray("[project]\nprofile = \"rom.v1\"\n[source]\nrom = "
+                                                    "\"working.bin\"\noriginal = \"original.bin\"\nsha256 = \"") +
+                                             digest(bytes) + "\"\n");
+            write(folder + QStringLiteral("/original.bin"), missing ? bytes : a);
+            if (!missing) write(folder + QStringLiteral("/working.bin"), bytes);
+            settings.setValue(key + QString::fromLatin1(digest(bytes)), broken);
+            open(input, bytes, false, broken);
+            expect(QFile::exists(broken), "recovery preserves the old project");
+            settings.remove(key + QString::fromLatin1(digest(bytes)));
+            // Also cover discovery by the automatic project folder alone.
+            const QString second = write(stem + QStringLiteral("-2.bin"), bytes);
+            open(second, bytes, false);
+        }
+
         const QString revision = QStringLiteral("game/.retrolarium/jp/");
         expect(QDir().mkpath(home.filePath(revision)), "create revision folder");
         write(QStringLiteral("game/game.rlj"), "schema = \"retrolarium.game\"\n");

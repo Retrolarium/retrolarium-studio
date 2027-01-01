@@ -139,6 +139,14 @@ bool testHooks() { return qEnvironmentVariable("RETROLARIUM_TEST_HOOKS") == QLat
 
 // Where downloaded games and ROM projects go: the user's Documents, or the
 // test run's own home (RETROLARIUM_STUDIO_HOME, tools/autotest).
+bool reusableRomProject(const sdk::ProjectFile& project, QString* error) {
+    if (!project.isValid()) return false;
+    auto* plugin = sdk::PluginRegistry::instance().pluginFor(project);
+    // Probe the bytes before treating a remembered path as a usable project.
+    // The real open still handles user cancellation and project locks.
+    return plugin && bool(plugin->open(project, error));
+}
+
 QString documentsDirectory() {
     const QString home = qEnvironmentVariable("RETROLARIUM_STUDIO_HOME");
     return home.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
@@ -1422,7 +1430,8 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
             const auto project = sdk::ProjectFile::load(remembered, &error);
             const auto recover = [&](const QString& reason) {
                 openRomAsProject(rom, digest);
-                report(message(sdk::Severity::Warning, QStringLiteral("project"), reason,
+                report(message(sdk::Severity::Warning, QStringLiteral("project"),
+                               QStringLiteral("%1: %2").arg(QFileInfo(remembered).fileName(), reason),
                                QFileInfo(remembered).fileName()));
             };
             if (!project.isValid()) {
@@ -1430,6 +1439,10 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
                 return;
             }
             if (project.string(QStringLiteral("project.profile")) == QLatin1String("rom.v1")) {
+                if (!reusableRomProject(project, &error)) {
+                    recover(error);
+                    return;
+                }
                 if (project.string(QStringLiteral("source.sha256")).toLower() == digest) {
                     openProjectFile(remembered);
                     return;
@@ -1508,15 +1521,20 @@ void MainWindow::openRomAsProject(const QString& rom, const QString& digest) {
                                       QRegularExpression::CaseInsensitiveOption);
     if (stem.isEmpty() || reserved.match(stem).hasMatch()) stem.prepend(QLatin1Char('_'));
     QString folder = root.filePath(stem);
+    QString recoveryReason, recoverySource;
     for (int n = 2; QFileInfo::exists(folder); ++n) {
         const QString project = QDir(folder).filePath(stem + QStringLiteral(".rlj"));
         QString error;
         const auto candidate = sdk::ProjectFile::load(project, &error);
         if (candidate.isValid() && candidate.string(QStringLiteral("project.profile")) == QLatin1String("rom.v1") &&
             candidate.string(QStringLiteral("source.sha256")) == digest) {
-            QSettings().setValue(QStringLiteral("romProjects/") + digest, project);
-            openProjectFile(project);
-            return;
+            if (reusableRomProject(candidate, &error)) {
+                QSettings().setValue(QStringLiteral("romProjects/") + digest, project);
+                openProjectFile(project);
+                return;
+            }
+            recoveryReason = error;
+            recoverySource = QFileInfo(project).fileName();
         }
         folder = root.filePath(QStringLiteral("%1-%2").arg(stem).arg(n));
     }
@@ -1555,9 +1573,14 @@ void MainWindow::openRomAsProject(const QString& rom, const QString& digest) {
     }
     out.close();
     QSettings().setValue(QStringLiteral("romProjects/") + digest, project);
-    report(message(sdk::Severity::Info, QStringLiteral("project"),
-                   tr("Opened %1 as it is, in %2.").arg(file, QDir::toNativeSeparators(folder)), file));
     openProjectFile(project);
+    if (!recoveryReason.isEmpty()) {
+        report(message(sdk::Severity::Warning, QStringLiteral("project"),
+                       QStringLiteral("%1: %2").arg(recoverySource, recoveryReason), recoverySource));
+    } else {
+        report(message(sdk::Severity::Info, QStringLiteral("project"),
+                       tr("Opened %1 as it is, in %2.").arg(file, QDir::toNativeSeparators(folder)), file));
+    }
 }
 
 void MainWindow::setUpGameSource(const QString& rom, const QString& digest) {

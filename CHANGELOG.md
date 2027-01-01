@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Open a selected ROM in a new project when a remembered project has missing
+  working bytes or a damaged original, preserving the old files.
+
 - Check packaged Kit license hashes alongside payload and corresponding-source
   records.
 
