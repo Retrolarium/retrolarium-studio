@@ -11,6 +11,43 @@ LUA = shutil.which("lua5.4") or shutil.which("lua")
 
 @unittest.skipUnless(LUA, "Lua 5.4 is installed in the Linux CI job")
 class MovieControlTests(unittest.TestCase):
+    def test_loading_a_movie_state_runs_the_next_frame_command(self):
+        source = (Path(__file__).resolve().parents[1] / "src/runtime/emulator_runner.cpp").read_text()
+        start = source.index("local function play_frame(entry)")
+        play = source[start : source.index("\nend", start) + 4]
+        start = source.index("    local recording =", source.index("emu.add_machine_post_load_notifier(function()"))
+        load = source[start : source.index("\nend))", start)]
+        program = (
+            play
+            + """
+function restore(saved,frame)
+"""
+            + load
+            + """
+end
+function set_pads(value) pads = value end
+function state_event(event) assert(event == "loaded") end
+machine = {
+    soft_reset = function() resets = resets + 1 end,
+    hard_reset = function() powers = powers + 1 end
+}
+for _, mode in ipairs({"play","resume"}) do
+    for _, action in ipairs({"reset","power",""}) do
+        movie_mode, done, resets, powers = mode, 99, 0, 0
+        retrolarium_movie, retrolarium_power_frame, pads = {}, nil, nil
+        log = {{1,2},{3,4,action}}
+        restore({{1,2}},1)
+        assert(done == 1 and retrolarium_movie.frame == 1 and pads == log[2])
+        assert(resets == (action == "reset" and 1 or 0))
+        assert(powers == (action == "power" and 1 or 0))
+        assert(retrolarium_power_frame == (action == "power" and 1 or nil))
+    end
+end
+"""
+        )
+        result = subprocess.run([LUA, "-"], input=program, text=True, capture_output=True, timeout=10)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_explicit_stop_releases_input_and_cancels_the_stop_timer(self):
         source = (Path(__file__).resolve().parents[1] / "src/runtime/emulator_runner.cpp").read_text()
         start = source.index('    elseif verb == "stopmovie" then') + len('    elseif verb == "stopmovie" then')

@@ -704,7 +704,7 @@ end
         -- The keys take the pads again from the next frame.
         set_pads(nil)
     elseif playing then
-        set_pads(log[done + 1])
+        play_frame(log[done + 1])
     else
         set_pads(nil)
     end

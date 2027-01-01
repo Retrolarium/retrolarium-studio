@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Apply the next movie frame reset or power command when loading a matching
+  state in Play or Resume.
+
 - Keep unfinished inspector input available for correction when changing
   sections or documents.
 
