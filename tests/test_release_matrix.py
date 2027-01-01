@@ -222,7 +222,9 @@ class PositiveMatrixTests(MatrixFixture):
         for target in ("win-i386", "win-amd64"):
             revision = matrix.BUILD_TARGETS[target]["longreach_crt"]["revision"]
             self.assertIn(f"Longreach CRT repository and commit for {target} at {revision}", text)
-            self.assertIn(f"{revisions[target]}/scripts/build/qt5-windows-xp/h5/crt-source.json", text)
+            self.assertIn(
+                f"/longreach-qt/blob/{revisions[target]}/scripts/build/qt5-windows-xp/h5/crt-source.json", text
+            )
         self.assertNotIn("[xwin]", text)
         self.assertIn("[mingw13]", text)
         x11 = json.loads((licenses / "linux-x11/manifest.json").read_text(encoding="utf-8"))

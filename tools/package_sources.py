@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from build_targets import CRT_SOURCE
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -21,7 +23,8 @@ def source_index(commits, longreach):
         commit = commits[name]
         lines.append(f"- [{name} at `{commit}`](https://github.com/Retrolarium/retrolarium-{name}/tree/{commit})")
     base = f"https://github.com/Retrolarium/retrolarium-studio/tree/{commits['studio']}"
-    url = "https://github.com/OpenKaryon/longreach-qt/tree/"
+    qt = "https://github.com/OpenKaryon/longreach-qt"
+    url = qt + "/tree/"
     if len(set(longreach.values())) == 1:
         lines.append(f"- [Longreach Qt recipes and patches]({url}{next(iter(longreach.values()))})")
     else:
@@ -30,7 +33,7 @@ def source_index(commits, longreach):
     for target, profile in read("tools/build/targets.json").items():
         if target in longreach and "longreach_crt" in profile:
             rev = profile["longreach_crt"]["revision"]
-            recipe = f"{url}{longreach[target]}/scripts/build/qt5-windows-xp/h5/crt-source.json"
+            recipe = f"{qt}/blob/{longreach[target]}/{CRT_SOURCE}"
             lines.append(f"- [Longreach CRT repository and commit for {target} at {rev}]({recipe})")
     lines.extend(
         [

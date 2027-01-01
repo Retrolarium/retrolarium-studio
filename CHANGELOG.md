@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Verify the CRT source against the pinned Qt recipe and link the exact source
+  record in the release index.
+
 - Report damaged ROM associations after recovery and keep unfinished inspector
   edits when entering Playtest or selecting another map cell.
 

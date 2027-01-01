@@ -103,6 +103,7 @@ class LongreachTests(unittest.TestCase):
             profile = matrix.BUILD_TARGETS[target]
             review = dict(matrix.sdk_record(target), status="reviewed")
             qt = {"commit": review["longreach_commit"], "status": ""}
+            crt_source = {"revision": profile["longreach_crt"]["revision"], "repository": "https://example.org/crt.git"}
 
             def identity(root):
                 return qt if root.name == "qt" else {"commit": "c" * 40, "status": ""}
@@ -120,12 +121,16 @@ class LongreachTests(unittest.TestCase):
                     path = folder / ("RetrolariumStudio-0.3.0-" + target + suffix)
                     path.write_bytes(b"synthetic")
                     files[path.name] = self.host.sha(path)
-                record = {"sdk": profile["longreach_crt"], "artifacts": {"files": files, "release_qualified": public}}
+                record = {
+                    "sdk": dict(profile["longreach_crt"], **crt_source),
+                    "artifacts": {"files": files, "release_qualified": public},
+                }
                 request.out.write_text(json.dumps({"stages": {"package": record}}), encoding="utf-8")
 
             with (
                 tempfile.TemporaryDirectory() as tmp,
                 patch.object(self.host, "snapshots", return_value=commits),
+                patch.object(self.host, "git", return_value=json.dumps(crt_source).encode()) as read_record,
                 patch.object(self.host, "identity", side_effect=identity),
                 patch.object(matrix, "sdk_record", return_value=review),
                 patch.object(matrix, "check_sdk_image") as inspect,
@@ -143,6 +148,9 @@ class LongreachTests(unittest.TestCase):
                     jobs=2,
                 )
                 self.assertEqual(self.host.coordinated(args, arch, delivery), 0)
+                read_record.assert_called_once_with(
+                    args.qt_kit, "show", qt["commit"] + ":scripts/build/qt5-windows-xp/h5/crt-source.json"
+                )
                 inspect.assert_called_once_with(
                     profile["sdk_image"], qt["commit"], profile["longreach_crt"]["revision"]
                 )

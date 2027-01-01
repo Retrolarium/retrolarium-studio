@@ -97,7 +97,7 @@ def export_maps(container, work):
 
 def coordinated(args, arch, delivery):
     """Use the same committed snapshots and offline stages as individual builds."""
-    from build_targets import TARGETS, windows_target
+    from build_targets import TARGETS, windows_target, CRT_SOURCE
     from release_matrix import check_sdk_image, public_build_qualification, sdk_revision, verify_windows_sdk
     import shutil
     import tempfile
@@ -111,6 +111,9 @@ def coordinated(args, arch, delivery):
     longreach = {"commit": sdk_revision(target, image)}
     if qt["commit"] != longreach["commit"] or qt["status"]:
         raise ValueError("Check out the clean Longreach Qt revision recorded for " + target)
+    record = json.loads(git(args.qt_kit, "show", longreach["commit"] + ":" + CRT_SOURCE))
+    if record.get("revision") != crt["revision"] or not record.get("repository"):
+        raise ValueError("The Qt recipe selects a different Longreach CRT source")
     check_sdk_image(image, longreach["commit"], crt["revision"])
     verify_windows_sdk(target, image, crt)
     sources = {name: identity(ROOT.parent / ("retrolarium-" + name)) for name in commits}
@@ -143,6 +146,8 @@ def coordinated(args, arch, delivery):
     result = json.loads(request.out.read_text(encoding="utf-8"))["stages"]["package"]
     artifacts = result["artifacts"]
     verify_windows_sdk(target, image, result["sdk"])
+    if result["sdk"].get("repository") != record["repository"]:
+        raise ValueError("The CRT source repository differs from the Qt recipe")
     if artifacts["release_qualified"] is not args.public_release:
         raise ValueError("Unexpected Windows SDK or qualification in worker receipt")
     stem = f"RetrolariumStudio-{args.version}-{target}"

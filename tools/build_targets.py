@@ -6,6 +6,9 @@ from pathlib import Path
 TARGETS = json.loads((Path(__file__).with_name("build") / "targets.json").read_text(encoding="utf-8"))
 
 
+CRT_SOURCE = "scripts/build/qt5-windows-xp/h5/crt-source.json"
+
+
 def windows_target(arch):
     return next(name for name, profile in TARGETS.items() if profile.get("worker_arch") == arch)
 
