@@ -6,6 +6,8 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Use the Kit revision whose installed Core dependency matches the CI pin.
+
 - Verify the CRT source against the pinned Qt recipe and link the exact source
   record in the release index.
 
