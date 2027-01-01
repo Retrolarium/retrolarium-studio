@@ -208,6 +208,12 @@ def main(argv=None):
         "--qt-kit", required=True, type=Path, help="Longreach Qt checkout; LLVM images must be built locally"
     )
     p.add_argument("--arch", choices=["i386", "amd64"], required=True)
+    p.add_argument(
+        "--longreach-inputs",
+        type=Path,
+        default=os.environ.get("RETROLARIUM_WINDOWS_INPUTS"),
+        help="Offline Longreach CRT archives for the coordinated Windows build",
+    )
     p.add_argument("--out", type=Path, default=ROOT / "build/release")
     p.add_argument("--work", type=Path, help="Generated scratch directory, separate from delivery")
     p.add_argument("--jobs", type=int, default=4, help="Compiler processes per architecture")
@@ -233,9 +239,16 @@ def main(argv=None):
     a.out.mkdir(parents=True, exist_ok=True)
     if a.out == ROOT or a.out == ROOT.parent:
         p.error("Output must be a dedicated generated directory")
+    if a.longreach_inputs:
+        import win_longreach
+
+        check_disk_space(a.out)
+        return win_longreach.coordinated(a, selected[0], delivery)
+    if a.public_release:
+        p.error("Public Windows builds require --longreach-inputs or RETROLARIUM_WINDOWS_INPUTS")
     check_disk_space(a.out, minimum=4 * 1024**3)
     lock = json.loads((RECIPE / "inputs.lock.json").read_text())
-    from release_matrix import check_sdk_image, public_build_qualification
+    from release_matrix import check_sdk_image
 
     longreach = identity(a.qt_kit)
     images = {}
@@ -254,11 +267,6 @@ def main(argv=None):
         pin = (ROOT / ".github" / (dependency + "-ref")).read_text().strip()
         if pin != sources[dependency]["commit"]:
             raise ValueError(dependency + " differs from the coordinated source pin")
-    if a.public_release:
-        if not a.styled_installer or not re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", a.version):
-            raise ValueError("public LLVM builds require the styled installer and an explicit release version")
-        for arch, image in images.items():
-            public_build_qualification(windows_target(arch), image, sources, longreach)
     a.epoch = git(ROOT, "show", "-s", "--format=%ct", "HEAD").decode().strip()
     provenance = {
         "version": a.version,
@@ -271,14 +279,14 @@ def main(argv=None):
             for p in sorted(RECIPE.rglob("*"))
             if p.is_file() and "__pycache__" not in p.parts
         },
-        "local_only": not a.public_release,
-        "release_qualified": a.public_release,
+        "local_only": True,
+        "release_qualified": False,
         "security_tests_local": False,
     }
     path = a.out / "provenance.json"
     path.write_text(json.dumps(provenance, indent=2) + "\n")
     result_path = a.out / "build-result.json"
-    result_path.write_text(json.dumps({"status": "RUNNING", "local_only": not a.public_release}) + "\n")
+    result_path.write_text(json.dumps({"status": "RUNNING", "local_only": True}) + "\n")
     fetch_inputs(lock, a.out / "inputs")
     fetch_asl_source(a.out / "inputs")
 
@@ -343,7 +351,7 @@ def main(argv=None):
             shutil.copyfile(file, delivery / target_name)
             deliverables[target_name] = sha(delivery / target_name)
     (a.out / "build-result.json").write_text(
-        json.dumps({"status": "BUILT", "local_only": not a.public_release, "files": deliverables}, indent=2) + "\n"
+        json.dumps({"status": "BUILT", "local_only": True, "files": deliverables}, indent=2) + "\n"
     )
     print("Built Windows package:", delivery, flush=True)
     return 0

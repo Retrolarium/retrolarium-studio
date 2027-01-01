@@ -47,10 +47,15 @@ and Kit as siblings; Core and Kit HEAD must match `.github/core-ref` and
 `.github/kit-ref`. Build the Longreach LLVM images listed by immutable ID in
 [`tools/build/targets.json`](../tools/build/targets.json). A moved `latest` tag
 does not silently select a different SDK. Windows also needs the Longreach
-checkout for its CMake toolchain files; `QT_KIT` names it.
+checkout specified in the
+[Windows review](../packaging/reviews/windows-longreach.md) and
+[verified inputs](../tools/windows/README.md) for Longreach CRT. Export the
+input directory for both Windows workers. Without it only the legacy local
+Windows recipe is available.
 
 ```sh
 make                          # help; does not start a build
+export RETROLARIUM_WINDOWS_INPUTS=/path/to/verified-archives
 make build-win QT_KIT=../longreach-qt JOBS=4 VERSION=0.3.0-local
 make build-linux-amd64 JOBS=4 VERSION=0.3.0-local
 make build-macos-amd64 JOBS=4 VERSION=0.3.0-local
@@ -74,14 +79,11 @@ python3 tools/build/macos.py --jobs 4
 
 All entrypoints accept `--version`, `--out` and `--work`. Scratch, input
 downloads, logs and receipts default to `build/<target>`; final deliverables are
-copied into `build/release` (`OUT` in make). Docker caches are named by SDK
-identity (Windows additionally by its input lock and patches). They contain
-generated dependencies, never an installed application. Old RCs/backups are not
-inputs and are not deleted. A source change during the build prevents a
-successful completion receipt. Package metadata records actual source commits,
-working changes, SDK/build image IDs, input hashes and recipe hashes in
-`BUILD-INFO.json`. The GUI driver is built for private acceptance and excluded
-from installers.
+copied into `build/release` (`OUT` in make). Longreach CRT builds use a fresh
+offline container. The Windows `receipt.json` records download hashes, SDK
+metadata, linker map hashes and build stages. `BUILD-INFO.json` records the
+source revisions, SDK ID, CRT receipt and qualification status. The GUI driver
+is built for private acceptance and excluded from installers.
 
 | Target        | Installer / archive                                       | Runtime                                                 |
 | ------------- | --------------------------------------------------------- | ------------------------------------------------------- |
@@ -138,10 +140,11 @@ declared system before publishing it.
 
 The [Windows recipe](../tools/windows/README.md) describes the compatibility
 runtime and styled current-user installer. Its CRT-free bootstrap carries only
-the Qt worker and private CRT assembly. The worker preserves emulator settings,
-adds shortcuts/file association, and provides uninstall. The active
-`installer/src/load_config.cpp` is still compiled into the LLVM-built NSIS
-bootstrap; it must not be deleted with the superseded GCC producers.
+the Qt worker with Longreach CRT. The legacy VC100 profile adds its private CRT
+assembly. The worker preserves emulator settings, adds shortcuts/file
+association, and provides uninstall. The active `installer/src/load_config.cpp`
+is still compiled into the LLVM-built NSIS bootstrap; it must not be deleted
+with the superseded GCC producers.
 
 ### Windows setup timing
 
@@ -182,7 +185,7 @@ legacy single-Windows fallback or qualification bypass.
 
 See the [review evidence guide](../packaging/reviews/README.md) for SDK/CRT
 attribution and relinking materials. Keep all four platforms while review is
-pending. Upload only the six deliverables and generated `SHA256SUMS.txt`; use
+pending. Upload the six deliverables, `SOURCES.md` and `SHA256SUMS.txt`. Use
 `release-notes.md` as the description. Logs, inventories, ROMs and GUI reports
 remain local and outside Git. Set the final changelog date and create tags only
 when selecting the accepted release.

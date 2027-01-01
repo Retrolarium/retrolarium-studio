@@ -29,19 +29,16 @@ Docker. Use the actual guest configuration for an approved VM and document the
 basis for host approval. Check the same fields against BUILD-INFO.json during
 release verification.
 
-For each exact SDK image, record the source/build identity, linked runtime
-libraries, required notices, complete corresponding sources and any required
-relinking materials. Record the distributor's basis for using Microsoft
-redistributable and static CRT inputs separately from their file hashes. Do not
-commit license keys, private purchase records, ROMs or test reports.
+For each SDK image, record the source and build identity, linked runtime
+libraries, notices, corresponding sources and relinking materials. Keep license
+keys, private purchase records, ROMs and test reports out of Git.
 
-Read the pending reviews for [Windows x86](win-i386.md),
-[Windows x64](win-amd64.md), [Linux x64](linux-amd64.md) and
-[macOS x64](macos-amd64.md). Every edit requires updating the document hash in
-each affected target's `evidence` list, including shared pages and the relevant
-[VC100 x86](microsoft/vc100-x86.md), [VC100 x64](microsoft/vc100-x64.md),
-[static CRT](microsoft/xwin-crt.md) and [SDK](microsoft/windows-sdk.md)
-dossiers.
+See the pending reviews for [Windows x86 and x64](windows-longreach.md),
+[Linux x64](linux-amd64.md) and [macOS x64](macos-amd64.md). Update each
+affected target's evidence hashes whenever a referenced page changes. The
+[VC100 x86](win-i386.md) and [VC100 x64](win-amd64.md) reviews and the Microsoft
+dossiers apply only to the earlier Windows recipe. They do not qualify the
+compact SDK.
 
 The LLVM packaging commands request private linker maps for Studio and the
 Windows setup worker under `native/` and for MAME as `mame.map` beside that

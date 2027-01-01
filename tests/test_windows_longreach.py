@@ -57,7 +57,7 @@ class LongreachTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "build receipt"):
                 self.package.stage_toolchains("x86", "image", out, out, tools, longreach_crt=True)
 
-    def test_package_is_local_and_stages_each_component_once(self):
+    def test_package_stages_each_component_once(self):
         expected = [
             "native",
             "assemblers",
@@ -74,8 +74,79 @@ class LongreachTests(unittest.TestCase):
             "package",
         ]
         self.assertEqual(self.host.stages(["package", "nsis", "python-runtime", "mame"]), expected)
-        with self.assertRaisesRegex(ValueError, "local acceptance"):
+        with self.assertRaisesRegex(ValueError, "coordinated Longreach CRT"):
             self.package.stage("x86", {"release_qualified": True}, longreach_crt=True)
+
+    def test_coordinated_maps_stay_in_scratch(self):
+        def copy(command, source, target):
+            self.assertEqual(command, "cp")
+            target.write_bytes(source.encode())
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(self.host, "run", side_effect=copy):
+            work = Path(tmp)
+            maps = self.host.export_maps("worker", work)
+            self.assertEqual(len(maps), 5)
+            for name, digest in maps.items():
+                target = work / "maps" / name
+                self.assertEqual(target.read_bytes(), ("worker:/out/" + name).encode())
+                self.assertEqual(self.host.sha(target), digest)
+
+    def test_coordinated_windows_delivery_uses_reviewed_pins(self):
+        from types import SimpleNamespace
+
+        tools = Path(__file__).resolve().parents[1] / "tools"
+        with patch.object(sys, "path", [str(tools), *sys.path]):
+            import release_matrix as matrix
+
+        commits = dict.fromkeys(("studio", "kit", "core"), "c" * 40)
+        for arch, target in (("x86", "win-i386"), ("x64", "win-amd64")):
+            profile = matrix.BUILD_TARGETS[target]
+            review = dict(matrix.sdk_record(target), status="reviewed")
+            qt = {"commit": review["longreach_commit"], "status": ""}
+
+            def identity(root):
+                return qt if root.name == "qt" else {"commit": "c" * 40, "status": ""}
+
+            def build(request, snapshots, *, coordinated_build, public):
+                self.assertEqual(snapshots, commits)
+                self.assertTrue(coordinated_build and public)
+                self.assertEqual(request.image, profile["sdk_image"])
+                self.assertEqual(request.crt_revision, profile["longreach_crt"]["revision"])
+                self.assertEqual(request.stage[-1], "package")
+                folder = request.delivery / "delivery"
+                folder.mkdir(parents=True)
+                files = {"SHA256SUMS.txt": "ignored"}
+                for suffix in (".zip", "-setup.exe"):
+                    path = folder / ("RetrolariumStudio-0.3.0-" + target + suffix)
+                    path.write_bytes(b"synthetic")
+                    files[path.name] = self.host.sha(path)
+                record = {"sdk": profile["longreach_crt"], "artifacts": {"files": files, "release_qualified": public}}
+                request.out.write_text(json.dumps({"stages": {"package": record}}), encoding="utf-8")
+
+            with (
+                tempfile.TemporaryDirectory() as tmp,
+                patch.object(self.host, "snapshots", return_value=commits),
+                patch.object(self.host, "identity", side_effect=identity),
+                patch.object(matrix, "sdk_record", return_value=review),
+                patch.object(matrix, "check_sdk_image") as inspect,
+                patch.object(self.host, "build", side_effect=build),
+            ):
+                root = Path(tmp)
+                delivery = root / "final"
+                delivery.mkdir()
+                args = SimpleNamespace(
+                    qt_kit=root / "qt",
+                    out=root,
+                    longreach_inputs=root / "inputs",
+                    public_release=True,
+                    version="0.3.0",
+                    jobs=2,
+                )
+                self.assertEqual(self.host.coordinated(args, arch, delivery), 0)
+                inspect.assert_called_once_with(
+                    profile["sdk_image"], qt["commit"], profile["longreach_crt"]["revision"]
+                )
+                self.assertEqual(len(list(delivery.iterdir())), 2)
 
     def test_package_exports_driver_separately_and_checks_hashes(self):
         def fake_copy(command, source, target):

@@ -330,7 +330,7 @@ def build_nsis(arch, jobs):
     return {"stubs": stubs, "makensis_sha256": sha256(prefix / "bin/makensis"), "7zz_sha256": sha256(seven / "7zz")}
 
 
-def package_windows(arch, image, commits, version, sdk, output):
+def package_windows(arch, image, commits, version, sdk, output, *, coordinated=False, public=False):
     import package
     import styled_installer
     import zipfile
@@ -340,7 +340,7 @@ def package_windows(arch, image, commits, version, sdk, output):
     if not re.fullmatch("sha256:[a-f0-9]{64}", image or ""):
         raise ValueError("Missing package image ID")
     verified_input("certifi-license")
-    sources = {name: {"commit": revision, "status": "clean"} for name, revision in commits.items()}
+    sources = {name: {"commit": revision, "status": ""} for name, revision in commits.items()}
     core = Path("/source/retrolarium-core")
     sources["core"]["tracked_files"] = sorted(
         p.relative_to(core).as_posix() for p in (core / "python/retrolarium_core").rglob("*") if p.is_file()
@@ -350,8 +350,27 @@ def package_windows(arch, image, commits, version, sdk, output):
         "sources": sources,
         "version": version,
         "longreach_crt": sdk,
-        "release_qualified": False,
+        "source_date_epoch": os.environ["SOURCE_DATE_EPOCH"],
+        "release_qualified": public,
     }
+    if public and not coordinated:
+        raise ValueError("Public Windows packages require a coordinated SDK")
+    if coordinated:
+        import sys
+
+        studio = RECIPE.parents[1]
+        sys.path.insert(0, str(studio / "tools"))
+        from build_targets import TARGETS, windows_target
+        from release_matrix import sdk_revision, verify_windows_sdk
+
+        target = windows_target(arch)
+        verify_windows_sdk(target, image, sdk)
+        if sha256(SDK / "LICENSE") != TARGETS[target]["crt_license_sha256"]:
+            raise ValueError("Unexpected CRT license in SDK")
+        for dep in ("core", "kit"):
+            if (studio / ".github" / (dep + "-ref")).read_text().strip() != commits[dep]:
+                raise ValueError("Worker source differs from Studio pin: " + dep)
+        provenance["longreach"] = {"commit": sdk_revision(target, image)}
     app, inventory = package.stage(
         arch, provenance, out=output, kit_stage=output / "kit-stage", recipe=RECIPE, styled=True, longreach_crt=True
     )
@@ -385,7 +404,7 @@ def package_windows(arch, image, commits, version, sdk, output):
         "gui_driver": gui,
         "payload_files": len(inventory),
         "pe_count": len(records),
-        "release_qualified": False,
+        "release_qualified": public,
     }
 
 
@@ -413,10 +432,18 @@ def main():
     )
     parser.add_argument("--commits", type=json.loads)
     parser.add_argument("--builder-image")
+    parser.add_argument("--coordinated", action="store_true")
+    parser.add_argument("--public-release", action="store_true")
     parser.add_argument("--version", default="0.3.0-local")
     parser.add_argument("--crt-revision", required=True)
     args = parser.parse_args()
+    if args.public_release and (not args.coordinated or not re.fullmatch(r"\d+\.\d+\.\d+(?:-rc\.\d+)?", args.version)):
+        parser.error("Public packages require the coordinated recipe and an explicit release version")
     receipt = sdk_identity(args.arch)
+    if args.coordinated:
+        flags = json.loads((SDK / "libraries.json").read_text())["implementation_flags"]
+        if "-std=c++23" not in flags:
+            raise ValueError("Expected the C++23 implementation of Longreach CRT")
     if receipt["revision"] != args.crt_revision:
         raise ValueError("Unexpected CRT revision in SDK")
     output = Path("/out")
@@ -432,7 +459,16 @@ def main():
             prerequisites(args.arch, args.jobs)
         result = longreach_python.build(args.arch, args.jobs)
     elif args.stage == "package":
-        result = package_windows(args.arch, args.builder_image, args.commits or {}, args.version, receipt, output)
+        result = package_windows(
+            args.arch,
+            args.builder_image,
+            args.commits or {},
+            args.version,
+            receipt,
+            output,
+            coordinated=args.coordinated,
+            public=args.public_release,
+        )
     elif args.stage == "mame":
         import mame
         from common import prepare_sources

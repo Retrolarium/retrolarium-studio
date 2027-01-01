@@ -194,9 +194,12 @@ class PositiveBuildTests(unittest.TestCase):
         self.assertEqual(TARGETS["linux-amd64"]["host"], "linux-x86_64")
         for profile in TARGETS.values():
             self.assertRegex(profile["sdk_image"], r"^sha256:[0-9a-f]{64}$")
-        lock = json.loads((ROOT / "tools/windows/inputs.lock.json").read_text())
+        review = json.loads((ROOT / "packaging/release-qualification.json").read_text())["targets"]
         for arch in ("x86", "x64"):
-            self.assertEqual(TARGETS[windows_target(arch)]["sdk_image"], lock["architectures"][arch]["sdk_image"])
+            target = windows_target(arch)
+            self.assertEqual(TARGETS[target]["longreach_crt"]["profile"], "xp-" + arch)
+            for field in ("sdk_image", "longreach_crt", "crt_license_sha256"):
+                self.assertEqual(TARGETS[target][field], review[target][field])
 
     def test_component_payload_roundtrip_is_reproducible(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -4,73 +4,53 @@
   "targets": {
     "win-i386": {
       "status": "pending",
-      "sdk_image": "sha256:e11f51b2bc2d680e2f101fd20ba25d8b3eb0960b7878f975f4832276f940756a",
+      "sdk_image": "sha256:4ed10203d3e49a5430a9cb005ccd2def4c1142d4c4f54c8c3906969120e19697",
       "evidence": [
         {
-          "path": "packaging/reviews/win-i386.md",
-          "sha256": "2bca8eaf5d09e18bcede3f42e438e3ff7f867717bd3ef5b67432cf0b72e9be97"
-        },
-        {
-          "path": "packaging/reviews/qualification.md",
-          "sha256": "c1c92bd32ab6f531dbf53add5056dbdcb853a29d227321b79a28755621a224fb"
+          "path": "packaging/reviews/windows-longreach.md",
+          "sha256": "f7da9df7b3737e74e2e54b6d0094e75100d063d8b3668e9bf9ecec468cab7ce8"
         },
         {
           "path": "packaging/reviews/relink.md",
           "sha256": "4f83d22aa0707fb9bc9edc8bc967f71493e6bda17883e3b0c5198aeaffb9971e"
-        },
-        {
-          "path": "packaging/reviews/microsoft/vc100-x86.md",
-          "sha256": "b144b1ac3b7d816edf2ff2d56f6c5d8ba6da741e1ec5d66b0a50aa78ed090065"
-        },
-        {
-          "path": "packaging/reviews/microsoft/xwin-crt.md",
-          "sha256": "8cbc7f76aa6c19eee6324cf09df84ce404884b8876153233f0464a2a35219c99"
-        },
-        {
-          "path": "packaging/reviews/microsoft/windows-sdk.md",
-          "sha256": "28b8fc95b68c1161efb189485d980d362bb12ad2c79146b7ce1a75aed8b251e3"
         }
       ],
       "remaining": [
-        "Review SDK reproduction evidence and verify updated notices and sources in new packages",
-        "Reconcile the xwin channel inventory and document the distributor basis for VC100, static CRT and Windows SDK"
+        "Check the compact SDK inputs, C++23 ABI and relinking procedure against this exact image",
+        "Review notices, corresponding sources and the installed package on the minimum Windows version"
       ],
-      "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
+      "longreach_commit": "b96ce4dab2aacb7cf3cc25c356eeb4d98e8c61fb",
+      "longreach_crt": {
+        "revision": "2803907abc408c528101d977e96205c22e040298",
+        "profile": "xp-x86",
+        "manifest_sha256": "bb9d666dca67fbc311f07af8f0eeb657d8d5d8613f9799de820554a888e92ed5"
+      },
+      "crt_license_sha256": "a1db9e938ce3f4daddad0f129e89203dec7be95d3ed7cf85edaf3b979b4d811f"
     },
     "win-amd64": {
       "status": "pending",
-      "sdk_image": "sha256:1ef9eaf4a0354fc50637960a6100477e366a170ebf45ec6ea41a3317620b0f71",
+      "sdk_image": "sha256:940f7371bf71b74585fedf7448cc446d40c15f6952301dc89fdcf9e408ab7543",
       "evidence": [
         {
-          "path": "packaging/reviews/win-amd64.md",
-          "sha256": "3745a97010d451faa202020a61d1ea6c987c22eab10b8dee99ca435afe80814f"
-        },
-        {
-          "path": "packaging/reviews/qualification.md",
-          "sha256": "c1c92bd32ab6f531dbf53add5056dbdcb853a29d227321b79a28755621a224fb"
+          "path": "packaging/reviews/windows-longreach.md",
+          "sha256": "f7da9df7b3737e74e2e54b6d0094e75100d063d8b3668e9bf9ecec468cab7ce8"
         },
         {
           "path": "packaging/reviews/relink.md",
           "sha256": "4f83d22aa0707fb9bc9edc8bc967f71493e6bda17883e3b0c5198aeaffb9971e"
-        },
-        {
-          "path": "packaging/reviews/microsoft/vc100-x64.md",
-          "sha256": "484c9ad260f8e79cbd93e0ba8c84f8a0c7c6c9914959c50a173fd89868303755"
-        },
-        {
-          "path": "packaging/reviews/microsoft/xwin-crt.md",
-          "sha256": "8cbc7f76aa6c19eee6324cf09df84ce404884b8876153233f0464a2a35219c99"
-        },
-        {
-          "path": "packaging/reviews/microsoft/windows-sdk.md",
-          "sha256": "28b8fc95b68c1161efb189485d980d362bb12ad2c79146b7ce1a75aed8b251e3"
         }
       ],
       "remaining": [
-        "Review SDK reproduction evidence and verify updated notices and sources in new packages",
-        "Reconcile the xwin channel inventory and document the distributor basis for VC100, static CRT and Windows SDK"
+        "Check the compact SDK inputs, C++23 ABI and relinking procedure against this exact image",
+        "Review notices, corresponding sources and the installed package on the minimum Windows version"
       ],
-      "longreach_commit": "0fd6e6f3ae0b53de692e0734ae50f13c20c42b31"
+      "longreach_commit": "b96ce4dab2aacb7cf3cc25c356eeb4d98e8c61fb",
+      "longreach_crt": {
+        "revision": "2803907abc408c528101d977e96205c22e040298",
+        "profile": "xp-x64",
+        "manifest_sha256": "22ff19c21b7f47db73561f5a536e3d8e1e0704231cdf97a03882a00ada96c4bb"
+      },
+      "crt_license_sha256": "a1db9e938ce3f4daddad0f129e89203dec7be95d3ed7cf85edaf3b979b4d811f"
     },
     "linux-amd64": {
       "status": "pending",

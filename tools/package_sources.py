@@ -27,6 +27,11 @@ def source_index(commits, longreach):
     else:
         for target, commit in sorted(longreach.items()):
             lines.append(f"- [Longreach Qt for {target} at {commit}]({url}{commit})")
+    for target, profile in read("tools/build/targets.json").items():
+        if target in longreach and "longreach_crt" in profile:
+            rev = profile["longreach_crt"]["revision"]
+            recipe = f"{url}{longreach[target]}/scripts/build/qt5-windows-xp/h5/crt-source.json"
+            lines.append(f"- [Longreach CRT repository and commit for {target} at {rev}]({recipe})")
     lines.extend(
         [
             f"- [Build and relink instructions]({base}/docs/developing.md)",
@@ -45,6 +50,9 @@ def source_index(commits, longreach):
         ]
     )
     downloads = read("tools/windows/inputs.lock.json")["downloads"]
+    for legacy in ("catalog", "xwin", "crt-x86", "crt-x64", "ffi_headers"):
+        downloads.pop(legacy)
+    downloads.update(read("tools/windows/longreach-inputs.json"))
     downloads.update(read("tools/build/inputs.lock.json")["downloads"])
     for name, path in (("Qt", "qt-llvm-extra"), ("LLVM", "llvm-runtime")):
         archive = read(f"resources/licenses/{path}/manifest.json")

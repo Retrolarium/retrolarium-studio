@@ -1,4 +1,4 @@
-"""Cross-build Windows components locally without touching the release SDK or its caches."""
+"""Cross-build compact Windows SDK packages in fresh offline Linux containers."""
 
 import argparse
 import json
@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 
-from win import ROOT, git, sha
+from win import ROOT, git, sha, identity
 
 
 def run(*args, **kwargs):
@@ -78,7 +78,90 @@ def export_package(container, destination, artifacts):
         raise ValueError("GUI driver hash mismatch")
 
 
-def build(args, commits):
+def export_maps(container, work):
+    """Retain the link evidence before the offline worker is removed."""
+    maps = {}
+    for name in (
+        "native/retrolarium-studio.map",
+        "native/retrolarium-setup.map",
+        "mame.map",
+        "yy/retrolarium_yy.map",
+        "python-link/python314.map",
+    ):
+        target = work / "maps" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        run("cp", container + ":/out/" + name, target)
+        maps[name] = sha(target)
+    return maps
+
+
+def coordinated(args, arch, delivery):
+    """Use the same committed snapshots and offline stages as individual builds."""
+    from build_targets import TARGETS, windows_target
+    from release_matrix import check_sdk_image, public_build_qualification, sdk_revision, verify_windows_sdk
+    import shutil
+    import tempfile
+
+    target = windows_target(arch)
+    profile = TARGETS[target]
+    image = profile["sdk_image"]
+    crt = profile["longreach_crt"]
+    commits = snapshots()
+    qt = identity(args.qt_kit)
+    longreach = {"commit": sdk_revision(target, image)}
+    if qt["commit"] != longreach["commit"] or qt["status"]:
+        raise ValueError("Check out the clean Longreach Qt revision recorded for " + target)
+    check_sdk_image(image, longreach["commit"], crt["revision"])
+    verify_windows_sdk(target, image, crt)
+    sources = {name: identity(ROOT.parent / ("retrolarium-" + name)) for name in commits}
+    if any(sources[name]["commit"] != value or sources[name]["status"] for name, value in commits.items()):
+        raise ValueError("Use clean Studio, Core and Kit checkouts at the coordinated revisions")
+    if args.public_release:
+        if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-rc\.[0-9]+)?", args.version):
+            raise ValueError("Public Windows builds require an explicit release version")
+        public_build_qualification(target, image, sources, longreach, crt=crt)
+
+    # Each invocation exports to a new scratch directory. Only the two release
+    # artifacts enter the common output, never the driver or per-arch receipts.
+    work = Path(tempfile.mkdtemp(prefix=target + "-", dir=args.out))
+    request = argparse.Namespace(
+        arch=arch,
+        image=image,
+        crt_revision=crt["revision"],
+        inputs=args.longreach_inputs,
+        stage=stages(["package"]),
+        version=args.version,
+        jobs=args.jobs,
+        delivery=work / "package",
+        out=work / "receipt.json",
+    )
+    build(request, commits, coordinated_build=True, public=args.public_release)
+    if identity(args.qt_kit) != qt or any(
+        identity(ROOT.parent / ("retrolarium-" + name)) != old for name, old in sources.items()
+    ):
+        raise ValueError("Sources changed during coordinated Windows build")
+    result = json.loads(request.out.read_text(encoding="utf-8"))["stages"]["package"]
+    artifacts = result["artifacts"]
+    verify_windows_sdk(target, image, result["sdk"])
+    if artifacts["release_qualified"] is not args.public_release:
+        raise ValueError("Unexpected Windows SDK or qualification in worker receipt")
+    stem = f"RetrolariumStudio-{args.version}-{target}"
+    names = [stem + ".zip", stem + "-setup.exe"]
+    if set(artifacts["files"]) != set(names + ["SHA256SUMS.txt"]):
+        raise ValueError("Unexpected Windows delivery inventory")
+    with tempfile.TemporaryDirectory(dir=delivery) as staging:
+        for name in names:
+            temp = Path(staging) / name
+            shutil.copyfile(request.delivery / "delivery" / name, temp)
+            if sha(temp) != artifacts["files"][name]:
+                raise ValueError("Windows delivery changed during export")
+        for name in names:
+            (Path(staging) / name).replace(delivery / name)
+    print("Windows build receipt:", request.out)
+    return 0
+
+
+def build(args, commits, *, coordinated_build=False, public=False):
     lock = json.loads(git(ROOT, "show", commits["studio"] + ":tools/windows/inputs.lock.json"))
     items = []
     if "package" in args.stage:
@@ -179,10 +262,14 @@ def build(args, commits):
                 args.image,
                 "--crt-revision",
                 args.crt_revision,
+                *(["--coordinated"] if coordinated_build else []),
+                *(["--public-release"] if public else []),
                 stage,
             )
             result = run("exec", container, "cat", "/out/" + stage + ".json", stdout=subprocess.PIPE)
             receipt["stages"][stage] = json.loads(result.stdout)
+        if coordinated_build:
+            receipt["link_maps"] = export_maps(container, args.out.parent)
         if args.delivery:
             export_package(container, args.delivery, receipt["stages"]["package"]["artifacts"])
         args.out.parent.mkdir(parents=True, exist_ok=True)

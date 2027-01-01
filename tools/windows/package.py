@@ -129,8 +129,20 @@ def stage(
     styled=False,
     longreach_crt=False,
 ):
-    if longreach_crt and provenance.get("release_qualified"):
-        raise ValueError("Longreach CRT packages are for local acceptance only")
+    if provenance.get("release_qualified"):
+        if not longreach_crt or not provenance.get("longreach_crt") or not provenance.get("longreach") or not styled:
+            raise ValueError("Public Windows builds require the coordinated Longreach CRT and styled installer")
+        sys.path.insert(0, str(sources / "retrolarium-studio/tools"))
+        from build_targets import windows_target
+        from release_matrix import public_build_qualification
+
+        public_build_qualification(
+            windows_target(arch),
+            provenance["images"][arch],
+            provenance["sources"],
+            provenance["longreach"],
+            crt=provenance["longreach_crt"],
+        )
     out = Path(out)
     root = out / "package"
     app = root / "RetrolariumStudio"
@@ -171,16 +183,6 @@ def stage(
 
     write_kit_entrypoint(app / "kit")
     qualified = provenance.get("release_qualified") is True
-    if qualified:
-        from release_matrix import public_build_qualification
-
-        if not styled:
-            raise ValueError("Public LLVM packages require the styled installer")
-        from build_targets import windows_target
-
-        public_build_qualification(
-            windows_target(arch), provenance["images"][arch], provenance["sources"], provenance["longreach"]
-        )
     tools = app / "kit/retrolarium_kit/core/toolchains"
     if longreach_crt:
         rebuilt = json.loads((out / "kit.json").read_text())["artifacts"]
@@ -231,8 +233,6 @@ def stage(
     )
     (app / "licenses/runtime/SQLite-public-domain.txt").write_text(sqlite_notice.rstrip() + "\n*/\n")
     copy(build_root / "nsis/COPYING", app / "licenses/NSIS-COPYING.txt")
-    # Native Qt/library attribution comes from checked-in notices. The image ID
-    # differs from the official release inventory: retain that distinction.
     from build_targets import TARGETS, windows_target
 
     target = windows_target(arch)

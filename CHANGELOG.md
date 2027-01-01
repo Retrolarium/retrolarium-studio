@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Build both Windows release targets with pinned C++23 Longreach CRT SDKs,
+  preserving separate local and reviewed package modes.
+
 - Match Windows notices and setup contents to the selected runtime and use
   release target names for both ZIPs and installers.
 

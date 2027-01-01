@@ -4,18 +4,34 @@
     "host": "windows-x86",
     "worker_arch": "x86",
     "suffix": ".zip",
-    "sdk_image": "sha256:e11f51b2bc2d680e2f101fd20ba25d8b3eb0960b7878f975f4832276f940756a"
+    "sdk_image": "sha256:4ed10203d3e49a5430a9cb005ccd2def4c1142d4c4f54c8c3906969120e19697",
+    "longreach_crt": {
+      "revision": "2803907abc408c528101d977e96205c22e040298",
+      "profile": "xp-x86",
+      "manifest_sha256": "bb9d666dca67fbc311f07af8f0eeb657d8d5d8613f9799de820554a888e92ed5"
+    },
+    "crt_license_sha256": "a1db9e938ce3f4daddad0f129e89203dec7be95d3ed7cf85edaf3b979b4d811f"
   },
   "win-amd64": {
     "minimum_os": "Windows 7 SP1 (x64)",
     "host": "windows-x86_64",
     "worker_arch": "x64",
     "suffix": ".zip",
-    "sdk_image": "sha256:1ef9eaf4a0354fc50637960a6100477e366a170ebf45ec6ea41a3317620b0f71"
+    "sdk_image": "sha256:940f7371bf71b74585fedf7448cc446d40c15f6952301dc89fdcf9e408ab7543",
+    "longreach_crt": {
+      "revision": "2803907abc408c528101d977e96205c22e040298",
+      "profile": "xp-x64",
+      "manifest_sha256": "22ff19c21b7f47db73561f5a536e3d8e1e0704231cdf97a03882a00ada96c4bb"
+    },
+    "crt_license_sha256": "a1db9e938ce3f4daddad0f129e89203dec7be95d3ed7cf85edaf3b979b4d811f"
   },
   "linux-amd64": {
     "minimum_os": "Linux x86_64; glibc >= 2.34; GLIBCXX >= 3.4.30",
-    "minimum_abi": { "GLIBC": "2.34", "GLIBCXX": "3.4.30", "CXXABI": "1.3.13" },
+    "minimum_abi": {
+      "GLIBC": "2.34",
+      "GLIBCXX": "3.4.30",
+      "CXXABI": "1.3.13"
+    },
     "host": "linux-x86_64",
     "suffix": ".deb",
     "sdk_image": "sha256:0c95b6323e35faf5382f5c2df0c4e13fca0223171c63b80a9fc71df4f08bd86b",

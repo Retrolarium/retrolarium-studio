@@ -1,19 +1,23 @@
-# Local Windows packages through Linux LLVM
+# Windows packages through Linux LLVM
 
 Run from the Studio checkout, with sibling `retrolarium-core` and
 `retrolarium-kit` checkouts matching `.github/core-ref` and `.github/kit-ref`:
 
 ```sh
+export RETROLARIUM_WINDOWS_INPUTS=/path/to/verified-archives
 make build-win QT_KIT=/path/to/longreach-qt OUT=build/release
 ```
 
-Python 3.11+ is required for the host orchestrator. `make -j2 build-win` builds
-x86 and x64 concurrently. `JOBS=4` controls compiler processes **per
-architecture**. Docker must run Linux amd64 containers. No Wine, MSBuild,
-`cl.exe`, MASM or Windows host Python installation is needed. `clang-cl` uses
-Microsoft's C ABI and SDK headers/static CRT libraries as build inputs; it is
-LLVM, not the MSVC compiler. libffi assembly uses Clang's integrated assembler.
-Tkinter, pip, Python test modules and test suites are excluded.
+Use Python 3.11+ and Linux amd64 Docker. For the coordinated build use a clean
+Longreach Qt checkout at the revision in the
+[Windows review](../../packaging/reviews/windows-longreach.md). Prepare the
+archive directory once using the component list below. The staged build reads
+committed source snapshots and uses separate offline containers for x86 and x64.
+`make -j2 build-win` compiles both in parallel. `JOBS` is per CPU. The two ZIPs
+and setup programs go to `OUT`. The driver and receipt stay in each
+architecture's scratch directory. The private VC100 compatibility build remains
+available by omitting the input directory. It cannot produce a qualified public
+package.
 
 ## Local Longreach CRT component builds
 
@@ -134,8 +138,8 @@ bootstrap contents and checks imports of all shipped PE files. The host checks
 the exported hashes. `delivery/` holds the installer, ZIP and checksums.
 `testing/` holds the matching GUI driver, which is excluded from both packages.
 
-These packages still need on-device acceptance and release qualification.
-`make build-win` continues to use the existing release recipe.
+These component builds always remain local. Use the coordinated command above
+for release candidates.
 
 ## Assembler paths
 
@@ -152,7 +156,7 @@ Python code on another thread and checks both absolute tool paths and the
 relative wrapper, nested includes and binary input used by the Kit assembler
 recipe.
 
-## SDK and downloads
+## Legacy VC100 SDK and downloads
 
 First build the Longreach Qt `qt5-win-i386-llvm21` and `qt5-win-amd64-llvm21`
 images matching the IDs in `inputs.lock.json`. Tags are not trusted as identity.
@@ -186,27 +190,20 @@ system versions are minimum runtime requirements, not additional build targets.
 - Both contain a private Python with SSL/CA roots and ctypes, selected-host Kit,
   native Core helpers, notices and source/build identities.
 
-`provenance.json` records exact checkout commits, dirty-file fingerprints, SDK
-image IDs, recipe hashes and source date epoch. The architecture logs, PE
-inventories, package inventories and `build-result.json` are outside the
-package. The GUI driver is built for acceptance, but is not shipped in the ZIP
-or installer. ROMs and GUI reports are never package inputs.
+Coordinated Windows builds keep the input hashes, SDK receipt, per-stage results
+and linker map hashes in `receipt.json` under a fresh per-target scratch
+directory. Its `maps/` folder contains private linker maps for Studio, setup,
+MAME, Python and YY-Thunks. The GUI driver, maps, receipts, ROMs and reports
+stay out of packages and Git. The legacy VC100 build uses `provenance.json` and
+`build-result.json` in its own scratch directory.
 
-Generated staging is replaced only inside its marked `package` directory. The
-styled installer is the default for both architectures; the superseded local
-NSIS-only installation mode is removed. Use `VERSION=0.3.0-rc.4` (or an explicit
-`--version` with a per-architecture Python entrypoint) for a candidate. A small
-CRT-free NSIS bootstrap extracts the Qt worker and its private
-`Retrolarium.Setup.CRT` assembly into a per-run temporary directory and forwards
-the command line. No separate VC++ Redistributable installation is required. The
-installed uninstaller uses the same private assembly; it defers its two loaded
-runtime files until exit.
-
-The Linux build writes the existing `RETROLARIUM-PKG1` payload itself and checks
-all unpacked hashes with the independent release reader. It checks
-`DependentLoadFlags=0x800` on both PE stages and extracts the final bootstrap as
-data to verify its exact three-file inventory. No target EXE is executed during
-these steps. The ZIP and Qt worker carry the same application payload.
+The CRT-free NSIS bootstrap extracts the Qt worker to a temporary directory and
+forwards the command line. Longreach CRT needs only that worker. The legacy
+profile also carries the two files of its private `Retrolarium.Setup.CRT`
+assembly. The Linux worker checks `DependentLoadFlags=0x800` on both PE stages
+and explicitly selects NSIS when inspecting the bootstrap. It compares all files
+in the `RETROLARIUM-PKG1` payload to the portable ZIP without running target
+code.
 
 For unattended positive deployment checks use
 `setup.exe --silent --install-dir C:\path\to\Studio` and
@@ -253,25 +250,14 @@ approved edited/undo/redo/reopened ROM hashes and silent MAME playtest/Lua on XP
 and Win7; also exercise x64 on Win7 and current Windows. Never add ROMs or
 acceptance reports to Git.
 
-These are **local acceptance packages**, not public-release-qualified artifacts.
-The LLVM SDK attribution and relinking inventory requires its own release
-review; it does not inherit the reviewed GCC SDK image's approval.
-`BUILD-INFO.json` records this explicitly. The independent four-platform
-verifier preserves the qualification refusal. No publish, push or tag operation
-exists in this command.
+## Public packages
 
-The four-platform release path is documented in
-[Preparing a release](../../docs/developing.md#four-platform-release-qualification).
-It inspects the actual artifacts and independently checks the repository's
-per-SDK qualification record. Both x86 and amd64 VC100 runtimes and the xwin
-static CRT inputs are part of the Windows review. A matching DLL hash or a
-passing GUI test is not a redistribution approval. Keep pending markers until
-the corresponding evidence is complete; do not bypass the independent verifier.
-
-After the exact SDK reviews are complete, add `--public-release` together with
-`--version <version>` when building new Windows packages. The host and container
-both check the repository review evidence and clean source identities before
-writing qualified metadata. This is a checked build mode, not a way to override
-a pending review. Ordinary local builds retain their unqualified markers. The
-independent release verifier and installed-package acceptance are still required
-afterwards.
+Complete the [Windows review](../../packaging/reviews/windows-longreach.md) for
+each image first. With `RETROLARIUM_WINDOWS_INPUTS` set as above, pass
+`VERSION=<version> BUILD_ARGS=--public-release` to `make build-win`. For
+`tools/build/win.py` the equivalent flags are `--longreach-inputs DIR`,
+`--version <version>` and `--public-release`. The host and worker both require
+reviewed SDKs, matching receipts and pinned sources. Keep the driver outside the
+release directory. Follow the independent
+[four-platform release check](../../docs/developing.md#four-platform-release-qualification)
+and repeat installed-package acceptance on the new binaries.

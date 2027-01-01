@@ -219,6 +219,12 @@ class PositiveMatrixTests(MatrixFixture):
         revisions = dict.fromkeys(matrix.TARGETS, "5" * 40)
         text = source_index(self.info["base_commits"], revisions)
         self.assertIn("/packaging/reviews/relink.md", text)
+        for target in ("win-i386", "win-amd64"):
+            revision = matrix.BUILD_TARGETS[target]["longreach_crt"]["revision"]
+            self.assertIn(f"Longreach CRT repository and commit for {target} at {revision}", text)
+            self.assertIn(f"{revisions[target]}/scripts/build/qt5-windows-xp/h5/crt-source.json", text)
+        self.assertNotIn("[xwin]", text)
+        self.assertIn("[mingw13]", text)
         x11 = json.loads((licenses / "linux-x11/manifest.json").read_text(encoding="utf-8"))
         python = json.loads((licenses / "posix-python/manifest.json").read_text(encoding="utf-8"))
         for component in x11["components"]:
@@ -246,14 +252,36 @@ class PositiveMatrixTests(MatrixFixture):
             self.assertIn(f"Longreach Qt for {target} at {rev}", text)
 
     def test_qualified_matrix_notes_cover_six_actual_assets(self):
-        for target in matrix.TARGETS:
-            self.package(target)
+        from shutil import copyfile
+
+        profiles = {key: dict(value) for key, value in matrix.BUILD_TARGETS.items()}
+        license_text = b"synthetic CRT license"
+        for target, profile in profiles.items():
+            path, files = self.package(target)
+            if target.startswith("win-"):
+                base = "RetrolariumStudio/"
+                profile["crt_license_sha256"] = matrix.sha(license_text)
+                info = json.loads(files[base + "BUILD-INFO.json"])
+                info.update(
+                    target=target,
+                    architecture=profile["worker_arch"],
+                    qt_sdk_image=profile["sdk_image"],
+                    longreach_crt=profile["longreach_crt"],
+                )
+                files[base + "BUILD-INFO.json"] = json.dumps(info).encode()
+                files[base + "THIRD-PARTY.txt"] = matrix.longreach_notices(release.STUDIO / "THIRD-PARTY.md")
+                files[base + "licenses/Longreach-CRT-LICENSE.txt"] = license_text
+            else:
+                files[next(n for n in files if n.endswith("/THIRD-PARTY.txt"))] = (
+                    release.STUDIO / "THIRD-PARTY.md"
+                ).read_bytes()
+            write_package(path, target, files)
         matrix.prepare(self.root, "0.3.0")
         studio = self.root / "checkout"
         (studio / "resources/licenses").mkdir(parents=True)
         (studio / "resources/licenses/synthetic.txt").write_bytes(b"synthetic notice")
         (studio / "LICENSE").write_bytes(b"synthetic license")
-        (studio / "THIRD-PARTY.md").write_bytes(b"synthetic attribution")
+        copyfile(release.STUDIO / "THIRD-PARTY.md", studio / "THIRD-PARTY.md")
         (studio / "CHANGELOG.md").write_text("## 0.3.0\n\nSynthetic release.\n")
         (studio / "CMakeLists.txt").write_text("project(retrolarium VERSION 0.3.0)")
         evidence = studio / "packaging/reviews/synthetic.md"
@@ -271,13 +299,17 @@ class PositiveMatrixTests(MatrixFixture):
                 {
                     "schema": "retrolarium.release-qualification",
                     "schema_version": 1,
-                    "targets": {target: review for target in matrix.TARGETS},
+                    "targets": {
+                        target: {**review, **profiles[target]} if target.startswith("win-") else review
+                        for target in matrix.TARGETS
+                    },
                 }
             )
         )
         sources = {"Studio": {"commit": "1" * 40, "changes": None}, "Core": {"commit": "2" * 40, "changes": None}}
         with (
             mock.patch.object(release, "STUDIO", studio),
+            mock.patch.object(matrix, "BUILD_TARGETS", profiles),
             mock.patch.object(release, "verify_core_ref"),
             mock.patch.object(release, "verify_kit_ref", return_value="3" * 40),
             mock.patch.object(release, "sources", return_value=sources),
@@ -287,9 +319,10 @@ class PositiveMatrixTests(MatrixFixture):
         ):
             matrix.public_build_qualification(
                 "win-amd64",
-                self.info["qt_sdk_image"],
+                profiles["win-amd64"]["sdk_image"],
                 {name: {"status": "", "commit": commit} for name, commit in self.info["base_commits"].items()},
                 self.info["longreach"],
+                crt=profiles["win-amd64"]["longreach_crt"],
             )
             matrix.notes(self.root)
         self.assertEqual(installer.call_count, 2)
@@ -304,6 +337,14 @@ class PositiveMatrixTests(MatrixFixture):
 
 class PublicationRefusalTests(MatrixFixture):
     # Do not run these rejection/guard cases locally; ordinary CI discovers them.
+    def test_windows_review_needs_the_exact_crt_receipt(self):
+        for target in ("win-i386", "win-amd64"):
+            profile = matrix.BUILD_TARGETS[target]
+            crt = profile["longreach_crt"]
+            for changed in (None, dict(crt, revision="1" * 40), dict(crt, manifest_sha256="2" * 64)):
+                with self.assertRaisesRegex(ValueError, "CRT receipt"):
+                    matrix.verify_windows_sdk(target, profile["sdk_image"], changed)
+
     def test_sdk_label_must_match_the_selected_recipe(self):
         image = self.info["qt_sdk_image"]
         for value in ("", "9" * 40):

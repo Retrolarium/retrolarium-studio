@@ -375,6 +375,11 @@ def verify_review(target: str, package: dict) -> None:
     info = package["info"]
     review = check_sdk_review(target, info["qt_sdk_image"])
     verify_build_identity(target, review, info.get("longreach"), info.get("build_host"))
+    if target.startswith("win-"):
+        verify_windows_sdk(target, info["qt_sdk_image"], info.get("longreach_crt"))
+        verify_crt_payload(package)
+        if package["files"].get(package["base"] + "licenses/Longreach-CRT-LICENSE.txt") != review["crt_license_sha256"]:
+            raise ValueError("Longreach CRT license differs from the reviewed SDK")
     verify_notice_files(package)
 
 
@@ -386,13 +391,17 @@ def sdk_record(target: str) -> dict:
     return reviews["targets"][target]
 
 
-def check_sdk_image(image: str, revision: str) -> None:
+def check_sdk_image(image: str, revision: str, crt_revision: str | None = None) -> None:
     """Check the immutable image ID and any revision recorded by its producer."""
     data = json.loads(subprocess.check_output(["docker", "image", "inspect", image]))[0]
     if data["Id"] != image:
         raise ValueError("SDK image identity mismatch")
     labels = data["Config"].get("Labels") or {}
     key = "org.opencontainers.image.revision"
+    if crt_revision is not None:
+        revisions = [value for label, value in labels.items() if label.endswith(".longreach-crt.revision")]
+        if labels.get(key) != revision or revisions != [crt_revision]:
+            raise ValueError("Missing or mismatched Windows SDK recipe labels")
     if key in labels and labels[key] != revision:
         raise ValueError("SDK image Longreach revision differs from the selected recipe")
 
@@ -468,15 +477,40 @@ def check_sdk_review(target: str, sdk_image: str) -> dict:
     return review
 
 
+def verify_windows_sdk(target: str, image: str, crt: dict | None) -> None:
+    profile = BUILD_TARGETS[target]
+    review = sdk_record(target)
+    if isinstance(crt, dict):
+        crt = {name: crt.get(name) for name in ("revision", "profile", "manifest_sha256")}
+    if (
+        image != profile["sdk_image"]
+        or image != review.get("sdk_image")
+        or not crt
+        or crt != profile.get("longreach_crt")
+        or crt != review.get("longreach_crt")
+        or profile["crt_license_sha256"] != review.get("crt_license_sha256")
+    ):
+        raise ValueError(f"{target}: CRT receipt, SDK image or license differs from the Windows pins")
+
+
 def public_build_qualification(
-    target: str, image: str, sources: dict, longreach: dict | None = None, build_host: dict | None = None
+    target: str,
+    image: str,
+    sources: dict,
+    longreach: dict | None = None,
+    build_host: dict | None = None,
+    *,
+    crt: dict | None = None,
 ) -> None:
     if set(sources) != {"studio", "core", "kit"} or any(
         record.get("status") != "" or not re.fullmatch(r"[0-9a-f]{40}", record.get("commit", ""))
         for record in sources.values()
     ):
         raise ValueError("public LLVM builds require clean Studio, Core and Kit sources")
-    verify_build_identity(target, check_sdk_review(target, image), longreach, build_host)
+    review = check_sdk_review(target, image)
+    verify_build_identity(target, review, longreach, build_host)
+    if target.startswith("win-"):
+        verify_windows_sdk(target, image, crt)
 
 
 def verify_crt_payload(package: dict) -> None:
