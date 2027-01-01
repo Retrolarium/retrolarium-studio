@@ -17,6 +17,27 @@ profiles = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(profiles)
 
 
+class DisplayReportEncodingTests(unittest.TestCase):
+    def test_unicode_report_is_read_as_utf8(self):
+        with mock.patch.object(sys, "path", [str(ROOT / "tools/gui_regression"), *sys.path]):
+            import run_displays
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "report.json").write_text(
+                json.dumps({"status": "MISSING_INPUT", "stop_reason": "Папка с ROM — 日本語"}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            read = Path.read_text
+
+            def decode(path, **kwargs):
+                return read(path, encoding=kwargs.get("encoding", "ascii"))
+
+            with mock.patch.object(Path, "read_text", decode):
+                result = run_displays.attempt_result({"id": "example"}, {}, root, 2)
+            self.assertEqual(result["status"], "MISSING_INPUT")
+            self.assertEqual(result["reason"], "Папка с ROM — 日本語")
+
+
 class DisplayProfileTests(unittest.TestCase):
     def setUp(self):
         self.profile = next(p for p in profiles.default_profiles() if p["id"] == "fhd-150")

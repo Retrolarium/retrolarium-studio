@@ -37,6 +37,29 @@ class LongreachTests(unittest.TestCase):
             self.worker = longreach
             self.host = win_longreach
 
+    def test_fresh_assembler_checkout_materializes_the_pinned_head(self):
+        with patch.object(sys, "path", [str(Path(__file__).resolve().parents[1] / "tools/windows"), *sys.path]):
+            import toolchains
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            commands = []
+
+            def run(*command, **kwargs):
+                commands.append(command)
+                if command[1] == "clone":
+                    (root / "cc65").mkdir()
+                if command[1] == "checkout":
+                    (root / "cc65" / "Makefile").write_text("all:", encoding="utf-8")
+
+            with (
+                patch.object(toolchains, "run", side_effect=run),
+                patch.object(toolchains.subprocess, "check_output", return_value=""),
+            ):
+                folder, status = toolchains.checkout("cc65", root)
+            self.assertTrue((folder / "Makefile").exists())
+            self.assertEqual(commands[1], ("git", "checkout", "--detach", toolchains.REVISIONS["cc65"]))
+            self.assertEqual(status, "")
+
     def test_kit_uses_only_rebuilt_host(self):
         self.assertEqual(self.host.stages(["kit", "assemblers"]), ["assemblers", "kit"])
         host = "windows-x86"

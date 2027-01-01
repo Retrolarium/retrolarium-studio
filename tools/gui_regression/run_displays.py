@@ -36,7 +36,19 @@ DEFAULT_SCENARIOS = (
 
 def attempt_result(case: dict, profile: dict, target: Path, exit_code: int) -> dict:
     paths = list(target.rglob("report.json")) if target.exists() else []
-    report = json.loads(paths[0].read_text()) if len(paths) == 1 else {}
+    try:
+        report = json.loads(paths[0].read_text(encoding="utf-8")) if len(paths) == 1 else {}
+        if not isinstance(report, dict):
+            raise ValueError("Child report must be an object")
+    except (OSError, ValueError) as error:
+        return dict(
+            scenario_id=case["id"],
+            status="FAIL",
+            exit=exit_code,
+            report=str(paths[0]) if len(paths) == 1 else None,
+            reason=str(error),
+            initial_display_failed=False,
+        )
     status = report.get("status", "FAIL")
     reason = report.get("stop_reason", "No valid child report")
     if status not in ("PASS", "FAIL", "MISSING_INPUT") or run.STATUS_EXIT.get(status) != exit_code:

@@ -15,9 +15,13 @@ URLS = {"cc65": "https://github.com/cc65/cc65", "p2bin": "https://github.com/Clo
 def checkout(name, root):
     os.environ.setdefault("GIT_SSL_CAINFO", "/inputs/cacert.pem")
     destination = root / name
-    if not destination.exists():
+    fresh = not destination.exists()
+    if fresh:
         run("git", "clone", "--no-checkout", URLS[name], destination)
-    if subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=destination, text=True).strip() != REVISIONS[name]:
+    if (
+        fresh
+        or subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=destination, text=True).strip() != REVISIONS[name]
+    ):
         run("git", "checkout", "--detach", REVISIONS[name], cwd=destination)
     run("git", "submodule", "update", "--init", "--recursive", cwd=destination)
     status = subprocess.check_output(["git", "submodule", "status", "--recursive"], cwd=destination, text=True)

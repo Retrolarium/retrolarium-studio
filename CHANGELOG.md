@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Read display reports as UTF-8 and populate fresh assembler checkouts even when
+  their HEAD already matches the pin.
+
 - Use the Kit revision whose installed Core dependency matches the CI pin.
 
 - Verify the CRT source against the pinned Qt recipe and link the exact source
