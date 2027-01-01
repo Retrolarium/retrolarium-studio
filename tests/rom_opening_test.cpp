@@ -14,6 +14,7 @@
 #include "sdk/plugin.hpp"
 #include "sdk/project_file.hpp"
 #include "shell/main_window.hpp"
+#include "shell/side_panels.hpp"
 #include "widgets/project_input.hpp"
 
 #include <QAbstractButton>
@@ -300,6 +301,12 @@ public:
                    window.hostMessages_.last().message.contains(QStringLiteral("16")) &&
                    window.hostMessages_.last().message.contains(QStringLiteral("48")),
                "an incomplete number keeps the input and explains the range");
+        const auto initialKind = window.kind_;
+        const auto initialDocument = window.document_;
+        window.rail_->kindChosen(QStringLiteral("other"));
+        expect(window.kind_ == initialKind && window.document_ == initialDocument && input.hasFocus() &&
+                   input.isModified() && input.text() == "1",
+               "section navigation keeps an incomplete number");
         input.setValidator(nullptr);
         input.clear();
         input.insert(QStringLiteral("P"));
@@ -317,6 +324,9 @@ public:
         });
         input.setFocus();
         input.insert(QStringLiteral("Q"));
+        window.documents_->documentChosen(QStringLiteral("other"));
+        expect(window.document_ == initialDocument && input.hasFocus() && input.isModified() && input.text() == "PQ",
+               "document navigation keeps a rejected project field");
         expect(!window.confirmDiscard() && input.hasFocus() && input.isModified() && input.text() == "PQ",
                "a model refusal preserves the pending text and stops closing");
         input.selectAll();

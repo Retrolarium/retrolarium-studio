@@ -302,13 +302,19 @@ MainWindow::MainWindow(QWidget* parent) : StudioWindow(parent) {
     layout->addWidget(buildStatusBar());
     setCentralWidget(root);
 
-    connect(rail_, &KindRail::kindChosen, this, &MainWindow::selectKind);
-    connect(documents_, &DocumentPanel::documentChosen, this, &MainWindow::selectDocument);
+    connect(rail_, &KindRail::kindChosen, this, [this](QString kind) {
+        if (commitInput()) selectKind(kind);
+        else rail_->setCurrentKind(kind_);
+    });
+    connect(documents_, &DocumentPanel::documentChosen, this, [this](QString document) {
+        if (commitInput()) selectDocument(document);
+        else documents_->selectDocument(document_);
+    });
     connect(inspector_, &InspectorPanel::fieldRejected, this, &MainWindow::refuseAction);
     connect(bottom_, &BottomPanel::summaryChanged, this,
             [this](const QString& summary) { statusSummary_->setText(summary); });
-    connect(bottom_, &BottomPanel::diagnosticActivated, this, [this](const sdk::Diagnostic& d) {
-        if (!session_ || d.kind.isEmpty()) {
+    connect(bottom_, &BottomPanel::diagnosticActivated, this, [this](sdk::Diagnostic d) {
+        if (!session_ || d.kind.isEmpty() || !commitInput()) {
             return;
         }
         selectKind(d.kind);
@@ -1175,7 +1181,7 @@ bool MainWindow::openProjectFile(const QString& path, bool prepared, std::shared
     connect(
         session_.get(), &sdk::Session::documentRequested, this,
         [this](const QString& kind, const QString& document) {
-            if (!session_ || kind.isEmpty()) return;
+            if (!session_ || kind.isEmpty() || !commitInput()) return;
             selectKind(kind);
             if (!document.isEmpty()) {
                 documents_->selectDocument(document);

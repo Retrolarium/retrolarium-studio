@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep unfinished inspector input available for correction when changing
+  sections or documents.
+
 - Keep the original ROM separate when reopening restored projects. Ignore stale
   associations without a usable working image.
 
