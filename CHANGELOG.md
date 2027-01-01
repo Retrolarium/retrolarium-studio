@@ -6,6 +6,9 @@ packaging a release.
 
 ## 0.3.0 — Unreleased
 
+- Keep the original ROM separate when reopening restored projects. Ignore stale
+  associations without a usable working image.
+
 - Finish pending Piano Roll gestures before building or playing. Reject SMB
   object positions that would end the level data.
 

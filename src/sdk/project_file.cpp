@@ -602,6 +602,13 @@ QString ProjectFile::resolve(const QString& relativePath) const {
 
 bool ProjectFile::validateEditablePaths(QString* error) const {
     try {
+        if (string(QStringLiteral("project.profile")) == QLatin1String("rom.v1")) {
+            const QString working = resolve(string(QStringLiteral("source.rom")));
+            const QString original = string(QStringLiteral("source.original"));
+            if (!original.isEmpty() && QFileInfo(realPath(working)) == QFileInfo(realPath(resolve(original)))) {
+                throw ParseError("Working ROM and original must be different files.");
+            }
+        }
         // Validate the boundary even for a project with no document tabs yet.
         resolve(QStringLiteral("."));
         for (const QVariant& value : list(QStringLiteral("workspace.tabs"))) {

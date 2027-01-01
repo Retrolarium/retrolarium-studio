@@ -88,6 +88,7 @@
 #include <QWheelEvent>
 
 #include <algorithm>
+#include <exception>
 #include <iterator>
 
 namespace rl::shell {
@@ -1420,7 +1421,14 @@ void MainWindow::openHashedRom(const QString& rom, const QString& digest) {
                 }
                 // Edited digests are hints, not project identities. A newer
                 // save or an external edit can leave a stale association.
-                const QString working = project.resolve(project.string(QStringLiteral("source.rom")));
+                QString working;
+                try {
+                    working = project.resolve(project.string(QStringLiteral("source.rom")));
+                } catch (const std::exception&) {
+                    // A stale association must not block opening the selected file.
+                    openRomAsProject(rom, digest);
+                    return;
+                }
                 romHasher_->start(working, kMaxRomSize,
                                   [this, remembered, rom, digest](const runtime::RomHasher::Result& result) {
                                       if (result.digest == digest) openProjectFile(remembered);

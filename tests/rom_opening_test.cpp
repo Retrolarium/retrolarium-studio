@@ -12,6 +12,7 @@
 #include "shell/tas_editor.hpp"
 #include "runtime/tool_locator.hpp"
 #include "sdk/plugin.hpp"
+#include "sdk/project_file.hpp"
 #include "shell/main_window.hpp"
 #include "widgets/project_input.hpp"
 
@@ -202,6 +203,15 @@ public:
         open(original, c, true);
         open(latest, c, true);
         open(edited, b, false);
+        const auto invalid = [&](const QByteArray& source) {
+            QString error;
+            const auto file = sdk::ProjectFile::parse(
+                QString::fromUtf8("[project]\nprofile = \"rom.v1\"\n[source]\n" + source), project, &error);
+            return !file.isValid() && !error.isEmpty();
+        };
+        expect(invalid("rom = \"./original.bin\"\noriginal = \"original.bin\"\n"),
+               "a working image must not replace its original");
+        expect(invalid("rom = \"\"\n"), "a remembered project must identify its working image");
 
         const QString revision = QStringLiteral("game/.retrolarium/jp/");
         expect(QDir().mkpath(home.filePath(revision)), "create revision folder");
